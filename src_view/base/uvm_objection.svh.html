@@ -31,29 +31,29 @@
       <span class="sep">/</span>
       <span class="src-cur-file">uvm_objection.svh</span>
     </div>
-    <div class="src-actions studio-toolbar-actions">
+    <div class="src-actions studio-toolbar-actions" role="toolbar" aria-label="Source viewer actions">
       <select class="studio-file-select sym-jump-select" id="src-sym-select" aria-label="Jump to symbol" onchange="if(this.value) window.location.hash = this.value">
         <option value="">Jump to Symbol (60 symbols)...</option>
         <option value="#L25">macro: `UVM_OBJECTION_SVH (L25)</option><option value="#L31">type: uvm_objection_cbs_t (L31)</option><option value="#L34">class: uvm_objection_events (L34)</option><option value="#L62">class: uvm_objection (L62)</option><option value="#L127">function: new (L127)</option><option value="#L154">function: trace_mode (L154)</option><option value="#L164">function: m_report (L164)</option><option value="#L204">function: m_get_parent (L204)</option><option value="#L235">function: m_propagate (L235)</option><option value="#L293">function: set_propagate_mode (L293)</option><option value="#L307">function: get_propagate_mode (L307)</option><option value="#L329">function: raise_objection (L329)</option><option value="#L342">function: m_raise (L342)</option><option value="#L524">function: drop_objection (L524)</option><option value="#L535">function: m_drop (L535)</option><option value="#L620">function: clear (L620)</option><option value="#L687">task: m_execute_scheduled_forks (L687)</option><option value="#L742">task: m_forked_drain (L742)</option><option value="#L788">function: m_init_objections (L788)</option><option value="#L807">function: set_drain_time (L807)</option><option value="#L823">function: raised (L823)</option><option value="#L841">function: dropped (L841)</option><option value="#L861">task: all_dropped (L861)</option><option value="#L885">function: get_objectors (L885)</option><option value="#L897">task: wait_for (L897)</option><option value="#L921">task: wait_for_total_count (L921)</option><option value="#L938">function: get_objection_count (L938)</option><option value="#L953">function: get_objection_total (L953)</option><option value="#L970">function: get_drain_time (L970)</option><option value="#L982">function: m_display_objections (L982)</option><option value="#L1058">function: convert2string (L1058)</option><option value="#L1070">function: display_objections (L1070)</option><option value="#L1079">type: type_id (L1079)</option><option value="#L1080">function: get_type (L1080)</option><option value="#L1084">function: create (L1084)</option><option value="#L1089">function: get_type_name (L1089)</option><option value="#L1093">function: do_copy (L1093)</option><option value="#L1118">class: uvm_test_done_objection (L1118)</option><option value="#L1133">function: new (L1133)</option><option value="#L1143">function: qualify (L1143)</option><option value="#L1163">task: m_do_stop_all (L1163)</option><option value="#L1196">function: stop_request (L1196)</option><option value="#L1205">task: m_stop_request (L1205)</option><option value="#L1231">task: all_dropped (L1231)</option><option value="#L1288">function: raise_objection (L1288)</option><option value="#L1315">function: drop_objection (L1315)</option><option value="#L1332">task: force_stop (L1332)</option><option value="#L1345">type: type_id (L1345)</option><option value="#L1346">function: get_type (L1346)</option><option value="#L1350">function: create (L1350)</option><option value="#L1355">function: get_type_name (L1355)</option><option value="#L1359">function: get (L1359)</option><option value="#L1370">class: uvm_objection_context_object (L1370)</option><option value="#L1379">function: clear (L1379)</option><option value="#L1389">type: uvm_callbacks_objection (L1389)</option><option value="#L1420">class: uvm_objection_callback (L1420)</option><option value="#L1421">function: new (L1421)</option><option value="#L1429">function: raised (L1429)</option><option value="#L1437">function: dropped (L1437)</option><option value="#L1445">task: all_dropped (L1445)</option>
       </select>
-      <button type="button" class="btn btn-outline studio-action-btn" id="btn-toggle-find" title="Find in file (Ctrl+F)">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <button type="button" class="btn btn-outline studio-action-btn" id="btn-toggle-find" title="Find in file (Ctrl+F)" aria-label="Find in file" aria-pressed="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <span>Find</span>
       </button>
-      <button type="button" class="btn btn-outline studio-action-btn" id="btn-toggle-wrap" title="Toggle Word Wrap (Alt+Z)">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><polyline points="14 16 18 12 14 8"/><path d="M21 18H9a4 4 0 0 1 0-8h6"/></svg>
+      <button type="button" class="btn btn-outline studio-action-btn" id="btn-toggle-wrap" title="Toggle Word Wrap (Alt+Z)" aria-label="Toggle Word Wrap" aria-pressed="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><polyline points="14 16 18 12 14 8"/><path d="M21 18H9a4 4 0 0 1 0-8h6"/></svg>
         <span>Wrap</span>
       </button>
-      <button type="button" class="btn btn-outline studio-action-btn btn-monaco-ide" id="btn-toggle-monaco" title="Toggle Monaco VS Code Editor">
-        <svg class="monaco-btn-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .326 8.74L3.899 12 .326 15.26a1 1 0 0 0 .001 1.479L1.65 17.94a.999.999 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352zM18 17.5l-6-5.5 6-5.5v11z"/></svg>
+      <button type="button" class="btn btn-outline studio-action-btn btn-monaco-ide" id="btn-toggle-monaco" title="Toggle Monaco VS Code Editor" aria-label="Toggle Monaco VS Code Editor" aria-pressed="false">
+        <svg class="monaco-btn-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .326 8.74L3.899 12 .326 15.26a1 1 0 0 0 .001 1.479L1.65 17.94a.999.999 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352zM18 17.5l-6-5.5 6-5.5v11z"/></svg>
         <span>Monaco IDE</span>
       </button>
-      <button type="button" class="btn btn-outline studio-action-btn" id="btn-copy-code" title="Copy raw source code">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <button type="button" class="btn btn-outline studio-action-btn" id="btn-copy-code" title="Copy raw source code" aria-label="Copy raw source code">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
         <span>Copy Code</span>
       </button>
-      <a href="../../uvm-1.2/src/base/uvm_objection.svh" download class="btn btn-outline studio-action-btn" id="btn-download-raw" title="Download raw source file">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <a href="../../uvm-1.2/src/base/uvm_objection.svh" download class="btn btn-outline studio-action-btn" id="btn-download-raw" title="Download raw source file" aria-label="Download raw source file">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span>Raw</span>
       </a>
     </div>
@@ -61,15 +61,15 @@
   <div class="code-container src-code-container" id="src-code-container">
     <div class="code-find-widget" id="code-find-widget" style="display:none;" role="search" aria-label="Find in file">
       <div class="find-input-wrap">
-        <input type="text" id="find-input" placeholder="Find in file (Ctrl+F)..." autocomplete="off" spellcheck="false">
-        <span class="find-count" id="find-count">0 of 0</span>
+        <input type="text" id="find-input" placeholder="Find in file (Ctrl+F)..." aria-label="Find in file" autocomplete="off" spellcheck="false">
+        <span class="find-count" id="find-count" aria-live="polite">0 of 0</span>
       </div>
       <div class="find-actions">
-        <button type="button" class="find-btn" id="find-case-toggle" title="Match Case (Alt+C)">Aa</button>
-        <button type="button" class="find-btn" id="find-word-toggle" title="Match Whole Word (Alt+W)">\b</button>
-        <button type="button" class="find-btn" id="find-prev" title="Previous Match (Shift+Enter)">▲</button>
-        <button type="button" class="find-btn" id="find-next" title="Next Match (Enter)">▼</button>
-        <button type="button" class="find-btn" id="find-close" title="Close (Esc)">✕</button>
+        <button type="button" class="find-btn" id="find-case-toggle" title="Match Case (Alt+C)" aria-label="Match Case" aria-pressed="false">Aa</button>
+        <button type="button" class="find-btn" id="find-word-toggle" title="Match Whole Word (Alt+W)" aria-label="Match Whole Word" aria-pressed="false">\b</button>
+        <button type="button" class="find-btn" id="find-prev" title="Previous Match (Shift+Enter)" aria-label="Previous Match">&#9650;</button>
+        <button type="button" class="find-btn" id="find-next" title="Next Match (Enter)" aria-label="Next Match">&#9660;</button>
+        <button type="button" class="find-btn" id="find-close" title="Close (Esc)" aria-label="Close find widget">&#10005;</button>
       </div>
     </div>
     <div class="code-quick-info-tooltip" id="code-quick-info" style="display:none;"></div>

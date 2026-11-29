@@ -189,16 +189,42 @@
       xcelium: 'make -f Makefile.ius run'
     };
 
+    function activateSimTab(tab) {
+      simTabs.forEach(function (t) {
+        const isActive = t === tab;
+        t.classList.toggle('active', isActive);
+        t.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        t.setAttribute('tabindex', isActive ? '0' : '-1');
+      });
+      const sim = tab.getAttribute('data-sim');
+      if (simCmdText && SIM_COMMANDS[sim]) {
+        simCmdText.textContent = SIM_COMMANDS[sim];
+      }
+    }
+
     simTabs.forEach(function (tab) {
       tab.addEventListener('click', function () {
-        simTabs.forEach(function (t) { t.classList.remove('active'); });
-        tab.classList.add('active');
-        const sim = tab.getAttribute('data-sim');
-        if (simCmdText && SIM_COMMANDS[sim]) {
-          simCmdText.textContent = SIM_COMMANDS[sim];
-        }
+        activateSimTab(tab);
       });
     });
+
+    const simTabsContainer = document.querySelector('.sim-tabs');
+    if (simTabsContainer && simTabs.length > 0) {
+      simTabsContainer.addEventListener('keydown', function (e) {
+        const idx = Array.prototype.indexOf.call(simTabs, document.activeElement);
+        if (idx === -1) return;
+        let nextIdx = -1;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % simTabs.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + simTabs.length) % simTabs.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = simTabs.length - 1;
+        if (nextIdx !== -1) {
+          e.preventDefault();
+          activateSimTab(simTabs[nextIdx]);
+          simTabs[nextIdx].focus();
+        }
+      });
+    }
 
     if (btnCopyCmd && simCmdText && global.PageCommon && global.PageCommon.clipboard) {
       btnCopyCmd.addEventListener('click', function () {
@@ -210,8 +236,11 @@
 
     termFilters.forEach(function (btn) {
       btn.addEventListener('click', function () {
-        termFilters.forEach(function (b) { b.classList.remove('active'); });
-        btn.classList.add('active');
+        termFilters.forEach(function (b) {
+          const isSel = b === btn;
+          b.classList.toggle('active', isSel);
+          b.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+        });
         const level = btn.getAttribute('data-level');
         if (!terminalBody) return;
 
@@ -869,7 +898,7 @@
       }
     }
 
-    function renderStep(idx, traceOverride) {
+    function renderStep(idx, traceOverride, opts) {
       if (idx < 0) idx = 0;
       if (idx >= stepperSteps.length) idx = stepperSteps.length - 1;
       currentStepIdx = idx;
@@ -977,9 +1006,11 @@
       });
 
       // Synchronize with Code Studio (use fine-grained trace file/line if available)
-      const targetFile = (activeTrace && activeTrace.file) ? activeTrace.file : step.highlight_file;
-      const targetLine = (activeTrace && activeTrace.line) ? activeTrace.line : step.highlight_line;
-      highlightCodeAt(targetFile, targetLine);
+      if (!opts || !opts.skipCodeFocus) {
+        const targetFile = (activeTrace && activeTrace.file) ? activeTrace.file : step.highlight_file;
+        const targetLine = (activeTrace && activeTrace.line) ? activeTrace.line : step.highlight_line;
+        highlightCodeAt(targetFile, targetLine);
+      }
 
       // Synchronize with simulation log trace
       scrollToHighlightedLog(activeTrace ? activeTrace.termIdx : undefined);
@@ -1434,7 +1465,7 @@
       });
     }
 
-    renderStep(0);
+    renderStep(0, null, { skipCodeFocus: true });
     clearConsoleSteppingClasses();
   }
 
@@ -1497,15 +1528,14 @@
     }
 
     if (window.parent && window.parent !== window) {
-      document.querySelectorAll('.studio-tab').forEach((tab, idx) => {
-        tab.addEventListener('click', () => {
-          const nameEl = tab.querySelector('.tab-name');
-          const name = tab.getAttribute('data-filename') || (nameEl ? nameEl.textContent.trim() : '') || tab.getAttribute('title') || fileNames[idx];
-          postExampleFileToParent('studioFileChanged', name);
-        });
+      document.addEventListener('studioFileSelected', (e) => {
+        const idx = e && e.detail ? e.detail.index : -1;
+        if (idx >= 0 && fileNames[idx]) {
+          postExampleFileToParent('studioFileChanged', fileNames[idx]);
+        }
       });
       const studioSelect = document.getElementById('studio-file-select');
-      if (studioSelect) {
+      if (studioSelect && studioSelect.tagName === 'SELECT') {
         studioSelect.addEventListener('change', () => {
           const idx = parseInt(studioSelect.value, 10);
           if (!isNaN(idx) && fileNames[idx]) {

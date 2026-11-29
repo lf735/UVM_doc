@@ -701,6 +701,10 @@
           badge.className = 'tut-tab-badge tut-tab-' + info.status;
           badge.textContent = info.status === 'new' ? 'NEW' : 'MOD';
           tab.appendChild(badge);
+          const pickerOpt = document.querySelector(`.studio-file-option[data-filename="${CSS.escape(fname)}"]`);
+          if (pickerOpt) {
+            pickerOpt.appendChild(badge.cloneNode(true));
+          }
         }
         if (Array.isArray(info.added_lines) && info.added_lines.length) {
           const pane = document.querySelector(`.file-code-pane[data-filename="${CSS.escape(fname)}"]`);
