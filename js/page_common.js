@@ -5051,12 +5051,13 @@ window.PageCommon = (function () {
         const card = (zoomBtn || img || svgEl).closest('.doc-diagram-card, .tut-mermaid-wrap');
         const targetImg = card ? card.querySelector('.doc-diagram-img') : img;
         const targetSvg = card ? card.querySelector('svg:not(.zoom-icon)') : svgEl;
+        const isClassic = !card || card.classList.contains('is-classic-diagram') || !targetSvg;
         let fullSrc = '';
         let title = 'UVM Diagram';
 
-        if (targetImg && targetImg.src) {
+        if (isClassic && targetImg && targetImg.src && !targetImg.hidden) {
           fullSrc = targetImg.src;
-          const titleEl = card ? card.querySelector('.doc-diagram-caption, .doc-diagram-label span') : null;
+          const titleEl = card ? card.querySelector('.doc-diagram-caption-text, .doc-diagram-caption, .doc-diagram-label span') : null;
           title = titleEl ? titleEl.textContent.trim() : (targetImg.alt || 'UVM Diagram');
         } else if (targetSvg) {
           fullSrc = serializeSvgToDataUrl(targetSvg);
@@ -5079,6 +5080,29 @@ window.PageCommon = (function () {
       if (e.key === 'Escape' && window.parent && window.parent !== window) {
         window.parent.postMessage({ type: 'closeImageModal' }, '*');
       }
+    });
+  }
+
+  function initDiagramModeToggle() {
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('.doc-diagram-mode-btn');
+      if (!btn) return;
+      const card = btn.closest('.doc-diagram-card');
+      if (!card) return;
+      const mode = btn.dataset.diagramMode === 'classic' ? 'classic' : 'modern';
+      const svgWrap = card.querySelector('.doc-diagram-svg-wrap');
+      const legacyImg = card.querySelector('.doc-diagram-legacy-img');
+      const isClassic = mode === 'classic';
+
+      card.classList.toggle('is-classic-diagram', isClassic);
+      if (svgWrap) svgWrap.hidden = isClassic;
+      if (legacyImg) legacyImg.hidden = !isClassic;
+
+      card.querySelectorAll('.doc-diagram-mode-btn').forEach(function (b) {
+        const active = b.dataset.diagramMode === mode;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
     });
   }
 
@@ -5463,6 +5487,7 @@ window.PageCommon = (function () {
     initLinks();
     initCodeBlocks();
     initDiagramZoom();
+    initDiagramModeToggle();
     initBreadcrumbs();
     initScrollAnchor();
 

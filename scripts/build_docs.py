@@ -23,6 +23,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR / "scripts"))
 import build_examples
 import build_tutorial
+import doc_diagrams
 import generate_quick_symbols
 import syntax_highlighter as sh
 import page_builder_common as pbc
@@ -284,7 +285,8 @@ def wrap_doc_diagrams(body_html):
         name_no_ext = re.sub(r'\.[a-zA-Z0-9]+$', '', filename)
         label_words = [w.upper() if w.lower() in ('uvm', 'tlm', 'uml', 'if', 'ifs') else w.capitalize() for w in name_no_ext.split('_')]
         title = " ".join(label_words)
-        return pbc.render_diagram_card(src, title)
+        svg_html = doc_diagrams.get_modern_diagram_svg(filename)
+        return pbc.render_diagram_card(src, title, svg_html=svg_html)
 
     return re.sub(r'<img\b[^>]*>', repl_img, body_html, flags=re.IGNORECASE)
 
