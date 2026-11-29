@@ -798,15 +798,40 @@ def render_code_block(clean_code: str, lang: Optional[str] = None) -> str:
 </div>'''
 
 
-def render_diagram_card(src: str, title: str) -> str:
+def render_diagram_card(src: str, title: str, svg_html: Optional[str] = None) -> str:
     """
-    Renders an image/diagram inside a framed card with zoom lightbox support.
+    Renders an image or inline SVG diagram inside a framed card with zoom lightbox support.
+    When svg_html is provided, renders the modern SVG by default with a toggle to switch
+    back to the classic Accellera GIF view.
     """
+    escaped_title = html.escape(title)
+    if svg_html:
+        body = (
+            f'<div class="doc-diagram-svg-wrap" title="Click to zoom">{svg_html}</div>\n'
+            f'    <img src="{src}" class="doc-diagram-img doc-diagram-legacy-img" '
+            f'alt="{escaped_title} (Classic)" title="Click to zoom" loading="lazy" hidden>'
+        )
+        switch_html = (
+            '<div class="doc-diagram-mode-switch" role="group" aria-label="Diagram view mode">\n'
+            '      <button type="button" class="doc-diagram-mode-btn active" data-diagram-mode="modern" aria-pressed="true">Modern</button>\n'
+            '      <button type="button" class="doc-diagram-mode-btn" data-diagram-mode="classic" aria-pressed="false">Classic</button>\n'
+            '    </div>'
+        )
+        return f'''<figure class="doc-diagram-card has-diagram-switch">
+  <div class="doc-diagram-body">
+    {body}
+  </div>
+  <figcaption class="doc-diagram-caption doc-diagram-caption-row">
+    <span class="doc-diagram-caption-text">{escaped_title}</span>
+    {switch_html}
+  </figcaption>
+</figure>'''
+
     return f'''<figure class="doc-diagram-card">
   <div class="doc-diagram-body">
-    <img src="{src}" class="doc-diagram-img" alt="{html.escape(title)}" title="Click to zoom" loading="lazy">
+    <img src="{src}" class="doc-diagram-img" alt="{escaped_title}" title="Click to zoom" loading="lazy">
   </div>
-  <figcaption class="doc-diagram-caption">{html.escape(title)}</figcaption>
+  <figcaption class="doc-diagram-caption">{escaped_title}</figcaption>
 </figure>'''
 
 
