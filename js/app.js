@@ -364,11 +364,17 @@ document.addEventListener('DOMContentLoaded', () => {
   function switchSidebarTab(tabName) {
     if (activeSidebarTab === tabName) return;
     activeSidebarTab = tabName;
+    let activeBtnId = '';
     tabBtns.forEach(btn => {
       const isActive = btn.getAttribute('data-tab') === tabName;
       btn.classList.toggle('active', isActive);
       btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      btn.setAttribute('tabindex', isActive ? '0' : '-1');
+      if (isActive && btn.id) activeBtnId = btn.id;
     });
+    if (sidebarContent && activeBtnId) {
+      sidebarContent.setAttribute('aria-labelledby', activeBtnId);
+    }
     if (typeof updateSidebarPillsForTab === 'function') {
       updateSidebarPillsForTab();
     }
@@ -1367,20 +1373,42 @@ document.addEventListener('DOMContentLoaded', () => {
   // Sidebar Tabs & Navigation Rendering
   // =========================================================================
 
+  const sidebarTabsContainer = document.querySelector('.sidebar-tabs');
   const tabBtns = document.querySelectorAll('.sidebar-tab-btn');
   tabBtns.forEach(btn => {
     btn.addEventListener('click', () => {
-      tabBtns.forEach(b => {
-        b.classList.remove('active');
-        b.setAttribute('aria-selected', 'false');
-      });
-      btn.classList.add('active');
-      btn.setAttribute('aria-selected', 'true');
-      activeSidebarTab = btn.getAttribute('data-tab');
-      updateSidebarPillsForTab();
-      renderSidebar();
+      switchSidebarTab(btn.getAttribute('data-tab'));
     });
   });
+
+  if (sidebarTabsContainer && tabBtns.length > 0) {
+    sidebarTabsContainer.addEventListener('keydown', (e) => {
+      const focusedIdx = Array.prototype.indexOf.call(tabBtns, document.activeElement);
+      if (focusedIdx === -1) return;
+      const cols = 3;
+      const total = tabBtns.length;
+      let nextIdx = -1;
+      if (e.key === 'ArrowRight') {
+        nextIdx = (focusedIdx + 1) % total;
+      } else if (e.key === 'ArrowLeft') {
+        nextIdx = (focusedIdx - 1 + total) % total;
+      } else if (e.key === 'ArrowDown') {
+        nextIdx = (focusedIdx + cols < total) ? focusedIdx + cols : focusedIdx % cols;
+      } else if (e.key === 'ArrowUp') {
+        nextIdx = (focusedIdx - cols >= 0) ? focusedIdx - cols : Math.min(total - 1, focusedIdx + cols * Math.floor((total - 1) / cols));
+      } else if (e.key === 'Home') {
+        nextIdx = 0;
+      } else if (e.key === 'End') {
+        nextIdx = total - 1;
+      }
+      if (nextIdx !== -1) {
+        e.preventDefault();
+        const targetBtn = tabBtns[nextIdx];
+        switchSidebarTab(targetBtn.getAttribute('data-tab'));
+        targetBtn.focus();
+      }
+    });
+  }
 
   function updateSidebarPillsForTab() {
     if (!sidebarPillsContainer) return;
