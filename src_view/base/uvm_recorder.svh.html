@@ -31,29 +31,29 @@
       <span class="sep">/</span>
       <span class="src-cur-file">uvm_recorder.svh</span>
     </div>
-    <div class="src-actions studio-toolbar-actions">
+    <div class="src-actions studio-toolbar-actions" role="toolbar" aria-label="Source viewer actions">
       <select class="studio-file-select sym-jump-select" id="src-sym-select" aria-label="Jump to symbol" onchange="if(this.value) window.location.hash = this.value">
         <option value="">Jump to Symbol (62 symbols)...</option>
         <option value="#L43">class: uvm_recorder (L43)</option><option value="#L79">variable: default_radix (L79)</option><option value="#L91">variable: physical (L91)</option><option value="#L104">variable: abstract (L104)</option><option value="#L112">variable: identifier (L112)</option><option value="#L121">variable: recursion_policy (L121)</option><option value="#L134">function: new (L134)</option><option value="#L149">function: get_stream (L149)</option><option value="#L180">function: close (L180)</option><option value="#L208">function: free (L208)</option><option value="#L245">function: is_open (L245)</option><option value="#L252">function: get_open_time (L252)</option><option value="#L260">function: is_closed (L260)</option><option value="#L267">function: get_close_time (L267)</option><option value="#L283">function: m_do_open (L283)</option><option value="#L321">function: m_free_id (L321)</option><option value="#L338">function: get_handle (L338)</option><option value="#L372">function: get_recorder_from_handle (L372)</option><option value="#L394">function: record_field (L394)</option><option value="#L417">function: record_field_int (L417)</option><option value="#L435">function: record_field_real (L435)</option><option value="#L452">function: record_object (L452)</option><option value="#L468">function: record_string (L468)</option><option value="#L484">function: record_time (L484)</option><option value="#L503">function: record_generic (L503)</option><option value="#L521">function: use_record_attribute (L521)</option><option value="#L532">function: get_record_attribute_handle (L532)</option><option value="#L544">function: do_open (L544)</option><option value="#L555">function: do_close (L555)</option><option value="#L564">function: do_free (L564)</option><option value="#L642">function: open_file (L642)</option><option value="#L649">function: create_stream (L649)</option><option value="#L659">function: m_set_attribute (L659)</option><option value="#L667">function: set_attribute (L667)</option><option value="#L678">function: check_handle_kind (L678)</option><option value="#L686">function: begin_tr (L686)</option><option value="#L699">function: end_tr (L699)</option><option value="#L706">function: link_tr (L706)</option><option value="#L716">function: free_tr (L716)</option><option value="#L729">class: uvm_text_recorder (L729)</option><option value="#L747">function: new (L747)</option><option value="#L757">function: do_open (L757)</option><option value="#L776">function: do_close (L776)</option><option value="#L791">function: do_free (L791)</option><option value="#L805">function: do_record_field (L805)</option><option value="#L825">function: do_record_field_int (L825)</option><option value="#L845">function: do_record_field_real (L845)</option><option value="#L864">function: do_record_object (L864)</option><option value="#L897">function: do_record_string (L897)</option><option value="#L916">function: do_record_time (L916)</option><option value="#L929">function: do_record_generic (L929)</option><option value="#L949">function: write_attribute (L949)</option><option value="#L973">function: write_attribute_int (L973)</option><option value="#L1008">function: open_file (L1008)</option><option value="#L1019">function: create_stream (L1019)</option><option value="#L1034">function: m_set_attribute (L1034)</option><option value="#L1047">function: set_attribute (L1047)</option><option value="#L1070">function: check_handle_kind (L1070)</option><option value="#L1079">function: begin_tr (L1079)</option><option value="#L1103">function: end_tr (L1103)</option><option value="#L1116">function: link_tr (L1116)</option><option value="#L1128">function: free_tr (L1128)</option>
       </select>
-      <button type="button" class="btn btn-outline studio-action-btn" id="btn-toggle-find" title="Find in file (Ctrl+F)">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <button type="button" class="btn btn-outline studio-action-btn" id="btn-toggle-find" title="Find in file (Ctrl+F)" aria-label="Find in file" aria-pressed="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <span>Find</span>
       </button>
-      <button type="button" class="btn btn-outline studio-action-btn" id="btn-toggle-wrap" title="Toggle Word Wrap (Alt+Z)">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><polyline points="14 16 18 12 14 8"/><path d="M21 18H9a4 4 0 0 1 0-8h6"/></svg>
+      <button type="button" class="btn btn-outline studio-action-btn" id="btn-toggle-wrap" title="Toggle Word Wrap (Alt+Z)" aria-label="Toggle Word Wrap" aria-pressed="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><polyline points="14 16 18 12 14 8"/><path d="M21 18H9a4 4 0 0 1 0-8h6"/></svg>
         <span>Wrap</span>
       </button>
-      <button type="button" class="btn btn-outline studio-action-btn btn-monaco-ide" id="btn-toggle-monaco" title="Toggle Monaco VS Code Editor">
-        <svg class="monaco-btn-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .326 8.74L3.899 12 .326 15.26a1 1 0 0 0 .001 1.479L1.65 17.94a.999.999 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352zM18 17.5l-6-5.5 6-5.5v11z"/></svg>
+      <button type="button" class="btn btn-outline studio-action-btn btn-monaco-ide" id="btn-toggle-monaco" title="Toggle Monaco VS Code Editor" aria-label="Toggle Monaco VS Code Editor" aria-pressed="false">
+        <svg class="monaco-btn-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .326 8.74L3.899 12 .326 15.26a1 1 0 0 0 .001 1.479L1.65 17.94a.999.999 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352zM18 17.5l-6-5.5 6-5.5v11z"/></svg>
         <span>Monaco IDE</span>
       </button>
-      <button type="button" class="btn btn-outline studio-action-btn" id="btn-copy-code" title="Copy raw source code">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <button type="button" class="btn btn-outline studio-action-btn" id="btn-copy-code" title="Copy raw source code" aria-label="Copy raw source code">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
         <span>Copy Code</span>
       </button>
-      <a href="../../uvm-1.2/src/base/uvm_recorder.svh" download class="btn btn-outline studio-action-btn" id="btn-download-raw" title="Download raw source file">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <a href="../../uvm-1.2/src/base/uvm_recorder.svh" download class="btn btn-outline studio-action-btn" id="btn-download-raw" title="Download raw source file" aria-label="Download raw source file">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span>Raw</span>
       </a>
     </div>
@@ -61,15 +61,15 @@
   <div class="code-container src-code-container" id="src-code-container">
     <div class="code-find-widget" id="code-find-widget" style="display:none;" role="search" aria-label="Find in file">
       <div class="find-input-wrap">
-        <input type="text" id="find-input" placeholder="Find in file (Ctrl+F)..." autocomplete="off" spellcheck="false">
-        <span class="find-count" id="find-count">0 of 0</span>
+        <input type="text" id="find-input" placeholder="Find in file (Ctrl+F)..." aria-label="Find in file" autocomplete="off" spellcheck="false">
+        <span class="find-count" id="find-count" aria-live="polite">0 of 0</span>
       </div>
       <div class="find-actions">
-        <button type="button" class="find-btn" id="find-case-toggle" title="Match Case (Alt+C)">Aa</button>
-        <button type="button" class="find-btn" id="find-word-toggle" title="Match Whole Word (Alt+W)">\b</button>
-        <button type="button" class="find-btn" id="find-prev" title="Previous Match (Shift+Enter)">▲</button>
-        <button type="button" class="find-btn" id="find-next" title="Next Match (Enter)">▼</button>
-        <button type="button" class="find-btn" id="find-close" title="Close (Esc)">✕</button>
+        <button type="button" class="find-btn" id="find-case-toggle" title="Match Case (Alt+C)" aria-label="Match Case" aria-pressed="false">Aa</button>
+        <button type="button" class="find-btn" id="find-word-toggle" title="Match Whole Word (Alt+W)" aria-label="Match Whole Word" aria-pressed="false">\b</button>
+        <button type="button" class="find-btn" id="find-prev" title="Previous Match (Shift+Enter)" aria-label="Previous Match">&#9650;</button>
+        <button type="button" class="find-btn" id="find-next" title="Next Match (Enter)" aria-label="Next Match">&#9660;</button>
+        <button type="button" class="find-btn" id="find-close" title="Close (Esc)" aria-label="Close find widget">&#10005;</button>
       </div>
     </div>
     <div class="code-quick-info-tooltip" id="code-quick-info" style="display:none;"></div>
