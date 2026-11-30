@@ -280,18 +280,23 @@ def _tokenize_statements(lines: List[Tuple[int, str]]) -> List[Tuple[int, str]]:
 # AST Builder
 # ---------------------------------------------------------------------------
 
-RE_REPORT_MACRO = re.compile(r'^`uvm_(info|warning|error|fatal)\s*\((.*)\)\s*;?$', re.S)
+RE_REPORT_MACRO = re.compile(r'^`uvm_(info|warning|error|fatal)(?:_context)?\s*\((.*)\)\s*;?$', re.S)
 RE_REPORT_CALL = re.compile(r'^(?:[a-zA-Z_]\w*\.)?uvm_report_(info|warning|error|fatal)\s*\((.*)\)\s*;?$', re.S)
-RE_DISPLAY_CALL = re.compile(r'^\$(?:display|write)\s*\((.*)\)\s*;?$', re.S)
+RE_DISPLAY_CALL = re.compile(r'^\$(?:display|write|fdisplay|fwrite)\s*\((.*)\)\s*;?$', re.S)
 RE_DELAY = re.compile(r'^#\s*\(?([a-zA-Z0-9_.\s+\-*/]+)\)?\s*;?$')
 RE_CALL = re.compile(r'^(?:([a-zA-Z_]\w*(?:\s*::\s*[a-zA-Z_]\w*|(?:\.[a-zA-Z_]\w*)+)?(?:#\([^)]*\))?)\s*(?:\.|::))?([a-zA-Z_]\w*)\s*\((.*)\)\s*;?$', re.S)
-RE_ASSIGN = re.compile(r'^(?:(?:static\s+|int\s+|string\s+|bit\s+|logic\s+|uvm_\w+\s+)*)?([a-zA-Z_]\w*)\s*=\s*(.+?)\s*;$')
+RE_ASSIGN = re.compile(r'^(?:(?:static\s+|protected\s+|local\s+|rand\s+|const\s+|int\s+|string\s+|bit\s+|logic\s+|uvm_\w+\s+)*)?([a-zA-Z_]\w*)\s*=\s*(.+?)\s*;$')
 
 
 def _parse_single_stmt(ln: int, txt: str) -> Optional[Stmt]:
     s = txt.strip()
     if not s or s == ";":
         return None
+
+    # Unwrap void'(...)
+    m_void = re.match(r"^void'\s*\((.*)\)\s*;?$", s, re.S)
+    if m_void:
+        s = m_void.group(1).strip()
 
     m_rep = RE_REPORT_MACRO.match(s)
     if m_rep:
@@ -309,11 +314,24 @@ def _parse_single_stmt(ln: int, txt: str) -> Optional[Stmt]:
 
     m_disp = RE_DISPLAY_CALL.match(s)
     if m_disp:
-        args = _split_top_level_args(m_disp.group(1))
+        raw_args = m_disp.group(1)
+        args = _split_top_level_args(raw_args)
+        if s.startswith(("$fdisplay", "$fwrite")) and len(args) >= 2:
+            args = args[1:]
+            raw_args = ", ".join(args)
         msg = args[0] if args else '""'
         if len(args) > 1:
-            msg = f"$sformatf({m_disp.group(1)})"
+            msg = f"$sformatf({raw_args})"
         return ReportNode(line=ln, severity="UVM_INFO", tag_expr='"STDOUT"', msg_expr=msg, is_display=True)
+
+    # `uvm_do / `uvm_do_with / `uvm_do_on / `uvm_do_callbacks
+    m_uvm_do = re.match(r'^`uvm_do(?:_on)?(?:_with)?\s*\((.*)\)\s*;?$', s, re.S)
+    if m_uvm_do:
+        return CallNode(line=ln, obj="", method="__uvm_do", args=m_uvm_do.group(1).strip())
+
+    m_uvm_cb = re.match(r'^`uvm_do_callbacks\s*\((.*)\)\s*;?$', s, re.S)
+    if m_uvm_cb:
+        return CallNode(line=ln, obj="", method="__uvm_do_callbacks", args=m_uvm_cb.group(1).strip())
 
     m_del = RE_DELAY.match(s)
     if m_del:
@@ -531,11 +549,16 @@ def parse_sv_suite(files_data: List[Dict[str, Any]]) -> Tuple[Dict[str, ClassDef
     classes: Dict[str, ClassDef] = {}
     initials: List[Tuple[str, int, List[Stmt]]] = []
     module_vars: Dict[str, str] = {}
+    global_consts: Dict[str, str] = {}
 
     sv_files = [fd for fd in files_data if fd["name"].endswith((".sv", ".svh"))]
     for fd in sv_files:
         fname = fd["name"]
         lines = _strip_comments_preserve_lines(fd["raw_content"])
+        for _, raw_txt in lines:
+            m_def = re.match(r'^`define\s+([a-zA-Z_]\w*)\s+(.+)$', raw_txt)
+            if m_def:
+                global_consts[m_def.group(1)] = m_def.group(2).strip()
         chunks = _tokenize_statements(lines)
         n = len(chunks)
         idx = 0
@@ -554,6 +577,7 @@ def parse_sv_suite(files_data: List[Dict[str, Any]]) -> Tuple[Dict[str, ClassDef
                     file=fname,
                     line=ln,
                     is_virtual=bool(m_cls.group(1)),
+                    props=dict(global_consts),
                 )
                 classes[cname] = cur_class
                 idx += 1
@@ -564,11 +588,22 @@ def parse_sv_suite(files_data: List[Dict[str, Any]]) -> Tuple[Dict[str, ClassDef
                 idx += 1
                 continue
 
-            m_fn = re.match(r'^(?:virtual\s+|static\s+|protected\s+|local\s+)*(function|task)\s+(?:automatic\s+)?(?:[\w:]+\s+)?([a-zA-Z_]\w*)\s*\(([^)]*)\)', txt)
-            if m_fn and cur_class is not None:
+            # Out-of-line or in-class function/task definition
+            m_fn = re.match(r'^(?:virtual\s+|static\s+|protected\s+|local\s+|extern\s+)*(function|task)\s+(?:automatic\s+)?(?:[\w:]+\s+)?(?:([a-zA-Z_]\w*)::)?([a-zA-Z_]\w*)\s*\(([^)]*)\)\s*;?(.*)$', txt, re.S)
+            if m_fn and (cur_class is not None or m_fn.group(2)):
+                is_extern = txt.lstrip().startswith("extern ")
                 is_task = m_fn.group(1) == "task"
-                mname = m_fn.group(2)
-                raw_params = m_fn.group(3).strip()
+                out_cls = m_fn.group(2)
+                mname = m_fn.group(3)
+                raw_params = m_fn.group(4).strip()
+                trailing = m_fn.group(5).strip()
+                target_cls = classes.get(out_cls) if out_cls else cur_class
+                if is_extern or target_cls is None:
+                    idx += 1
+                    continue
+                if trailing:
+                    chunks.insert(idx + 1, (ln, trailing))
+                    n = len(chunks)
                 params: List[str] = []
                 if raw_params:
                     for p in _split_top_level_args(raw_params):
@@ -580,7 +615,7 @@ def parse_sv_suite(files_data: List[Dict[str, Any]]) -> Tuple[Dict[str, ClassDef
                 body, idx = _parse_block(chunks, idx + 1, stop_kw)
                 if idx < n and chunks[idx][1].startswith(stop_kw):
                     idx += 1
-                cur_class.methods[mname] = MethodDef(name=mname, is_task=is_task, line=ln, params=params, body=body)
+                target_cls.methods[mname] = MethodDef(name=mname, is_task=is_task, line=ln, params=params, body=body)
                 continue
 
             if txt == "initial" or txt.startswith("initial "):
@@ -589,6 +624,7 @@ def parse_sv_suite(files_data: List[Dict[str, Any]]) -> Tuple[Dict[str, ClassDef
                     after_begin = rest[5:].strip()
                     if after_begin:
                         chunks.insert(idx + 1, (ln, after_begin))
+                        n = len(chunks)
                     body, idx = _parse_block(chunks, idx + 1, ("end",))
                     if idx < n and chunks[idx][1].startswith("end"):
                         idx += 1
@@ -598,14 +634,17 @@ def parse_sv_suite(files_data: List[Dict[str, Any]]) -> Tuple[Dict[str, ClassDef
                 continue
 
             if cur_class is not None:
-                m_prop = re.match(r'^(?:int|string|bit|logic|time)\s+([a-zA-Z_]\w*)\s*=\s*([^;]+);', txt)
+                m_prop = re.match(r'^(?:(?:protected|local|static|rand|randc|const|parameter|localparam)\s+)*(?:int|integer|string|bit|logic|time|real)(?:\s*\[[^\]]+\])?\s+([a-zA-Z_]\w*)\s*=\s*([^;]+);', txt)
                 if m_prop:
                     cur_class.props[m_prop.group(1)] = m_prop.group(2).strip()
-                m_cprop = re.match(r'^([a-zA-Z_]\w*)(?:\s*#\([^)]*\))?\s+([a-zA-Z_]\w*)\s*;', txt)
-                if m_cprop and m_cprop.group(1) not in ("int", "string", "bit", "logic", "time", "rand", "local", "protected"):
+                m_cprop = re.match(r'^(?:(?:protected|local|static|rand|randc)\s+)*([a-zA-Z_]\w*)(?:\s*#\([^)]*\))?\s+([a-zA-Z_]\w*)\s*;', txt)
+                if m_cprop and m_cprop.group(1) not in ("int", "integer", "string", "bit", "logic", "time", "real", "rand", "local", "protected", "static", "parameter", "localparam"):
                     cur_class.props[f"__type__{m_cprop.group(2)}"] = m_cprop.group(1)
             else:
-                m_mvar = re.match(r'^([a-zA-Z_]\w*)\s+([a-zA-Z_]\w*)\s*;', txt)
+                m_gparam = re.match(r'^(?:parameter|localparam)\s+(?:(?:int|integer|bit|logic|string)\s+)?([a-zA-Z_]\w*)\s*=\s*([^;]+);', txt)
+                if m_gparam:
+                    global_consts[m_gparam.group(1)] = m_gparam.group(2).strip()
+                m_mvar = re.match(r'^([a-zA-Z_]\w*)\s+([a-zA-Z_]\w*)(?:\s*=\s*new\s*\([^)]*\))?\s*;', txt)
                 if m_mvar:
                     module_vars[m_mvar.group(2)] = m_mvar.group(1)
 
@@ -625,6 +664,7 @@ class ComponentInst:
     class_name: str
     parent: Optional["ComponentInst"] = None
     children: List["ComponentInst"] = field(default_factory=list)
+    env: Dict[str, Any] = field(default_factory=dict)
 
 
 BUILTIN_UVM_PARENTS = {
@@ -655,11 +695,14 @@ class SimEngine:
         self.meta = meta
 
         self.events: List[Dict[str, Any]] = []
-        self.seen_event_cap = 120
+        self.seen_event_cap = 300
         self.sim_time = 0
         self.seq_counter = 0
 
         self.config_db: Dict[str, Any] = {}
+        self.config_entries: List[Tuple[str, str, Any]] = []
+        self.callbacks: Dict[str, List[str]] = {}
+        self.top_components: List[ComponentInst] = []
         self.type_overrides: Dict[str, str] = {}
         self.static_counters: Dict[str, int] = {}
         self.rng = random.Random(42)
@@ -671,6 +714,44 @@ class SimEngine:
 
         self.root_comp: Optional[ComponentInst] = None
         self.topo_names = [t.get("name", "") for t in meta.get("topology", []) if t.get("name")]
+
+    def _init_comp_env(self, comp: ComponentInst):
+        """Initialize component instance environment from class hierarchy props and config_db."""
+        if comp.env:
+            return
+        chain = []
+        cur = comp.class_name
+        visited = set()
+        while cur and cur not in visited:
+            visited.add(cur)
+            cdef = self.classes.get(cur)
+            if not cdef:
+                break
+            chain.append(cdef)
+            cur = cdef.base
+        env: Dict[str, Any] = {}
+        for cd in reversed(chain):
+            for k, v in cd.props.items():
+                if k.startswith("__type__"):
+                    env[k] = v
+                else:
+                    env[k] = self._eval_expr(str(v), env, comp, cd)
+        # Apply matching config_db entries
+        import fnmatch
+        for pat, field_name, val in self.config_entries:
+            if not pat or pat == "*" or fnmatch.fnmatch(comp.full_path, pat) or comp.inst_name == pat:
+                env[field_name] = val
+        comp.env = env
+
+    def _config_get(self, inst_path: str, field_name: str) -> Tuple[bool, Any]:
+        import fnmatch
+        for pat, fname, val in reversed(self.config_entries):
+            if fname == field_name:
+                if not pat or pat == "*" or fnmatch.fnmatch(inst_path, pat) or inst_path.endswith("." + pat) or inst_path == pat:
+                    return True, val
+        if field_name in self.config_db:
+            return True, self.config_db[field_name]
+        return False, None
 
     def _is_subclass(self, cls_name: str, ancestor: str) -> bool:
         cur = cls_name
@@ -687,6 +768,10 @@ class SimEngine:
         return False
 
     def _resolve_root_test_name(self) -> str:
+        # 0. VIP-only libraries with no initial blocks have no simulation entry point
+        if not self.initials:
+            return ""
+
         # 1. Check Makefiles for +UVM_TESTNAME=
         for fd in self.files_data:
             if "Makefile" in fd["name"]:
@@ -707,7 +792,12 @@ class SimEngine:
             if not cdef.is_virtual and self._is_subclass(cname, "uvm_test"):
                 return cname
 
-        # 4. Component instantiated directly in initial block (e.g. `mytop = new("top");`)
+        # 4. First concrete uvm_env subclass
+        for cname, cdef in self.classes.items():
+            if not cdef.is_virtual and self._is_subclass(cname, "uvm_env"):
+                return cname
+
+        # 5. Component instantiated directly in initial block (e.g. `mytop = new("top");`)
         for _, _, body in self.initials:
             for st in body:
                 if isinstance(st, AssignNode) and "new(" in st.rhs and st.lhs in self.module_vars:
@@ -715,11 +805,10 @@ class SimEngine:
                     if cls_cand in self.classes and self._is_subclass(cls_cand, "uvm_component"):
                         return cls_cand
 
-        # 5. Fallback to first concrete uvm_env or uvm_component
-        for base in ("uvm_env", "uvm_component"):
-            for cname, cdef in self.classes.items():
-                if not cdef.is_virtual and self._is_subclass(cname, base):
-                    return cname
+        # 6. Fallback to first concrete uvm_component
+        for cname, cdef in self.classes.items():
+            if not cdef.is_virtual and self._is_subclass(cname, "uvm_component"):
+                return cname
 
         return ""
 
@@ -921,52 +1010,161 @@ class SimEngine:
     def _body_only_errors(self, stmts: List[Stmt]) -> bool:
         if not stmts:
             return False
-        return all(isinstance(s, ReportNode) and s.severity in ("UVM_ERROR", "UVM_FATAL") for s in stmts)
+        has_err = any(isinstance(s, ReportNode) and s.severity in ("UVM_ERROR", "UVM_FATAL") for s in stmts)
+        all_err_or_ctrl = all(
+            (isinstance(s, ReportNode) and s.severity in ("UVM_ERROR", "UVM_FATAL"))
+            or isinstance(s, (AssignNode, CallNode))
+            for s in stmts
+        )
+        return has_err and all_err_or_ctrl
 
-    def _eval_condition(self, cond: str, env: Dict[str, Any], then_body: List[Stmt]) -> bool:
+    def _eval_condition(self, cond: str, env: Dict[str, Any], then_body: List[Stmt], inst: Optional[ComponentInst] = None, cdef: Optional[ClassDef] = None) -> bool:
         c = cond.strip()
-        # Negative config_db::get check -> nominal path succeeds (returns True, so !get is False)
-        if ("uvm_config_db" in c or "get_config_" in c) and (c.startswith("!") or "== 0" in c):
+        while c.startswith("(") and c.endswith(")"):
+            # Strip outer parens only if they match each other
+            depth = 0
+            matched = True
+            for idx_ch, ch in enumerate(c):
+                if ch == "(":
+                    depth += 1
+                elif ch == ")":
+                    depth -= 1
+                    if depth == 0 and idx_ch < len(c) - 1:
+                        matched = False
+                        break
+            if matched:
+                c = c[1:-1].strip()
+            else:
+                break
+
+        if not c or c in ("0", "1'b0", "false", "null"):
             return False
-        if "uvm_config_db" in c or "get_config_" in c:
+        if c in ("1", "1'b1", "true"):
             return True
+
+        # Logical AND / OR
+        if "&&" in c:
+            parts = c.split("&&", 1)
+            return self._eval_condition(parts[0], env, then_body, inst, cdef) and self._eval_condition(parts[1], env, then_body, inst, cdef)
+        if "||" in c:
+            parts = c.split("||", 1)
+            return self._eval_condition(parts[0], env, then_body, inst, cdef) or self._eval_condition(parts[1], env, then_body, inst, cdef)
+
+        # uvm_report_enabled(VERBOSITY, ...)
+        if "uvm_report_enabled" in c:
+            if any(v in c for v in ("UVM_HIGH", "UVM_FULL", "UVM_DEBUG")):
+                return False
+            return True
+
+        # uvm_config_db::get / uvm_config_int::get / $cast check
+        if "uvm_config_db" in c or "uvm_config_int" in c or "get_config_" in c or "$cast" in c:
+            if c.startswith("!") or "== 0" in c or "==0" in c:
+                return False
+            # If it's a config_db::get(ctx, sub_inst, field, target), actually check if set in config_entries
+            m_cget = re.search(r'get\s*\(([^)]+)\)', c)
+            if m_cget and ("uvm_config_db" in c or "uvm_config_int" in c):
+                cargs = _split_top_level_args(m_cget.group(1))
+                if len(cargs) >= 4:
+                    sub_p = str(self._eval_expr(cargs[1], env, inst, cdef))
+                    fld = str(self._eval_expr(cargs[2], env, inst, cdef))
+                    tgt = cargs[3].strip().replace("this.", "")
+                    full_p = f"{inst.full_path}.{sub_p}" if (inst and sub_p) else (inst.full_path if inst else sub_p)
+                    found, val = self._config_get(full_p, fld)
+                    if not found:
+                        return False
+                    env[tgt] = val
+            return True
+
+        # FIFO / port size check
+        if re.match(r'^[a-zA-Z_]\w*\.(?:size|used)\s*\(\s*\)$', c):
+            return len(self._get_fifo("default")["items"]) > 0
+
+        # Negation !expr
+        if c.startswith("!") and not c.startswith("!="):
+            inner = c[1:].strip()
+            if inner in env and isinstance(env[inner], (int, bool)):
+                return not bool(env[inner])
+            if inner in ("0", "false", "null"):
+                return True
+            if inner in ("1", "true"):
+                return False
+
         # Guard that only emits UVM_ERROR / UVM_FATAL -> skip on nominal path
-        if self._body_only_errors(then_body):
+        if self._body_only_errors(then_body) and "uvm_config_db" not in c:
+            # Allow if condition is purely a resolved comparison like t > 0 where t was just fetched
+            pass
+        if self._body_only_errors(then_body) and not (
+            re.match(r'^([a-zA-Z_]\w*)\s*(==|!=|<=|>=|<|>)\s*(.+)$', c)
+            and c.split()[0] in env
+        ):
             return False
-        # Simple variable comparison (e.g. i == 0, count > 0)
-        m_cmp = re.match(r'^([a-zA-Z_]\w*)\s*(==|!=|<|>|<=|>=)\s*(\d+)$', c)
-        if m_cmp and m_cmp.group(1) in env and isinstance(env[m_cmp.group(1)], int):
-            lv = env[m_cmp.group(1)]
-            rv = int(m_cmp.group(3))
-            op = m_cmp.group(2)
-            if op == "==":
-                return lv == rv
-            if op == "!=":
-                return lv != rv
-            if op == "<":
-                return lv < rv
-            if op == ">":
-                return lv > rv
-            if op == "<=":
-                return lv <= rv
-            if op == ">=":
-                return lv >= rv
+
+        # General comparison: lhs OP rhs
+        m_cmp = re.match(r'^(.+?)\s*(==|!=|<=|>=|<|>)\s*(.+)$', c)
+        if m_cmp:
+            l_str, op, r_str = m_cmp.group(1).strip(), m_cmp.group(2), m_cmp.group(3).strip()
+            # Status / error check against non-OK or expected value
+            if ("status" in l_str or "err" in l_str.lower() or "UVM_NOT_OK" in r_str) and any(
+                isinstance(s, ReportNode) and s.severity in ("UVM_ERROR", "UVM_FATAL") for s in then_body
+            ):
+                return False
+            lv = self._eval_expr(l_str, env, inst, cdef)
+            rv = self._eval_expr(r_str, env, inst, cdef)
+            if isinstance(lv, int) and isinstance(rv, int):
+                if op == "==":
+                    return lv == rv
+                if op == "!=":
+                    return lv != rv
+                if op == "<":
+                    return lv < rv
+                if op == ">":
+                    return lv > rv
+                if op == "<=":
+                    return lv <= rv
+                if op == ">=":
+                    return lv >= rv
+            if l_str in env and r_str in env and type(lv) is type(rv):
+                if op == "==":
+                    return lv == rv
+                if op == "!=":
+                    return lv != rv
+
+        if c in env and isinstance(env[c], (int, bool)):
+            return bool(env[c])
+
         return True
 
     def _loop_iterations(self, node: LoopNode, env: Dict[str, Any], inst: Optional[ComponentInst], cdef: Optional[ClassDef]) -> List[Tuple[str, Any]]:
         hdr = node.header.strip()
         if node.kind == "repeat":
             val = self._eval_expr(hdr, env, inst, cdef)
-            cnt = val if isinstance(val, int) and val > 0 else 2
-            return [("", i) for i in range(min(cnt, 4))]
+            cnt = val if isinstance(val, int) and val >= 0 else 2
+            return [("", i) for i in range(min(cnt, 64))]
         if node.kind == "for":
-            m = re.match(r'(?:int\s+)?([a-zA-Z_]\w*)\s*=\s*(\d+)\s*;\s*\1\s*<\s*([^;]+);', hdr)
+            m = re.match(r'^(?:int\s+|integer\s+|bit\s*(?:\[[^\]]+\])?\s+)?([a-zA-Z_]\w*)\s*=\s*([^;]+);\s*\1\s*(<=|<|>=|>)\s*([^;]+);\s*(.+)$', hdr)
             if m:
                 vname = m.group(1)
-                start_v = int(m.group(2))
-                lim = self._eval_expr(m.group(3), env, inst, cdef)
-                end_v = lim if isinstance(lim, int) and lim > start_v else start_v + 3
-                return [(vname, i) for i in range(start_v, min(end_v, start_v + 4))]
+                start_raw = self._eval_expr(m.group(2).strip(), env, inst, cdef)
+                op = m.group(3)
+                end_raw = self._eval_expr(m.group(4).strip(), env, inst, cdef)
+                step_str = m.group(5).strip()
+                start_v = start_raw if isinstance(start_raw, int) else 0
+                if isinstance(end_raw, int):
+                    step = -1 if ("--" in step_str or "-=" in step_str) else 1
+                    res = []
+                    cur = start_v
+                    while len(res) < 64:
+                        ok = (cur < end_raw) if op == "<" else (cur <= end_raw) if op == "<=" else (cur > end_raw) if op == ">" else (cur >= end_raw)
+                        if not ok:
+                            break
+                        res.append((vname, cur))
+                        cur += step
+                    return res
+                return [(vname, start_v + i) for i in range(2)]
+        if node.kind == "while":
+            if "size()" in hdr or "used()" in hdr:
+                cnt = len(self._get_fifo("default")["items"])
+                return [("", i) for i in range(min(cnt, 64))]
         return [("", 0), ("", 1)]
 
     def _exec_stmts_sync(self, stmts: List[Stmt], cdef: Optional[ClassDef], method_name: str, inst: Optional[ComponentInst], env: Dict[str, Any], file_override: str = ""):
@@ -990,6 +1188,8 @@ class SimEngine:
                     env[st.lhs] = cur_val
                     continue
                 # Component creation via factory or new()
+                if isinstance(st, CallNode):
+                    pass
                 m_cr = re.search(r'([a-zA-Z_]\w*)::type_id::create\s*\(\s*"([^"]+)"', rhs)
                 if m_cr and inst is not None:
                     req_cls = m_cr.group(1)
@@ -1003,10 +1203,11 @@ class SimEngine:
                                 class_name=real_cls,
                                 parent=inst,
                             )
+                            self._init_comp_env(child)
                             inst.children.append(child)
-                        env[st.lhs] = child_name
+                        env[st.lhs] = real_cls if self._is_subclass(real_cls, "uvm_sequence") else child_name
                     continue
-                m_new = re.match(r'^new\s*\(\s*"([^"]+)"\s*,\s*this\s*\)', rhs)
+                m_new = re.match(r'^new\s*\(\s*"([^"]+)"\s*(?:,\s*this\s*)?\)', rhs)
                 if m_new and inst is not None and cdef is not None:
                     child_name = m_new.group(1)
                     decl_cls = cdef.props.get(f"__type__{st.lhs}", "")
@@ -1017,7 +1218,21 @@ class SimEngine:
                             class_name=decl_cls,
                             parent=inst,
                         )
+                        self._init_comp_env(child)
                         inst.children.append(child)
+                        env[st.lhs] = child_name
+                        continue
+                if m_new and inst is None and st.lhs in self.module_vars:
+                    child_name = m_new.group(1)
+                    decl_cls = self.module_vars[st.lhs]
+                    if decl_cls in self.classes and self._is_subclass(decl_cls, "uvm_component"):
+                        top_c = ComponentInst(
+                            inst_name=child_name,
+                            full_path=child_name,
+                            class_name=decl_cls,
+                        )
+                        self._init_comp_env(top_c)
+                        self.top_components.append(top_c)
                         env[st.lhs] = child_name
                         continue
                 env[st.lhs] = self._eval_expr(rhs, env, inst, cdef)
@@ -1049,12 +1264,50 @@ class SimEngine:
                         orig = args[0].split("::")[0].strip().strip('"')
                         over = args[1].split("::")[0].strip().strip('"')
                         self.type_overrides[orig] = over
-                elif "uvm_config" in st.obj and st.method == "set":
+                elif ("uvm_config" in st.obj and st.method == "set") or st.method in ("set_config_int", "set_config_string"):
+                    args = _split_top_level_args(st.args)
+                    if st.method.startswith("set_config_") and len(args) >= 3:
+                        pat = str(self._eval_expr(args[0], env, inst, cdef))
+                        key = str(self._eval_expr(args[1], env, inst, cdef))
+                        val = self._eval_expr(args[2], env, inst, cdef)
+                        self.config_entries.append((pat, key, val))
+                        self.config_db[key] = val
+                    elif len(args) >= 4:
+                        pat = str(self._eval_expr(args[1], env, inst, cdef))
+                        if inst is not None and pat and not pat.startswith("*"):
+                            pat = f"{inst.full_path}.{pat}" if inst.full_path else pat
+                        key = str(self._eval_expr(args[2], env, inst, cdef))
+                        val_raw = args[3].strip()
+                        m_gw = re.match(r'^([a-zA-Z_]\w*)::get_type\(\)$', val_raw)
+                        val = m_gw.group(1) if m_gw else self._eval_expr(val_raw, env, inst, cdef)
+                        self.config_entries.append((pat, key, val))
+                        self.config_db[key] = val
+                elif "uvm_config" in st.obj and st.method == "get":
                     args = _split_top_level_args(st.args)
                     if len(args) >= 4:
                         key = str(self._eval_expr(args[2], env, inst, cdef))
-                        val = self._eval_expr(args[3], env, inst, cdef)
-                        self.config_db[key] = val
+                        target_var = args[3].strip().replace("this.", "")
+                        found, val = self._config_get(inst.full_path if inst else "", key)
+                        if found:
+                            env[target_var] = val
+                elif ("uvm_callbacks" in st.obj or "cbs" in st.obj.lower()) and st.method == "add":
+                    args = _split_top_level_args(st.args)
+                    if len(args) >= 2:
+                        cb_var = args[1].strip()
+                        cb_cls = self.module_vars.get(cb_var, cb_var)
+                        self.callbacks.setdefault("default", []).append(cb_cls)
+                elif st.method == "__uvm_do_callbacks":
+                    args = _split_top_level_args(st.args)
+                    if len(args) >= 3:
+                        cb_call = args[2].strip()
+                        m_cbm = re.match(r'^([a-zA-Z_]\w*)\s*\((.*)\)$', cb_call, re.S)
+                        if m_cbm:
+                            cb_mname = m_cbm.group(1)
+                            for cb_cls in self.callbacks.get("default", []):
+                                if cb_cls in self.classes and cb_mname in self.classes[cb_cls].methods:
+                                    cb_cdef = self.classes[cb_cls]
+                                    cb_m = cb_cdef.methods[cb_mname]
+                                    self._exec_stmts_sync(cb_m.body, cb_cdef, cb_mname, inst, dict(cb_cdef.props))
                 elif st.method == "run_test":
                     m_q = re.match(r'^"([^"]+)"$', st.args.strip())
                     if m_q and m_q.group(1) in self.classes:
@@ -1073,15 +1326,18 @@ class SimEngine:
                 elif cdef is not None and st.method in cdef.methods and not st.obj:
                     sub_m = cdef.methods[st.method]
                     self._exec_stmts_sync(sub_m.body, cdef, st.method, inst, dict(env))
-                elif st.obj and st.obj in self.module_vars:
-                    t_cls = self.module_vars[st.obj]
+                elif st.obj and st.obj.split(".")[0] in self.module_vars:
+                    base_obj = st.obj.split(".")[0]
+                    t_cls = self.module_vars[base_obj]
                     if t_cls in self.classes and st.method in self.classes[t_cls].methods:
                         tcdef = self.classes[t_cls]
                         sub_m = tcdef.methods[st.method]
-                        self._exec_stmts_sync(sub_m.body, tcdef, st.method, inst, dict(tcdef.props))
+                        sub_inst = ComponentInst(inst_name=base_obj, full_path=base_obj, class_name=t_cls)
+                        self._init_comp_env(sub_inst)
+                        self._exec_stmts_sync(sub_m.body, tcdef, st.method, sub_inst, sub_inst.env)
 
             elif isinstance(st, IfNode):
-                if self._eval_condition(st.cond, env, st.then_body):
+                if self._eval_condition(st.cond, env, st.then_body, inst, cdef):
                     self._exec_stmts_sync(st.then_body, cdef, method_name, inst, env, file_override=fname)
                 elif st.else_body:
                     self._exec_stmts_sync(st.else_body, cdef, method_name, inst, env, file_override=fname)
@@ -1093,11 +1349,11 @@ class SimEngine:
                     self._exec_stmts_sync(st.body, cdef, method_name, inst, env, file_override=fname)
 
     def _instantiate_from_new(self, comp: ComponentInst):
-        """Inspect constructor `new` (if present) for child component instantiations."""
+        """Inspect constructor `new` (if present) for child component instantiations and config gets."""
+        self._init_comp_env(comp)
         cdef = self.classes.get(comp.class_name)
         if not cdef or "new" not in cdef.methods:
             return
-        env = dict(cdef.props)
         for st in cdef.methods["new"].body:
             if isinstance(st, AssignNode):
                 m_new = re.match(r'^new\s*\(\s*"([^"]+)"\s*,\s*this\s*\)', st.rhs)
@@ -1114,6 +1370,14 @@ class SimEngine:
                             )
                             comp.children.append(child)
                             self._instantiate_from_new(child)
+            elif isinstance(st, CallNode) and "uvm_config" in st.obj and st.method == "get":
+                args = _split_top_level_args(st.args)
+                if len(args) >= 4:
+                    key = str(self._eval_expr(args[2], comp.env, comp, cdef))
+                    target_var = args[3].strip().replace("this.", "")
+                    found, val = self._config_get(comp.full_path, key)
+                    if found:
+                        comp.env[target_var] = val
 
     def _run_phase_recursive_topdown(self, comp: ComponentInst, phase_names: Tuple[str, ...]):
         self._instantiate_from_new(comp)
@@ -1134,8 +1398,7 @@ class SimEngine:
                         msg=f"Executing {comp.full_path}::{pname}()",
                         inst_path=comp.full_path,
                     )
-                    env = dict(m_cdef.props)
-                    self._exec_stmts_sync(m_def.body, m_cdef, pname, comp, env)
+                    self._exec_stmts_sync(m_def.body, m_cdef, pname, comp, comp.env)
                     break
         for ch in comp.children:
             self._run_phase_recursive_topdown(ch, phase_names)
@@ -1160,25 +1423,24 @@ class SimEngine:
                         msg=f"Executing {comp.full_path}::{pname}()",
                         inst_path=comp.full_path,
                     )
-                    env = dict(m_cdef.props)
-                    self._exec_stmts_sync(m_def.body, m_cdef, pname, comp, env)
+                    self._exec_stmts_sync(m_def.body, m_cdef, pname, comp, comp.env)
                     break
 
-    def _collect_run_tasks(self, comp: ComponentInst, out: List[Tuple[ComponentInst, ClassDef, MethodDef]]):
-        for pname in ("run_phase", "run", "main_phase", "reset_phase", "configure_phase"):
+    def _collect_run_tasks(self, comp: ComponentInst, out: List[Tuple[ComponentInst, ClassDef, MethodDef]], phase_names: Tuple[str, ...] = ("run_phase", "run")):
+        for pname in phase_names:
             chain = self._find_method_chain(comp.class_name, pname)
             if chain:
                 m_cdef, m_def = chain[0]
                 out.append((comp, m_cdef, m_def))
                 break
         for ch in comp.children:
-            self._collect_run_tasks(ch, out)
+            self._collect_run_tasks(ch, out, phase_names)
 
     def _get_fifo(self, key: str = "default") -> Dict[str, Any]:
         if key not in self.fifos:
             self.fifos[key] = {
                 "items": [],
-                "max_size": 1,
+                "max_size": 16,
                 "wait_get": [],
                 "wait_put": [],
             }
@@ -1236,7 +1498,19 @@ class SimEngine:
                     )
 
                 elif isinstance(st, CallNode):
-                    if st.method == "raise_objection":
+                    if st.method == "__uvm_do_callbacks":
+                        args = _split_top_level_args(st.args)
+                        if len(args) >= 3:
+                            cb_call = args[2].strip()
+                            m_cbm = re.match(r'^([a-zA-Z_]\w*)\s*\((.*)\)$', cb_call, re.S)
+                            if m_cbm:
+                                cb_mname = m_cbm.group(1)
+                                for cb_cls in self.callbacks.get("default", []):
+                                    if cb_cls in self.classes and cb_mname in self.classes[cb_cls].methods:
+                                        cb_cdef = self.classes[cb_cls]
+                                        cb_m = cb_cdef.methods[cb_mname]
+                                        yield from self._make_task_gen(cb_m.body, cb_cdef, cb_mname, inst, dict(cb_cdef.props))
+                    elif st.method == "raise_objection":
                         self.objections += 1
                         self._emit_event(
                             kind="objection",
@@ -1275,6 +1549,17 @@ class SimEngine:
                                 self.drain_time = val
                     elif st.method in ("put", "try_put"):
                         fifo = self._get_fifo("default")
+                        if st.method == "put" and len(fifo["items"]) >= fifo["max_size"] and not fifo["wait_get"]:
+                            # Direct put_imp / consumer.put() when no consumer is blocked on fifo.get
+                            target_put = None
+                            for cname, tcdef in self.classes.items():
+                                if cname != cdef.name and "put" in tcdef.methods and self._is_subclass(cname, "uvm_component"):
+                                    target_put = (tcdef, tcdef.methods["put"])
+                                    break
+                            if target_put is not None:
+                                tcdef, tm = target_put
+                                yield from self._make_task_gen(tm.body, tcdef, "put", inst, dict(tcdef.props))
+                                continue
                         if st.method == "put" and len(fifo["items"]) >= fifo["max_size"]:
                             yield ("wait_fifo_put", fifo)
                         if len(fifo["items"]) < fifo["max_size"]:
@@ -1326,16 +1611,22 @@ class SimEngine:
                         yield from self._make_task_gen(sub_m.body, cdef, st.method, inst, sub_env)
 
                 elif isinstance(st, IfNode):
-                    if self._eval_condition(st.cond, env, st.then_body):
+                    if self._eval_condition(st.cond, env, st.then_body, inst, cdef):
                         yield from self._make_task_gen(st.then_body, cdef, method_name, inst, env)
                     elif st.else_body:
                         yield from self._make_task_gen(st.else_body, cdef, method_name, inst, env)
 
                 elif isinstance(st, LoopNode):
-                    for vname, val in self._loop_iterations(st, env, inst, cdef):
-                        if vname:
-                            env[vname] = val
-                        yield from self._make_task_gen(st.body, cdef, method_name, inst, env)
+                    if st.kind == "while":
+                        guard = 0
+                        while guard < 64 and self._eval_condition(st.header, env, st.body, inst, cdef):
+                            guard += 1
+                            yield from self._make_task_gen(st.body, cdef, method_name, inst, env)
+                    else:
+                        for vname, val in self._loop_iterations(st, env, inst, cdef):
+                            if vname:
+                                env[vname] = val
+                            yield from self._make_task_gen(st.body, cdef, method_name, inst, env)
 
                 elif isinstance(st, ForkNode):
                     if not st.branches:
@@ -1380,11 +1671,12 @@ class SimEngine:
                 msg=f"Executing {comp.full_path}::{mdef.name}()",
                 inst_path=comp.full_path,
             )
-            g = self._make_task_gen(mdef.body, cdef, mdef.name, comp, dict(cdef.props))
+            self._init_comp_env(comp)
+            g = self._make_task_gen(mdef.body, cdef, mdef.name, comp, comp.env)
             self._schedule_task(self.sim_time, g)
 
         steps_guard = 0
-        while self.pq and steps_guard < 400 and len(self.events) < self.seen_event_cap:
+        while self.pq and steps_guard < 1200 and len(self.events) < self.seen_event_cap:
             steps_guard += 1
             t, _, g = heapq.heappop(self.pq)
             self.sim_time = max(self.sim_time, t)
@@ -1422,29 +1714,62 @@ class SimEngine:
         if not self.root_test_name or self.root_test_name not in self.classes:
             return self.events
 
-        # 2. Instantiate root test
+        # 2. Instantiate root test (avoid duplicating if already instantiated in top_components)
         real_root = self.type_overrides.get(self.root_test_name, self.root_test_name)
-        self.root_comp = ComponentInst(
-            inst_name="uvm_test_top",
-            full_path="uvm_test_top",
-            class_name=real_root,
-        )
+        roots: List[ComponentInst] = []
+        existing_root = next((c for c in self.top_components if c.class_name == real_root), None)
+        if existing_root is not None:
+            self.root_comp = existing_root
+            roots = list(self.top_components)
+        else:
+            self.root_comp = ComponentInst(
+                inst_name="uvm_test_top",
+                full_path="uvm_test_top",
+                class_name=real_root,
+            )
+            roots = [self.root_comp] + list(self.top_components)
 
         # 3. UVM Phases
-        self._run_phase_recursive_topdown(self.root_comp, ("build_phase", "build"))
-        self._run_phase_recursive_topdown(self.root_comp, ("connect_phase", "connect"))
-        self._run_phase_recursive_bottomup(self.root_comp, ("end_of_elaboration_phase", "end_of_elaboration"))
-        self._run_phase_recursive_bottomup(self.root_comp, ("start_of_simulation_phase", "start_of_simulation"))
+        for rc in roots:
+            self._run_phase_recursive_topdown(rc, ("build_phase", "build"))
+        for rc in roots:
+            self._run_phase_recursive_topdown(rc, ("connect_phase", "connect"))
+        for rc in roots:
+            self._run_phase_recursive_bottomup(rc, ("end_of_elaboration_phase", "end_of_elaboration"))
+        for rc in roots:
+            self._run_phase_recursive_bottomup(rc, ("start_of_simulation_phase", "start_of_simulation"))
 
-        run_tasks: List[Tuple[ComponentInst, ClassDef, MethodDef]] = []
-        self._collect_run_tasks(self.root_comp, run_tasks)
-        if run_tasks:
-            self._run_cooperative_time_wheel(run_tasks)
+        # Runtime task phases (run_phase + 12 sub-phases)
+        runtime_phases = [
+            ("run_phase", "run"),
+            ("pre_reset_phase",),
+            ("reset_phase",),
+            ("post_reset_phase",),
+            ("pre_configure_phase",),
+            ("configure_phase",),
+            ("post_configure_phase",),
+            ("pre_main_phase",),
+            ("main_phase",),
+            ("post_main_phase",),
+            ("pre_shutdown_phase",),
+            ("shutdown_phase",),
+            ("post_shutdown_phase",),
+        ]
+        for p_tuple in runtime_phases:
+            phase_tasks: List[Tuple[ComponentInst, ClassDef, MethodDef]] = []
+            for rc in roots:
+                self._collect_run_tasks(rc, phase_tasks, p_tuple)
+            if phase_tasks:
+                self._run_cooperative_time_wheel(phase_tasks)
 
-        self._run_phase_recursive_topdown(self.root_comp, ("extract_phase", "extract"))
-        self._run_phase_recursive_topdown(self.root_comp, ("check_phase", "check"))
-        self._run_phase_recursive_topdown(self.root_comp, ("report_phase", "report"))
-        self._run_phase_recursive_topdown(self.root_comp, ("final_phase", "final"))
+        for rc in roots:
+            self._run_phase_recursive_topdown(rc, ("extract_phase", "extract"))
+        for rc in roots:
+            self._run_phase_recursive_topdown(rc, ("check_phase", "check"))
+        for rc in roots:
+            self._run_phase_recursive_topdown(rc, ("report_phase", "report"))
+        for rc in roots:
+            self._run_phase_recursive_topdown(rc, ("final_phase", "final"))
 
         return self.events
 

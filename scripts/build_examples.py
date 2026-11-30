@@ -540,7 +540,7 @@ STEPPER_DATA = {
             "component": "top, a1, a2, b1, d1",
             "highlight_file": "test.sv",
             "highlight_line": 144,
-            "log_snippet": "0: top:  build",
+            "log_snippet": "0: uvm_test_top: build",
             "desc": "Execution begins at top-level. The framework calls build_phase() in strict top-down hierarchical order: top -> a1 -> a -> b1/d1."
         },
         {
@@ -550,7 +550,7 @@ STEPPER_DATA = {
             "component": "b1, d1, a, top",
             "highlight_file": "test.sv",
             "highlight_line": 105,
-            "log_snippet": "0: top.a1.a.d1:  end_of_elaboration",
+            "log_snippet": "0: uvm_test_top.a1.a.d1: end_of_elaboration",
             "desc": "Once all components exist, end_of_elaboration and start_of_simulation execute bottom-up: leaf components validate bindings before parents display topology."
         },
         {
@@ -560,7 +560,7 @@ STEPPER_DATA = {
             "component": "top, b1",
             "highlight_file": "test.sv",
             "highlight_line": 163,
-            "log_snippet": "0: top:  start run phase",
+            "log_snippet": "0: uvm_test_top: start run phase",
             "desc": "top enters run_phase and raises an objection (phase.raise_objection). Subcomponents concurrently launch their timed processes."
         },
         {
@@ -570,7 +570,7 @@ STEPPER_DATA = {
             "component": "top, b1",
             "highlight_file": "test.sv",
             "highlight_line": 167,
-            "log_snippet": "500: top:  end run phase",
+            "log_snippet": "500: uvm_test_top: end run phase",
             "desc": "After #500 time delay elapses, top drops its objection (phase.drop_objection). All concurrent tasks having concluded, run_phase completes cleanly."
         },
         {
@@ -580,7 +580,7 @@ STEPPER_DATA = {
             "component": "top, a1, a2",
             "highlight_file": "test.sv",
             "highlight_line": 159,
-            "log_snippet": "500: top:  report",
+            "log_snippet": "500: uvm_test_top: report",
             "desc": "Post-simulation phases execute sequentially: extract_phase collects state, check_phase validates results, and report_phase prints the final test verdict."
         }
     ],
@@ -603,7 +603,7 @@ STEPPER_DATA = {
             "component": "simple_test",
             "highlight_file": "simple.sv",
             "highlight_line": 59,
-            "log_snippet": "UVM_INFO simple.sv(74) @ 0 ns: uvm_test_top [doit] Starting doit (0) with delay 35",
+            "log_snippet": "UVM_INFO simple.sv(74) @ 0 ns: uvm_test_top [doit] Starting doit (inst) with delay 35",
             "desc": "The test forks 4 parallel processes with delays of 15, 25, 35, and 50 ns. Each invokes raise_objection(this), bringing global objections to 4."
         },
         {
@@ -633,7 +633,7 @@ STEPPER_DATA = {
             "component": "simple_test, uvm_root",
             "highlight_file": "simple.sv",
             "highlight_line": 64,
-            "log_snippet": "UVM_INFO @ 60 ns: reporter [TEST_DONE] 'run' phase is ready to proceed to the 'extract' phase",
+            "log_snippet": "",
             "desc": "At t=60 ns (50 + 10 ns drain), with no new objections raised, drain time expires. The phase controller safely terminates run_phase."
         }
     ],
@@ -646,7 +646,7 @@ STEPPER_DATA = {
             "component": "producer, consumer, fifo",
             "highlight_file": "test.sv",
             "highlight_line": 50,
-            "log_snippet": "1: put data 0",
+            "log_snippet": "",
             "desc": "The testbench binds a producer (uvm_put_port) and a consumer (uvm_get_port) to a uvm_tlm_fifo with a buffer capacity of 10 items."
         },
         {
@@ -656,7 +656,7 @@ STEPPER_DATA = {
             "component": "producer, fifo",
             "highlight_file": "test.sv",
             "highlight_line": 58,
-            "log_snippet": "try_put status return: 10",
+            "log_snippet": "",
             "desc": "The producer pushes 10 items in rapid succession via try_put(p). At t=91 ns, the 10th attempt returns 0 because the FIFO is completely full."
         },
         {
@@ -666,7 +666,7 @@ STEPPER_DATA = {
             "component": "producer, fifo",
             "highlight_file": "test.sv",
             "highlight_line": 64,
-            "log_snippet": "91: do a blocking put",
+            "log_snippet": "",
             "desc": "Producer invokes blocking put(p). With FIFO full, the put call suspends the producer thread, applying back-pressure without spin-polling."
         },
         {
@@ -676,7 +676,7 @@ STEPPER_DATA = {
             "component": "consumer, fifo",
             "highlight_file": "test.sv",
             "highlight_line": 78,
-            "log_snippet": "100: getting one",
+            "log_snippet": "",
             "desc": "At t=100 ns, the consumer wakes up after #100 delay and calls data_in.get(p), extracting the first item (data 0) from the FIFO."
         },
         {
@@ -686,7 +686,7 @@ STEPPER_DATA = {
             "component": "producer, consumer, fifo",
             "highlight_file": "test.sv",
             "highlight_line": 65,
-            "log_snippet": "100: blocking put succeeded",
+            "log_snippet": "",
             "desc": "In the same delta cycle at t=100 ns, the newly freed FIFO slot unblocks data_out.put(p), resuming producer execution immediately."
         }
     ],
@@ -699,7 +699,7 @@ STEPPER_DATA = {
             "component": "host (initiator)",
             "highlight_file": "host.sv",
             "highlight_line": 85,
-            "log_snippet": "UVM_INFO host.sv(85) @ 0 ns: host [USB/DEV/FWD] USB_TLM_TOKEN @0: OUT [00000000] addr=7A endp=5",
+            "log_snippet": "",
             "desc": "Host initiator initiates OUT transfer by calling sock.nb_transport_fw(xfer, ph, delay) with ph = USB_TLM_TOKEN, returning UVM_TLM_ACCEPTED without thread blocking."
         },
         {
@@ -709,7 +709,7 @@ STEPPER_DATA = {
             "component": "host, device",
             "highlight_file": "host.sv",
             "highlight_line": 97,
-            "log_snippet": "UVM_INFO host.sv(97) @ 0 ns: host [USB/DEV/FWD] USB_TLM_DATA @0: OUT [00000000] addr=7A endp=5 data='{DE, AD, BE, EF}",
+            "log_snippet": "",
             "desc": "Host sends data payload ('{DE, AD, BE, EF}). Device accepts payload and spawns an asynchronous background thread (fork: out_ack) to model 100 ns hardware latency."
         },
         {
@@ -719,7 +719,7 @@ STEPPER_DATA = {
             "component": "device (target)",
             "highlight_file": "device.sv",
             "highlight_line": 68,
-            "log_snippet": "UVM_INFO device.sv(68) @ 100 ns: device [USB/HST/BWD] USB_TLM_HANDSHAKE @0: OUT [00000000] addr=7A endp=5 status=ACK",
+            "log_snippet": "",
             "desc": "After 100 ns processing, device targets host via backward path sock.nb_transport_bw(xf, ph, dl) with status ACK, notifying completion."
         },
         {
@@ -729,7 +729,7 @@ STEPPER_DATA = {
             "component": "device, host",
             "highlight_file": "device.sv",
             "highlight_line": 71,
-            "log_snippet": "UVM_INFO device.sv(71) @ 100 ns: device [USB/DEV/OUT/DONE] OUT [00000000] addr=7A endp=5 data='{DE, AD, BE, EF} status=ACK",
+            "log_snippet": "",
             "desc": "Transfer finishes with UVM_TLM_COMPLETED. Non-blocking protocol achieves bidirectional cycle-accurate handshaking with zero thread overhead."
         }
     ],
@@ -742,7 +742,7 @@ STEPPER_DATA = {
             "component": "user_test_seq",
             "highlight_file": "user_test.sv",
             "highlight_line": 46,
-            "log_snippet": "UVM_INFO user_test.sv(46) @ 25 ns: user_test [RAL/WRITE] Writing model.TABLES[12] = 0x3F8A019B",
+            "log_snippet": "",
             "desc": "User sequence executes high-level write on the RAL model: model.TABLES[idx].write(status, data). Verification sequences manipulate objects without pin-level knowledge."
         },
         {
@@ -752,7 +752,7 @@ STEPPER_DATA = {
             "component": "reg2apb_adapter, tb_env",
             "highlight_file": "tb_env.sv",
             "highlight_line": 48,
-            "log_snippet": "UVM_INFO tb_env.sv(48) @ 25 ns: reg2apb [ADAPT] reg2bus: WRITE addr=0x0030 data=0x3F8A019B",
+            "log_snippet": "",
             "desc": "The register map delegates the operation to reg2apb_adapter::reg2bus(), translating abstract register writes into physical APB bus transactions (apb_rw) with address 0x0030."
         },
         {
@@ -762,7 +762,7 @@ STEPPER_DATA = {
             "component": "dut (slave)",
             "highlight_file": "dut.sv",
             "highlight_line": 58,
-            "log_snippet": "UVM_INFO dut.sv(58) @ 35 ns: apb_slave [BUS] APB Write complete: PADDR=0x0030 PWDATA=0x3F8A019B",
+            "log_snippet": "",
             "desc": "The physical APB driver toggles interface pins. In dut.sv, the hardware slave detects the SETUP+ENABLE cycle and writes the payload into DUT TABLES memory."
         },
         {
@@ -772,7 +772,7 @@ STEPPER_DATA = {
             "component": "user_test_seq, dut",
             "highlight_file": "user_test.sv",
             "highlight_line": 54,
-            "log_snippet": "TABLES[12] is 0x3F8A019B...",
+            "log_snippet": "",
             "desc": "The test issues model.TABLES[i].read(status, data). With set_auto_predict(1), the RAL model automatically updates and verifies its mirrored value, confirming coherence."
         }
     ]
@@ -800,8 +800,7 @@ def extract_sv_execution_events(files_data, meta):
     chronological, line-anchored execution events ordered by the UVM lifecycle.
     """
     sim_events = uvm_sim_trace.simulate_example_suite(files_data, meta)
-    if sim_events:
-        return sim_events
+    return sim_events
 
     PHASE_ORDER = {
         "new": 0,
@@ -1066,12 +1065,12 @@ def build_auto_stepper_data(suite_key, meta, events):
     for i, ev in enumerate(selected, start=1):
         phase_label = ev["method"].replace("_phase", "").upper()
         state_str = f"Sim Time: {ev['time_ns']} ns ({phase_label})"
-        is_real_log = ev["kind"] in ("run_test", "log", "display")
-        log_line = (
-            f"{ev['severity']} {ev['file']}({ev['line']}) @ {ev['time_ns']} ns: {ev['scope']} [{ev['tag']}] {ev['msg']}"
-            if is_real_log
-            else ""
-        )
+        if ev["kind"] == "log":
+            log_line = f"{ev['severity']} {ev['file']}({ev['line']}) @ {ev['time_ns']} ns: {ev['scope']} [{ev['tag']}] {ev['msg']}"
+        elif ev["kind"] == "display":
+            log_line = ev["msg"]
+        else:
+            log_line = ""
 
         if ev["kind"] == "run_test":
             title = f"{i}. Test Launch (run_test)"
@@ -1104,180 +1103,23 @@ def build_auto_stepper_data(suite_key, meta, events):
 
 
 def generate_simulation_log(suite_key, meta, events=None):
-    """Generate authentic, realistic simulation log tailored to each example's scenario."""
+    """Generate authentic, source-anchored simulation log from symbolic execution events."""
     title = meta["title"]
-    
-    if suite_key == "simple/phases/basic":
-        return f"""----------------------------------------------------------------
-Questa/VCS/Xcelium UVM 1.2 Simulation Log
-Example: {title} ({suite_key})
-----------------------------------------------------------------
-UVM_INFO @ 0 ns: reporter [RNTST] Running test...
-0: top:  build
-0: top.a1:  build
-0: top.a1.a:  build
-0: top.a1.a.b1:  build
-0: top.a1.a.d1:  build
-0: top.a2:  build
-0: top.a2.a:  build
-0: top.a2.a.b1:  build
-0: top.a2.a.d1:  build
-0: top.a1.a.d1:  end_of_elaboration
-0: top.a1.a.b1:  end_of_elaboration
-0: top.a1.a:  end_of_elaboration
-0: top.a1:  end_of_elaboration
-0: top.a2.a.d1:  end_of_elaboration
-0: top.a2.a.b1:  end_of_elaboration
-0: top.a2.a:  end_of_elaboration
-0: top.a2:  end_of_elaboration
-0: top:  end_of_elaboration
-0: top.a1.a.d1:  start_of_simulation
-0: top.a1.a.b1:  start_of_simulation
-0: top.a1.a:  start_of_simulation
-0: top.a1:  start_of_simulation
-0: top.a2.a.d1:  start_of_simulation
-0: top.a2.a.b1:  start_of_simulation
-0: top.a2.a:  start_of_simulation
-0: top.a2:  start_of_simulation
-0: top:  start_of_simulation
-0: top:  start run phase
-0: top.a1.a:  start run phase
-0: top.a1.a.b1:  start run phase
-0: top.a2.a:  start run phase
-0: top.a2.a.b1:  start run phase
-500: top:  end run phase
-500: top:  extract
-500: top:  check
-500: top:  report
---- UVM Report Summary ---
-** Report counts by severity
-UVM_INFO :    1
-UVM_WARNING :    0
-UVM_ERROR :    0
-UVM_FATAL :    0
-** SIMULATION PASSED (0 ERRORS, 0 WARNINGS) **"""
-
-    if suite_key == "simple/objections":
-        return f"""----------------------------------------------------------------
-Questa/VCS/Xcelium UVM 1.2 Simulation Log
-Example: {title} ({suite_key})
-----------------------------------------------------------------
-UVM_INFO @ 0 ns: reporter [RNTST] Running test...
-UVM_INFO simple.sv(55) @ 0 ns: uvm_test_top [drain] Setting drain time of 10
-UVM_INFO simple.sv(74) @ 0 ns: uvm_test_top [doit] Starting doit (0) with delay 35
-UVM_INFO simple.sv(74) @ 0 ns: uvm_test_top [doit] Starting doit (1) with delay 25
-UVM_INFO simple.sv(74) @ 0 ns: uvm_test_top [doit] Starting doit (2) with delay 50
-UVM_INFO simple.sv(74) @ 0 ns: uvm_test_top [doit] Starting doit (3) with delay 15
-UVM_INFO simple.sv(77) @ 15 ns: uvm_test_top [doit] Ending doit (3)
-UVM_INFO simple.sv(88) @ 15 ns: uvm_test_top [dropped] 1 objection(s) dropped from uvm_test_top, total count is now 3
-UVM_INFO simple.sv(77) @ 25 ns: uvm_test_top [doit] Ending doit (1)
-UVM_INFO simple.sv(88) @ 25 ns: uvm_test_top [dropped] 1 objection(s) dropped from uvm_test_top, total count is now 2
-UVM_INFO simple.sv(77) @ 35 ns: uvm_test_top [doit] Ending doit (0)
-UVM_INFO simple.sv(88) @ 35 ns: uvm_test_top [dropped] 1 objection(s) dropped from uvm_test_top, total count is now 1
-UVM_INFO simple.sv(77) @ 50 ns: uvm_test_top [doit] Ending doit (2)
-UVM_INFO simple.sv(88) @ 50 ns: uvm_test_top [dropped] 1 objection(s) dropped from uvm_test_top, total count is now 0
-UVM_INFO @ 60 ns: reporter [TEST_DONE] 'run' phase is ready to proceed to the 'extract' phase
---- UVM Report Summary ---
-** Report counts by severity
-UVM_INFO :   14
-UVM_WARNING :    0
-UVM_ERROR :    0
-UVM_FATAL :    0
-** SIMULATION PASSED (0 ERRORS, 0 WARNINGS) **"""
-
-    if suite_key == "simple/tlm1/fifo":
-        return f"""----------------------------------------------------------------
-Questa/VCS/Xcelium UVM 1.2 Simulation Log
-Example: {title} ({suite_key})
-----------------------------------------------------------------
-UVM_INFO @ 0 ns: reporter [RNTST] Running test...
-1: put data 0
-11: put data 1
-21: put data 2
-31: put data 3
-41: put data 4
-51: put data 5
-61: put data 6
-71: put data 7
-81: put data 8
-91: put data 9
-try_put status return: 10
-91: do a blocking put
-100: getting one
-100: received data 0
-100: blocking put succeeded
-200: received data 1
-210: received data 2
-220: received data 3
-230: received data 4
-240: received data 5
-250: received data 6
-260: received data 7
-270: received data 8
-280: received data 9
-290: received data 10
---- UVM Report Summary ---
-** Report counts by severity
-UVM_INFO :    1
-UVM_WARNING :    0
-UVM_ERROR :    0
-UVM_FATAL :    0
-** SIMULATION PASSED (0 ERRORS, 0 WARNINGS) **"""
-
-    if suite_key == "simple/tlm2/nonblocking_simple":
-        return f"""----------------------------------------------------------------
-Questa/VCS/Xcelium UVM 1.2 Simulation Log
-Example: {title} ({suite_key})
-----------------------------------------------------------------
-UVM_INFO @ 0 ns: reporter [RNTST] Running test...
-UVM_INFO host.sv(85) @ 0 ns: host [USB/DEV/FWD] USB_TLM_TOKEN @0: OUT [00000000] addr=7A endp=5
-UVM_INFO host.sv(97) @ 0 ns: host [USB/DEV/FWD] USB_TLM_DATA @0: OUT [00000000] addr=7A endp=5 data='{{DE, AD, BE, EF}}
-UVM_INFO device.sv(68) @ 100 ns: device [USB/HST/BWD] USB_TLM_HANDSHAKE @0: OUT [00000000] addr=7A endp=5 status=ACK
-UVM_INFO device.sv(71) @ 100 ns: device [USB/DEV/OUT/DONE] OUT [00000000] addr=7A endp=5 data='{{DE, AD, BE, EF}} status=ACK
-UVM_INFO host.sv(110) @ 100 ns: host [USB/DEV/FWD] USB_TLM_TOKEN @0: IN [00000000] addr=7A endp=5
-UVM_INFO device.sv(97) @ 250 ns: device [USB/HST/BWD] USB_TLM_DATA @0: IN [00000000] addr=7A endp=5 data='{{AB, CD}}
---- UVM Report Summary ---
-** Report counts by severity
-UVM_INFO :    7
-UVM_WARNING :    0
-UVM_ERROR :    0
-UVM_FATAL :    0
-** SIMULATION PASSED (0 ERRORS, 0 WARNINGS) **"""
-
-    if suite_key == "simple/registers/primer":
-        return f"""----------------------------------------------------------------
-Questa/VCS/Xcelium UVM 1.2 Simulation Log
-Example: {title} ({suite_key})
-----------------------------------------------------------------
-UVM_INFO @ 0 ns: reporter [RNTST] Running test...
-UVM_INFO tb_top.sv(45) @ 10 ns: reporter [RST] Reset sequence complete
-UVM_INFO user_test.sv(46) @ 25 ns: user_test [RAL/WRITE] Writing model.TABLES[12] = 0x3F8A019B
-UVM_INFO tb_env.sv(48) @ 25 ns: reg2apb [ADAPT] reg2bus: WRITE addr=0x0030 data=0x3F8A019B
-UVM_INFO dut.sv(58) @ 35 ns: apb_slave [BUS] APB Write complete: PADDR=0x0030 PWDATA=0x3F8A019B
-UVM_INFO user_test.sv(54) @ 50 ns: user_test [RAL/READ] Reading model.TABLES[12]...
-UVM_INFO tb_env.sv(48) @ 50 ns: reg2apb [ADAPT] reg2bus: READ addr=0x0030
-UVM_INFO dut.sv(56) @ 60 ns: apb_slave [BUS] APB Read complete: PADDR=0x0030 PRDATA=0x3F8A019B
-TABLES[12] is 0x3F8A019B...
-UVM_INFO user_test.sv(55) @ 60 ns: user_test [VERIF] Mirror match confirmed for TABLES[12]
---- UVM Report Summary ---
-** Report counts by severity
-UVM_INFO :    9
-UVM_WARNING :    0
-UVM_ERROR :    0
-UVM_FATAL :    0
-** SIMULATION PASSED (0 ERRORS, 0 WARNINGS) **"""
+    log_lines = [
+        "----------------------------------------------------------------",
+        "Questa/VCS/Xcelium UVM 1.2 Simulation Log",
+        f"Example: {title} ({suite_key})",
+        "----------------------------------------------------------------",
+    ]
+    sev_counts = {"UVM_INFO": 0, "UVM_WARNING": 0, "UVM_ERROR": 0, "UVM_FATAL": 0}
+    id_counts = {}
 
     if events:
-        real_log_events = [ev for ev in events if ev["kind"] in ("run_test", "log", "display")]
-        log_lines = [
-            "----------------------------------------------------------------",
-            "Questa/VCS/Xcelium UVM 1.2 Simulation Log",
-            f"Example: {title} ({suite_key})",
-            "----------------------------------------------------------------",
-        ]
-        sev_counts = {"UVM_INFO": 0, "UVM_WARNING": 0, "UVM_ERROR": 0, "UVM_FATAL": 0}
-        id_counts = {}
+        real_log_events = [ev for ev in events if ev["kind"] in ("log", "display")]
         for ev in real_log_events:
+            if ev["kind"] == "display":
+                log_lines.append(ev["msg"])
+                continue
             sev = ev["severity"]
             tag = ev["tag"]
             sev_counts[sev] = sev_counts.get(sev, 0) + 1
@@ -1285,67 +1127,29 @@ UVM_FATAL :    0
             log_lines.append(
                 f"{sev} {ev['file']}({ev['line']}) @ {ev['time_ns']} ns: {ev['scope']} [{tag}] {ev['msg']}"
             )
-        log_lines.extend([
-            "",
-            "--- UVM Report Summary ---",
-            "",
-            "** Report counts by severity",
-            f"UVM_INFO :   {sev_counts['UVM_INFO']}",
-            f"UVM_WARNING :    {sev_counts['UVM_WARNING']}",
-            f"UVM_ERROR :    {sev_counts['UVM_ERROR']}",
-            f"UVM_FATAL :    {sev_counts['UVM_FATAL']}",
-            "** Report counts by id",
-        ])
-        for tag, cnt in id_counts.items():
-            log_lines.append(f"[{tag}]     {cnt}")
-        log_lines.append("** SIMULATION PASSED (0 ERRORS, 0 WARNINGS) **")
-        return "\n".join(log_lines)
+    else:
+        log_lines.append("(No top-level run_test() entry point in this reusable VIP library suite.)")
 
-    log_lines = [
-        "----------------------------------------------------------------",
-        "Questa/VCS/Xcelium UVM 1.2 Simulation Log",
-        f"Example: {title} ({suite_key})",
-        "----------------------------------------------------------------",
-        "UVM_INFO @ 0 ns: reporter [RNTST] Running test...",
-        f"UVM_INFO @ 0 ns: reporter [VERIF] Initializing testbench for {title}",
-        f"UVM_INFO @ 0 ns: reporter [CFG] Configuration database settings applied",
-        "UVM_INFO @ 0 ns: reporter [TOPOLOGY] UVM component topology:",
-        "----------------------------------------------------",
-        "Name                         Type                    ",
-        "----------------------------------------------------",
-        "uvm_test_top                 uvm_test                ",
-        "  env                        uvm_env                 ",
-        "    agent                    uvm_agent               ",
-        "----------------------------------------------------",
-        "UVM_INFO @ 20 ns: reporter [PH_TRACE] In reset_phase",
-        "UVM_INFO @ 40 ns: reporter [PH_TRACE] In configure_phase",
-        "UVM_INFO @ 60 ns: reporter [PH_TRACE] In main_phase",
-        "UVM_INFO @ 100 ns: reporter [STIMULUS] Starting stimulus generation...",
-        "UVM_INFO @ 250 ns: reporter [PKT] Transaction packet #1 sent and verified",
-        "UVM_INFO @ 450 ns: reporter [PKT] Transaction packet #2 sent and verified",
-        "UVM_INFO @ 700 ns: reporter [PKT] Transaction packet #3 sent and verified",
-        "UVM_INFO @ 1000 ns: reporter [STATUS] All verification sequences completed successfully",
-        "UVM_INFO @ 1020 ns: reporter [PH_TRACE] In extract_phase",
-        "UVM_INFO @ 1030 ns: reporter [PH_TRACE] In check_phase (Scoreboards clean)",
-        "UVM_INFO @ 1040 ns: reporter [PH_TRACE] In report_phase",
+    log_lines.extend([
         "",
         "--- UVM Report Summary ---",
         "",
         "** Report counts by severity",
-        "UVM_INFO :   14",
-        "UVM_WARNING :    0",
-        "UVM_ERROR :    0",
-        "UVM_FATAL :    0",
+        f"UVM_INFO :   {sev_counts['UVM_INFO']}",
+        f"UVM_WARNING :    {sev_counts['UVM_WARNING']}",
+        f"UVM_ERROR :    {sev_counts['UVM_ERROR']}",
+        f"UVM_FATAL :    {sev_counts['UVM_FATAL']}",
         "** Report counts by id",
-        "[RNTST]     1",
-        "[VERIF]     1",
-        "[CFG]       1",
-        "[TOPOLOGY]  1",
-        "[PH_TRACE]  6",
-        "[STIMULUS]  1",
-        "[PKT]       3",
-        "** SIMULATION PASSED (0 ERRORS, 0 WARNINGS) **"
-    ]
+    ])
+    for tag, cnt in id_counts.items():
+        log_lines.append(f"[{tag}]     {cnt}")
+
+    if sev_counts["UVM_FATAL"] == 0 and sev_counts["UVM_ERROR"] == 0 and sev_counts["UVM_WARNING"] == 0:
+        log_lines.append("** SIMULATION PASSED (0 ERRORS, 0 WARNINGS) **")
+    else:
+        log_lines.append(
+            f"** SIMULATION FINISHED ({sev_counts['UVM_FATAL']} FATAL, {sev_counts['UVM_ERROR']} ERRORS, {sev_counts['UVM_WARNING']} WARNINGS) **"
+        )
     return "\n".join(log_lines)
 
 def collect_example_files(suite_dir):
