@@ -71,7 +71,9 @@ Le projet **UVM 1.2 Interactive Documentation & Source Explorer** vise à transf
 | | **Console d'Exécution & Simulateur Symbolique UVM** | Sorties d'exécution authentiques sur les 39 suites : 5 scénarios piliers enrichis + 34 suites simulées symboliquement par `scripts/uvm_sim_trace.py` (résolution du test racine, hiérarchie `uvm_component`, `config_db`, factory, roue temporelle coopérative `#delay` / `fork` / FIFO `put`/`get`, évaluation `$sformatf`/`$urandom`/`get_name()`). Filtrage par sévérité, atténuation progressive des lignes futures (`.term-line-future`) en mode pas-à-pas et saut bidirectionnel au clic. |
 | | **Archive ZIP Client-Side 1-Clic** | Téléchargement instantané de l'intégralité des fichiers de chaque exemple sans dépendance serveur via encodage binaire natif. |
 | | **Exécution Pas à Pas Flottante & Walkthrough** | Barre de contrôle flottante iconique (`#stepper-sticky-bar`, avec évitement automatique de `#search-nav-bar` via `postMessage`), compteur `Step X/N · Line Y/M` avec titre au survol, timing numérique, vitesse (`0.5x`/`1x`/`2x`), raccourcis clavier (`ArrowLeft`/`ArrowRight`/`Space`/`Escape`), traceur SV sensible aux conditions (`if`/`else`) et boucles, plus section *Test Scenario Walkthrough* avec animations dédiées sur les 5 piliers (`phasing`, `objections`, `fifo`, `tlm2`, `ral`). |
-| **Diagrammes & Médias** | **Suppression des Sauts au Survol** | Neutralisation stricte de l'effet `transform: translateY(-2px)` sur toutes les images. |
+| **Diagrammes & Médias** | **Diagrammes Vectoriels SVG Modernes** | Remplacement des 21 schémas basse résolution `uvm_ref_*.gif` par des SVG vectoriels haute définition (`scripts/doc_diagrams.py`) : rendu en couches (conteneurs, arêtes, nœuds, overlays, labels), flèches UML normalisées (`markerUnits="userSpaceOnUse"`) et sauts semi-circulaires automatiques aux croisements orthogonaux. |
+| | **Bascule Modern / Classic** | Sélecteur segmenté `.doc-diagram-mode-switch` sur chaque carte permettant de basculer entre la vue SVG **Modern** (par défaut) et le `.gif` original **Classic** d'Accellera, avec zoom modal adapté à la vue active. |
+| | **Suppression des Sauts au Survol** | Neutralisation stricte de l'effet `transform: translateY(-2px)` sur toutes les images. |
 | | **Cadrage Haute Lisibilité** | Encapsulation dans `<figure class="doc-diagram-card">` avec canevas `#ffffff` garantissant le contraste en mode sombre. |
 | | **Visionneuse Zoom Plein Écran** | Modale Lightbox (`#image-zoom-modal`) avec zoom molette, déplacement drag & drop, boutons (+, -, 1:1, Fit) et raccourcis clavier. |
 | | **Sécurité Non-Bloquante** | Masquage complet (`display: none; visibility: hidden; pointer-events: none;`) prévenant tout blocage d'interface à la fermeture. |
@@ -105,6 +107,7 @@ Le projet **UVM 1.2 Interactive Documentation & Source Explorer** vise à transf
                                      ┌────────────────────┴────────────────────┐
                                      │         Pipeline Python Statique         │
                                      │  - scripts/build_docs.py                │
+                                     │  - scripts/doc_diagrams.py (SVG UML)    │
                                      │  - scripts/build_examples.py            │
                                      │  - scripts/uvm_sim_trace.py (Sim UVM)   │
                                      │  - scripts/syntax_highlighter.py (Core) │

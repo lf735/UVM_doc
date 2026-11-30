@@ -26,6 +26,7 @@ Ready for local browsing and automated continuous deployment to **GitHub Pages**
 - **Interactive Wildcard Variant Resolver (`uvm_*_port / export / imp`)**: Integrated variant selector inside the floating breadcrumb pill to resolve wildcard TLM1 documentation pages into any of the 63 concrete implementations (updating headings, cross-references, asterisk-list blocks, TOC, copy-link anchors, and direct source links), plus an interactive disambiguation popover when clicking wildcard source links in `_*_` mode.
 - **Deep Anchor Navigation & Auto-Expansion**: Intelligent auto-expansion of collapsed containers (inherited methods sections, `<details>`, derived classes cards) when navigating via anchor hashes, symbol clicks, or cross-frame `postMessage` requests.
 - **Google Developers Inspired Design**: High-contrast, crystal-clear typography (Google Sans & Roboto) with a refined Google Blue color scheme matching official documentation such as Google Apps Script and Google Cloud reference docs.
+- **Modern Vector UML & Architecture Diagrams**: All 21 legacy low-resolution Accellera `uvm_ref_*.gif` diagrams in `docs_view` are replaced by crisp, high-DPI inline SVGs (`scripts/doc_diagrams.py`) with layered z-order, standardized UML markers, and automatic semicircular line jumps at orthogonal crossings, plus a per-diagram **Modern / Classic** toggle to switch back to the original GIF.
 - **Full Syntax Highlighting in Documentation**: Syntax-highlighted code blocks, command-line snippets, and API prototypes with language badges and 1-click clipboard copy buttons.
 - **SystemVerilog Web Source Viewer**: Complete syntax highlighting, clickable line numbers (`#Lxx`), copy buttons, and raw downloads for all 155 source files (`.sv`, `.svh`, `.c`, `.h`).
 - **Bidirectional Deep Linking**:
@@ -62,6 +63,7 @@ UVM_doc/
 │   └── search_data.js        # Generated index (untracked, built at deployment & locally)
 ├── scripts/
 │   ├── build_docs.py         # Python build script generating docs_view, src_view, tutorial_view, and nav data
+│   ├── doc_diagrams.py       # Modern vector SVG UML/architecture diagrams replacing legacy uvm_ref_*.gif assets
 │   ├── build_examples.py     # Python generator for all 39 interactive example studios
 │   ├── build_tutorial.py     # Jinja2 + markdown-it-py + PyYAML modular generator for tutorial chapters
 │   ├── build_rag_embeddings.py # Generates intelligent chunks & dense vector embeddings
