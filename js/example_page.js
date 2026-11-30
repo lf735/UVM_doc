@@ -333,15 +333,16 @@
     let executionTrace = [];
     let majorStepToTraceIdx = [];
 
-    function isExecutableLogLine(text) {
+    function isExecutableLogLine(text, inSummary) {
       const t = text.trim();
-      if (!t) return false;
+      if (!t || inSummary) return false;
       if (t.startsWith('---') || t.startsWith('***')) return false;
       if (t.startsWith('Questa/VCS') || t.startsWith('Example:')) return false;
       if (t.startsWith('UVM_INFO :') || t.startsWith('UVM_WARNING :') || t.startsWith('UVM_ERROR :') || t.startsWith('UVM_FATAL :')) return false;
       if (t.startsWith('[')) return false;
-      if (/^(Name\s+Type|uvm_test_top|env\s+|agent\s+)/.test(t)) return false;
-      return /^(UVM_INFO|UVM_WARNING|UVM_ERROR|UVM_FATAL|\d+\s*:)/.test(t);
+      if (t.startsWith('(No top-level run_test')) return false;
+      if (/^(Name\s+Type|uvm_test_top\s+|env\s+|agent\s+)/.test(t)) return false;
+      return true;
     }
 
     function parseLogFileLine(text) {
@@ -356,20 +357,25 @@
       return m[1] ? m[1] : `${m[2]} ns`;
     }
 
-    function findMatchingLogLineIdx(step, allLines) {
+    function findMatchingLogLineIdx(step, allLines, startFrom) {
       if (!step || !step.log_snippet || !allLines.length) return -1;
       const snippet = step.log_snippet.trim();
       if (!snippet) return -1;
+      const start = (typeof startFrom === 'number' && startFrom > 0) ? startFrom : 0;
 
-      for (let i = 0; i < allLines.length; i++) {
-        const lineText = allLines[i].textContent.trim();
-        if (lineText.includes(snippet) || (snippet.length > 12 && snippet.includes(lineText))) {
-          return i;
+      for (let pass = 0; pass < 2; pass++) {
+        const begin = pass === 0 ? start : 0;
+        const end = pass === 0 ? allLines.length : start;
+        for (let i = begin; i < end; i++) {
+          const lineText = allLines[i].textContent.trim();
+          if (lineText.includes(snippet) || (snippet.length > 12 && snippet.includes(lineText))) {
+            return i;
+          }
         }
       }
 
       const tokens = snippet.split(/[\s:\[\]@\(\)]+/).filter(function (t) { return t.length > 4; });
-      for (let i = 0; i < allLines.length; i++) {
+      for (let i = start; i < allLines.length; i++) {
         const lineText = allLines[i].textContent;
         const matchCount = tokens.filter(function (t) { return lineText.includes(t); }).length;
         if (matchCount >= 2 || (tokens.length === 1 && matchCount === 1)) {
@@ -582,20 +588,26 @@
       if (!allLines.length) return;
 
       const logLineToMajorStep = new Map();
+      let lastMatchedIdx = -1;
       stepperSteps.forEach(function (step, sIdx) {
-        const lineIdx = findMatchingLogLineIdx(step, allLines);
+        const lineIdx = findMatchingLogLineIdx(step, allLines, lastMatchedIdx + 1);
         stepToLogLineIdx[sIdx] = lineIdx;
-        if (lineIdx !== -1 && !logLineToMajorStep.has(lineIdx)) {
-          logLineToMajorStep.set(lineIdx, sIdx);
+        if (lineIdx !== -1) {
+          if (lineIdx > lastMatchedIdx) lastMatchedIdx = lineIdx;
+          if (!logLineToMajorStep.has(lineIdx)) {
+            logLineToMajorStep.set(lineIdx, sIdx);
+          }
         }
       });
 
       const rawLogPoints = [];
+      let inSummary = false;
       for (let i = 0; i < allLines.length; i++) {
         const lineEl = allLines[i];
         const text = lineEl.textContent.trim();
+        if (text.startsWith('--- UVM Report Summary ---')) inSummary = true;
         const matchedStep = logLineToMajorStep.has(i) ? logLineToMajorStep.get(i) : -1;
-        if (isExecutableLogLine(text) || matchedStep !== -1) {
+        if (isExecutableLogLine(text, inSummary) || matchedStep !== -1) {
           const fl = parseLogFileLine(text);
           rawLogPoints.push({
             termIdx: i,
@@ -612,7 +624,7 @@
       // Weave major steps without console logs (phase/objection) in exact chronological order
       const logPoints = [];
       let rpIdx = 0;
-      let lastTermIdx = rawLogPoints.length ? rawLogPoints[0].termIdx : -1;
+      let lastTermIdx = -1;
       for (let sIdx = 0; sIdx < stepperSteps.length; sIdx++) {
         const step = stepperSteps[sIdx];
         const targetLogIdx = stepToLogLineIdx[sIdx];
@@ -832,17 +844,17 @@
 
       clearConsoleSteppingClasses();
 
-      let targetIdx = (typeof explicitTermIdx === 'number' && explicitTermIdx >= 0)
+      let targetIdx = (typeof explicitTermIdx === 'number')
         ? explicitTermIdx
         : stepToLogLineIdx[currentStepIdx];
-      if (targetIdx === undefined || targetIdx === -1) {
+      if (targetIdx === undefined) {
         targetIdx = findMatchingLogLineIdx(step, allLines);
       }
       const targetEl = targetIdx >= 0 && targetIdx < allLines.length ? allLines[targetIdx] : null;
 
-      if (isSteppingMode && targetIdx >= 0) {
+      if (isSteppingMode) {
         for (let i = 0; i < allLines.length; i++) {
-          if (i <= targetIdx) {
+          if (targetIdx >= 0 && i <= targetIdx) {
             allLines[i].classList.add('term-line-past');
           } else {
             allLines[i].classList.add('term-line-future');

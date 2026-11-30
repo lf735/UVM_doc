@@ -230,6 +230,13 @@ def main():
     assert_test("studioFileChanged" in app_js_src and "focusSearchInput" in app_js_src,
                 "app.js handles studioFileChanged and focusSearchInput")
 
+    # Test 15: Bidirectional Simulation Log Integrity (Log <-> Source)
+    import verify_example_logs as vel
+    log_passed, log_failed, log_errors = vel.verify_all_example_logs(verbose=False)
+    assert_test(log_failed == 0 and log_passed >= 38,
+                f"Bidirectional simulation log integrity across all suites ({log_passed}/{log_passed + log_failed} passed)",
+                "; ".join(log_errors[:5]))
+
     print("=" * 60)
     print(f"  Test Results: {PASSED_TESTS}/{TOTAL_TESTS} passed ({FAILED_TESTS} failed)")
     print("=" * 60)
