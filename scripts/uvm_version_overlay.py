@@ -236,6 +236,63 @@ class OverlayIndex:
             return f"{root_rel}src_view/{clean_f}.html#L{line_num}"
         return f"{root_rel}versions/{vid}/src_view/{clean_f}.html#L{line_num}"
 
+    def find_symbol_src_by_ver(self, rel_file: str, sym_name: str) -> Dict[str, Tuple[str, int]]:
+        """Resolve per-version (file, line) for package/global/non-method symbols via AST symbols_index & source scan."""
+        if not rel_file or not sym_name:
+            return {}
+        clean_sym = sym_name.split(".")[-1].lstrip("`").strip()
+        clean_sym = re.sub(r'#\([^)]*\)', '', clean_sym).strip()
+        if not clean_sym:
+            return {}
+
+        if not hasattr(self, "_sym_idx_cache"):
+            self._sym_idx_cache: Dict[str, Dict[Tuple[str, str], int]] = {}
+            self._file_lines_cache: Dict[Tuple[str, str], List[str]] = {}
+            for vid, db in self.dbs.items():
+                fmap: Dict[Tuple[str, str], int] = {}
+                for s in db.get("symbols_index", []):
+                    sf = s.get("file") or ""
+                    ln = s.get("line") or 0
+                    if not sf or ln <= 1:
+                        continue
+                    sn = (s.get("short_name") or s.get("name") or "").lstrip("`").strip()
+                    if sn:
+                        fmap.setdefault((sf, sn), ln)
+                self._sym_idx_cache[vid] = fmap
+
+        out: Dict[str, Tuple[str, int]] = {}
+        decl_pat = re.compile(
+            r'^\s*(?:(?:virtual|static|protected|local|pure|extern|automatic)\s+)*'
+            r'(?:function|task|typedef|enum|struct|class|const|parameter|localparam|`define)\b.*\b'
+            + re.escape(clean_sym) + r'\b'
+        )
+        plusarg_pat = re.compile(re.escape(clean_sym)) if clean_sym.startswith("+") else None
+
+        for vid in self.version_order:
+            ln = self._sym_idx_cache.get(vid, {}).get((rel_file, clean_sym))
+            if ln:
+                out[vid] = (rel_file, ln)
+                continue
+            cache_k = (vid, rel_file)
+            lines = self._file_lines_cache.get(cache_k)
+            if lines is None:
+                vcfg = self.ver_cfg_map.get(vid)
+                src_base = (BASE_DIR / "uvm-1.2" / "src") if vid == "1.2" else (BASE_DIR / vcfg["sourceDir"] / "src" if vcfg else None)
+                fp = (src_base / rel_file) if src_base else None
+                if fp and fp.is_file():
+                    lines = fp.read_text(encoding="utf-8", errors="replace").splitlines()
+                else:
+                    lines = []
+                self._file_lines_cache[cache_k] = lines
+            if not lines:
+                continue
+            pat = plusarg_pat or decl_pat
+            for idx_l, ltxt in enumerate(lines, 1):
+                if pat.search(ltxt):
+                    out[vid] = (rel_file, idx_l)
+                    break
+        return out
+
 
 def load_overlay_index() -> OverlayIndex:
     """Load all 10 AST databases and build the unified OverlayIndex."""
@@ -891,12 +948,23 @@ def stamp_existing_page_versions(
                     "sigMap": meta.get("compactSigMap"),
                     "srcMap": src_map,
                 }
-        elif div_cls in ("CMethod", "CFunction", "CMacro", "CVariable", "CPort", "CType", "CEnum"):
-            # Fallback to owning class or file vm
+        elif div_cls in ("CMethod", "CFunction", "CMacro", "CVariable", "CPort", "CType", "CEnum", "CEnumeration", "CConstant"):
+            # Fallback to owning class or file vm, and resolve per-version source line if present in source
             fallback_vm = overlay_idx.classes[current_cls_ctx]["vm"] if (current_cls_ctx and current_cls_ctx in overlay_idx.classes) else page_vm
             extra_attrs["data-uvm-vm"] = str(fallback_vm)
+            src_map = None
+            if anchor:
+                # Prefer explicit data-src-file on the topic's src-code-link if available
+                look_slice = body_content[tm.end():tm.end() + 500]
+                sf_m = re.search(r'data-src-file=["\']([^"\']+)["\']', look_slice)
+                target_sf = sf_m.group(1) if sf_m else file_rel
+                if target_sf:
+                    sbv = overlay_idx.find_symbol_src_by_ver(target_sf, anchor)
+                    src_map = _compact_src_map(sbv, overlay_idx.version_order)
+                    if src_map:
+                        extra_attrs["data-uvm-src-map"] = json.dumps(src_map, separators=(",", ":"))
             if tid:
-                topic_meta_by_id[tid] = {"kind": "other", "vm": fallback_vm, "since": "", "removedIn": ""}
+                topic_meta_by_id[tid] = {"kind": "other", "vm": fallback_vm, "since": "", "removedIn": "", "srcMap": src_map}
 
         if extra_attrs:
             stamped_chunks.append(body_content[last_pos:tm.end() - 1])

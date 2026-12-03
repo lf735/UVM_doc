@@ -501,18 +501,33 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if ((currentMode === 'source' || currentMode === 'split') && currentSrcUrl && currentSrcUrl.startsWith('src_view/')) {
-        const srcPathOnly = currentSrcUrl.split('#')[0].replace(/^src_view\//, '').replace(/\.html$/, '');
-        const verTree = getActiveSourceTree(data);
-        const verDocToSrc = getActiveDocToSrc(data);
-        if (sourceExistsInTree(verTree, srcPathOnly)) {
+        if (currentSrcUrl.startsWith('src_view/examples/') || currentSrcUrl.startsWith('src_view/tutorial/')) {
           setFrameSrc(srcFrame, currentSrcUrl);
           updateSrcTitle(currentSrcUrl);
         } else {
-          const fallbackSrc = (verDocToSrc && currentDocUrl.startsWith('docs_view/') && verDocToSrc[currentDocUrl.split('#')[0].replace(/^docs_view\//, '')])
-            || 'src_view/uvm_pkg.sv.html#L1';
-          currentSrcUrl = fallbackSrc;
-          setFrameSrc(srcFrame, fallbackSrc);
-          updateSrcTitle(fallbackSrc);
+          const srcPathOnly = currentSrcUrl.split('#')[0].replace(/^src_view\//, '').replace(/\.html$/, '');
+          const verTree = getActiveSourceTree(data);
+          const verDocToSrc = getActiveDocToSrc(data);
+          const docClean = (currentDocUrl && currentDocUrl.startsWith('docs_view/'))
+            ? currentDocUrl.split('#')[0].replace(/^docs_view\//, '')
+            : '';
+          const pairedSrc = docClean && verDocToSrc ? verDocToSrc[docClean] : '';
+          const pairedPathOnly = pairedSrc
+            ? pairedSrc.split('#')[0].replace(/^src_view\//, '').replace(/\.html$/, '')
+            : '';
+          if (currentMode === 'split' && pairedPathOnly && pairedPathOnly === srcPathOnly) {
+            currentSrcUrl = pairedSrc;
+            setFrameSrc(srcFrame, pairedSrc);
+            updateSrcTitle(pairedSrc);
+          } else if (sourceExistsInTree(verTree, srcPathOnly)) {
+            setFrameSrc(srcFrame, currentSrcUrl);
+            updateSrcTitle(currentSrcUrl);
+          } else {
+            const fallbackSrc = pairedSrc || 'src_view/uvm_pkg.sv.html#L1';
+            currentSrcUrl = fallbackSrc;
+            setFrameSrc(srcFrame, fallbackSrc);
+            updateSrcTitle(fallbackSrc);
+          }
         }
       }
       highlightActiveSidebar(currentMode === 'source' ? currentSrcUrl : currentDocUrl);
@@ -2527,6 +2542,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const wrap = document.getElementById('az-show-more-wrap');
         if (wrap) wrap.remove();
         sidebarContent.insertAdjacentHTML('beforeend', renderSymbolRange(MAX_INDEX_RENDER, matchedSymbols.length));
+        attachSidebarListeners();
       });
     }
     attachSidebarListeners();

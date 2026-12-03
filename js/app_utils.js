@@ -21,7 +21,7 @@
     const ver = versionId || '1.2';
     const stripped = stripVersionPrefix(canonicalUrl);
     if (ver === '1.2') return stripped;
-    if (/^src_view\//.test(stripped)) {
+    if (/^src_view\/(?!examples\/|tutorial\/)/.test(stripped)) {
       return `versions/${ver}/${stripped}`;
     }
     return stripped;
