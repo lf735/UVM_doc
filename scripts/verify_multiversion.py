@@ -146,7 +146,7 @@ def verify() -> int:
         ("home.html", ["id=\"home-version-strip\"", "data-switch-version=\"2020-3.2\"", "data-action=\"compare\""]),
         ("compare_versions.html", ["id=\"cmp-from\"", "id=\"cmp-to\"", "id=\"cmp-tbody\"", "js/compare_versions.js"]),
         ("js/compare_versions.js", ["UVM_VERSION_DIFFS", "UVM_VERSIONS_MANIFEST"]),
-        ("migration_guide.html", ["1800.2", "uvm_init"]),
+        ("migration_guide.html", ["1800.2", "uvm_init", "mig-roadmap", "mig-checklist-card", "Inheritance_Changes", "Removed_Methods", "Macro_Changes", "mig-filter-input"]),
         ("uvm_database_explorer.html", ["id=\"db-version-select\"", "js/uvm_versions_manifest.js"]),
     ]
     for rel_path, tokens in ui_checks:

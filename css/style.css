@@ -11742,6 +11742,205 @@ html[data-theme="dark"] .badge-deprecated { color: #fca5a5; background: rgba(248
 html[data-theme="dark"] .mig-sig-old { color: #fca5a5; }
 html[data-theme="dark"] .mig-sig-new { color: #6ee7b7; }
 
+.mig-roadmap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  margin: 0.9rem 0;
+}
+
+.mig-step-card {
+  position: relative;
+  padding: 0.75rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-alt);
+}
+
+.mig-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+
+.mig-step-title {
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--text-main);
+  margin-bottom: 0.2rem;
+}
+
+.mig-step-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.mig-checklist-card {
+  margin: 1rem 0 0.5rem 0;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-alt);
+}
+
+.mig-checklist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.mig-checklist-count {
+  margin-left: 0.55rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.mig-progress-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border-subtle);
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+}
+
+.mig-progress-fill {
+  height: 100%;
+  background: #10b981;
+  transition: width 0.2s ease;
+}
+
+.mig-checklist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 0.45rem 0.9rem;
+}
+
+.mig-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: 0.81rem;
+  line-height: 1.45;
+  cursor: pointer;
+  color: var(--text-main);
+}
+
+.mig-check-item input {
+  margin-top: 0.22rem;
+  flex-shrink: 0;
+}
+
+.mig-check-item.is-checked span {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+.mig-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.25rem 0 0.75rem 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-alt);
+  position: sticky;
+  top: 0.5rem;
+  z-index: 5;
+}
+
+.mig-filter-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: 1 1 260px;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+.mig-filter-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 0.82rem;
+}
+
+.mig-filter-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.79rem;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.mig-filter-status {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-left: auto;
+}
+
+.mig-details {
+  margin: 0.5rem 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 0.45rem 0.75rem;
+  background: var(--surface);
+}
+
+.mig-details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.83rem;
+  color: var(--primary);
+  padding: 0.25rem 0;
+}
+
+.mig-badge-ver {
+  display: inline-block;
+  padding: 0.08rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  background: rgba(59, 130, 246, 0.12);
+  color: #1d4ed8;
+}
+
+html[data-theme="dark"] .mig-badge-ver {
+  color: #93c5fd;
+}
+
+.mig-badge-removed {
+  display: inline-block;
+  padding: 0.08rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  background: rgba(239, 68, 68, 0.14);
+  color: #b91c1c;
+}
+
+html[data-theme="dark"] .mig-badge-removed {
+  color: #fca5a5;
+}
+
 /* Unified Multi-Version Dynamic Overlay & Ghost Mode */
 .uvm-ver-hidden {
   display: none !important;
