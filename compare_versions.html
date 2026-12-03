@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compare UVM Versions (API Diff) | UVM Interactive Explorer</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.style.colorScheme = t;
+      } catch (e) { }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .cmp-page {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 1.35rem 1.5rem 2.5rem;
+    }
+
+    .cmp-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .cmp-title-wrap h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.45rem;
+      color: var(--text-main);
+    }
+
+    .cmp-title-wrap p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .cmp-controls-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .cmp-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .cmp-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .cmp-select,
+    .cmp-input {
+      background: var(--surface-color);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      padding: 0.36rem 0.65rem;
+      font-size: 0.82rem;
+      font-family: inherit;
+    }
+
+    .cmp-input {
+      min-width: 240px;
+      flex: 1 1 240px;
+    }
+
+    .cmp-swap-btn {
+      padding: 0.36rem 0.68rem;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--surface-color);
+      color: var(--text-main);
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .cmp-swap-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .cmp-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .cmp-preset-btn {
+      padding: 0.24rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--surface-color);
+      color: var(--text-main);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cmp-preset-btn:hover,
+    .cmp-preset-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .cmp-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .cmp-kpi-card {
+      text-align: left;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .cmp-kpi-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .cmp-kpi-card.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 22%, transparent);
+    }
+
+    .cmp-kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cmp-kpi-numbers {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .cmp-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .cmp-actions-cell {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .cmp-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--surface-color);
+      color: var(--primary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .cmp-link-btn:hover {
+      border-color: var(--primary);
+      background: var(--surface-alt);
+    }
+
+    .cmp-show-all-wrap {
+      margin-top: 1rem;
+      text-align: center;
+    }
+
+    .cmp-removed-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(220, 38, 38, 0.14);
+      color: #dc2626;
+      border: 1px solid rgba(220, 38, 38, 0.3);
+    }
+
+    html[data-theme="dark"] .cmp-removed-pill {
+      color: #fca5a5;
+    }
+
+    .cmp-regex-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      flex: 1 1 270px;
+    }
+
+    .cmp-regex-btn {
+      padding: 0.36rem 0.58rem;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--surface-color);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cmp-regex-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .cmp-regex-btn.regex-error {
+      border-color: #ef4444;
+      color: #ef4444;
+    }
+  </style>
+</head>
+
+<body class="doc-body">
+  <main class="cmp-page">
+    <header class="cmp-header">
+      <div class="cmp-title-wrap">
+        <h1>Compare UVM Versions (API Diff)</h1>
+        <p>Inspect added, removed, modified, and deprecated classes, methods, and macros across Accellera UVM releases.</p>
+      </div>
+      <div class="cmp-actions-cell">
+        <button type="button" class="cmp-link-btn" id="cmp-open-migration">1.2 &rarr; 1800.2 Migration Guide</button>
+      </div>
+    </header>
+
+    <section class="cmp-controls-card" aria-label="Comparison controls">
+      <div class="cmp-row">
+        <label class="cmp-field">
+          <span>From:</span>
+          <select id="cmp-from" class="cmp-select" aria-label="From version"></select>
+        </label>
+        <button type="button" id="cmp-swap" class="cmp-swap-btn" title="Swap From and To versions" aria-label="Swap versions">&rlarr;</button>
+        <label class="cmp-field">
+          <span>To:</span>
+          <select id="cmp-to" class="cmp-select" aria-label="To version"></select>
+        </label>
+        <div class="cmp-presets" role="group" aria-label="Comparison presets">
+          <button type="button" class="cmp-preset-btn" data-preset-from="1.2" data-preset-to="2017-1.1">1.2 &rarr; 2017-1.1</button>
+          <button type="button" class="cmp-preset-btn" data-preset-from="2017-1.1" data-preset-to="2020-3.2">2017-1.1 &rarr; 2020-3.2</button>
+          <button type="button" class="cmp-preset-btn" data-preset-from="1.2" data-preset-to="2020-3.2">1.2 &rarr; 2020-3.2</button>
+          <button type="button" class="cmp-preset-btn" data-preset-from="2020-3.1" data-preset-to="2020-3.2">2020-3.1 &rarr; 2020-3.2</button>
+        </div>
+      </div>
+
+      <div class="cmp-row">
+        <div class="cmp-regex-wrap">
+          <input id="cmp-search" type="text" class="cmp-input" placeholder="Filter symbol, signature, file, or IEEE clause..." autocomplete="off">
+          <button id="cmp-regex" type="button" class="cmp-regex-btn" title="Toggle Regular Expression">.*</button>
+        </div>
+        <label class="cmp-field">
+          <span>Subsystem:</span>
+          <select id="cmp-subsystem" class="cmp-select">
+            <option value="all">All Subsystems</option>
+          </select>
+        </label>
+        <label class="cmp-field">
+          <span>Change:</span>
+          <select id="cmp-change" class="cmp-select">
+            <option value="all">All Changes</option>
+            <option value="added">Added (+)</option>
+            <option value="removed">Removed (-)</option>
+            <option value="modified">Modified (~)</option>
+            <option value="deprecated">Deprecated / Compat</option>
+          </select>
+        </label>
+        <label class="cmp-field">
+          <span>Standard Tag:</span>
+          <select id="cmp-standard" class="cmp-select">
+            <option value="all">All Tags</option>
+            <option value="ieee">@uvm-ieee</option>
+            <option value="accellera">@uvm-accellera</option>
+            <option value="contrib">@uvm-contrib</option>
+            <option value="compat">@uvm-compat</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="cmp-kpi-grid" aria-label="Diff summary">
+      <button type="button" class="cmp-kpi-card active" id="cmp-kpi-classes" data-entity="classes">
+        <div class="cmp-kpi-label">
+          <span>Classes</span>
+          <span class="mig-sub-pill">Click to inspect</span>
+        </div>
+        <div class="cmp-kpi-numbers" id="cmp-kpi-classes-nums">—</div>
+      </button>
+      <button type="button" class="cmp-kpi-card" id="cmp-kpi-methods" data-entity="methods">
+        <div class="cmp-kpi-label">
+          <span>Methods &amp; Tasks</span>
+          <span class="mig-sub-pill">Click to inspect</span>
+        </div>
+        <div class="cmp-kpi-numbers" id="cmp-kpi-methods-nums">—</div>
+      </button>
+      <button type="button" class="cmp-kpi-card" id="cmp-kpi-macros" data-entity="macros">
+        <div class="cmp-kpi-label">
+          <span>Macros</span>
+          <span class="mig-sub-pill">Click to inspect</span>
+        </div>
+        <div class="cmp-kpi-numbers" id="cmp-kpi-macros-nums">—</div>
+      </button>
+    </section>
+
+    <div class="cmp-meta-bar">
+      <span id="cmp-results-count">Loading version diffs...</span>
+      <span id="cmp-active-pair-label"></span>
+    </div>
+
+    <div class="mig-table-wrap">
+      <table class="mig-table" id="cmp-table">
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th>Subsystem</th>
+            <th>Change</th>
+            <th>Standard</th>
+            <th>Details / Signature Diff</th>
+            <th>Source Links</th>
+          </tr>
+        </thead>
+        <tbody id="cmp-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="cmp-show-all-wrap" id="cmp-show-all-wrap" style="display:none;">
+      <button type="button" class="cmp-preset-btn" id="cmp-show-all-btn">Show all matching rows</button>
+    </div>
+  </main>
+
+  <script src="js/uvm_versions_manifest.js"></script>
+  <script src="js/version_diffs.js"></script>
+  <script src="js/compare_versions.js"></script>
+</body>
+
+</html>

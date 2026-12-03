@@ -27,10 +27,27 @@ from collections import defaultdict
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BASE_DIR / "scripts"))
+import uvm_version_overlay
+REGISTRY_PATH = BASE_DIR / "config" / "uvm_versions.json"
+OUTPUT_ROOT = BASE_DIR
 DOCS_VIEW_DIR = BASE_DIR / "docs_view"
 DATA_DIR = BASE_DIR / "data"
 CONFIG_DIR = BASE_DIR / "config"
 SOURCE_DB_FILE = DATA_DIR / "uvm_source_database.json"
+VERSION_ID = "1.2"
+VERSION_LABEL = "UVM 1.2"
+
+
+def configure_rag_version(ver_cfg: dict):
+    global OUTPUT_ROOT, DOCS_VIEW_DIR, DATA_DIR, SOURCE_DB_FILE, VERSION_ID, VERSION_LABEL
+    VERSION_ID = ver_cfg["id"]
+    VERSION_LABEL = ver_cfg.get("label", f"UVM {VERSION_ID}")
+    out_root = ver_cfg.get("outputRoot", ".")
+    OUTPUT_ROOT = BASE_DIR if out_root in (".", "") else (BASE_DIR / out_root)
+    DOCS_VIEW_DIR = OUTPUT_ROOT / "docs_view"
+    DATA_DIR = OUTPUT_ROOT / "data"
+    SOURCE_DB_FILE = DATA_DIR / "uvm_source_database.json"
 
 UVM_IDENT_RE = re.compile(r'\b(uvm_[a-z0-9_]+)\b')
 UVM_MACRO_RE = re.compile(r'`(uvm_[a-z0-9_]+)\b')
@@ -57,7 +74,7 @@ def clean_html(raw_html: str) -> str:
     text = re.sub(r'\s{2,}', ' ', text).strip()
 
     # Surgical NaturalDocs text-level chrome removal
-    text = re.sub(r'^.*?\bUVM 1\.2 Documentation\s+Home\s*/\s*', '', text, flags=re.IGNORECASE)
+    text = re.sub(r'^.*?\bUVM\s+[^\s]+\s+Documentation\s+Home\s*/\s*', '', text, flags=re.IGNORECASE)
     text = re.sub(r'^.*?\bSource:\s*src/[^\s]+\s*', '', text)
     text = re.sub(r'\bOn this page\s+Collapse all\b', ' ', text, flags=re.IGNORECASE)
     text = re.sub(r'\b(?:Collapse all|Expand all|On this page)\b', ' ', text, flags=re.IGNORECASE)
@@ -133,16 +150,29 @@ def format_method_sig(method_info: dict) -> str:
 
 
 def extract_chunks_and_graph():
-    """Extract hierarchical semantic chunks and build lightweight relational graph."""
-    print("Extracting V2 graph-enhanced hierarchical chunks from docs_view/, examples_view/, and AST...")
+    """Extract hierarchical semantic chunks and build unified multi-version relational graph."""
+    print("Extracting V2 graph-enhanced hierarchical chunks from unified docs_view/, examples_view/, and AST...")
     if not DOCS_VIEW_DIR.exists():
         raise FileNotFoundError(f"docs_view directory not found at {DOCS_VIEW_DIR}")
 
     catalog = load_intents()
     source_db = load_source_db()
-    db_classes = source_db.get("classes", {})
-    db_macros = source_db.get("macros", {})
-    db_files = source_db.get("files", {})
+    overlay_idx = uvm_version_overlay.load_overlay_index() if REGISTRY_PATH.is_file() else None
+    all_mask = overlay_idx.all_mask if overlay_idx else 1023
+
+    db_classes = dict(source_db.get("classes", {}))
+    db_macros = dict(source_db.get("macros", {}))
+    db_files = dict(source_db.get("files", {}))
+    if overlay_idx:
+        for cname, cmeta in overlay_idx.classes.items():
+            if cname not in db_classes:
+                db_classes[cname] = cmeta.get("latestInfo", {})
+        for mname, mmeta in overlay_idx.macros.items():
+            if mname not in db_macros:
+                db_macros[mname] = mmeta.get("latestInfo", {})
+        for fpath, fmeta in overlay_idx.files.items():
+            if fpath not in db_files:
+                db_files[fpath] = {"subsystem": fmeta.get("subsystem", "root")}
 
     chunks = []
     parent_count = 0
@@ -212,8 +242,9 @@ def extract_chunks_and_graph():
                 "breadcrumb": f"Overviews > {title}",
                 "coveredApis": covered_apis,
                 "synonyms": synonyms,
+                "vm": all_mask,
                 "text": full_clean[:2500],
-                "context_header": f"[UVM 1.2 Overview: {title}]{intent_suffix}{api_suffix}"
+                "context_header": f"[UVM Architecture Overview: {title}]{intent_suffix}{api_suffix}"
             }
             chunks.append(parent_chunk)
             parent_count += 1
@@ -262,6 +293,7 @@ def extract_chunks_and_graph():
                     "type": "overview",
                     "breadcrumb": f"Overviews > {title} > {sub_title}",
                     "synonyms": c_synonyms,
+                    "vm": all_mask,
                     "text": clean_text[:1200],
                     "context_header": f"[UVM 1.2 Architecture Guide] [Overview: {title}] [Section: {sub_title}]{c_intent_suffix}"
                 }
@@ -280,7 +312,7 @@ def extract_chunks_and_graph():
                 continue
 
             full_file = root_path / f
-            rel_file = full_file.relative_to(BASE_DIR).as_posix()
+            rel_file = full_file.relative_to(OUTPUT_ROOT).as_posix()
             file_base = f.replace("-svh.html", "").replace(".html", "")
 
             try:
@@ -336,6 +368,10 @@ def extract_chunks_and_graph():
                     cls_sig = f"{'virtual ' if ast_cls.get('is_virtual') else ''}class {canonical_class}"
                 if ast_cls.get("parent"):
                     cls_sig += f" extends {ast_cls['parent']}"
+                if ast_cls.get("ieee_clause"):
+                    ast_header_parts.append(f"Standard: {ast_cls['ieee_clause']}")
+                elif ast_cls.get("standard_status"):
+                    ast_header_parts.append(f"Tag: {ast_cls['standard_status']}")
                 is_deprecated = bool(ast_cls.get("is_deprecated", is_deprecated))
 
             ast_suffix = f" [{' | '.join(ast_header_parts)}]" if ast_header_parts else ""
@@ -349,6 +385,16 @@ def extract_chunks_and_graph():
                 trimmed_pb = parent_body[len(page_heading):].lstrip(" :-|")
                 if len(trimmed_pb) > 60:
                     parent_body = trimmed_pb
+
+            page_vm = all_mask
+            pvm_m = re.search(r'\bdata-page-vm=["\'](\d+)["\']', content)
+            if pvm_m:
+                page_vm = int(pvm_m.group(1))
+            elif overlay_idx:
+                doc_rel_short = rel_file[len("docs_view/"):] if rel_file.startswith("docs_view/") else rel_file
+                fmeta = overlay_idx.doc_to_file_meta.get(doc_rel_short)
+                if fmeta:
+                    page_vm = fmeta["vm"]
 
             parent_id = len(chunks)
             parent_chunk = {
@@ -367,8 +413,9 @@ def extract_chunks_and_graph():
                 "sig": cls_sig,
                 "isDeprecated": is_deprecated,
                 "synonyms": synonyms,
+                "vm": overlay_idx.classes[canonical_class]["vm"] if (overlay_idx and canonical_class in overlay_idx.classes) else page_vm,
                 "text": parent_body[:2500] if parent_body else f"{canonical_class} ({page_heading}) class reference in {category}.",
-                "context_header": f"[UVM 1.2 Class: {canonical_class}] [{page_heading}]{intent_suffix}{ast_suffix}"
+                "context_header": f"[UVM Class: {canonical_class}] [{page_heading}]{intent_suffix}{ast_suffix}"
             }
             chunks.append(parent_chunk)
             parent_count += 1
@@ -381,10 +428,11 @@ def extract_chunks_and_graph():
                 }
 
             # Level 2: Child Methods, Tasks, Functions, Macros
-            topic_divs = re.finditer(r'<div class=["\']?(C[A-Za-z0-9_]+)["\']?[^>]*>\s*<div class=["\']?CTopic["\']?[^>]*>([\s\S]*?)</div>\s*</div>', content, re.IGNORECASE)
+            topic_divs = re.finditer(r'<div\s+class=["\']?(C[A-Za-z0-9_]+)["\']?([^>]*)>\s*<div\s+class=["\']?CTopic["\']?[^>]*>([\s\S]*?)</div>\s*</div>', content, re.IGNORECASE)
             for m in topic_divs:
                 cls_type = m.group(1)
-                topic_html = m.group(2)
+                topic_attrs = m.group(2) or ""
+                topic_html = m.group(3)
 
                 if any(x in topic_html for x in ['id="MainTopic"', 'id=MainTopic', 'data-anchor="Intro"', 'data-anchor="Summary"']):
                     continue
@@ -402,8 +450,11 @@ def extract_chunks_and_graph():
                 anchor = anchor_m.group(1) if anchor_m else sub_title
 
                 topic_text = clean_html(topic_html)
-                if len(topic_text) < 55:
+                if len(topic_text) < 35:
                     continue
+
+                tvm_m = re.search(r'\bdata-uvm-vm=["\'](\d+)["\']', topic_attrs)
+                child_vm = int(tvm_m.group(1)) if tvm_m else page_vm
 
                 inferred_type = "method"
                 if "macro" in cls_type.lower() or sub_title.startswith("`"):
@@ -425,6 +476,9 @@ def extract_chunks_and_graph():
                 if ast_cls and sub_title in ast_cls.get("methods", {}):
                     ast_method = ast_cls["methods"][sub_title]
                     sig_str = format_method_sig(ast_method)
+                elif overlay_idx and f"{canonical_class}::{sub_title}" in overlay_idx.methods:
+                    ast_method = overlay_idx.methods[f"{canonical_class}::{sub_title}"]["latestInfo"]
+                    sig_str = format_method_sig(ast_method)
                 elif inferred_type == "macro":
                     macro_key = sub_title.lstrip("`")
                     ast_mac = db_macros.get(macro_key) or db_macros.get(sub_title)
@@ -435,6 +489,8 @@ def extract_chunks_and_graph():
                 sig_suffix = f" [Signature: {sig_str}]" if sig_str else ""
                 if ast_method and ast_method.get("overrides") and ast_method.get("overridden_from"):
                     sig_suffix += f" [Overrides: {ast_method['overridden_from']}]"
+                if ast_method and ast_method.get("ieee_clause"):
+                    sig_suffix += f" [Standard: {ast_method['ieee_clause']}]"
 
                 c_intents, c_synonyms = match_intents(f"{canonical_class} {sub_title}", catalog)
                 c_intent_suffix = ""
@@ -461,8 +517,9 @@ def extract_chunks_and_graph():
                     "sig": sig_str,
                     "isDeprecated": is_deprecated,
                     "synonyms": c_synonyms,
+                    "vm": child_vm,
                     "text": topic_text[:1200],
-                    "context_header": f"[UVM 1.2 {inferred_type.capitalize()}] [{display_title}] Class: {canonical_class}. Category: {category}.{sig_suffix}{c_intent_suffix}"
+                    "context_header": f"[UVM {inferred_type.capitalize()}] [{display_title}] Class: {canonical_class}. Category: {category}.{sig_suffix}{c_intent_suffix}"
                 }
                 chunks.append(child_chunk)
                 child_count += 1
@@ -476,7 +533,8 @@ def extract_chunks_and_graph():
                         "pureVirtual": bool(ast_method.get("is_pure_virtual")) if ast_method else False,
                         "callsSuper": bool((ast_method.get("impl") or {}).get("calls_super")) if ast_method else False,
                         "sig": sig_str,
-                        "docUrl": child_url
+                        "docUrl": child_url,
+                        "vm": child_vm,
                     })
                 elif inferred_type == "macro":
                     norm_macro = f"`{sub_title.lstrip('`')}"
@@ -552,6 +610,7 @@ def extract_chunks_and_graph():
                 "breadcrumb": f"Examples > {cat_title} > {title}",
                 "coveredApis": example_apis,
                 "synonyms": synonyms,
+                "vm": all_mask,
                 "text": f"{summary} Practical UVM 1.2 interactive example demonstrating {', '.join(example_apis)}. Scope: {scope}. Difficulty: {diff}. Complete multi-file SystemVerilog testbench with simulator execution log.",
                 "context_header": f"[UVM 1.2 Example: {title}] [Category: {cat_title}] [APIs: {', '.join(example_apis[:5])}]{intent_suffix}"
             }
@@ -595,6 +654,7 @@ def extract_chunks_and_graph():
                     "category": f"Examples - {cat_title}",
                     "type": "stepper",
                     "breadcrumb": f"Examples > {cat_title} > {title} > Simulation Flow Stepper",
+                    "vm": all_mask,
                     "text": stepper_text[:1200],
                     "context_header": f"[UVM 1.2 Simulation Flow Stepper Walkthrough] [Example: {title}] [Key APIs: {', '.join(example_apis)}] [Execution Lifecycle Steps]"
                 }
@@ -617,6 +677,7 @@ def extract_chunks_and_graph():
                 "category": f"Examples - {cat_title}",
                 "type": "studio",
                 "breadcrumb": f"Examples > {cat_title} > {title} > Multi-File Code Studio",
+                "vm": all_mask,
                 "text": f"Testbench architecture components: {topo_str}. Multi-file Code Studio includes runnable SystemVerilog code, testbench modules, and makefiles for Questa, VCS, and Xcelium.",
                 "context_header": f"[UVM 1.2 Testbench Architecture & Code] [Example: {title}] [Key APIs: {', '.join(example_apis)}]"
             }
@@ -676,6 +737,7 @@ def extract_chunks_and_graph():
                 "breadcrumb": f"Tutorial > {part_title} > {title}",
                 "coveredApis": apis,
                 "synonyms": synonyms,
+                "vm": all_mask,
                 "text": f"{summary} Objectives: {objectives_txt} {prose_plain[:500]}",
                 "context_header": f"[UVM 1.2 Tutorial Ch.{ch['num']:02d}: {title}] [Part: {part_title}] [APIs: {', '.join(apis[:5])}]{intent_suffix}"
             }
@@ -709,6 +771,7 @@ def extract_chunks_and_graph():
                 "category": f"Tutorial - {part_title}",
                 "type": "tutorial",
                 "breadcrumb": f"Tutorial > {part_title} > {title} > Walkthrough",
+                "vm": all_mask,
                 "text": prose_plain[:1150],
                 "context_header": f"[UVM 1.2 Tutorial Walkthrough] [Chapter: {title}] [APIs: {', '.join(apis)}]"
             }
@@ -731,6 +794,7 @@ def extract_chunks_and_graph():
                     "category": f"Tutorial - {part_title}",
                     "type": "tutorial",
                     "breadcrumb": f"Tutorial > {part_title} > {title} > Execution Stepper",
+                    "vm": all_mask,
                     "text": stepper_txt[:1150],
                     "context_header": f"[UVM 1.2 Tutorial Execution Stepper] [Chapter: {title}]"
                 })
@@ -804,6 +868,8 @@ def extract_chunks_and_graph():
             "docUrl": c_meta.get("docUrl"),
             "subsystem": subsystem,
             "parent": cls_info.get("parent"),
+            "parentByVer": overlay_idx.classes[cls_name].get("compactParentMap") if (overlay_idx and cls_name in overlay_idx.classes) else None,
+            "vm": overlay_idx.classes[cls_name]["vm"] if (overlay_idx and cls_name in overlay_idx.classes) else all_mask,
             "ancestors": ancestors,
             "children": cls_info.get("children", [])[:15],
             "depth": cls_info.get("depth", 0),
@@ -837,17 +903,20 @@ def extract_chunks_and_graph():
             rel_cls = ["uvm_report_object", "uvm_component"]
         elif cat == "callbacks":
             rel_cls = ["uvm_callback", "uvm_callbacks"]
+        clean_mac = m_name.lstrip("`")
         graph_macros[norm_name] = {
             "chunkId": m_chunk.get("chunkId"),
             "docUrl": m_chunk.get("docUrl"),
             "category": cat,
             "isDeprecated": bool(m_info.get("is_deprecated")),
+            "vm": overlay_idx.macros[clean_mac]["vm"] if (overlay_idx and clean_mac in overlay_idx.macros) else all_mask,
             "sig": m_chunk.get("sig") or f"{norm_name}{m_info.get('parameters_raw') or ''}",
             "relatedClasses": rel_cls
         }
 
     rag_graph = {
-        "version": "2.0",
+        "version": "2.1-unified",
+        "versionBits": overlay_idx.version_bits if overlay_idx else {"1.2": 1},
         "stats": {
             "classes": len(graph_classes),
             "methodsIndexed": len(methods_index),
@@ -1012,23 +1081,45 @@ def generate_multi_model_embeddings(chunks):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="UVM 1.2 Graph-Enhanced RAG Builder (V2)")
+    parser = argparse.ArgumentParser(description="UVM Graph-Enhanced RAG Builder (V2)")
+    parser.add_argument("--version", help="Build RAG database for a specific version ID (default: 1.2)")
+    parser.add_argument("--major-standards", action="store_true", help="Build RAG databases for all major standards (hasOwnRag=true)")
     parser.add_argument("--graph-only", action="store_true", help="Only build rag_chunks.json and rag_graph.json without computing embeddings.")
     args = parser.parse_args()
 
-    print("=" * 65)
-    print("  UVM 1.2 Graph-Enhanced RAG & Multi-Model Embeddings Generator")
-    print("=" * 65)
+    if REGISTRY_PATH.is_file():
+        reg = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+        versions = reg.get("versions", [])
+    else:
+        versions = [{"id": "1.2", "label": "UVM 1.2", "outputRoot": ".", "hasOwnRag": True}]
 
-    chunks, rag_graph = extract_chunks_and_graph()
-    if not chunks:
-        print("Error: No chunks extracted!", file=sys.stderr)
-        sys.exit(1)
+    # Unified single-store architecture: build once at root `data/` covering all 10 releases via `vm` bitmasks
+    targets = [v for v in versions if v["id"] == "1.2"] or versions[:1]
 
-    save_chunks_and_graph(chunks, rag_graph)
+    # Clean up obsolete per-version RAG stores under versions/*/data/rag_*
+    versions_root = BASE_DIR / "versions"
+    if versions_root.is_dir():
+        for rag_old in versions_root.glob("*/data/rag_*"):
+            try:
+                rag_old.unlink()
+            except Exception:
+                pass
 
-    if not args.graph_only:
-        generate_multi_model_embeddings(chunks)
+    for ver_cfg in targets:
+        configure_rag_version(ver_cfg)
+        print("=" * 65)
+        print("  UVM Unified Multi-Version Graph-Enhanced RAG & Embeddings Generator")
+        print("=" * 65)
+
+        chunks, rag_graph = extract_chunks_and_graph()
+        if not chunks:
+            print(f"Error: No chunks extracted for {VERSION_ID}!", file=sys.stderr)
+            sys.exit(1)
+
+        save_chunks_and_graph(chunks, rag_graph)
+
+        if not args.graph_only:
+            generate_multi_model_embeddings(chunks)
 
     print("=" * 65)
     print("  RAG V2 build completed successfully!")

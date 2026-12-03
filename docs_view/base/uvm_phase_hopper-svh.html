@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en" class="doc-page" data-uvm-version="1.2" data-version-root="../../" data-site-root="../../">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var p = window.parent && window.parent.document && window.parent.document.documentElement.getAttribute('data-theme');
+        var t = p || localStorage.getItem('theme');
+        if (t) {
+          document.documentElement.setAttribute('data-theme', t);
+          document.documentElement.style.colorScheme = t;
+        }
+      } catch (e) { }
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>uvm_phase_hopper | UVM Documentation</title>
+  
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+
+<body class="doc-body">
+    <div class="doc-page-container">
+    <nav class="doc-breadcrumbs" aria-label="Breadcrumb navigation">
+  <a href="../../index.html#/doc/overviews/intro-txt.html" class="doc-breadcrumb-item doc-breadcrumb-link doc-breadcrumb-home" data-doc-href="docs_view/overviews/intro-txt.html">Home</a>
+  <span class="doc-breadcrumb-sep">/</span>
+  <a href="../../index.html#/doc/overviews/base-txt.html" class="doc-breadcrumb-item doc-breadcrumb-link" data-doc-href="docs_view/overviews/base-txt.html">Base</a>
+  <span class="doc-breadcrumb-sep">/</span>
+  <span class="doc-breadcrumb-item active">uvm_phase_hopper</span>
+</nav>
+    <div class="doc-source-banner">
+  <div class="banner-info">
+    <svg class="banner-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span class="file-label">Source</span><a href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L55" class="banner-file-link src-code-link" data-src-url="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L55" data-src-file="base/uvm_phase_hopper.svh" data-src-line="55" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L44&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L55&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L55&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L55&quot;}" title="Open source code at line 55"><code>src/base/uvm_phase_hopper.svh</code></a>
+  </div>
+  
+</div>
+    <div class="doc-layout-wrapper">
+      <div class="doc-main-content">
+        <div id="Content">
+<div class="CClass" id="doc-nav-main" data-doc-topic="doc-nav-main" data-anchor="uvm_phase_hopper" data-uvm-vm="960" data-uvm-since="2020-2.0" data-page-vm="960" data-uvm-ieee-map="{&quot;2020-2.0&quot;:[&quot;contrib&quot;,&quot;&quot;],&quot;2020-3.0&quot;:[&quot;contrib&quot;,&quot;&quot;],&quot;2020-3.1&quot;:[&quot;contrib&quot;,&quot;&quot;],&quot;2020-3.2&quot;:[&quot;contrib&quot;,&quot;&quot;]}" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L44&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L55&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L55&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L55&quot;}">
+<div class="CTopic" id="MainTopic">
+  <h1 class="CTitle"><a name="uvm_phase_hopper" id="uvm_phase_hopper" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L55" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="55" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L44&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L55&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L55&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L55&quot;}">uvm_phase_hopper</a></h1>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-keyword-decl">class</span></span> <span class="sv-uvm-type"><span class="sv-uvm-type">uvm_phase_hopper</span></span> <span class="sv-params"></span> <span class="sv-keyword"><span class="sv-keyword-decl">extends</span></span> <span class="sv-uvm-type"><span class="sv-uvm-type">uvm_object</span></span></td></tr></table></blockquote>
+  <div class="class-hierarchy-widget" data-cname="uvm_phase_hopper">
+  <div class="hierarchy-widget-header">
+    <div class="hierarchy-widget-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><path d="M10 6.5h4M17.5 10v4"/></svg>
+      <span>Class Hierarchy &amp; Topology</span>
+    </div>
+    <div class="hierarchy-widget-badges">
+      <span class="hierarchy-role-tag role-phase">Phasing</span>
+      
+      <span class="hierarchy-method-badge">26 methods</span>
+    </div>
+  </div>
+  <div class="hierarchy-lineage-flow">
+    <span class="hierarchy-flow-step"><a href="../../docs_view/base/uvm_misc-svh.html#uvm_void" class="hierarchy-flow-node parent" data-target-id="uvm_void" title="Base class: uvm_void">uvm_void</a><svg class="hierarchy-flow-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></span><span class="hierarchy-flow-step"><a href="../../docs_view/base/uvm_object-svh.html#uvm_object" class="hierarchy-flow-node parent" data-target-id="uvm_object" title="Base class: uvm_object">uvm_object</a><svg class="hierarchy-flow-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></span><span class="hierarchy-flow-step current-step"><span class="hierarchy-flow-node current" title="Current class: uvm_phase_hopper">uvm_phase_hopper</span></span>
+  </div>
+  
+</div>
+  <div class="CBody"><p>The UVM phase hopper is responsible for the execution of the UVM phases during a test.</p><p>The UVM Library is responsible for calling <i>run_phases</i> on the phase hopper after transitioning the state of the UVM core to UVM_CORE_RUNNING.&nbsp;  The core shall stay in the RUNNING state until the run_phases task completes, at which point it shall transition to the UVM_CORE_POST_RUN state.</p><p>Phases are added to the hopper via the <i>try_set</i> method, and are retrieved using the <i>try_get</i>,<code>get</code>,<code>try_peek</code>, and <i>peek</i> methods.&nbsp; After retrieving a new phase, the <i>run_phases</i> task is responsible for transitioning the phase&rsquo;s state through the appropriate path (see <code>uvm_phase_state</code>).</p></div>
+</div>
+<div class="Summary ClassSummary" id="doc-nav-summary-uvm_phase_hopper" data-anchor="uvm_phase_hopper.Summary"><div class="STitle">Methods Summary: uvm_phase_hopper</div><div class="SBorder"><table border="0" cellspacing="0" cellpadding="0" class="STable">
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-102" data-target-id="doc-nav-item-v1800-102">new</a></td><td class="SDescription"><code>void new(string name=&quot;uvm_phase_hopper&quot;)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-103" data-target-id="doc-nav-item-v1800-103">get_global_hopper</a></td><td class="SDescription"><code>uvm_phase_hopper get_global_hopper()</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-104" data-target-id="doc-nav-item-v1800-104">try_put</a></td><td class="SDescription"><code>bit try_put(uvm_phase phase)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-105" data-target-id="doc-nav-item-v1800-105">get</a></td><td class="SDescription"><code>get(output uvm_phase phase)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-106" data-target-id="doc-nav-item-v1800-106">try_get</a></td><td class="SDescription"><code>bit try_get(inout uvm_phase phase)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-107" data-target-id="doc-nav-item-v1800-107">peek</a></td><td class="SDescription"><code>peek(output uvm_phase phase)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-108" data-target-id="doc-nav-item-v1800-108">try_peek</a></td><td class="SDescription"><code>bit try_peek(inout uvm_phase phase)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-109" data-target-id="doc-nav-item-v1800-109">get_objection</a></td><td class="SDescription"><code>uvm_objection get_objection()</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-110" data-target-id="doc-nav-item-v1800-110">raise_objection</a></td><td class="SDescription"><code>void raise_objection(uvm_object obj,)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-111" data-target-id="doc-nav-item-v1800-111">drop_objection</a></td><td class="SDescription"><code>void drop_objection(uvm_object obj,)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-112" data-target-id="doc-nav-item-v1800-112">get_objection_count</a></td><td class="SDescription"><code>int get_objection_count(uvm_object obj = null)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-113" data-target-id="doc-nav-item-v1800-113">get_objection_total</a></td><td class="SDescription"><code>int get_objection_total(uvm_object obj = null)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-114" data-target-id="doc-nav-item-v1800-114">wait_for_objection</a></td><td class="SDescription"><code>wait_for_objection(uvm_objection_event objt_event,)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-115" data-target-id="doc-nav-item-v1800-115">run_phases</a></td><td class="SDescription"><code>run_phases()</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="896" data-uvm-since="2020-3.0"><td class="SEntry"><a href="#doc-nav-item-v1800-116" data-target-id="doc-nav-item-v1800-116">schedule_phase</a></td><td class="SDescription"><code>schedule_phase(uvm_phase phase, uvm_phase from_phase = null)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-117" data-target-id="doc-nav-item-v1800-117">process_phase</a></td><td class="SDescription"><code>process_phase(uvm_phase phase)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-118" data-target-id="doc-nav-item-v1800-118">sync_phase</a></td><td class="SDescription"><code>sync_phase(uvm_phase phase)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-119" data-target-id="doc-nav-item-v1800-119">start_phase</a></td><td class="SDescription"><code>start_phase(uvm_phase phase)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-120" data-target-id="doc-nav-item-v1800-120">execute_phase</a></td><td class="SDescription"><code>execute_phase(uvm_phase phase)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-121" data-target-id="doc-nav-item-v1800-121">end_phase</a></td><td class="SDescription"><code>end_phase(uvm_phase phase)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-122" data-target-id="doc-nav-item-v1800-122">cleanup_phase</a></td><td class="SDescription"><code>cleanup_phase(uvm_phase phase)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-123" data-target-id="doc-nav-item-v1800-123">finish_phase</a></td><td class="SDescription"><code>finish_phase(uvm_phase phase)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-124" data-target-id="doc-nav-item-v1800-124">wait_for_waiters</a></td><td class="SDescription"><code>wait_for_waiters(uvm_phase phase, uvm_phase_state prev_state)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-125" data-target-id="doc-nav-item-v1800-125">traverse_on</a></td><td class="SDescription"><code>void traverse_on(uvm_phase imp,)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-126" data-target-id="doc-nav-item-v1800-126">execute_on</a></td><td class="SDescription"><code>void execute_on(uvm_phase imp,)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="512" data-uvm-since="2020-3.2"><td class="SEntry"><a href="#doc-nav-item-v1800-127" data-target-id="doc-nav-item-v1800-127">set_phase_state</a></td><td class="SDescription"><code>void set_phase_state(uvm_phase phase, uvm_phase_state state)</code></td></tr>
+</table></div></div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-102" data-doc-topic="doc-nav-item-v1800-102" data-anchor="uvm_phase_hopper.new" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L264&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L282&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L282&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L290&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.new" id="uvm_phase_hopper.new" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L290" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="290" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L264&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L282&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L282&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L290&quot;}">new</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">new</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-type">string</span> <span class="sv-ident">name</span><span class="sv-op">=</span>&quot;<span class="sv-uvm-type">uvm_phase_hopper</span>&quot;<span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Creates a new uvm_phase_hopper instance with <i>name</i>.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-103" data-doc-topic="doc-nav-item-v1800-103" data-anchor="uvm_phase_hopper.get_global_hopper" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L269&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L287&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L287&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L295&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.get_global_hopper" id="uvm_phase_hopper.get_global_hopper" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L295" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="295" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L269&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L287&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L287&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L295&quot;}">get_global_hopper</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">static</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-uvm-type">uvm_phase_hopper</span></span> <span class="sv-proto-name"><span class="sv-ident">get_global_hopper</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Returns the global phase hopper.</p><p>This method is provided as a wrapper function to conveniently retrieve the phase hopper via the <code>uvm_coreservice_t::get_phase_hopper</code> method.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-104" data-doc-topic="doc-nav-item-v1800-104" data-anchor="uvm_phase_hopper.try_put" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L275&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L293&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L293&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L301&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.try_put" id="uvm_phase_hopper.try_put" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L301" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="301" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L275&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L293&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L293&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L301&quot;}">try_put</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">bit</span></span> <span class="sv-proto-name"><span class="sv-proto-name">try_put</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_phase</span> <span class="sv-ident">phase</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Attempts to add a new phase to the hopper.</p><p>If the phase is successfully added to the internal queue, then <code>raise_objection</code> is called for <i>phase</i>, and &lsquo;1&rsquo; is returned.&nbsp; If the phase can not be added to the internal queue, then no objection is raised and &lsquo;0&rsquo; is returned.</p><table border=0 cellspacing=0 cellpadding=0 class=CDescriptionList><tr><td class=CDLEntry>NOTE</td><td class=CDLDescription>By default the internal queue has no maximum depth, and as such this method shall always succeed.</td></tr></table></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-105" data-doc-topic="doc-nav-item-v1800-105" data-anchor="uvm_phase_hopper.get" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L281&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L299&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L299&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L307&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.get" id="uvm_phase_hopper.get" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L307" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="307" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L281&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L299&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L299&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L307&quot;}">get</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">protected</span></span> <span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">task</span></span> <span class="sv-proto-name"><span class="sv-proto-name">get</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-qualifier">output</span> <span class="sv-uvm-type">uvm_phase</span> <span class="sv-ident">phase</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Retrieves the next phase from the hopper.</p><p>The <i>get</i> method retrieves the next phase from the hopper, that is, removes one phase from the internal queue.&nbsp;  If the internal queue is empty, then the current process blocks until a phase is placed in the hopper.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-106" data-doc-topic="doc-nav-item-v1800-106" data-anchor="uvm_phase_hopper.try_get" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L286&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L304&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L304&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L312&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.try_get" id="uvm_phase_hopper.try_get" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L312" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="312" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L286&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L304&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L304&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L312&quot;}">try_get</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">protected</span></span> <span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">bit</span></span> <span class="sv-proto-name"><span class="sv-proto-name">try_get</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-qualifier">inout</span> <span class="sv-uvm-type">uvm_phase</span> <span class="sv-ident">phase</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Attempts to retrieve the next phase from the hopper.</p><p>The <i>try_get</i> method attempts to retrieve the next phase from the hopper.&nbsp; If no phases are available, then the method returns 0; otherwise returns 1.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-107" data-doc-topic="doc-nav-item-v1800-107" data-anchor="uvm_phase_hopper.peek" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L296&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L314&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L314&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L322&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.peek" id="uvm_phase_hopper.peek" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L322" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="322" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L296&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L314&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L314&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L322&quot;}">peek</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">protected</span></span> <span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">task</span></span> <span class="sv-proto-name"><span class="sv-proto-name">peek</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-qualifier">output</span> <span class="sv-uvm-type">uvm_phase</span> <span class="sv-ident">phase</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Copies a phase from the hopper.</p><p>The <i>peek</i> method copies a phase from the internal queue without removing it.&nbsp; If the internal queue is empty, then the current process blocks until a phase is placed in the hopper.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-108" data-doc-topic="doc-nav-item-v1800-108" data-anchor="uvm_phase_hopper.try_peek" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L301&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L319&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L319&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L327&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.try_peek" id="uvm_phase_hopper.try_peek" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L327" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="327" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L301&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L319&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L319&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L327&quot;}">try_peek</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">protected</span></span> <span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">bit</span></span> <span class="sv-proto-name"><span class="sv-proto-name">try_peek</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-qualifier">inout</span> <span class="sv-uvm-type">uvm_phase</span> <span class="sv-ident">phase</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Attempts to copy a phase from the hopper.</p><p>The <i>try_peek</i> method attempts to copy a phase from the internal queue without removing it.&nbsp;  If the internal queue is empty, then the method returns 0; otherwise return 1.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-109" data-doc-topic="doc-nav-item-v1800-109" data-anchor="uvm_phase_hopper.get_objection" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L311&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L329&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L329&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L337&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.get_objection" id="uvm_phase_hopper.get_objection" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L337" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="337" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L311&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L329&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L329&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L337&quot;}">get_objection</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">protected</span></span> <span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-uvm-type">uvm_objection</span></span> <span class="sv-proto-name"><span class="sv-ident">get_objection</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Retrieves the Active Phase Objection.</p><p>The Active Phase Objection is used to track phases being processed by the hopper, ie. phases that have been added via a call to <code>try_put</code>, but have not yet completed processing via <code>process_phase</code>.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-110" data-doc-topic="doc-nav-item-v1800-110" data-anchor="uvm_phase_hopper.raise_objection" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L317&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L338&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L338&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L346&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.raise_objection" id="uvm_phase_hopper.raise_objection" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L346" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="346" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L317&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L338&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L338&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L346&quot;}">raise_objection</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">protected</span></span> <span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-proto-name">raise_objection</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_object</span> <span class="sv-ident">obj</span><span class="sv-op">,</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>This is a pass through to <code>uvm_objection::raise_objection</code> on the objection returned by <code>get_objection</code>.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-111" data-doc-topic="doc-nav-item-v1800-111" data-anchor="uvm_phase_hopper.drop_objection" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L325&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L346&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L346&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L354&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.drop_objection" id="uvm_phase_hopper.drop_objection" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L354" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="354" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L325&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L346&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L346&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L354&quot;}">drop_objection</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">protected</span></span> <span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-proto-name">drop_objection</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_object</span> <span class="sv-ident">obj</span><span class="sv-op">,</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>This is a pass through to <code>uvm_objection::drop_objection</code> on the objection returned by <code>get_objection</code>.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-112" data-doc-topic="doc-nav-item-v1800-112" data-anchor="uvm_phase_hopper.get_objection_count" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L333&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L354&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L354&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L362&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.get_objection_count" id="uvm_phase_hopper.get_objection_count" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L362" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="362" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L333&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L354&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L354&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L362&quot;}">get_objection_count</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">int</span></span> <span class="sv-proto-name"><span class="sv-ident">get_objection_count</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_object</span> <span class="sv-ident">obj</span> <span class="sv-op">=</span> <span class="sv-constant">null</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>This is a pass through to <code>uvm_objection::get_objection_count</code> on the objection returned by <code>get_objection</code>.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-113" data-doc-topic="doc-nav-item-v1800-113" data-anchor="uvm_phase_hopper.get_objection_total" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L339&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L360&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L360&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L368&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.get_objection_total" id="uvm_phase_hopper.get_objection_total" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L368" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="368" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L339&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L360&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L360&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L368&quot;}">get_objection_total</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">int</span></span> <span class="sv-proto-name"><span class="sv-ident">get_objection_total</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_object</span> <span class="sv-ident">obj</span> <span class="sv-op">=</span> <span class="sv-constant">null</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>This is a pass through to <code>uvm_objection::get_objection_total</code> on the objection returned by <code>get_objection</code>.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-114" data-doc-topic="doc-nav-item-v1800-114" data-anchor="uvm_phase_hopper.wait_for_objection" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L345&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L366&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L366&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L374&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.wait_for_objection" id="uvm_phase_hopper.wait_for_objection" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L374" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="374" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L345&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L366&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L366&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L374&quot;}">wait_for_objection</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">task</span></span> <span class="sv-proto-name"><span class="sv-ident">wait_for_objection</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_objection_event</span> <span class="sv-ident">objt_event</span><span class="sv-op">,</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>This is a pass through to <code>uvm_objection::wait_for</code> on the objection returned by <code>get_objection</code>.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-115" data-doc-topic="doc-nav-item-v1800-115" data-anchor="uvm_phase_hopper.run_phases" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L352&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L373&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L373&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L381&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.run_phases" id="uvm_phase_hopper.run_phases" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L381" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="381" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L352&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L373&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L373&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L381&quot;}">run_phases</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">task</span></span> <span class="sv-proto-name"><span class="sv-ident">run_phases</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Runs all phases associated with a test.</p><p>The default implementation causes the following steps to occur in order:</p><ul><li><code>try_put</code> is passed <code>uvm_domain::get_common_domain</code></li><li>A process is forked in a non-blocking fashion.&nbsp;  The forked process runs a forever loop that calls <code>get</code>.&nbsp;  When <i>get</i> returns, an additional process is forked in a non-blocking fashion that performs the following steps in order:</li><li><code>process_phase</code> is called with the return value of <i>get</i>.</li><li><code>drop_objection</code> is passed the return value of <i>get</i>.</li><li>The task is blocked, waiting on <code>wait_for_objection(UVM_ALL_DROPPED)</code>.</li></ul><p>Note that the UVM core state shall transition to UVM_CORE_POST_RUN when <i>run_phases</i> returns.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-116" data-doc-topic="doc-nav-item-v1800-116" data-anchor="uvm_phase_hopper.schedule_phase" data-uvm-vm="896" data-uvm-since="2020-3.0" data-uvm-src-map="{&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L398&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L398&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L406&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.schedule_phase" id="uvm_phase_hopper.schedule_phase" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L406" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="406" data-uvm-src-map="{&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L398&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L398&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L406&quot;}">schedule_phase</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">protected</span></span> <span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">task</span></span> <span class="sv-proto-name"><span class="sv-ident">schedule_phase</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_phase</span> <span class="sv-ident">phase</span><span class="sv-op">,</span> <span class="sv-uvm-type">uvm_phase</span> <span class="sv-ident">from_phase</span> <span class="sv-op">=</span> <span class="sv-constant">null</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Performs actions associated with transitioning phase state to the UVM_PHASE_SCHEDULED state.</p><p>If <i>from_phase</i> is not null, then phase tracing messages will include the name of the phase that scheduled <i>phase</i>.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-117" data-doc-topic="doc-nav-item-v1800-117" data-anchor="uvm_phase_hopper.process_phase" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L715&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L775&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L775&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L783&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.process_phase" id="uvm_phase_hopper.process_phase" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L783" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="783" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L715&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L775&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L775&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L783&quot;}">process_phase</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">protected</span></span> <span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">task</span></span> <span class="sv-proto-name"><span class="sv-ident">process_phase</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_phase</span> <span class="sv-ident">phase</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Processes a phase.</p><p>The process_phase task transitions a phase from the SCHEDULED to the DONE state.</p><h4 class=CHeading>It calls the following tasks in order</h4><ul><li>sync_phase</li><li>start_phase</li><li>execute_phase</li><li>end_phase</li><li>cleanup_phase</li><li>finish_phase</li></ul></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-118" data-doc-topic="doc-nav-item-v1800-118" data-anchor="uvm_phase_hopper.sync_phase" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L377&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L410&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L410&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L418&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.sync_phase" id="uvm_phase_hopper.sync_phase" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L418" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="418" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L377&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L410&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L410&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L418&quot;}">sync_phase</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">protected</span></span> <span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">task</span></span> <span class="sv-proto-name"><span class="sv-ident">sync_phase</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_phase</span> <span class="sv-ident">phase</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Inside the sync stage</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-119" data-doc-topic="doc-nav-item-v1800-119" data-anchor="uvm_phase_hopper.start_phase" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L395&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L434&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L434&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L442&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.start_phase" id="uvm_phase_hopper.start_phase" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L442" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="442" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L395&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L434&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L434&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L442&quot;}">start_phase</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">protected</span></span> <span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">task</span></span> <span class="sv-proto-name"><span class="sv-ident">start_phase</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_phase</span> <span class="sv-ident">phase</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Performs actions associated with transitioning phase state to the UVM_PHASE_STARTED state.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-120" data-doc-topic="doc-nav-item-v1800-120" data-anchor="uvm_phase_hopper.execute_phase" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L413&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L452&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L452&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L460&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.execute_phase" id="uvm_phase_hopper.execute_phase" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L460" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="460" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L413&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L452&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L452&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L460&quot;}">execute_phase</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">protected</span></span> <span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">task</span></span> <span class="sv-proto-name"><span class="sv-ident">execute_phase</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_phase</span> <span class="sv-ident">phase</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Performs actions associated with transitioning phase state to the UVM_PHASE_EXECUTING state.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-121" data-doc-topic="doc-nav-item-v1800-121" data-anchor="uvm_phase_hopper.end_phase" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L563&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L611&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L611&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L619&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.end_phase" id="uvm_phase_hopper.end_phase" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L619" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="619" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L563&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L611&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L611&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L619&quot;}">end_phase</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">protected</span></span> <span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">task</span></span> <span class="sv-proto-name"><span class="sv-ident">end_phase</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_phase</span> <span class="sv-ident">phase</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Performs actions associated with transitioning phase state to the UVM_PHASE_ENDED state.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-122" data-doc-topic="doc-nav-item-v1800-122" data-anchor="uvm_phase_hopper.cleanup_phase" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L616&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L670&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L670&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L678&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.cleanup_phase" id="uvm_phase_hopper.cleanup_phase" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L678" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="678" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L616&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L670&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L670&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L678&quot;}">cleanup_phase</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">protected</span></span> <span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">task</span></span> <span class="sv-proto-name"><span class="sv-ident">cleanup_phase</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_phase</span> <span class="sv-ident">phase</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Performs actions associated with transitioning phase state to the UVM_PHASE_CLEANUP or UVM_PHASE_JUMPING state.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-123" data-doc-topic="doc-nav-item-v1800-123" data-anchor="uvm_phase_hopper.finish_phase" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L641&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L704&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L704&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L712&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.finish_phase" id="uvm_phase_hopper.finish_phase" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L712" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="712" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L641&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L704&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L704&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L712&quot;}">finish_phase</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">protected</span></span> <span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">task</span></span> <span class="sv-proto-name"><span class="sv-ident">finish_phase</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_phase</span> <span class="sv-ident">phase</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Performs actions associated with transitioning phase state to the UVM_PHASE_DONE state.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-124" data-doc-topic="doc-nav-item-v1800-124" data-anchor="uvm_phase_hopper.wait_for_waiters" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L726&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L786&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L786&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L794&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.wait_for_waiters" id="uvm_phase_hopper.wait_for_waiters" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L794" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="794" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L726&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L786&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L786&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L794&quot;}">wait_for_waiters</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">protected</span></span> <span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">task</span></span> <span class="sv-proto-name"><span class="sv-ident">wait_for_waiters</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_phase</span> <span class="sv-ident">phase</span><span class="sv-op">,</span> <span class="sv-uvm-type">uvm_phase_state</span> <span class="sv-ident">prev_state</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Delays execution to allow waiters on phase state changes to react.</p><p>By default, <code>wait_for_waiters</code> shall pause for a single delta cycle.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-125" data-doc-topic="doc-nav-item-v1800-125" data-anchor="uvm_phase_hopper.traverse_on" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L730&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L790&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L790&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L798&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.traverse_on" id="uvm_phase_hopper.traverse_on" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L798" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="798" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L730&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L790&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L790&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L798&quot;}">traverse_on</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">traverse_on</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_phase</span> <span class="sv-ident">imp</span><span class="sv-op">,</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Calls <i>traverse</i> on <i>imp</i>, passing in <i>comp</i>, <i>node</i>, and <i>state</i>.</p><p>The <i>traverse_on</i> function is a hook that allows the phase hopper to witness, and potentially change how a phase traverses the component hierarchy.</p><p>By default, the <i>traverse_on</i> method calls <code>uvm_phase::traverse</code> for <i>imp</i> on <i>comp</i>, which will then in turn call <i>traverse_on</i> for all of <i>imp</i> on all of <i>comp</i>&rsquo;s children.</p><p>Depending on the traversal policy of <i>imp</i>, the phase may be executed on <i>comp</i> before or after <i>traverse_on</i> is called for <i>comp</i>&rsquo;s children.</p><p>If <i>comp</i> is null, then the default implementation shall pass <code>uvm_root::get</code> to the traverse method.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-126" data-doc-topic="doc-nav-item-v1800-126" data-anchor="uvm_phase_hopper.execute_on" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L739&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L802&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L802&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L810&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.execute_on" id="uvm_phase_hopper.execute_on" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L810" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="810" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L739&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_phase_hopper.svh.html#L802&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_phase_hopper.svh.html#L802&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_phase_hopper.svh.html#L810&quot;}">execute_on</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">execute_on</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_phase</span> <span class="sv-ident">imp</span><span class="sv-op">,</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Calls <i>execute</i> on <i>imp</i>, passing in <i>comp</i>, and <i>node</i>.</p><p>Similar the <i>traverse_on</i>, the <i>execute_on</i> function is a hook that allows the phase hopper to witness, and potentially change how a phase executes on a component.</p><p>By default, the <i>execute_on</i> method calls <code>uvm_phase::execute</code> for <i>imp</i> on <i>comp</i>.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-127" data-doc-topic="doc-nav-item-v1800-127" data-anchor="uvm_phase_hopper.set_phase_state" data-uvm-vm="512" data-uvm-since="2020-3.2">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_phase_hopper.set_phase_state" id="uvm_phase_hopper.set_phase_state" href="../../versions/2020-3.2/src_view/base/uvm_phase_hopper.svh.html#L816" class="src-code-link" data-src-file="base/uvm_phase_hopper.svh" data-src-line="816">set_phase_state</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">set_phase_state</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_phase</span> <span class="sv-ident">phase</span><span class="sv-op">,</span> <span class="sv-uvm-type">uvm_phase_state</span> <span class="sv-ident">state</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Sets the state of the specified phase.</p><p>This method sets the state of <i>phase</i> to <i>state</i>.</p></div>
+</div>
+</div>
+</div>
+      </div>
+      <aside class="doc-toc-sidebar" id="doc-toc-sidebar" aria-label="On this page">
+  <button class="doc-toc-mobile-trigger" id="doc-toc-mobile-trigger" type="button" aria-expanded="false" aria-controls="doc-toc-inner" title="Toggle table of contents">
+    <span class="doc-toc-mobile-left">
+      <svg class="doc-toc-mobile-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+        <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+      </svg>
+      <span class="doc-toc-mobile-label">On this page</span>
+      <span class="doc-toc-mobile-sep" aria-hidden="true">&rsaquo;</span>
+      <span class="doc-toc-mobile-current" id="doc-toc-mobile-current">Overview</span>
+    </span>
+    <svg class="doc-toc-mobile-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="6 9 12 15 18 9"/>
+    </svg>
+  </button>
+  <div class="doc-toc-inner" id="doc-toc-inner">
+    <div class="doc-toc-header">
+      <span class="doc-toc-title">On this page</span>
+      <button class="doc-toc-toggle-all-btn" id="doc-toc-toggle-all" type="button" title="Collapse or expand all sections">
+        <svg class="toc-toggle-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="4 14 12 6 20 14"/>
+        </svg>
+        <span class="toc-toggle-text">Collapse all</span>
+      </button>
+    </div>
+    <nav class="doc-toc-nav" id="doc-toc-nav"></nav>
+  </div>
+</aside>
+    </div>
+  </div>
+  <script src="../../js/page_common.js"></script>
+  <script src="../../js/doc_page.js"></script>
+</body>
+
+</html>

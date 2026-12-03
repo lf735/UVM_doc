@@ -31,19 +31,29 @@ def main() -> None:
         [python_exe, "-m", "pip", "install", "-r", "requirements-ci.txt"]
     )
 
-    # 2. Generate search data, modern docs views and source views
+    # 2. Parse AST databases across all 10 releases & compute diffs
     run_step(
-        "Generate search data and views",
-        [python_exe, "scripts/build_docs.py"]
+        "Parse AST databases (all versions)",
+        [python_exe, "scripts/build_uvm_source_db.py", "--all"]
+    )
+    run_step(
+        "Build cross-version API diffs",
+        [python_exe, "scripts/build_version_diffs.py"]
     )
 
-    # 3. Generate RAG embeddings database
+    # 3. Generate search data, modern docs views, source views, and migration guide
     run_step(
-        "Generate RAG embeddings database",
+        "Generate search data and views (all versions)",
+        [python_exe, "scripts/build_docs.py", "--all"]
+    )
+
+    # 4. Generate unified RAG embeddings database (with 10-bit version masks)
+    run_step(
+        "Generate unified RAG embeddings database",
         [python_exe, "scripts/build_rag_embeddings.py"]
     )
 
-    # 4. Verify generated search, symbol, and RAG assets
+    # 5. Verify generated search, symbol, and RAG assets
     print(f"\n==================================================")
     print(f"▶ Step: Verify generated search, symbol, and RAG assets")
     print(f"==================================================")
@@ -51,8 +61,11 @@ def main() -> None:
     required_files = [
         BASE_DIR / "js" / "search_data.js",
         BASE_DIR / "js" / "uvm_symbol_quick.js",
+        BASE_DIR / "js" / "uvm_versions_manifest.js",
+        BASE_DIR / "js" / "version_diffs.js",
         BASE_DIR / "data" / "rag_chunks.json",
-        BASE_DIR / "data" / "rag_embeddings.bin"
+        BASE_DIR / "data" / "rag_graph.json",
+        BASE_DIR / "data" / "rag_embeddings.bin",
     ]
 
     missing = []

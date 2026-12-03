@@ -92,8 +92,41 @@
             })();
           </script>
           <span>UVM Docs</span>
-          <span class="brand-badge">1.2</span>
         </a>
+        <div class="version-switcher" id="version-switcher">
+          <button type="button" class="version-switcher-btn" id="version-switcher-btn"
+            aria-haspopup="listbox" aria-expanded="false" aria-controls="version-switcher-menu"
+            title="Switch UVM Standard / Version">
+            <span class="version-switcher-label" id="version-switcher-label">1.2</span>
+            <svg class="version-switcher-caret" width="12" height="12" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="version-menu" id="version-switcher-menu" role="listbox"
+            aria-label="Select UVM version" style="display: none;">
+            <div class="version-menu-list" id="version-switcher-list"></div>
+            <div class="version-menu-footer">
+              <label class="version-menu-toggle-row" for="toggle-show-other-versions">
+                <input type="checkbox" id="toggle-show-other-versions">
+                <span>Show removed / other versions</span>
+              </label>
+              <button type="button" class="version-menu-action" id="btn-open-compare" data-action="compare">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/>
+                  <path d="m15 9 6-6"/>
+                </svg>
+                <span>Compare Versions (API Diff)</span>
+              </button>
+              <button type="button" class="version-menu-action" id="btn-open-migration" data-action="migration">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                </svg>
+                <span>Migration Guide (1.2 &rarr; 1800.2)</span>
+              </button>
+            </div>
+          </div>
+        </div>
     </div>
 
     <!-- Global Search Input Trigger -->
@@ -414,6 +447,7 @@
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
           </svg>
           <span>Suggested natural language queries:</span>
+          <span id="rag-version-badge" class="badge-ieee" style="margin-left:auto; display:none;"></span>
         </div>
         <div class="prompts-chips" id="prompts-chips">
           <!-- Rendered dynamically from config/rag_prompts.json -->
@@ -695,13 +729,17 @@
     </div>
   </aside>
 
+  <!-- Version Switch Toast -->
+  <div id="version-switch-toast" class="version-switch-toast" style="display:none;" role="status" aria-live="polite"></div>
+
   <!-- Search & App Scripts -->
+  <script src="js/uvm_versions_manifest.js" defer></script>
   <script src="js/search_data.js" defer></script>
   <script src="js/uvm_symbol_quick.js" defer></script>
-  <script src="js/rag_engine.js?v=2.3" defer></script>
+  <script src="js/rag_engine.js?v=2.4" defer></script>
   <script src="js/app_utils.js" defer></script>
   <script src="js/app_modals.js" defer></script>
-  <script src="js/app.js?v=2.3" defer></script>
+  <script src="js/app.js?v=2.4" defer></script>
 </body>
 
 </html>

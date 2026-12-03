@@ -351,7 +351,8 @@ Chaque évolution doit être validée par une suite de vérifications à trois n
 ### 4.1 Check-list de Vérification Obligatoire
 
 Avant de valider une version :
-- [ ] **Suite Unifiée (CI & Local)** : `python scripts/run_tests.py` exécute les 12 suites et retourne `0` (`12/12 PASS`).
+- [ ] **Suite Unifiée (CI & Local)** : `python scripts/run_tests.py` exécute les 13 suites (incluant `verify_multiversion.py`) et retourne `0` (`13/13 PASS`).
+- [ ] **Architecture Multi-Versions Unifiée (`UVM 1.2` + `IEEE 1800.2-2017/2020`)** : `config/uvm_versions.json` déclare 10 releases compilées dans une unique documentation `docs_view/` par overlay (`vm` 10 bits, signatures/héritage dynamiques, toggle *Show removed / other versions*) avec 10 arborescences `src_view/` dédiées, un index unifié (`js/search_data.js`, `js/uvm_symbol_quick.js`, `data/rag_*` filtré par `vm`), `#/doc/...` inchangé pour `1.2` (défaut) et `#/v/<id>/...`, `#/compare`, `#/migration` pour l'évolution inter-versions.
 - [ ] **Tutoriel Modulaire (`tutorial_content/`)** : `tutorial_manifest.yaml` + `chapters/<slug>.md` + `tutorial_capstone_graph.yaml` génèrent `tutorial_view/<slug>.html`, `src_view/tutorial/<slug>/` et `js/tutorial_meta.js` sans compteurs codés en dur ; `verify_tutorial.py` valide la correspondance 1:1.
 - [ ] **Vérification Syntaxique JavaScript (V8)** : `python scripts/verify_js_syntax.py` valide tous les fichiers `js/*.js` (`node --check`), les bundles `js/doc_topics/*.js` et les blocs `<script>` inline des pages HTML racines (`0` `SyntaxError` / redéclaration `const`/`let`).
 - [ ] **Vérification du Shell, Ancres & Mobile** : `python scripts/verify_shell_layout.py` valide `overflow: clip`, le verrouillage `position: fixed` de `.app-header` sur mobile (`<= 860px`), le masquage de `.view-switcher` sur mobile et la synchronisation initiale de `#open-full-doc`.

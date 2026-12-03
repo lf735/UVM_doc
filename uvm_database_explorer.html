@@ -648,6 +648,17 @@
       color: var(--text-muted);
       font-size: 1rem;
     }
+
+    .db-version-select {
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
   </style>
 </head>
 
@@ -657,8 +668,11 @@
   <header class="explorer-header">
     <div class="header-left">
       <div class="header-title">
-        <span>⚡ UVM 1.2 Database Explorer</span>
-        <span class="badge-uvm">IEEE 1800.2 Ready</span>
+        <span id="db-explorer-title">⚡ UVM Database Explorer</span>
+        <select id="db-version-select" class="db-version-select" aria-label="Select UVM Version">
+          <option value="1.2">UVM 1.2 (Default)</option>
+        </select>
+        <span class="badge-uvm" id="db-standard-badge">Multi-Version AST</span>
       </div>
     </div>
 
@@ -770,34 +784,97 @@
 
   </main>
 
-  <!-- Load database script (works directly under file://) -->
+  <!-- Load version manifest & default database script (works directly under file://) -->
+  <script src="js/uvm_versions_manifest.js"></script>
   <script src="data/uvm_source_database.js"></script>
 
   <script>
     // State
+    let activeVersionId = '1.2';
     let db = window.UVM_SOURCE_DATABASE || null;
+    const dbCache = {};
+    if (db) dbCache['1.2'] = db;
     let selectedClassName = "uvm_component";
     let currentMethodFilter = "all";
     let selectedMacroCategory = "all";
     let selectedSubsystem = "all";
 
-    // Fallback if data was not loaded synchronously
-    async function initDatabase() {
-      if (!db) {
-        try {
-          const res = await fetch('data/uvm_source_database.json');
-          db = await res.json();
-        } catch (e) {
-          console.error("Failed to load database via fetch:", e);
-          document.body.innerHTML = `
-            <div style="padding: 40px; text-align: center; color: red;">
-              <h2>Failed to load database</h2>
-              <p>Please make sure <code>data/uvm_source_database.json</code> exists or run <code>python scripts/build_uvm_source_db.py</code>.</p>
-            </div>
-          `;
-          return;
-        }
+    function srcViewHref(relPath) {
+      const clean = String(relPath || '').replace(/^\/+/, '');
+      return activeVersionId === '1.2' ? `src_view/${clean}` : `versions/${activeVersionId}/src_view/${clean}`;
+    }
+
+    function populateVersionSelector() {
+      const sel = document.getElementById('db-version-select');
+      const manifest = window.UVM_VERSIONS_MANIFEST;
+      if (!sel || !manifest || !Array.isArray(manifest.versions)) return;
+      sel.innerHTML = manifest.versions.map(v =>
+        `<option value="${v.id}">${v.label || v.shortLabel || v.id}</option>`
+      ).join('');
+      let initial = '1.2';
+      try {
+        const params = new URLSearchParams(window.location.search || '');
+        const qv = params.get('v');
+        const stored = localStorage.getItem('uvm_active_version');
+        if (qv && manifest.versions.some(v => v.id === qv)) initial = qv;
+        else if (stored && manifest.versions.some(v => v.id === stored)) initial = stored;
+      } catch (e) { }
+      sel.value = initial;
+      activeVersionId = initial;
+    }
+
+    function loadScriptFile(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error(`Failed to load ${src}`));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function loadVersionDatabase(verId) {
+      activeVersionId = verId || '1.2';
+      const titleEl = document.getElementById('db-explorer-title');
+      const badgeEl = document.getElementById('db-standard-badge');
+      const manifest = window.UVM_VERSIONS_MANIFEST;
+      const meta = manifest && Array.isArray(manifest.versions) ? manifest.versions.find(v => v.id === activeVersionId) : null;
+      if (titleEl) {
+        titleEl.textContent = `⚡ ${(meta && meta.shortLabel) || ('UVM ' + activeVersionId)} Database Explorer`;
       }
+      if (badgeEl && meta) {
+        badgeEl.textContent = meta.standard || 'IEEE 1800.2 Ready';
+      }
+
+      if (dbCache[activeVersionId]) {
+        db = dbCache[activeVersionId];
+      } else if (window.UVM_SOURCE_DATABASES && window.UVM_SOURCE_DATABASES[activeVersionId]) {
+        db = window.UVM_SOURCE_DATABASES[activeVersionId];
+        dbCache[activeVersionId] = db;
+      } else {
+        const jsPath = activeVersionId === '1.2' ? 'data/uvm_source_database.js' : `versions/${activeVersionId}/data/uvm_source_database.js`;
+        const jsonPath = activeVersionId === '1.2' ? 'data/uvm_source_database.json' : `versions/${activeVersionId}/data/uvm_source_database.json`;
+        try {
+          await loadScriptFile(jsPath);
+          db = (window.UVM_SOURCE_DATABASES && window.UVM_SOURCE_DATABASES[activeVersionId]) || (activeVersionId === '1.2' ? window.UVM_SOURCE_DATABASE : null);
+        } catch (e) {
+          db = null;
+        }
+        if (!db) {
+          const res = await fetch(jsonPath);
+          db = await res.json();
+        }
+        if (db) dbCache[activeVersionId] = db;
+      }
+
+      if (!db || !db.classes) {
+        throw new Error(`Database unavailable for ${activeVersionId}`);
+      }
+      if (!db.classes[selectedClassName]) {
+        selectedClassName = db.classes['uvm_component'] ? 'uvm_component' : Object.keys(db.classes).sort()[0];
+      }
+      selectedMacroCategory = 'all';
+      selectedSubsystem = 'all';
 
       setupStats();
       renderClassTree();
@@ -808,6 +885,28 @@
       renderFileSubsystems();
       renderFilesTable();
       renderDpiList();
+    }
+
+    // Fallback / Multi-version initializer
+    async function initDatabase() {
+      populateVersionSelector();
+      const sel = document.getElementById('db-version-select');
+      if (sel) {
+        sel.addEventListener('change', () => {
+          loadVersionDatabase(sel.value).catch(err => console.error('Failed switching AST DB:', err));
+        });
+      }
+      try {
+        await loadVersionDatabase(activeVersionId);
+      } catch (e) {
+        console.error("Failed to load database:", e);
+        document.body.innerHTML = `
+          <div style="padding: 40px; text-align: center; color: red;">
+            <h2>Failed to load database</h2>
+            <p>Please make sure <code>data/uvm_source_database.json</code> exists or run <code>python scripts/build_uvm_source_db.py --all</code>.</p>
+          </div>
+        `;
+      }
     }
 
     function setupStats() {
@@ -961,7 +1060,7 @@
             ${c.is_deprecated ? '<span class="badge-kind badge-pure">Deprecated</span>' : ''}
           </div>
           <div class="inspector-meta">
-            <span><strong>File:</strong> <a class="inspector-link" href="src_view/${c.file}.html#L${c.start_line}" target="_blank">${c.file}#L${c.start_line}-L${c.end_line}</a></span>
+            <span><strong>File:</strong> <a class="inspector-link" href="${srcViewHref(c.file + '.html')}#L${c.start_line}" target="_blank">${c.file}#L${c.start_line}-L${c.end_line}</a></span>
             <span><strong>Extends:</strong> ${c.extends_raw ? `<a class="inspector-link" onclick="jumpToClass('${c.extends_base}')" style="cursor: pointer;">${c.extends_raw}</a>` : 'None (Root class)'}</span>
             <span><strong>Depth:</strong> ${c.depth}</span>
             <span><strong>Methods:</strong> ${methods.length}</span>
@@ -1030,8 +1129,8 @@
         const pureBadge = m.is_pure_virtual ? `<span class="badge-kind badge-pure">pure virtual</span>` : (m.is_override_of_pure_virtual ? `<span class="badge-kind badge-pure">implements pure</span>` : '');
         const retType = m.return_type ? `<span style="color: var(--primary);">${m.return_type}</span> ` : '';
 
-        const declLink = `<a class="inspector-link" href="src_view/${m.decl.file}.html#L${m.decl.start_line}" target="_blank">decl L${m.decl.start_line}</a>`;
-        const implLink = m.impl ? `<a class="inspector-link" href="src_view/${m.impl.file}.html#L${m.impl.start_line}" target="_blank">impl L${m.impl.start_line}</a>` : '';
+        const declLink = `<a class="inspector-link" href="${srcViewHref(m.decl.file + '.html')}#L${m.decl.start_line}" target="_blank">decl L${m.decl.start_line}</a>`;
+        const implLink = m.impl ? `<a class="inspector-link" href="${srcViewHref(m.impl.file + '.html')}#L${m.impl.start_line}" target="_blank">impl L${m.impl.start_line}</a>` : '';
 
         return `
           <tr>
@@ -1103,7 +1202,7 @@
         const derived = item.overridden_in.map(o => `
           <div class="matrix-card-item">
             <span style="font-weight: 500; cursor: pointer; color: var(--primary);" onclick="jumpToClass('${o.class}')">${o.class}</span>
-            <span style="font-size: 0.75rem; color: var(--text-muted);">(from ${o.overridden_from}) <a class="inspector-link" href="src_view/${o.file}.html#L${o.line}" target="_blank">L${o.line}</a></span>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">(from ${o.overridden_from}) <a class="inspector-link" href="${srcViewHref(o.file + '.html')}#L${o.line}" target="_blank">L${o.line}</a></span>
           </div>
         `).join('');
 
@@ -1169,7 +1268,7 @@
               ${m.is_deprecated ? '<span class="badge-kind badge-pure">Deprecated</span>' : ''}
             </div>
             <div>
-              <a class="inspector-link" href="src_view/${m.file}.html#L${m.start_line}" target="_blank">${m.file}#L${m.start_line}</a>
+              <a class="inspector-link" href="${srcViewHref(m.file + '.html')}#L${m.start_line}" target="_blank">${m.file}#L${m.start_line}</a>
             </div>
           </div>
           ${m.parameters && m.parameters.length ? `<div style="font-family: var(--font-mono); font-size: 0.82rem; margin-bottom: 6px;">Params: (${m.parameters.join(', ')})</div>` : ''}
@@ -1222,7 +1321,7 @@
       tbody.innerHTML = list.map(f => `
         <tr>
           <td>
-            <a class="inspector-link" href="src_view/${f.path}.html" target="_blank" style="font-weight: 600;">${f.path}</a>
+            <a class="inspector-link" href="${srcViewHref(f.path + '.html')}" target="_blank" style="font-weight: 600;">${f.path}</a>
             ${f.header_doc && f.header_doc.summary ? `<div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 3px;">${f.header_doc.summary}</div>` : ''}
           </td>
           <td><span class="badge-kind badge-function">${f.subsystem}</span></td>
@@ -1247,7 +1346,7 @@
         const sv = b.sv_import;
         const cImpls = b.c_implementations.map(c => `
           <div style="margin: 4px 0;">
-            <strong>${c.name}</strong> in <a class="inspector-link" href="src_view/${c.file}.html#L${c.line}" target="_blank">${c.file}#L${c.line}</a> (${c.return_type}) [target: ${c.simulator_target}]
+            <strong>${c.name}</strong> in <a class="inspector-link" href="${srcViewHref(c.file + '.html')}#L${c.line}" target="_blank">${c.file}#L${c.line}</a> (${c.return_type}) [target: ${c.simulator_target}]
           </div>
         `).join('');
 
@@ -1255,7 +1354,7 @@
           <div class="dpi-card">
             <div class="dpi-title">import "DPI-C" ${sv.kind} ${sv.return_type || 'void'} ${sv.name}(${sv.parameters_raw})</div>
             <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px;">
-              SystemVerilog: <a class="inspector-link" href="src_view/${sv.file}.html#L${sv.line}" target="_blank">${sv.file}#L${sv.line}</a>
+              SystemVerilog: <a class="inspector-link" href="${srcViewHref(sv.file + '.html')}#L${sv.line}" target="_blank">${sv.file}#L${sv.line}</a>
             </div>
             ${sv.doc && sv.doc.summary ? `<div style="font-size: 0.85rem; margin-bottom: 8px;">${sv.doc.summary}</div>` : ''}
             <div class="c-impl-box">

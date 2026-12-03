@@ -5,12 +5,34 @@
 (function (global) {
   'use strict';
 
+  function stripVersionPrefix(url) {
+    if (!url) return '';
+    return String(url).replace(/^(?:[./]+)?versions\/[^/]+\//, '');
+  }
+
+  function extractVersionFromUrl(url) {
+    if (!url) return null;
+    const m = String(url).match(/(?:^|\/)versions\/([^/]+)\//);
+    return m ? m[1] : null;
+  }
+
+  function resolveVersionUrl(canonicalUrl, versionId) {
+    if (!canonicalUrl) return canonicalUrl;
+    const ver = versionId || '1.2';
+    const stripped = stripVersionPrefix(canonicalUrl);
+    if (ver === '1.2') return stripped;
+    if (/^src_view\//.test(stripped)) {
+      return `versions/${ver}/${stripped}`;
+    }
+    return stripped;
+  }
+
   function normalizeViewUrl(url, defaultUrl, primaryPrefix, fallbackPrefix) {
     if (!url) return defaultUrl;
     const hashIdx = url.indexOf('#');
     const pathPart = hashIdx !== -1 ? url.substring(0, hashIdx) : url;
     const hashPart = hashIdx !== -1 ? url.substring(hashIdx) : '';
-    let clean = pathPart.replace(/^[./]+/, '');
+    let clean = stripVersionPrefix(pathPart.replace(/^[./]+/, ''));
     if (fallbackPrefix && clean.includes(fallbackPrefix)) {
       clean = clean.substring(clean.indexOf(fallbackPrefix));
     } else if (clean.includes(primaryPrefix)) {
@@ -22,6 +44,12 @@
   }
 
   function normalizeDocUrl(url) {
+    if (url) {
+      const bare = url.split('#')[0].split('?')[0].replace(/^[./]+/, '');
+      if (bare === 'compare_versions.html' || bare === 'migration_guide.html' || bare === 'home.html') {
+        return url.replace(/^[./]+/, '');
+      }
+    }
     return normalizeViewUrl(url, 'docs_view/overviews/intro-txt.html', 'docs_view/', 'examples_view/');
   }
 
@@ -39,7 +67,7 @@
 
   function normalizePathForCompare(p) {
     if (!p) return '';
-    return p.split('#')[0].split('?')[0].replace(/^[./]+/, '').toLowerCase();
+    return stripVersionPrefix(p.split('#')[0].split('?')[0].replace(/^[./]+/, '')).toLowerCase();
   }
 
   function urlsMatch(url1, url2) {
@@ -383,6 +411,9 @@
   }
 
   global.UvmAppUtils = {
+    stripVersionPrefix,
+    extractVersionFromUrl,
+    resolveVersionUrl,
     normalizeDocUrl,
     normalizeExampleUrl,
     normalizeTutorialUrl,

@@ -11,13 +11,19 @@ import os
 import posixpath
 import re
 from pathlib import Path
+import uvm_version_overlay
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+OUTPUT_ROOT = BASE_DIR
 DB_PATH = BASE_DIR / "data" / "uvm_source_database.json"
 SEARCH_DATA_PATH = BASE_DIR / "js" / "search_data.js"
 DOCS_VIEW_DIR = BASE_DIR / "docs_view"
+SRC_DIR = BASE_DIR / "uvm-1.2" / "src"
+COMPAT_DIR = None
 OUT_PATH = BASE_DIR / "js" / "uvm_symbol_quick.js"
 DOC_TOPICS_DIR = BASE_DIR / "js" / "doc_topics"
+VERSION_ID = "1.2"
+VERSION_LABEL = "UVM 1.2"
 
 TOPIC_CLASS_TO_KIND = {
     "CMethod": "method",
@@ -201,7 +207,10 @@ def _resolve_exact_member_src(
         target_file = cur_src_href[len("src_view/"):].split(".html", 1)[0]
     if target_file:
         if target_file not in src_lines_cache:
-            full_src = BASE_DIR / "uvm-1.2" / "src" / target_file
+            if target_file.startswith("compat/") and COMPAT_DIR and COMPAT_DIR.is_dir():
+                full_src = COMPAT_DIR / target_file[len("compat/"):]
+            else:
+                full_src = SRC_DIR / target_file
             src_lines_cache[target_file] = (
                 full_src.read_text(encoding="utf-8", errors="replace").splitlines()
                 if full_src.exists()
@@ -230,22 +239,23 @@ def _resolve_exact_member_src(
     return cur_src_href
 
 
-def build_inherited_doc_bundles(db: dict, by_exact: dict) -> tuple:
+def build_inherited_doc_bundles(db: dict, by_exact: dict, overlay_idx=None) -> tuple:
     """
     Extract real documented member topic blocks directly from docs_view/**/*.html
     and generate per-class JSONP topic modules in js/doc_topics/<class>.js.
-    Returns: (class_parents, class_doc_members)
+    Returns: (class_parents, class_doc_members, member_doc_urls)
     """
     class_doc_map = {}
     topics_by_class = {}
     seen_member_names = {}
     src_lines_cache = {}
+    all_mask = overlay_idx.all_mask if overlay_idx else 1023
 
     topic_open_re = re.compile(
         r'<div class="(C(?:Method|Variable|Port|Type|Enumeration|Parameter))" '
-        r'id="(doc-nav-item-[^"]+)"[^>]*data-anchor="([^"]*)"[^>]*>'
+        r'id="(doc-nav-item-[^"]+)"([^>]*)data-anchor="([^"]*)"([^>]*)>'
     )
-    widget_re = re.compile(r'<div class="class-hierarchy-widget" data-cname="([^"]+)"')
+    widget_re = re.compile(r'<div class="class-hierarchy-widget"[^>]*data-cname="([^"]+)"')
     cclass_re = re.compile(r'<div class="CClass" id="([^"]+)"[^>]*data-anchor="([^"]*)"')
 
     if DOCS_VIEW_DIR.exists():
@@ -274,7 +284,8 @@ def build_inherited_doc_bundles(db: dict, by_exact: dict) -> tuple:
 
                 # Extract documented class member topic blocks in original doc order
                 for tm in topic_open_re.finditer(html_text):
-                    tclass, tid, anchor = tm.group(1), tm.group(2), tm.group(3)
+                    tclass, tid, pre_attrs, anchor, post_attrs = tm.group(1), tm.group(2), tm.group(3), tm.group(4), tm.group(5)
+                    all_attrs = f"{pre_attrs} {post_attrs}"
                     if "." not in anchor:
                         continue
                     owner_raw, member_name = anchor.split(".", 1)
@@ -282,6 +293,12 @@ def build_inherited_doc_bundles(db: dict, by_exact: dict) -> tuple:
                     member_name = member_name.strip()
                     if not owner or not member_name:
                         continue
+
+                    vm_m = re.search(r'\bdata-uvm-vm=["\'](\d+)["\']', all_attrs)
+                    t_vm = int(vm_m.group(1)) if vm_m else (
+                        overlay_idx.methods.get(f"{owner}::{member_name}", {}).get("vm", all_mask)
+                        if overlay_idx else all_mask
+                    )
 
                     raw_block = _extract_div_block(html_text, tm.start())
                     if not raw_block:
@@ -311,6 +328,7 @@ def build_inherited_doc_bundles(db: dict, by_exact: dict) -> tuple:
                         "d": doc_url,
                         "s": src_href,
                         "h": norm_html,
+                        "vm": t_vm,
                     })
 
     # Build lightweight classParents & classDocMembers metadata for client MRO resolution
@@ -321,18 +339,44 @@ def build_inherited_doc_bundles(db: dict, by_exact: dict) -> tuple:
         doc_url = class_doc_map.get(cname) or by_exact.get((cname, "Classes"), "")
         if not doc_url and cinfo.get("file"):
             doc_url = fallback_doc_url(cinfo.get("file", ""))
-        class_parents[cname] = {
+        cp_entry = {
             "parent": parent_clean,
             "doc": doc_url,
         }
+        if overlay_idx and cname in overlay_idx.classes:
+            cm = overlay_idx.classes[cname]
+            cp_entry["vm"] = cm["vm"]
+            if cm.get("compactParentMap"):
+                cp_entry["parentByVer"] = cm["compactParentMap"]
+        else:
+            cp_entry["vm"] = all_mask
+        class_parents[cname] = cp_entry
+
+    if overlay_idx:
+        for cname, cm in overlay_idx.classes.items():
+            if cname in class_parents:
+                continue
+            cinfo = cm.get("latestInfo", {})
+            parent_clean = cm.get("defaultParent") or ""
+            doc_url = class_doc_map.get(cname) or by_exact.get((cname, "Classes"), "")
+            if not doc_url and cinfo.get("file"):
+                doc_url = fallback_doc_url(cinfo.get("file", ""))
+            cp_entry = {
+                "parent": parent_clean,
+                "doc": doc_url,
+                "vm": cm["vm"],
+            }
+            if cm.get("compactParentMap"):
+                cp_entry["parentByVer"] = cm["compactParentMap"]
+            class_parents[cname] = cp_entry
 
     # Include any class present only in class_doc_map
     for cname, durl in class_doc_map.items():
         if cname not in class_parents:
-            class_parents[cname] = {"parent": "", "doc": durl}
+            class_parents[cname] = {"parent": "", "doc": durl, "vm": all_mask}
 
     class_doc_members = {
-        owner: [{"n": t["n"], "k": t["k"]} for t in items]
+        owner: [{"n": t["n"], "k": t["k"], "vm": t.get("vm", all_mask)} for t in items]
         for owner, items in topics_by_class.items()
     }
     member_doc_urls = {
@@ -352,7 +396,7 @@ def build_inherited_doc_bundles(db: dict, by_exact: dict) -> tuple:
         payload_json = json.dumps(items, separators=(',', ':'), ensure_ascii=False)
         owner_json = json.dumps(owner)
         js_body = (
-            f"// UVM 1.2 Inherited Doc Topics for {owner}\n"
+            f"// {VERSION_LABEL} Inherited Doc Topics for {owner}\n"
             f"if(window.__registerUvmDocTopics){{window.__registerUvmDocTopics({owner_json},{payload_json});}}\n"
         )
         (DOC_TOPICS_DIR / fname).write_text(js_body, encoding="utf-8")
@@ -369,24 +413,54 @@ def build_inherited_doc_bundles(db: dict, by_exact: dict) -> tuple:
     return class_parents, class_doc_members, member_doc_urls
 
 
-def generate_quick_symbols():
+def generate_quick_symbols(
+    version_id: str = "1.2",
+    version_label: str = "UVM 1.2",
+    output_root: Path = None,
+    db_path: Path = None,
+    search_data_path: Path = None,
+    docs_view_dir: Path = None,
+    src_dir: Path = None,
+    compat_dir: Path = None,
+    out_path: Path = None,
+    doc_topics_dir: Path = None,
+):
+    global OUTPUT_ROOT, DB_PATH, SEARCH_DATA_PATH, DOCS_VIEW_DIR, SRC_DIR, COMPAT_DIR
+    global OUT_PATH, DOC_TOPICS_DIR, VERSION_ID, VERSION_LABEL
+
+    VERSION_ID = version_id
+    VERSION_LABEL = version_label
+    OUTPUT_ROOT = Path(output_root) if output_root else BASE_DIR
+    DB_PATH = Path(db_path) if db_path else (OUTPUT_ROOT / "data" / "uvm_source_database.json")
+    SEARCH_DATA_PATH = Path(search_data_path) if search_data_path else (OUTPUT_ROOT / "js" / "search_data.js")
+    DOCS_VIEW_DIR = Path(docs_view_dir) if docs_view_dir else (OUTPUT_ROOT / "docs_view")
+    SRC_DIR = Path(src_dir) if src_dir else (BASE_DIR / "uvm-1.2" / "src")
+    COMPAT_DIR = Path(compat_dir) if compat_dir else None
+    OUT_PATH = Path(out_path) if out_path else (OUTPUT_ROOT / "js" / "uvm_symbol_quick.js")
+    DOC_TOPICS_DIR = Path(doc_topics_dir) if doc_topics_dir else (OUTPUT_ROOT / "js" / "doc_topics")
+
     print(f"Loading database from {DB_PATH}...")
     with open(DB_PATH, "r", encoding="utf-8") as f:
         db = json.load(f)
 
+    overlay_idx = uvm_version_overlay.load_overlay_index() if version_id == "1.2" else None
     doc_maps = load_search_doc_map()
     by_exact = doc_maps["by_exact"]
     by_name = doc_maps["by_name"]
 
-    class_parents, class_doc_members, member_doc_urls = build_inherited_doc_bundles(db, by_exact)
-    db_classes = db.get("classes", {})
+    class_parents, class_doc_members, member_doc_urls = build_inherited_doc_bundles(db, by_exact, overlay_idx=overlay_idx)
+    db_classes = dict(db.get("classes", {}))
+    if overlay_idx:
+        for cname, cm in overlay_idx.classes.items():
+            if cname not in db_classes:
+                db_classes[cname] = cm.get("latestInfo", {})
 
     # Cache valid HTML IDs and data-anchors in docs_view for 100% valid doc_urls
     doc_html_index = {}
 
     def _get_doc_html_meta(rel_doc: str) -> tuple:
         if rel_doc not in doc_html_index:
-            fpath = BASE_DIR / rel_doc
+            fpath = OUTPUT_ROOT / rel_doc
             ids_set = set()
             anchor_to_id = {}
             if fpath.is_file():
@@ -402,7 +476,7 @@ def generate_quick_symbols():
         if not url:
             return ""
         rel_doc, sep, anc = url.partition("#")
-        if not (BASE_DIR / rel_doc).is_file():
+        if not (OUTPUT_ROOT / rel_doc).is_file():
             return ""
         if not anc:
             return rel_doc
@@ -478,11 +552,14 @@ def generate_quick_symbols():
             return _validate_doc_url(by_name[name], name)
         return _validate_doc_url(fallback_doc_url(src_file), name)
 
+    all_mask = overlay_idx.all_mask if overlay_idx else 1023
+
     classes_dict = {}
     for name, c in db.get("classes", {}).items():
         doc_obj = c.get("doc", {}) or {}
         summary = clean_summary(doc_obj.get("summary") or doc_obj.get("full_text") or "")
         src_file = c.get("file", "")
+        c_vm = overlay_idx.classes[name]["vm"] if (overlay_idx and name in overlay_idx.classes) else all_mask
         classes_dict[name] = {
             "type": "class",
             "file": src_file,
@@ -491,8 +568,28 @@ def generate_quick_symbols():
             "doc_url": _validate_doc_url(resolve_doc(name, "", src_file), name),
             "extends": c.get("extends_base") or "",
             "params": c.get("parameters_raw") or "",
-            "is_virtual": bool(c.get("is_virtual"))
+            "is_virtual": bool(c.get("is_virtual")),
+            "vm": c_vm,
         }
+    if overlay_idx:
+        for name, cm in overlay_idx.classes.items():
+            if name in classes_dict:
+                continue
+            c = cm.get("latestInfo", {})
+            doc_obj = c.get("doc", {}) or {}
+            summary = clean_summary(doc_obj.get("summary") or doc_obj.get("full_text") or "")
+            src_file = c.get("file", "")
+            classes_dict[name] = {
+                "type": "class",
+                "file": src_file,
+                "line": c.get("start_line", 1),
+                "doc": summary,
+                "doc_url": _validate_doc_url(resolve_doc(name, "", src_file), name),
+                "extends": c.get("extends_base") or "",
+                "params": c.get("parameters_raw") or "",
+                "is_virtual": bool(c.get("is_virtual")),
+                "vm": cm["vm"],
+            }
 
     macros_dict = {}
     for raw_name, m in db.get("macros", {}).items():
@@ -512,33 +609,77 @@ def generate_quick_symbols():
             elif src_file == "uvm_macros.svh":
                 doc_url = "docs_view/macros/uvm_version_defines-svh.html"
         doc_url = _validate_doc_url(doc_url, name)
+        m_vm = overlay_idx.macros[name]["vm"] if (overlay_idx and name in overlay_idx.macros) else all_mask
         macro_entry = {
             "type": "macro",
             "file": src_file,
             "line": m.get("start_line", 1),
             "doc": summary,
             "doc_url": doc_url,
-            "args": m.get("parameters_raw") or ""
+            "args": m.get("parameters_raw") or "",
+            "vm": m_vm,
         }
         macros_dict[name] = macro_entry
         macros_dict[f"`{name}"] = macro_entry
+    if overlay_idx:
+        for name, mac_meta in overlay_idx.macros.items():
+            if name in macros_dict:
+                continue
+            m = mac_meta.get("latestInfo", {})
+            doc_obj = m.get("doc", {}) or {}
+            summary = clean_summary(doc_obj.get("summary") or doc_obj.get("full_text") or "")
+            src_file = m.get("file", "")
+            doc_url = _validate_doc_url(by_exact.get((f"`{name}", "Macros")) or fallback_doc_url(src_file), name)
+            macro_entry = {
+                "type": "macro",
+                "file": src_file,
+                "line": m.get("start_line", 1),
+                "doc": summary,
+                "doc_url": doc_url,
+                "args": m.get("parameters_raw") or "",
+                "vm": mac_meta["vm"],
+            }
+            macros_dict[name] = macro_entry
+            macros_dict[f"`{name}"] = macro_entry
 
     methods_dict = {}
+    seen_method_pairs = set()
     for mname, mlist in db.get("methods_index", {}).items():
         compact_list = []
         for m in mlist:
             cname = m.get("class", "")
             src_file = m.get("file", "")
+            m_vm = overlay_idx.methods.get(f"{cname}::{mname}", {}).get("vm", all_mask) if overlay_idx else all_mask
+            seen_method_pairs.add((cname, mname))
             compact_list.append({
                 "class": cname,
                 "file": src_file,
                 "line": m.get("line", 1),
                 "kind": m.get("kind", "function"),
                 "ret": m.get("return_type") or "void",
-                "doc_url": resolve_doc(mname, cname, src_file)
+                "doc_url": resolve_doc(mname, cname, src_file),
+                "vm": m_vm,
             })
         if compact_list:
             methods_dict[mname] = compact_list
+    if overlay_idx:
+        for mkey, mm in overlay_idx.methods.items():
+            cname = mm["class"]
+            mname = mm["name"]
+            if (cname, mname) in seen_method_pairs:
+                continue
+            seen_method_pairs.add((cname, mname))
+            minfo = mm.get("latestInfo", {})
+            mf, ml = mm.get("srcByVer", {}).get(mm["latestVer"], ("", 1))
+            methods_dict.setdefault(mname, []).append({
+                "class": cname,
+                "file": mf,
+                "line": ml,
+                "kind": minfo.get("kind", "function"),
+                "ret": minfo.get("return_type") or "void",
+                "doc_url": resolve_doc(mname, cname, mf),
+                "vm": mm["vm"],
+            })
 
     # Index documented global functions/tasks from searchIndex (e.g. uvm_report_info, run_test, etc.)
     for (sname, scat), doc_url in by_exact.items():
@@ -635,7 +776,8 @@ def generate_quick_symbols():
 
     payload = {
         "metadata": {
-            "version": "UVM 1.2",
+            "version": VERSION_LABEL,
+            "version_id": VERSION_ID,
             "classes_count": len(classes_dict),
             "macros_count": len(macros_dict),
             "methods_count": len(methods_dict),
@@ -644,6 +786,7 @@ def generate_quick_symbols():
             "vars_count": len(vars_dict),
             "doc_classes_count": len(class_doc_members)
         },
+        "versionBits": overlay_idx.version_bits if overlay_idx else {"1.2": 1},
         "classes": classes_dict,
         "macros": macros_dict,
         "methods": methods_dict,
@@ -657,7 +800,7 @@ def generate_quick_symbols():
 
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     json_str = json.dumps(payload, separators=(',', ':'), ensure_ascii=False)
-    js_content = f"// UVM 1.2 Quick Symbol Index - Auto-generated\nwindow.UVM_SYMBOLS = {json_str};\n"
+    js_content = f"// {VERSION_LABEL} Quick Symbol Index - Auto-generated\nwindow.UVM_SYMBOLS = {json_str};\n"
 
     with open(OUT_PATH, "w", encoding="utf-8") as out:
         out.write(js_content)

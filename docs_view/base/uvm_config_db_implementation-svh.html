@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en" class="doc-page" data-uvm-version="1.2" data-version-root="../../" data-site-root="../../">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var p = window.parent && window.parent.document && window.parent.document.documentElement.getAttribute('data-theme');
+        var t = p || localStorage.getItem('theme');
+        if (t) {
+          document.documentElement.setAttribute('data-theme', t);
+          document.documentElement.style.colorScheme = t;
+        }
+      } catch (e) { }
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>m_uvm_waiter | UVM Documentation</title>
+  
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+
+<body class="doc-body">
+    <div class="doc-page-container">
+    <nav class="doc-breadcrumbs" aria-label="Breadcrumb navigation">
+  <a href="../../index.html#/doc/overviews/intro-txt.html" class="doc-breadcrumb-item doc-breadcrumb-link doc-breadcrumb-home" data-doc-href="docs_view/overviews/intro-txt.html">Home</a>
+  <span class="doc-breadcrumb-sep">/</span>
+  <a href="../../index.html#/doc/overviews/base-txt.html" class="doc-breadcrumb-item doc-breadcrumb-link" data-doc-href="docs_view/overviews/base-txt.html">Base</a>
+  <span class="doc-breadcrumb-sep">/</span>
+  <span class="doc-breadcrumb-item active">m_uvm_waiter</span>
+</nav>
+    <div class="doc-source-banner">
+  <div class="banner-info">
+    <svg class="banner-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span class="file-label">Source</span><a href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L35" class="banner-file-link src-code-link" data-src-url="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L35" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="35" data-uvm-src-map="{&quot;1.2&quot;:&quot;base/uvm_config_db.svh.html#L38&quot;,&quot;2017-0.9&quot;:&quot;base/uvm_config_db.svh.html#L45&quot;,&quot;2017-1.0&quot;:&quot;base/uvm_config_db.svh.html#L45&quot;,&quot;2017-1.1&quot;:&quot;base/uvm_config_db.svh.html#L45&quot;,&quot;2020-1.0&quot;:&quot;base/uvm_config_db.svh.html#L45&quot;,&quot;2020-1.1&quot;:&quot;base/uvm_config_db.svh.html#L45&quot;,&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L25&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L35&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L35&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L35&quot;}" title="Open source code at line 35"><code>src/base/uvm_config_db_implementation.svh</code></a>
+  </div>
+  
+</div>
+    <div class="doc-layout-wrapper">
+      <div class="doc-main-content">
+        <div id="Content">
+<div class="CClass" id="doc-nav-main" data-doc-topic="doc-nav-main" data-anchor="uvm_config_db_implementation_t" data-uvm-vm="960" data-uvm-since="2020-2.0" data-page-vm="960" data-uvm-ieee-map="{&quot;2020-2.0&quot;:[&quot;contrib&quot;,&quot;&quot;],&quot;2020-3.0&quot;:[&quot;contrib&quot;,&quot;&quot;],&quot;2020-3.1&quot;:[&quot;contrib&quot;,&quot;&quot;],&quot;2020-3.2&quot;:[&quot;contrib&quot;,&quot;&quot;]}" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L44&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L54&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L54&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L54&quot;}">
+<div class="CTopic" id="MainTopic">
+  <h1 class="CTitle"><a name="uvm_config_db_implementation_t" id="uvm_config_db_implementation_t" href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L54" class="src-code-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="54" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L44&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L54&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L54&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L54&quot;}">uvm_config_db_implementation_t</a></h1>
+  <div class="method-meta-bar"><span class="badge-subclass">virtual class</span></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-qualifier">virtual</span> <span class="sv-keyword-decl">class</span></span> <span class="sv-uvm-type"><span class="sv-uvm-type">uvm_config_db_implementation_t</span></span> <span class="sv-params"><span class="sv-proto-name">#</span><span class="sv-op">(</span><span class="sv-type">type</span> <span class="sv-ident">T</span><span class="sv-op">=</span><span class="sv-type">int</span><span class="sv-op">)</span> </span> <span class="sv-keyword"><span class="sv-keyword-decl">extends</span></span> <span class="sv-uvm-type"><span class="sv-uvm-type">uvm_object</span></span></td></tr></table></blockquote>
+  <div class="class-hierarchy-widget" data-cname="uvm_config_db_implementation_t">
+  <div class="hierarchy-widget-header">
+    <div class="hierarchy-widget-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><path d="M10 6.5h4M17.5 10v4"/></svg>
+      <span>Class Hierarchy &amp; Topology</span>
+    </div>
+    <div class="hierarchy-widget-badges">
+      <span class="hierarchy-role-tag role-object">Object</span>
+      <span class="hierarchy-virtual-badge">virtual</span>
+      <span class="hierarchy-method-badge">8 methods</span>
+    </div>
+  </div>
+  <div class="hierarchy-lineage-flow">
+    <span class="hierarchy-flow-step"><a href="../../docs_view/base/uvm_misc-svh.html#uvm_void" class="hierarchy-flow-node parent" data-target-id="uvm_void" title="Base class: uvm_void">uvm_void</a><svg class="hierarchy-flow-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></span><span class="hierarchy-flow-step"><a href="../../docs_view/base/uvm_object-svh.html#uvm_object" class="hierarchy-flow-node parent" data-target-id="uvm_object" title="Base class: uvm_object">uvm_object</a><svg class="hierarchy-flow-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></span><span class="hierarchy-flow-step current-step"><span class="hierarchy-flow-node current" title="Current class: uvm_config_db_implementation_t">uvm_config_db_implementation_t</span></span>
+  </div>
+  
+  <div class="hierarchy-subclasses-card collapsed">
+    <div class="derived-classes-header" role="button" tabindex="0" title="Click to expand/collapse subclasses">
+      <svg class="derived-classes-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      <span>Direct Subclasses (1)</span>
+    </div>
+    <div class="derived-classes-list"><a href="../../docs_view/base/uvm_config_db_implementation-svh.html#doc-nav-main" class="derived-class-pill" data-target-id="doc-nav-main" title="Subclass: uvm_config_db_default_implementation_t">uvm_config_db_default_implementation_t</a></div>
+  </div>
+</div>
+  <div class="CBody"><p>Abstract class representing the implementation details of the API for uvm_config_db#(T) to allow users to create alternate implementations</p></div>
+</div>
+<div class="Summary ClassSummary" id="doc-nav-summary-uvm_config_db_implementation_t" data-anchor="uvm_config_db_implementation_t.Summary"><div class="STitle">Methods Summary: uvm_config_db_implementation_t</div><div class="SBorder"><table border="0" cellspacing="0" cellpadding="0" class="STable">
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-102" data-target-id="doc-nav-item-v1800-102">set_imp</a></td><td class="SDescription"><code>void set_imp(uvm_config_db_implementation_t #(T)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-103" data-target-id="doc-nav-item-v1800-103">get_imp</a></td><td class="SDescription"><code>uvm_config_db_implementation_t #(T) get_imp()</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-104" data-target-id="doc-nav-item-v1800-104">get</a></td><td class="SDescription"><code>bit get(uvm_component     cntxt,)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-105" data-target-id="doc-nav-item-v1800-105">set</a></td><td class="SDescription"><code>void set(string                              cntxt_name,)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-106" data-target-id="doc-nav-item-v1800-106">exists</a></td><td class="SDescription"><code>bit exists(uvm_component cntxt,)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-107" data-target-id="doc-nav-item-v1800-107">wait_modified</a></td><td class="SDescription"><code>wait_modified(uvm_component cntxt,)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-108" data-target-id="doc-nav-item-v1800-108">trigger_modified</a></td><td class="SDescription"><code>void trigger_modified(string inst_name,)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-109" data-target-id="doc-nav-item-v1800-109">show_msg</a></td><td class="SDescription"><code>void show_msg(string id,)</code></td></tr>
+</table></div></div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-102" data-doc-topic="doc-nav-item-v1800-102" data-anchor="uvm_config_db_implementation_t.set_imp" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L58&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L68&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L68&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L68&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_config_db_implementation_t.set_imp" id="uvm_config_db_implementation_t.set_imp" href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L68" class="src-code-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="68" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L58&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L68&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L68&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L68&quot;}">set_imp</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">static</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">set_imp</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_config_db_implementation_t</span><span class="sv-proto-name"> #</span><span class="sv-op">(</span><span class="sv-ident">T</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L68" class="src-code-link undoc-src-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="68">inspect source code</a></span></span></p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-103" data-doc-topic="doc-nav-item-v1800-103" data-anchor="uvm_config_db_implementation_t.get_imp" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L76&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L92&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L92&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L92&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_config_db_implementation_t.get_imp" id="uvm_config_db_implementation_t.get_imp" href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L92" class="src-code-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="92" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L76&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L92&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L92&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L92&quot;}">get_imp</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">static</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-uvm-type">uvm_config_db_implementation_t</span><span class="sv-proto-name"> #</span><span class="sv-op">(</span><span class="sv-ident">T</span><span class="sv-op">)</span></span> <span class="sv-proto-name"><span class="sv-ident">get_imp</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L92" class="src-code-link undoc-src-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="92">inspect source code</a></span></span></p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-104" data-doc-topic="doc-nav-item-v1800-104" data-anchor="uvm_config_db_implementation_t.get" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L85&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L105&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L105&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L105&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_config_db_implementation_t.get" id="uvm_config_db_implementation_t.get" href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L105" class="src-code-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="105" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L85&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L105&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L105&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L105&quot;}">get</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">pure</span> <span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">bit</span></span> <span class="sv-proto-name"><span class="sv-proto-name">get</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_component</span>     <span class="sv-ident">cntxt</span><span class="sv-op">,</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L105" class="src-code-link undoc-src-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="105">inspect source code</a></span></span></p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-105" data-doc-topic="doc-nav-item-v1800-105" data-anchor="uvm_config_db_implementation_t.set" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L94&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L114&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L114&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L114&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_config_db_implementation_t.set" id="uvm_config_db_implementation_t.set" href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L114" class="src-code-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="114" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L94&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L114&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L114&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L114&quot;}">set</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">pure</span> <span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">set</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-type">string</span>                              <span class="sv-ident">cntxt_name</span><span class="sv-op">,</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L114" class="src-code-link undoc-src-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="114">inspect source code</a></span></span></p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-106" data-doc-topic="doc-nav-item-v1800-106" data-anchor="uvm_config_db_implementation_t.exists" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L106&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L126&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L126&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L126&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_config_db_implementation_t.exists" id="uvm_config_db_implementation_t.exists" href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L126" class="src-code-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="126" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L106&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L126&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L126&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L126&quot;}">exists</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">pure</span> <span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">bit</span></span> <span class="sv-proto-name"><span class="sv-ident">exists</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_component</span> <span class="sv-ident">cntxt</span><span class="sv-op">,</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L126" class="src-code-link undoc-src-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="126">inspect source code</a></span></span></p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-107" data-doc-topic="doc-nav-item-v1800-107" data-anchor="uvm_config_db_implementation_t.wait_modified" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L115&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L135&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L135&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L135&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_config_db_implementation_t.wait_modified" id="uvm_config_db_implementation_t.wait_modified" href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L135" class="src-code-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="135" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L115&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L135&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L135&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L135&quot;}">wait_modified</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">pure</span> <span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">task</span></span> <span class="sv-proto-name"><span class="sv-ident">wait_modified</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_component</span> <span class="sv-ident">cntxt</span><span class="sv-op">,</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Intended to provide the functionality for uvm_config_db#(T)::wait_modified</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-108" data-doc-topic="doc-nav-item-v1800-108" data-anchor="uvm_config_db_implementation_t.trigger_modified" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-ieee-map="{&quot;2020-2.0&quot;:[&quot;contrib&quot;,&quot;&quot;],&quot;2020-3.0&quot;:[&quot;contrib&quot;,&quot;&quot;],&quot;2020-3.1&quot;:[&quot;contrib&quot;,&quot;&quot;],&quot;2020-3.2&quot;:[&quot;contrib&quot;,&quot;&quot;]}" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L127&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L147&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L147&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L147&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_config_db_implementation_t.trigger_modified" id="uvm_config_db_implementation_t.trigger_modified" href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L147" class="src-code-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="147" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L127&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L147&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L147&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L147&quot;}">trigger_modified</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">pure</span> <span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">trigger_modified</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-type">string</span> <span class="sv-ident">inst_name</span><span class="sv-op">,</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Triggers the event associated with <code>inst_name</code> and <code>field_name</code>, potentially unblocking calls to <code>wait_modified</code>.</p><p>The <code>inst_name</code> variable supports regular expressions via <code>uvm_is_match</code>.</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-109" data-doc-topic="doc-nav-item-v1800-109" data-anchor="uvm_config_db_implementation_t.show_msg" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L134&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L154&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L154&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L154&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_config_db_implementation_t.show_msg" id="uvm_config_db_implementation_t.show_msg" href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L154" class="src-code-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="154" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L134&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L154&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L154&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L154&quot;}">show_msg</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">pure</span> <span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">show_msg</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-type">string</span> <span class="sv-ident">id</span><span class="sv-op">,</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L154" class="src-code-link undoc-src-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="154">inspect source code</a></span></span></p></div>
+</div>
+</div>
+<div class="CClass" id="doc-nav-item-v1800-110" data-doc-topic="doc-nav-item-v1800-110" data-anchor="uvm_config_db_default_implementation_t" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-ieee-map="{&quot;2020-2.0&quot;:[&quot;contrib&quot;,&quot;&quot;],&quot;2020-3.0&quot;:[&quot;contrib&quot;,&quot;&quot;],&quot;2020-3.1&quot;:[&quot;contrib&quot;,&quot;&quot;],&quot;2020-3.2&quot;:[&quot;contrib&quot;,&quot;&quot;]}" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L152&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L172&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L172&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L172&quot;}">
+<div class="CTopic">
+  <h2 class="CTitle"><a name="uvm_config_db_default_implementation_t" id="uvm_config_db_default_implementation_t" href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L172" class="src-code-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="172" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L152&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L172&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L172&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L172&quot;}">uvm_config_db_default_implementation_t</a></h2>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-keyword-decl">class</span></span> <span class="sv-uvm-type"><span class="sv-uvm-type">uvm_config_db_default_implementation_t</span></span> <span class="sv-params"><span class="sv-proto-name">#</span><span class="sv-op">(</span><span class="sv-type">type</span> <span class="sv-ident">T</span><span class="sv-op">=</span><span class="sv-type">int</span><span class="sv-op">)</span> </span> <span class="sv-keyword"><span class="sv-keyword-decl">extends</span></span> <span class="sv-uvm-type"><span class="sv-uvm-type">uvm_config_db_implementation_t</span><span class="sv-proto-name">#</span><span class="sv-op">(</span><span class="sv-ident">T</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="class-hierarchy-widget" data-cname="uvm_config_db_default_implementation_t">
+  <div class="hierarchy-widget-header">
+    <div class="hierarchy-widget-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><path d="M10 6.5h4M17.5 10v4"/></svg>
+      <span>Class Hierarchy &amp; Topology</span>
+    </div>
+    <div class="hierarchy-widget-badges">
+      <span class="hierarchy-role-tag role-object">Object</span>
+      
+      <span class="hierarchy-method-badge">7 methods</span>
+    </div>
+  </div>
+  <div class="hierarchy-lineage-flow">
+    <span class="hierarchy-flow-step"><a href="../../docs_view/base/uvm_misc-svh.html#uvm_void" class="hierarchy-flow-node parent" data-target-id="uvm_void" title="Base class: uvm_void">uvm_void</a><svg class="hierarchy-flow-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></span><span class="hierarchy-flow-step"><a href="../../docs_view/base/uvm_object-svh.html#uvm_object" class="hierarchy-flow-node parent" data-target-id="uvm_object" title="Base class: uvm_object">uvm_object</a><svg class="hierarchy-flow-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></span><span class="hierarchy-flow-step"><a href="../../docs_view/base/uvm_config_db_implementation-svh.html#doc-nav-main" class="hierarchy-flow-node parent" data-target-id="doc-nav-main" title="Base class: uvm_config_db_implementation_t">uvm_config_db_implementation_t</a><svg class="hierarchy-flow-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></span><span class="hierarchy-flow-step current-step"><span class="hierarchy-flow-node current" title="Current class: uvm_config_db_default_implementation_t">uvm_config_db_default_implementation_t</span></span>
+  </div>
+  
+</div>
+  <div class="CBody"><p>Provides an implementation of uvm_config_db_implementation_t#(T). Users may extend this class to provide an implementation that is a variation of the library implementation.</p></div>
+</div>
+<div class="Summary ClassSummary" id="doc-nav-summary-uvm_config_db_default_implementation_t" data-anchor="uvm_config_db_default_implementation_t.Summary"><div class="STitle">Methods Summary: uvm_config_db_default_implementation_t</div><div class="SBorder"><table border="0" cellspacing="0" cellpadding="0" class="STable">
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-111" data-target-id="doc-nav-item-v1800-111">new</a></td><td class="SDescription"><code>void new(string name = &quot;uvm_config_db_default_implementation&quot;)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-112" data-target-id="doc-nav-item-v1800-112">get</a></td><td class="SDescription"><code>bit get(uvm_component     cntxt,)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-113" data-target-id="doc-nav-item-v1800-113">wait_modified</a></td><td class="SDescription"><code>wait_modified(uvm_component cntxt, string inst_name,)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-114" data-target-id="doc-nav-item-v1800-114">trigger_modified</a></td><td class="SDescription"><code>void trigger_modified(string inst_name,)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-115" data-target-id="doc-nav-item-v1800-115">set</a></td><td class="SDescription"><code>void set(string                              cntxt_name,)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-116" data-target-id="doc-nav-item-v1800-116">exists</a></td><td class="SDescription"><code>bit exists(uvm_component cntxt,)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-117" data-target-id="doc-nav-item-v1800-117">show_msg</a></td><td class="SDescription"><code>void show_msg(string id,)</code></td></tr>
+</table></div></div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-111" data-doc-topic="doc-nav-item-v1800-111" data-anchor="uvm_config_db_default_implementation_t.new" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L154&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L174&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L174&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L174&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_config_db_default_implementation_t.new" id="uvm_config_db_default_implementation_t.new" href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L174" class="src-code-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="174" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L154&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L174&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L174&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L174&quot;}">new</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">new</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-type">string</span> <span class="sv-ident">name</span> <span class="sv-op">=</span> &quot;<span class="sv-uvm-type">uvm_config_db_default_implementation</span>&quot;<span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L174" class="src-code-link undoc-src-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="174">inspect source code</a></span></span></p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-112" data-doc-topic="doc-nav-item-v1800-112" data-anchor="uvm_config_db_default_implementation_t.get" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L165&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L185&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L185&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L185&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_config_db_default_implementation_t.get" id="uvm_config_db_default_implementation_t.get" href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L185" class="src-code-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="185" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L165&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L185&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L185&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L185&quot;}">get</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">bit</span></span> <span class="sv-proto-name"><span class="sv-proto-name">get</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_component</span>     <span class="sv-ident">cntxt</span><span class="sv-op">,</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Provides an implementation of get, including support for</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-113" data-doc-topic="doc-nav-item-v1800-113" data-anchor="uvm_config_db_default_implementation_t.wait_modified" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-ieee-map="{&quot;2020-2.0&quot;:[&quot;accellera&quot;,&quot;&quot;],&quot;2020-3.0&quot;:[&quot;accellera&quot;,&quot;&quot;],&quot;2020-3.1&quot;:[&quot;accellera&quot;,&quot;&quot;],&quot;2020-3.2&quot;:[&quot;accellera&quot;,&quot;&quot;]}" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L203&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L238&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L238&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L238&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_config_db_default_implementation_t.wait_modified" id="uvm_config_db_default_implementation_t.wait_modified" href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L238" class="src-code-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="238" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L203&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L238&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L238&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L238&quot;}">wait_modified</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">task</span></span> <span class="sv-proto-name"><span class="sv-ident">wait_modified</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_component</span> <span class="sv-ident">cntxt</span><span class="sv-op">,</span> <span class="sv-type">string</span> <span class="sv-ident">inst_name</span><span class="sv-op">,</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p>Provides an implementation of wait_modified</p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-114" data-doc-topic="doc-nav-item-v1800-114" data-anchor="uvm_config_db_default_implementation_t.trigger_modified" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-ieee-map="{&quot;2020-2.0&quot;:[&quot;accellera&quot;,&quot;&quot;],&quot;2020-3.0&quot;:[&quot;accellera&quot;,&quot;&quot;],&quot;2020-3.1&quot;:[&quot;accellera&quot;,&quot;&quot;],&quot;2020-3.2&quot;:[&quot;accellera&quot;,&quot;&quot;]}" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L248&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L304&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L304&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L304&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_config_db_default_implementation_t.trigger_modified" id="uvm_config_db_default_implementation_t.trigger_modified" href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L304" class="src-code-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="304" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L248&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L304&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L304&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L304&quot;}">trigger_modified</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">trigger_modified</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-type">string</span> <span class="sv-ident">inst_name</span><span class="sv-op">,</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L304" class="src-code-link undoc-src-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="304">inspect source code</a></span></span></p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-115" data-doc-topic="doc-nav-item-v1800-115" data-anchor="uvm_config_db_default_implementation_t.set" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L267&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L328&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L328&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L328&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_config_db_default_implementation_t.set" id="uvm_config_db_default_implementation_t.set" href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L328" class="src-code-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="328" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L267&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L328&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L328&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L328&quot;}">set</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">set</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-type">string</span>                              <span class="sv-ident">cntxt_name</span><span class="sv-op">,</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L328" class="src-code-link undoc-src-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="328">inspect source code</a></span></span></p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-116" data-doc-topic="doc-nav-item-v1800-116" data-anchor="uvm_config_db_default_implementation_t.exists" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L351&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L439&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L439&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L439&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_config_db_default_implementation_t.exists" id="uvm_config_db_default_implementation_t.exists" href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L439" class="src-code-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="439" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L351&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L439&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L439&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L439&quot;}">exists</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">bit</span></span> <span class="sv-proto-name"><span class="sv-ident">exists</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_component</span> <span class="sv-ident">cntxt</span><span class="sv-op">,</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L439" class="src-code-link undoc-src-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="439">inspect source code</a></span></span></p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-117" data-doc-topic="doc-nav-item-v1800-117" data-anchor="uvm_config_db_default_implementation_t.show_msg" data-uvm-vm="960" data-uvm-since="2020-2.0" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L373&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L470&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L470&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L470&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_config_db_default_implementation_t.show_msg" id="uvm_config_db_default_implementation_t.show_msg" href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L470" class="src-code-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="470" data-uvm-src-map="{&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L373&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L470&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L470&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L470&quot;}">show_msg</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">show_msg</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-type">string</span> <span class="sv-ident">id</span><span class="sv-op">,</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L470" class="src-code-link undoc-src-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="470">inspect source code</a></span></span></p></div>
+</div>
+</div>
+<details class="internal-details-section" data-uvm-vm="960">
+  <summary class="internal-section-header">
+    <span class="internal-header-title">
+      <svg class="internal-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      <span>Internal Class: m_uvm_waiter</span>
+    </span>
+    <span class="badge-internal">Internal</span>
+  </summary>
+  <p class="internal-section-note">Internal UVM implementation symbols (<code>m_*</code> / <code>M_*</code>) extracted from source.</p>
+  <div class="internal-section-body">
+<div class="CClass" id="doc-nav-item-v1800-118" data-doc-topic="doc-nav-item-v1800-118" data-anchor="m_uvm_waiter" data-uvm-vm="1023" data-uvm-src-map="{&quot;1.2&quot;:&quot;base/uvm_config_db.svh.html#L38&quot;,&quot;2017-0.9&quot;:&quot;base/uvm_config_db.svh.html#L45&quot;,&quot;2017-1.0&quot;:&quot;base/uvm_config_db.svh.html#L45&quot;,&quot;2017-1.1&quot;:&quot;base/uvm_config_db.svh.html#L45&quot;,&quot;2020-1.0&quot;:&quot;base/uvm_config_db.svh.html#L45&quot;,&quot;2020-1.1&quot;:&quot;base/uvm_config_db.svh.html#L45&quot;,&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L25&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L35&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L35&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L35&quot;}">
+<div class="CTopic">
+  <h2 class="CTitle"><a name="m_uvm_waiter" id="m_uvm_waiter" href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L35" class="src-code-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="35" data-uvm-src-map="{&quot;1.2&quot;:&quot;base/uvm_config_db.svh.html#L38&quot;,&quot;2017-0.9&quot;:&quot;base/uvm_config_db.svh.html#L45&quot;,&quot;2017-1.0&quot;:&quot;base/uvm_config_db.svh.html#L45&quot;,&quot;2017-1.1&quot;:&quot;base/uvm_config_db.svh.html#L45&quot;,&quot;2020-1.0&quot;:&quot;base/uvm_config_db.svh.html#L45&quot;,&quot;2020-1.1&quot;:&quot;base/uvm_config_db.svh.html#L45&quot;,&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L25&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L35&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L35&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L35&quot;}">m_uvm_waiter</a></h2>
+  <div class="method-meta-bar"><span class="badge-internal">Internal</span></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-keyword-decl">class</span></span> <span class="sv-uvm-type"><span class="sv-ident">m_uvm_waiter</span></span> <span class="sv-params"></span></td></tr></table></blockquote>
+  <div class="class-hierarchy-widget" data-cname="m_uvm_waiter">
+  <div class="hierarchy-widget-header">
+    <div class="hierarchy-widget-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><path d="M10 6.5h4M17.5 10v4"/></svg>
+      <span>Class Hierarchy &amp; Topology</span>
+    </div>
+    <div class="hierarchy-widget-badges">
+      <span class="hierarchy-role-tag role-utility">Utility</span>
+      
+      <span class="hierarchy-method-badge">1 methods</span>
+    </div>
+  </div>
+  <div class="hierarchy-lineage-flow">
+    <span class="hierarchy-flow-step current-step"><span class="hierarchy-flow-node current" title="Current class: m_uvm_waiter">m_uvm_waiter</span></span>
+  </div>
+  
+</div>
+  <div class="CBody"><p>Internal class for config waiters</p></div>
+</div>
+<div class="Summary ClassSummary" id="doc-nav-summary-m_uvm_waiter" data-anchor="m_uvm_waiter.Summary"><div class="STitle">Methods Summary: m_uvm_waiter</div><div class="SBorder"><table border="0" cellspacing="0" cellpadding="0" class="STable">
+<tr class="SMethod SIndent1" data-uvm-vm="1023"><td class="SEntry"><a href="#doc-nav-item-v1800-119" data-target-id="doc-nav-item-v1800-119">new</a></td><td class="SDescription"><code>void new(string inst_name, string field_name)</code></td></tr>
+</table></div></div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-119" data-doc-topic="doc-nav-item-v1800-119" data-anchor="m_uvm_waiter.new" data-uvm-vm="1023" data-uvm-src-map="{&quot;1.2&quot;:&quot;base/uvm_config_db.svh.html#L42&quot;,&quot;2017-0.9&quot;:&quot;base/uvm_config_db.svh.html#L49&quot;,&quot;2017-1.0&quot;:&quot;base/uvm_config_db.svh.html#L49&quot;,&quot;2017-1.1&quot;:&quot;base/uvm_config_db.svh.html#L49&quot;,&quot;2020-1.0&quot;:&quot;base/uvm_config_db.svh.html#L49&quot;,&quot;2020-1.1&quot;:&quot;base/uvm_config_db.svh.html#L49&quot;,&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L29&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L39&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L39&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L39&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="m_uvm_waiter.new" id="m_uvm_waiter.new" href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L39" class="src-code-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="39" data-uvm-src-map="{&quot;1.2&quot;:&quot;base/uvm_config_db.svh.html#L42&quot;,&quot;2017-0.9&quot;:&quot;base/uvm_config_db.svh.html#L49&quot;,&quot;2017-1.0&quot;:&quot;base/uvm_config_db.svh.html#L49&quot;,&quot;2017-1.1&quot;:&quot;base/uvm_config_db.svh.html#L49&quot;,&quot;2020-1.0&quot;:&quot;base/uvm_config_db.svh.html#L49&quot;,&quot;2020-1.1&quot;:&quot;base/uvm_config_db.svh.html#L49&quot;,&quot;2020-2.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L29&quot;,&quot;2020-3.0&quot;:&quot;base/uvm_config_db_implementation.svh.html#L39&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_config_db_implementation.svh.html#L39&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_config_db_implementation.svh.html#L39&quot;}">new</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">new</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-type">string</span> <span class="sv-ident">inst_name</span><span class="sv-op">,</span> <span class="sv-type">string</span> <span class="sv-ident">field_name</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/base/uvm_config_db_implementation.svh.html#L39" class="src-code-link undoc-src-link" data-src-file="base/uvm_config_db_implementation.svh" data-src-line="39">inspect source code</a></span></span></p></div>
+</div>
+</div>
+  </div>
+</details>
+</div>
+      </div>
+      <aside class="doc-toc-sidebar" id="doc-toc-sidebar" aria-label="On this page">
+  <button class="doc-toc-mobile-trigger" id="doc-toc-mobile-trigger" type="button" aria-expanded="false" aria-controls="doc-toc-inner" title="Toggle table of contents">
+    <span class="doc-toc-mobile-left">
+      <svg class="doc-toc-mobile-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+        <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+      </svg>
+      <span class="doc-toc-mobile-label">On this page</span>
+      <span class="doc-toc-mobile-sep" aria-hidden="true">&rsaquo;</span>
+      <span class="doc-toc-mobile-current" id="doc-toc-mobile-current">Overview</span>
+    </span>
+    <svg class="doc-toc-mobile-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="6 9 12 15 18 9"/>
+    </svg>
+  </button>
+  <div class="doc-toc-inner" id="doc-toc-inner">
+    <div class="doc-toc-header">
+      <span class="doc-toc-title">On this page</span>
+      <button class="doc-toc-toggle-all-btn" id="doc-toc-toggle-all" type="button" title="Collapse or expand all sections">
+        <svg class="toc-toggle-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="4 14 12 6 20 14"/>
+        </svg>
+        <span class="toc-toggle-text">Collapse all</span>
+      </button>
+    </div>
+    <nav class="doc-toc-nav" id="doc-toc-nav"></nav>
+  </div>
+</aside>
+    </div>
+  </div>
+  <script src="../../js/page_common.js"></script>
+  <script src="../../js/doc_page.js"></script>
+</body>
+
+</html>

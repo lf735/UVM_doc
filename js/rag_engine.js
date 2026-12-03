@@ -130,6 +130,10 @@
       this.pipeline = null;
       this.isModelLoading = false;
       this.isDataLoading = false;
+      this.activeVersionId = '1.2';
+      this.activeVersionBit = 1;
+      this.activeRagOwnerId = '1.2';
+      this.dataBasePath = 'data';
       this.currentModelId = localStorage.getItem(STORAGE_KEYS.SELECTED_MODEL) || 'all-minilm-l6-v2';
       this.isHybrid = localStorage.getItem(STORAGE_KEYS.HYBRID_ENABLED) !== 'false';
       this.isAutoSemantic = localStorage.getItem(STORAGE_KEYS.AUTO_SEMANTIC) === 'true';
@@ -168,6 +172,29 @@
 
     getModelConfig(modelId = this.currentModelId) {
       return this.models.find(m => m.id === modelId) || this.models[0];
+    }
+
+    setVersion(versionId, versionBit) {
+      this.activeVersionId = versionId || '1.2';
+      this.activeVersionBit = (typeof versionBit === 'number' && versionBit > 0) ? versionBit : 1;
+      this.activeRagOwnerId = '1.2';
+      this.dataBasePath = 'data';
+    }
+
+    getActiveRagContext() {
+      return {
+        versionId: this.activeVersionId,
+        versionBit: this.activeVersionBit,
+        ragOwnerId: 'unified',
+        dataBasePath: this.dataBasePath,
+        isUnified: true,
+        isInherited: false
+      };
+    }
+
+    isChunkAllowedInVersion(chunk) {
+      if (!chunk || typeof chunk.vm !== 'number') return true;
+      return (chunk.vm & this.activeVersionBit) !== 0;
     }
 
     setModel(modelId) {
@@ -226,11 +253,12 @@
 
       this.isDataLoading = true;
       try {
-        const binFile = `data/rag_embeddings_${modelId}.bin?v=2.1`;
+        const base = this.dataBasePath || 'data';
+        const binFile = `${base}/rag_embeddings_${modelId}.bin?v=2.2`;
         const [chunksRes, graphRes, embRes] = await Promise.all([
-          this.chunks ? Promise.resolve(null) : fetch('data/rag_chunks.json?v=2.1'),
-          this.graph ? Promise.resolve(null) : fetch('data/rag_graph.json?v=2.1').catch(() => null),
-          fetch(binFile).then(r => r.ok ? r : fetch('data/rag_embeddings.bin?v=2.1'))
+          this.chunks ? Promise.resolve(null) : fetch(`${base}/rag_chunks.json?v=2.2`),
+          this.graph ? Promise.resolve(null) : fetch(`${base}/rag_graph.json?v=2.2`).catch(() => null),
+          fetch(binFile).then(r => r.ok ? r : fetch(`${base}/rag_embeddings.bin?v=2.2`))
         ]);
 
         if (chunksRes && !this.chunks) {
@@ -828,12 +856,14 @@
       const dim = 384;
       const totalChunks = this.chunks.length;
       const emb = this.embeddings;
-      const scored = new Array(totalChunks);
+      const scored = [];
 
       const wVec = intent.weights.vec;
       const wBm25 = intent.weights.bm25;
 
       for (let i = 0; i < totalChunks; i++) {
+        const chunk = this.chunks[i];
+        if (!this.isChunkAllowedInVersion(chunk)) continue;
         let dot = 0.0;
         const offset = i * dim;
         for (let d = 0; d < dim; d++) {
@@ -847,7 +877,7 @@
           hybridScore = ((dot * wVec) + (bm25Score * wBm25)) / (denom || 1);
         }
 
-        scored[i] = { index: i, score: hybridScore, vectorScore: dot, chunk: this.chunks[i] };
+        scored.push({ index: i, score: hybridScore, vectorScore: dot, chunk });
       }
 
       scored.sort((a, b) => b.score - a.score);
@@ -903,7 +933,7 @@
       const ensureLinkedDoc = (docUrl, propagatedScore) => {
         if (!docUrl) return;
         const pChunk = this.docUrlToChunk ? this.docUrlToChunk.get(docUrl) : null;
-        if (!pChunk) return;
+        if (!pChunk || !this.isChunkAllowedInVersion(pChunk)) return;
         if (!docsMap.has(docUrl)) {
           docsMap.set(docUrl, {
             docUrl,

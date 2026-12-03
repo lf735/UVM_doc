@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" class="doc-page" data-uvm-version="1.2" data-version-root="../../" data-site-root="../../">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var p = window.parent && window.parent.document && window.parent.document.documentElement.getAttribute('data-theme');
+        var t = p || localStorage.getItem('theme');
+        if (t) {
+          document.documentElement.setAttribute('data-theme', t);
+          document.documentElement.style.colorScheme = t;
+        }
+      } catch (e) { }
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>uvm_init_macros | UVM Documentation</title>
+  
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+
+<body class="doc-body">
+    <div class="doc-page-container">
+    <nav class="doc-breadcrumbs" aria-label="Breadcrumb navigation">
+  <a href="../../index.html#/doc/overviews/intro-txt.html" class="doc-breadcrumb-item doc-breadcrumb-link doc-breadcrumb-home" data-doc-href="docs_view/overviews/intro-txt.html">Home</a>
+  <span class="doc-breadcrumb-sep">/</span>
+  <a href="../../index.html#/doc/overviews/macros-txt.html" class="doc-breadcrumb-item doc-breadcrumb-link" data-doc-href="docs_view/overviews/macros-txt.html">Macros</a>
+  <span class="doc-breadcrumb-sep">/</span>
+  <span class="doc-breadcrumb-item active">uvm_init_macros</span>
+</nav>
+    <div class="doc-source-banner">
+  <div class="banner-info">
+    <svg class="banner-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span class="file-label">Source</span><a href="../../versions/2020-3.2/src_view/macros/uvm_init_macros.svh.html#L69" class="banner-file-link src-code-link" data-src-url="../../versions/2020-3.2/src_view/macros/uvm_init_macros.svh.html#L69" data-src-file="macros/uvm_init_macros.svh" data-src-line="69" title="Open source code at line 69"><code>src/macros/uvm_init_macros.svh</code></a>
+  </div>
+  
+</div>
+    <div class="doc-layout-wrapper">
+      <div class="doc-main-content">
+        <div id="Content">
+<div class="CSection" id="doc-nav-main" data-doc-topic="doc-nav-main" data-anchor="uvm_init_macros" data-uvm-vm="512" data-page-vm="512" data-uvm-since="2020-3.2"><div class="CTopic" id="MainTopic"><h1 class="CTitle"><a name="uvm_init_macros" id="uvm_init_macros" href="../../versions/2020-3.2/src_view/macros/uvm_init_macros.svh.html#L69" class="src-code-link" data-src-file="macros/uvm_init_macros.svh" data-src-line="69">uvm_init_macros</a></h1><div class="method-meta-bar"></div><div class="CBody"><p>IEEE 1800.2 macros &amp; defines declared in <code>macros/uvm_init_macros.svh</code>.</p></div></div></div>
+<div class="CMacro" id="doc-nav-item-v1800-101" data-doc-topic="doc-nav-item-v1800-101" data-anchor="uvm_post_init_decl" data-uvm-vm="512" data-uvm-since="2020-3.2" data-uvm-ieee-map="{&quot;2020-3.2&quot;:[&quot;contrib&quot;,&quot;&quot;]}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_post_init_decl" id="uvm_post_init_decl" href="../../versions/2020-3.2/src_view/macros/uvm_init_macros.svh.html#L69" class="src-code-link" data-src-file="macros/uvm_init_macros.svh" data-src-line="69">uvm_post_init_decl</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-ident">`</span><span class="sv-ident">define</span></span> <span class="sv-proto-name"><span class="sv-uvm-type">uvm_post_init_decl</span></span><span class="sv-params"></span></td></tr></table></blockquote>
+  <div class="CBody"><p>This macro is used to declare an <code>ACTION</code> to be taken after the UVM core service has been initialized, but before the <code>uvm_test_runner::run_test</code> method is called.</p><p>| `uvm_post_init_decl(ACTION, SUFFIX= )</p><p>The <code>ACTION</code> expression shall be any valid non-time consuming <code>void</code> expression.</p><p><strong>Example:</strong></p><p>| package pkg; |   int my_value; |   static function void init_my_value(); |     uvm_cmdline_processor clp; |     string my_value_str; |     clp = uvm_cmdline_processor::get_inst(); |     if (clp.get_arg_value(&quot;+MY_VALUE=&quot;, my_value_str)) begin |       my_value = my_value_str.atoi(); |     end |     else begin |       my_value = 10; |     end |   endfunction | |   `uvm_post_init_decl(init_my_value()) | endpackage</p><p>The optional SUFFIX argument provides the ability to uniquify the underlying code, if necessary.  This allows for the macro to be called multiple times in the same scope.</p><p>Note: As <code>uvm_init</code> may be triggered during static initialization, it is unsafe to fork off a new process within <code>ACTION</code>.  For <code>ACTION</code>s that require time, use the &lt;`uvm_pre_run_decl macro instead.</p></div>
+</div>
+</div>
+<div class="CMacro" id="doc-nav-item-v1800-102" data-doc-topic="doc-nav-item-v1800-102" data-anchor="uvm_pre_run_decl" data-uvm-vm="512" data-uvm-since="2020-3.2" data-uvm-ieee-map="{&quot;2020-3.2&quot;:[&quot;contrib&quot;,&quot;&quot;]}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_pre_run_decl" id="uvm_pre_run_decl" href="../../versions/2020-3.2/src_view/macros/uvm_init_macros.svh.html#L105" class="src-code-link" data-src-file="macros/uvm_init_macros.svh" data-src-line="105">uvm_pre_run_decl</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-ident">`</span><span class="sv-ident">define</span></span> <span class="sv-proto-name"><span class="sv-uvm-type">uvm_pre_run_decl</span></span><span class="sv-params"></span></td></tr></table></blockquote>
+  <div class="CBody"><p>This macro is used to declare an <code>ACTION</code> to be taken after the <code>uvm_test_runner::run_test</code> method has been called, but before the <code>uvm_phase_hopper::run_phases</code> method is called.</p><p>Like the &lt;<code>uvm_post_init_decl&gt; macro, this macro avoids causing static initialization race conditions and accepts a </code>void<code> ~ACTION~ expression.  However, unlike &lt;</code>uvm_post_init_decl&gt;, this macro is called in the event region of the <code>uvm_test_runner::run_test</code> task, and therefore may consume time and fork off new processes.</p><p>| `uvm_pre_run_decl(ACTION, SUFFIX= )</p><p>Note: As <code>uvm_test_runner::run_test</code> may be invoked within either a <code>module</code> or a <code>program</code> context, i.e. the <code>ACTIVE</code> or <code>REACTIVE</code> event regions, care must be taken to ensure behavior that is correct in both contexts.</p></div>
+</div>
+</div>
+</div>
+      </div>
+      <aside class="doc-toc-sidebar" id="doc-toc-sidebar" aria-label="On this page">
+  <button class="doc-toc-mobile-trigger" id="doc-toc-mobile-trigger" type="button" aria-expanded="false" aria-controls="doc-toc-inner" title="Toggle table of contents">
+    <span class="doc-toc-mobile-left">
+      <svg class="doc-toc-mobile-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+        <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+      </svg>
+      <span class="doc-toc-mobile-label">On this page</span>
+      <span class="doc-toc-mobile-sep" aria-hidden="true">&rsaquo;</span>
+      <span class="doc-toc-mobile-current" id="doc-toc-mobile-current">Overview</span>
+    </span>
+    <svg class="doc-toc-mobile-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="6 9 12 15 18 9"/>
+    </svg>
+  </button>
+  <div class="doc-toc-inner" id="doc-toc-inner">
+    <div class="doc-toc-header">
+      <span class="doc-toc-title">On this page</span>
+      <button class="doc-toc-toggle-all-btn" id="doc-toc-toggle-all" type="button" title="Collapse or expand all sections">
+        <svg class="toc-toggle-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="4 14 12 6 20 14"/>
+        </svg>
+        <span class="toc-toggle-text">Collapse all</span>
+      </button>
+    </div>
+    <nav class="doc-toc-nav" id="doc-toc-nav"></nav>
+  </div>
+</aside>
+    </div>
+  </div>
+  <script src="../../js/page_common.js"></script>
+  <script src="../../js/doc_page.js"></script>
+</body>
+
+</html>

@@ -112,7 +112,8 @@ KNOWN_UVM_METHODS: Set[str] = {
     'do_pack', 'do_unpack', 'do_record', 'sample', 'get_full_name',
     'get_name', 'get_parent', 'get_num_children', 'lookup',
     'b_transport', 'nb_transport_fw', 'nb_transport_bw', 'can_put', 'can_get',
-    'try_put', 'try_get', 'put', 'get', 'peek', 'try_peek', 'write'
+    'try_put', 'try_get', 'put', 'get', 'peek', 'try_peek', 'write',
+    'uvm_init', 'push_active_object', 'pop_active_object', 'get_active_object'
 }
 
 # All SystemVerilog keywords unified for fast checks
@@ -142,6 +143,22 @@ UNAMBIGUOUS_BARE_UVM_METHODS: Set[str] = {
 }
 
 _UVM_SYMBOL_CATALOG: Optional[Dict[str, Any]] = None
+_ACTIVE_DB_JSON_PATH: Optional[Path] = None
+_ACTIVE_QUICK_JS_PATH: Optional[Path] = None
+
+
+def reset_symbol_catalog() -> None:
+    """Clear the cached UVM symbol catalog so it reloads on next use."""
+    global _UVM_SYMBOL_CATALOG
+    _UVM_SYMBOL_CATALOG = None
+
+
+def configure_symbol_catalog(db_path: Optional[Path] = None, quick_js_path: Optional[Path] = None) -> None:
+    """Point the syntax highlighter symbol catalog at a specific UVM version's database."""
+    global _ACTIVE_DB_JSON_PATH, _ACTIVE_QUICK_JS_PATH, _UVM_SYMBOL_CATALOG
+    _ACTIVE_DB_JSON_PATH = Path(db_path) if db_path else None
+    _ACTIVE_QUICK_JS_PATH = Path(quick_js_path) if quick_js_path else None
+    _UVM_SYMBOL_CATALOG = None
 
 
 def _get_uvm_symbol_catalog() -> Dict[str, Any]:
@@ -151,8 +168,8 @@ def _get_uvm_symbol_catalog() -> Dict[str, Any]:
         return _UVM_SYMBOL_CATALOG
 
     root_dir = Path(__file__).resolve().parent.parent
-    quick_js = root_dir / "js" / "uvm_symbol_quick.js"
-    db_json = root_dir / "data" / "uvm_source_database.json"
+    quick_js = _ACTIVE_QUICK_JS_PATH or (root_dir / "js" / "uvm_symbol_quick.js")
+    db_json = _ACTIVE_DB_JSON_PATH or (root_dir / "data" / "uvm_source_database.json")
 
     classes: Set[str] = set()
     macros: Set[str] = set()
@@ -161,7 +178,7 @@ def _get_uvm_symbol_catalog() -> Dict[str, Any]:
     types: Set[str] = set()
     var_types: Dict[str, str] = {}
 
-    if quick_js.exists():
+    if _ACTIVE_DB_JSON_PATH is None and quick_js.exists():
         try:
             raw = quick_js.read_text(encoding='utf-8')
             marker = 'window.UVM_SYMBOLS = '
@@ -192,10 +209,14 @@ def _get_uvm_symbol_catalog() -> Dict[str, Any]:
                     continue
                 if stype == 'constant':
                     constants.add(name)
-                elif stype == 'type':
+                elif stype in ('type', 'enum'):
                     types.add(name)
                 elif stype in ('function', 'task'):
                     methods.add(name)
+                elif stype in ('variable', 'port'):
+                    vtype = item.get('var_type') or ''
+                    if vtype:
+                        var_types[item.get('short_name') or name] = vtype
         except Exception:
             pass
 

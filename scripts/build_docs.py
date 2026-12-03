@@ -21,12 +21,18 @@ from pathlib import Path
 # Paths
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR / "scripts"))
+import build_1800_2_docs
 import build_examples
+import build_migration_guide
 import build_tutorial
 import doc_diagrams
 import generate_quick_symbols
 import syntax_highlighter as sh
 import page_builder_common as pbc
+import uvm_version_overlay
+OVERLAY_IDX = None
+REGISTRY_PATH = BASE_DIR / "config" / "uvm_versions.json"
+DIFFS_JSON_PATH = BASE_DIR / "data" / "version_diffs.json"
 SRC_DIR = BASE_DIR / "uvm-1.2" / "src"
 DOCS_DIR = BASE_DIR / "uvm-1.2" / "docs" / "html"
 DOCS_FILES_DIR = DOCS_DIR / "files"
@@ -360,9 +366,14 @@ def _is_comment_only_line(s):
         return True
     return False
 
-def build_doc_source_banner(src_rel, line_num, root_rel):
+def build_doc_source_banner(src_rel, line_num, root_rel, src_map=None, default_ver="1.2"):
     """Render a compact single-link source banner for documentation pages."""
-    src_view_url = f"{root_rel}src_view/{src_rel}.html#L{line_num}"
+    ver_prefix = "" if default_ver == "1.2" else f"versions/{default_ver}/"
+    src_view_url = f"{root_rel}{ver_prefix}src_view/{src_rel}.html#L{line_num}"
+    sm_attr = ""
+    if src_map:
+        sm_attr = f' data-uvm-src-map="{html.escape(json.dumps(src_map, separators=(",", ":")), quote=True)}"'
+    prefix_lbl = "" if src_rel.startswith("compat/") else "src/"
     info_html = (
         '<svg class="banner-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" '
         'stroke="currentColor" stroke-width="2">'
@@ -370,8 +381,9 @@ def build_doc_source_banner(src_rel, line_num, root_rel):
         '</svg>'
         '<span class="file-label">Source</span>'
         f'<a href="{src_view_url}" class="banner-file-link src-code-link" '
-        f'data-src-url="{src_view_url}" title="Open source code at line {line_num}">'
-        f'<code>src/{html.escape(src_rel)}</code>'
+        f'data-src-url="{src_view_url}" data-src-file="{html.escape(src_rel)}" data-src-line="{line_num}"{sm_attr} '
+        f'title="Open source code at line {line_num}">'
+        f'<code>{html.escape(prefix_lbl + src_rel)}</code>'
         '</a>'
     )
     return pbc.render_banner(info_html)
@@ -446,7 +458,7 @@ def extract_doc_headings(html_text, rel_doc_path):
 
     # 2. Extract Headings and Summaries from Topics
     topic_matches = list(re.finditer(
-        r'<div class=["\']?(C[A-Za-z0-9_]+)["\']?[^>]*>\s*<div class=["\']?CTopic["\']?[^>]*>([\s\S]*?)<(h[1-4])\b[^>]*class=["\']?CTitle["\']?[^>]*>([\s\S]*?)</\3>',
+        r'<div\s+class=["\']?(C[A-Za-z0-9_]+)["\']?([^>]*)>\s*<div\s+class=["\']?CTopic["\']?[^>]*>([\s\S]*?)<(h[1-4])\b[^>]*class=["\']?CTitle["\']?[^>]*>([\s\S]*?)</\4>',
         html_text
     ))
 
@@ -469,16 +481,20 @@ def extract_doc_headings(html_text, rel_doc_path):
             'level': 1
         })
 
-    has_h2 = any(m.group(3).upper() == 'H2' for m in topic_matches)
+    has_h2 = any(m.group(4).upper() == 'H2' for m in topic_matches)
     current_group = None
 
     for m in topic_matches:
         cls = m.group(1)
-        tag = m.group(3).upper()
-        inner = m.group(4)
+        topic_attrs = m.group(2) or ''
+        tag = m.group(4).upper()
+        inner = m.group(5)
         title = html.unescape(re.sub(r'<[^>]+>', '', inner).strip())
         if not title:
             continue
+
+        vm_m = re.search(r'\bdata-uvm-vm=["\'](\d+)["\']', topic_attrs)
+        h_vm = int(vm_m.group(1)) if vm_m else None
 
         a_m = re.search(r'<a\s+name=["\']([^"\']+)["\']', inner)
         anchor = a_m.group(1) if a_m else ''
@@ -493,39 +509,42 @@ def extract_doc_headings(html_text, rel_doc_path):
         if has_h2:
             if is_h2:
                 current_group = title
-                headings.append({
+                h_obj = {
                     'title': title,
                     'anchor': anchor or f"group_{len(headings)}",
                     'type': 'h2-group',
                     'level': 1
-                })
+                }
             else:
                 item_type = 'group-header' if is_cgroup else cls.lower().replace('c', '', 1)
-                headings.append({
+                h_obj = {
                     'title': title,
                     'anchor': anchor,
                     'type': item_type,
                     'group': current_group,
                     'level': 2 if current_group else 1
-                })
+                }
         else:
             if is_cgroup:
                 current_group = title
-                headings.append({
+                h_obj = {
                     'title': title,
                     'anchor': anchor or f"group_{len(headings)}",
                     'type': 'group',
                     'level': 1
-                })
+                }
             else:
                 item_type = cls.lower().replace('c', '', 1)
-                headings.append({
+                h_obj = {
                     'title': title,
                     'anchor': anchor,
                     'type': item_type,
                     'group': current_group,
                     'level': 2 if current_group else 1
-                })
+                }
+        if h_vm is not None:
+            h_obj['vm'] = h_vm
+        headings.append(h_obj)
 
     return headings
 
@@ -1742,6 +1761,20 @@ def modernize_doc_files():
             # Syntax highlight method/class/task prototypes (<table class=Prototype>)
             body_content = process_doc_prototypes(body_content)
 
+            # Stamp multi-version bitmasks, signature swap maps, versioned source links, and IEEE 1800.2 additions
+            if OVERLAY_IDX:
+                body_content = uvm_version_overlay.stamp_existing_page_versions(
+                    body_content=body_content,
+                    rel_path=rel_path,
+                    associated_src=associated_src,
+                    root_rel=root_rel,
+                    local_map=local_map,
+                    overlay_idx=OVERLAY_IDX,
+                    class_to_doc=CLASS_TO_DOC_MAP,
+                    global_anchor_maps=GLOBAL_DOC_ANCHOR_MAPS,
+                    inject_summary_fn=_inject_rows_into_class_summary,
+                )
+
             # Wrap diagrams in clean framing card with enlarge/zoom button
             body_content = wrap_doc_diagrams(body_content)
 
@@ -1752,7 +1785,18 @@ def modernize_doc_files():
             # Injected "View Source Code" badge only if real source exists
             view_source_banner = ""
             if associated_src and (SRC_DIR / associated_src).exists():
-                view_source_banner = build_doc_source_banner(associated_src, target_line, root_rel)
+                banner_src_map = None
+                if OVERLAY_IDX:
+                    first_c = (UVM_DB.get('files', {}).get(associated_src, {}).get('classes') or [None])[0]
+                    if first_c and first_c in OVERLAY_IDX.classes:
+                        banner_src_map = uvm_version_overlay._compact_src_map(
+                            OVERLAY_IDX.classes[first_c].get('srcByVer', {}), OVERLAY_IDX.version_order
+                        )
+                    elif associated_src in OVERLAY_IDX.files:
+                        fmeta = OVERLAY_IDX.files[associated_src]
+                        f_sbv = {vid: (associated_src, target_line) for vid in fmeta.get('versions', {})}
+                        banner_src_map = uvm_version_overlay._compact_src_map(f_sbv, OVERLAY_IDX.version_order)
+                view_source_banner = build_doc_source_banner(associated_src, target_line, root_rel, src_map=banner_src_map)
 
             # Breadcrumb navigation
             breadcrumbs_html = build_breadcrumbs_html(rel_path, page_title, root_rel)
@@ -2060,6 +2104,18 @@ def generate_orphan_doc_pages():
 
         body_parts.append('</div>')
         body_content = "\n".join(body_parts)
+        if OVERLAY_IDX:
+            body_content = uvm_version_overlay.stamp_existing_page_versions(
+                body_content=body_content,
+                rel_path=doc_rel,
+                associated_src=src_rel,
+                root_rel=root_rel,
+                local_map=a_map,
+                overlay_idx=OVERLAY_IDX,
+                class_to_doc=CLASS_TO_DOC_MAP,
+                global_anchor_maps=GLOBAL_DOC_ANCHOR_MAPS,
+                inject_summary_fn=_inject_rows_into_class_summary,
+            )
 
         # Update global maps
         GLOBAL_DOC_ANCHOR_MAPS[doc_rel] = a_map
@@ -2227,6 +2283,86 @@ def parse_navigation_and_categories():
             {'type': 'file', 'title': 'uvm_deprecated_defines', 'href': 'docs_view/macros/uvm_deprecated_defines-svh.html'}
         ]
     })
+
+    if OVERLAY_IDX:
+        # Insert brand-new IEEE 1800.2 pages into their natural categories + Compatibility group
+        compat_children = []
+        base_group = next((c for c in categories if c.get('type') == 'group' and c.get('title') == 'Base'), None)
+        macros_group = next((c for c in categories if c.get('type') == 'group' and c.get('title') == 'Macros'), None)
+        reg_group = next((c for c in categories if c.get('type') == 'group' and ('reg' in (c.get('title') or '').lower() or 'reg' in (c.get('overviewHref') or '').lower())), None)
+        cfg_group = next((c for c in categories if c.get('type') == 'group' and ('config' in (c.get('title') or '').lower())), None)
+        tlm2_group = None
+        tlm_group = next((c for c in categories if c.get('type') == 'group' and (c.get('title') or '').strip() == 'TLM'), None)
+        if tlm_group:
+            tlm2_group = next((ch for ch in tlm_group.get('children', []) if ch.get('type') == 'group' and 'tlm2' in (ch.get('title') or '').lower()), None) or tlm_group
+
+        for item in OVERLAY_IDX.new_doc_files:
+            src_rel = item['src_rel']
+            doc_rel = item['doc_rel']
+            fmeta = item['fmeta']
+            sub = fmeta.get('subsystem') or 'base'
+            cls_list = [c for c in fmeta.get('classes', []) if c in OVERLAY_IDX.classes]
+            title = cls_list[0] if cls_list else Path(src_rel).stem.replace('_', ' ').title()
+            if src_rel.startswith('macros/'):
+                title = Path(src_rel).stem
+            entry = {
+                'type': 'file',
+                'title': title,
+                'href': f'docs_view/{doc_rel}',
+                'vm': fmeta['vm'],
+                'since': fmeta['since'],
+            }
+            if fmeta.get('removedIn'):
+                entry['removedIn'] = fmeta['removedIn']
+
+            if sub == 'compat':
+                compat_children.append(entry)
+            elif sub == 'macros' and macros_group:
+                macros_group['children'].append(entry)
+            elif sub == 'reg' and reg_group:
+                reg_group['children'].append(entry)
+            elif sub in ('tlm1', 'tlm2') and tlm2_group:
+                tlm2_group['children'].append(entry)
+            elif sub == 'dap' and cfg_group:
+                cfg_group['children'].append(entry)
+            elif base_group:
+                base_group['children'].append(entry)
+
+        if compat_children:
+            compat_group = {
+                'type': 'group',
+                'title': 'Compatibility (compat)',
+                'children': compat_children,
+            }
+            dep_idx = next((i for i, c in enumerate(categories) if c.get('title') == 'Deprecated'), len(categories))
+            categories.insert(dep_idx, compat_group)
+
+        # Annotate all category entries and compute aggregate bitmasks on groups
+        all_mask = OVERLAY_IDX.all_mask
+        def _tag_cat(node):
+            if node.get('type') == 'group':
+                agg = 0
+                for ch in node.get('children', []):
+                    agg |= _tag_cat(ch)
+                node['vm'] = agg or all_mask
+                return node['vm']
+            href = (node.get('href') or '').split('#')[0]
+            if 'vm' not in node:
+                doc_rel = href[len('docs_view/'):] if href.startswith('docs_view/') else href
+                fmeta = OVERLAY_IDX.doc_to_file_meta.get(doc_rel)
+                if fmeta:
+                    node['vm'] = fmeta['vm']
+                    if fmeta.get('since'):
+                        node['since'] = fmeta['since']
+                    if fmeta.get('removedIn'):
+                        node['removedIn'] = fmeta['removedIn']
+                else:
+                    node['vm'] = all_mask
+            return node['vm']
+
+        for top in categories:
+            _tag_cat(top)
+
     return categories
 
 def build_source_tree():
@@ -2813,7 +2949,140 @@ def build_search_index(categories):
                 'desc': s.get('summary') or f"UVM {stype.capitalize()}: {sname}"
             })
 
+    if OVERLAY_IDX:
+        all_mask = OVERLAY_IDX.all_mask
+        seen_unified = set()
+
+        # 1. Tag every existing UVM 1.2 search item with its 10-bit vm mask & lifecycle
+        for item in search_items:
+            itype = item.get('type')
+            iname = (item.get('name') or '').strip()
+            icls = (item.get('category') or '').strip()
+            clean_c = re.sub(r'#\([^)]*\)', '', icls).strip()
+            clean_n = re.sub(r'#\([^)]*\)', '', iname).lstrip('`').strip()
+
+            meta = None
+            if itype == 'class' and clean_n in OVERLAY_IDX.classes:
+                meta = OVERLAY_IDX.classes[clean_n]
+            elif itype == 'macro' and clean_n in OVERLAY_IDX.macros:
+                meta = OVERLAY_IDX.macros[clean_n]
+            elif itype in ('function', 'task', 'method'):
+                mkey = f"{clean_c}::{clean_n}"
+                if mkey in OVERLAY_IDX.methods:
+                    meta = OVERLAY_IDX.methods[mkey]
+            elif itype == 'file' and iname in OVERLAY_IDX.files:
+                meta = OVERLAY_IDX.files[iname]
+
+            if meta:
+                item['vm'] = meta['vm']
+                if meta.get('since'):
+                    item['since'] = meta['since']
+                if meta.get('removedIn'):
+                    item['removedIn'] = meta['removedIn']
+            else:
+                item['vm'] = all_mask
+            seen_unified.add((itype, iname, icls))
+            seen_unified.add((itype, clean_n, clean_c))
+
+        # 2. Append IEEE 1800.2-only classes, methods, macros, and files ((vm & 1) == 0)
+        for cname, cmeta in sorted(OVERLAY_IDX.classes.items()):
+            if (cmeta['vm'] & 1) != 0:
+                continue
+            doc_rel = CLASS_TO_DOC_MAP.get(cname) or overlay_doc_for_class(cname, cmeta)
+            doc_anchor = GLOBAL_DOC_ANCHOR_MAPS.get(doc_rel, {}).get(cname, cname) if doc_rel else cname
+            latest_ver = cmeta['latestVer']
+            c_file, c_line = cmeta['srcByVer'].get(latest_ver, ('', 1))
+            entry = {
+                'name': cname,
+                'type': 'class',
+                'category': c_file.split('/')[0].capitalize() if c_file else 'Base',
+                'src': f"src_view/{c_file}.html#L{c_line}" if c_file else None,
+                'doc': f"docs_view/{doc_rel}#{doc_anchor}" if doc_rel else None,
+                'desc': f"IEEE 1800.2 Class ({cmeta['since'] or latest_ver}) in src/{c_file}:{c_line}",
+                'vm': cmeta['vm'],
+                'since': cmeta['since'],
+            }
+            if cmeta.get('removedIn'):
+                entry['removedIn'] = cmeta['removedIn']
+            search_items.append(entry)
+
+        for mkey, mmeta in sorted(OVERLAY_IDX.methods.items()):
+            if (mmeta['vm'] & 1) != 0:
+                continue
+            cname = mmeta['class']
+            mname = mmeta['name']
+            mkind = (mmeta['latestInfo'].get('kind') or 'function')
+            if ('function', mname, cname) in seen_unified or ('task', mname, cname) in seen_unified:
+                continue
+            doc_rel = CLASS_TO_DOC_MAP.get(cname)
+            if not doc_rel:
+                cmeta_p = OVERLAY_IDX.classes.get(cname)
+                if cmeta_p:
+                    cfile_p = cmeta_p['srcByVer'].get(cmeta_p['latestVer'], ('', 1))[0]
+                    doc_rel = SRC_TO_DOC_MAP.get(cfile_p) or (uvm_version_overlay._src_rel_to_doc_rel(cfile_p) if cfile_p else None)
+            doc_anchor = GLOBAL_DOC_ANCHOR_MAPS.get(doc_rel, {}).get(f"{cname}.{mname}", f"{cname}.{mname}") if doc_rel else ""
+            latest_ver = mmeta['latestVer']
+            mf, ml = mmeta['srcByVer'].get(latest_ver, ('', 1))
+            entry = {
+                'name': mname,
+                'type': mkind,
+                'category': cname,
+                'src': f"src_view/{mf}.html#L{ml}" if mf else None,
+                'doc': f"docs_view/{doc_rel}#{doc_anchor}" if doc_rel else None,
+                'desc': f"{mkind.capitalize()} in {cname} ({mmeta['since'] or latest_ver})",
+                'vm': mmeta['vm'],
+                'since': mmeta['since'],
+            }
+            if mmeta.get('removedIn'):
+                entry['removedIn'] = mmeta['removedIn']
+            search_items.append(entry)
+
+        for mname, mac_meta in sorted(OVERLAY_IDX.macros.items()):
+            if (mac_meta['vm'] & 1) != 0:
+                continue
+            latest_ver = mac_meta['latestVer']
+            mf, ml = mac_meta['srcByVer'].get(latest_ver, ('', 1))
+            doc_rel = SRC_TO_DOC_MAP.get(mf) or (uvm_version_overlay._src_rel_to_doc_rel(mf) if mf else None)
+            doc_anchor = GLOBAL_DOC_ANCHOR_MAPS.get(doc_rel, {}).get(mname, mname) if doc_rel else mname
+            entry = {
+                'name': f"`{mname}",
+                'type': 'macro',
+                'category': 'Macros',
+                'src': f"src_view/{mf}.html#L{ml}" if mf else None,
+                'doc': f"docs_view/{doc_rel}#{doc_anchor}" if doc_rel else None,
+                'desc': f"IEEE 1800.2 Macro ({mac_meta['since'] or latest_ver}) in src/{mf}:{ml}",
+                'vm': mac_meta['vm'],
+                'since': mac_meta['since'],
+            }
+            if mac_meta.get('removedIn'):
+                entry['removedIn'] = mac_meta['removedIn']
+            search_items.append(entry)
+
+        for rel_path, fmeta in sorted(OVERLAY_IDX.files.items()):
+            if (fmeta['vm'] & 1) != 0:
+                continue
+            doc_rel = SRC_TO_DOC_MAP.get(rel_path)
+            entry = {
+                'name': rel_path,
+                'type': 'file',
+                'category': 'Source Code',
+                'src': f"src_view/{rel_path}.html",
+                'doc': f"docs_view/{doc_rel}" if doc_rel else None,
+                'desc': f"IEEE 1800.2 Source file ({fmeta['since']}) in {rel_path}",
+                'vm': fmeta['vm'],
+                'since': fmeta['since'],
+            }
+            if fmeta.get('removedIn'):
+                entry['removedIn'] = fmeta['removedIn']
+            search_items.append(entry)
+
     return search_items
+
+def overlay_doc_for_class(cname, cmeta):
+    c_file = cmeta.get('srcByVer', {}).get(cmeta.get('latestVer', ''), ('', 1))[0]
+    if not c_file:
+        return None
+    return SRC_TO_DOC_MAP.get(c_file) or uvm_version_overlay._src_rel_to_doc_rel(c_file)
 
 def populate_doc_headings_from_docs_view():
     """Populate DOC_HEADINGS_MAP from existing files in OUTPUT_DOCS_VIEW for fast search-only generation."""
@@ -2910,6 +3179,77 @@ def build_class_hierarchy_data():
             "summary": raw_summary[:160]
         }
 
+    # Merge unified multi-version metadata & 48 IEEE 1800.2-only classes
+    if OVERLAY_IDX:
+        for cname, node in nodes.items():
+            cmeta = OVERLAY_IDX.classes.get(cname)
+            if cmeta:
+                node["vm"] = cmeta["vm"]
+                if cmeta.get("since"):
+                    node["since"] = cmeta["since"]
+                if cmeta.get("removedIn"):
+                    node["removedIn"] = cmeta["removedIn"]
+                if cmeta.get("compactParentMap"):
+                    node["parentByVer"] = cmeta["compactParentMap"]
+            else:
+                node["vm"] = OVERLAY_IDX.all_mask
+
+        for cname, cmeta in OVERLAY_IDX.classes.items():
+            if cname in nodes:
+                continue
+            cinfo = cmeta.get("latestInfo", {})
+            parent = cmeta.get("defaultParent") or None
+            if parent and parent not in OVERLAY_IDX.classes:
+                parent = None
+            doc_path = CLASS_TO_DOC_MAP.get(cname) or overlay_doc_for_class(cname, cmeta)
+            target_id = GLOBAL_DOC_ANCHOR_MAPS.get(doc_path, {}).get(cname, cname) if doc_path else cname
+            c_file, c_line = cmeta["srcByVer"].get(cmeta["latestVer"], ("", 1))
+            src_url = f"src_view/{c_file}.html#L{c_line}" if c_file else None
+            # Compute role heuristically from parent or name
+            role = 'utility'
+            if cname.startswith('uvm_reg') or 'reg' in cname:
+                role = 'reg'
+            elif 'tlm' in cname:
+                role = 'tlm'
+            elif 'phase' in cname:
+                role = 'phase'
+            elif 'seq' in cname:
+                role = 'sequence'
+            elif parent == 'uvm_object' or (parent in nodes and nodes[parent].get('role') == 'object'):
+                role = 'object'
+            node_obj = {
+                "name": cname,
+                "parent": parent,
+                "children": sorted(c for c in cinfo.get("children", []) if c in OVERLAY_IDX.classes),
+                "doc": f"docs_view/{doc_path}#{target_id}" if doc_path else None,
+                "src": src_url,
+                "methodsCount": len(cinfo.get("methods", {})),
+                "role": role,
+                "isVirtual": bool(cinfo.get("is_virtual")),
+                "summary": "",
+                "vm": cmeta["vm"],
+                "since": cmeta["since"],
+            }
+            if cmeta.get("removedIn"):
+                node_obj["removedIn"] = cmeta["removedIn"]
+            if cmeta.get("compactParentMap"):
+                node_obj["parentByVer"] = cmeta["compactParentMap"]
+            nodes[cname] = node_obj
+
+        # Ensure every child in all versions is listed in its parent(s)' children arrays
+        for cname, node in nodes.items():
+            parents_to_link = set()
+            if node.get("parent"):
+                parents_to_link.add(node["parent"])
+            for pv in (node.get("parentByVer") or {}).values():
+                if pv:
+                    parents_to_link.add(pv)
+            for p_name in parents_to_link:
+                if p_name in nodes and cname not in nodes[p_name]["children"]:
+                    nodes[p_name]["children"].append(cname)
+        for node in nodes.values():
+            node["children"].sort()
+
     # Identify roots
     roots = []
     for cname, node in nodes.items():
@@ -2932,9 +3272,9 @@ def build_class_hierarchy_data():
         "roots": roots
     }
 
-def generate_search_and_nav_data():
-    """Generate js/search_data.js for client-side search and menu tree."""
-    print("Generating search index and navigation data...")
+def generate_search_and_nav_data(extra_ver_data=None):
+    """Generate unified js/search_data.js for client-side search and menu tree across all 10 versions."""
+    print("Generating unified search index and navigation data...")
     categories = parse_navigation_and_categories()
     source_tree = build_source_tree()
     search_items = build_search_index(categories)
@@ -2942,13 +3282,15 @@ def generate_search_and_nav_data():
 
     # Generate and integrate interactive examples
     examples_catalog = build_examples.generate_all_examples()
-    search_items.extend(examples_catalog.get("searchItems", []))
+    ex_items = examples_catalog.get("searchItems", [])
+    search_items.extend(ex_items)
     examples_tree = examples_catalog.get("examplesTree", [])
     example_to_src = examples_catalog.get("exampleToSrc", {})
 
     # Generate and integrate step-by-step interactive tutorial
     tutorial_catalog = build_tutorial.generate_all_tutorial()
-    search_items.extend(tutorial_catalog.get("searchItems", []))
+    tut_items = tutorial_catalog.get("searchItems", [])
+    search_items.extend(tut_items)
     tutorial_tree = tutorial_catalog.get("tutorialTree", [])
     tutorial_to_src = tutorial_catalog.get("tutorialToSrc", {})
 
@@ -2959,22 +3301,35 @@ def generate_search_and_nav_data():
                 return sym['line']
         return 1
 
-    doc_to_src = {doc: f"src_view/{src}.html#L{get_target_line(src)}" for doc, src in DOC_TO_SRC_MAP.items()}
-    src_to_doc = {f"{src}.html": f"docs_view/{doc}" for src, doc in SRC_TO_DOC_MAP.items()}
+    doc_to_src = {doc: f"src_view/{src}.html#L{get_target_line(src)}" for doc, src in DOC_TO_SRC_MAP.items() if (SRC_DIR / src).exists()}
+    src_to_doc = {f"{src}.html": f"docs_view/{doc}" for src, doc in SRC_TO_DOC_MAP.items() if (SRC_DIR / src).exists()}
+
+    extra = extra_ver_data or {}
+    source_trees_by_ver = dict(extra.get("sourceTreesByVer") or {})
+    source_trees_by_ver["1.2"] = source_tree
+    doc_to_src_by_ver = dict(extra.get("docToSrcByVer") or {})
+    doc_to_src_by_ver["1.2"] = doc_to_src
+    src_to_doc_by_ver = dict(extra.get("srcToDocByVer") or {})
+    src_to_doc_by_ver["1.2"] = src_to_doc
 
     OUTPUT_JS_DIR.mkdir(parents=True, exist_ok=True)
     out_file = OUTPUT_JS_DIR / "search_data.js"
 
-    # Strict JSON formatting for the payload
+    # Strict JSON formatting for the payload (no trailing JS after semicolon!)
     payload = {
+        "versionId": "1.2",
+        "versionBits": OVERLAY_IDX.version_bits if OVERLAY_IDX else {"1.2": 1},
         "categories": categories,
         "sourceTree": source_tree,
+        "sourceTreesByVer": source_trees_by_ver,
         "examplesTree": examples_tree,
         "tutorialTree": tutorial_tree,
         "classHierarchy": class_hierarchy,
         "searchIndex": search_items,
         "docToSrc": doc_to_src,
+        "docToSrcByVer": doc_to_src_by_ver,
         "srcToDoc": src_to_doc,
+        "srcToDocByVer": src_to_doc_by_ver,
         "exampleToSrc": example_to_src,
         "tutorialToSrc": tutorial_to_src,
         "docHeadings": DOC_HEADINGS_MAP
@@ -2989,16 +3344,126 @@ const UVM_DATA = {json.dumps(payload, separators=(',', ':'))};
     with open(out_file, 'w', encoding='utf-8', newline='\n') as f:
         f.write(js_content)
     print(f"Generated {out_file} with {len(search_items)} searchable items.")
+    return {
+        "examplesTree": examples_tree,
+        "tutorialTree": tutorial_tree,
+        "exampleToSrc": example_to_src,
+        "tutorialToSrc": tutorial_to_src,
+        "examplesSearchItems": ex_items,
+        "tutorialSearchItems": tut_items,
+    }
 
-def main():
-    parser = argparse.ArgumentParser(description="UVM 1.2 Documentation & Web Source Viewer Generator")
-    parser.add_argument("--search-only", action="store_true", help="Only regenerate js/search_data.js without re-rendering HTML views")
-    args = parser.parse_args()
 
+def _load_registry() -> dict:
+    if REGISTRY_PATH.is_file():
+        with open(REGISTRY_PATH, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    return {"defaultVersion": "1.2", "families": [], "versions": []}
+
+
+def _load_diffs_data() -> dict:
+    if DIFFS_JSON_PATH.is_file():
+        with open(DIFFS_JSON_PATH, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    return {}
+
+
+def _load_shared_catalogs_fallback() -> dict:
+    sd_path = OUTPUT_JS_DIR / "search_data.js"
+    if sd_path.is_file():
+        txt = sd_path.read_text(encoding='utf-8', errors='replace')
+        idx = txt.find("{", txt.find("UVM_DATA"))
+        if idx != -1:
+            try:
+                data, _ = json.JSONDecoder().raw_decode(txt[idx:])
+                s_idx = data.get("searchIndex", [])
+                return {
+                    "examplesTree": data.get("examplesTree", []),
+                    "tutorialTree": data.get("tutorialTree", []),
+                    "exampleToSrc": data.get("exampleToSrc", {}),
+                    "tutorialToSrc": data.get("tutorialToSrc", {}),
+                    "examplesSearchItems": [i for i in s_idx if i.get("type") == "example"],
+                    "tutorialSearchItems": [i for i in s_idx if i.get("type") == "tutorial"],
+                }
+            except Exception:
+                pass
+    examples_catalog = build_examples.generate_all_examples()
+    tutorial_catalog = build_tutorial.generate_all_tutorial()
+    return {
+        "examplesTree": examples_catalog.get("examplesTree", []),
+        "tutorialTree": tutorial_catalog.get("tutorialTree", []),
+        "exampleToSrc": examples_catalog.get("exampleToSrc", {}),
+        "tutorialToSrc": tutorial_catalog.get("tutorialToSrc", {}),
+        "examplesSearchItems": examples_catalog.get("searchItems", []),
+        "tutorialSearchItems": tutorial_catalog.get("searchItems", []),
+    }
+
+
+def generate_versions_manifest(stats_by_ver: dict):
+    """Generate js/uvm_versions_manifest.js consumed by SPA, Home, Compare & DB Explorer."""
+    reg = _load_registry()
+    manifest_versions = []
+    for idx_v, v in enumerate(reg.get("versions", [])):
+        vid = v["id"]
+        out_root = v.get("outputRoot", ".")
+        st = dict(stats_by_ver.get(vid) or {})
+        if not st:
+            db_p = (BASE_DIR / "data" / "uvm_source_database.json") if out_root in (".", "") else (BASE_DIR / out_root / "data" / "uvm_source_database.json")
+            if db_p.is_file():
+                try:
+                    meta = json.loads(db_p.read_text(encoding='utf-8')).get("metadata", {})
+                    st = {
+                        "filesCount": meta.get("total_files", 0),
+                        "classesCount": meta.get("total_classes", 0),
+                        "macrosCount": meta.get("total_macros", 0),
+                        "methodsCount": meta.get("total_methods", 0),
+                        "symbolsCount": meta.get("total_symbols", 0),
+                    }
+                except Exception:
+                    pass
+        manifest_versions.append({
+            "id": vid,
+            "bit": 1 << idx_v,
+            "label": v["label"],
+            "shortLabel": v["shortLabel"],
+            "family": v["family"],
+            "familyLabel": v.get("familyLabel", v["family"]),
+            "standard": v.get("standard", v["label"]),
+            "releaseDate": v.get("releaseDate", ""),
+            "isDefault": bool(v.get("isDefault")),
+            "isLatestInFamily": bool(v.get("isLatestInFamily")),
+            "outputRoot": out_root,
+            "ragOwner": "1.2",
+            "hasOwnRag": (vid == "1.2"),
+            "isUnifiedDoc": True,
+            "stats": st,
+        })
+
+    manifest = {
+        "defaultVersion": reg.get("defaultVersion", "1.2"),
+        "families": reg.get("families", []),
+        "versions": manifest_versions,
+    }
+    out_manifest = OUTPUT_JS_DIR / "uvm_versions_manifest.js"
+    out_manifest.write_text(
+        "// Auto-generated UVM Versions Manifest\nwindow.UVM_VERSIONS_MANIFEST = "
+        + json.dumps(manifest, separators=(',', ':'), ensure_ascii=False)
+        + ";\n",
+        encoding='utf-8',
+        newline='\n',
+    )
+    print(f"Generated {out_manifest} ({len(manifest_versions)} versions).")
+
+
+def build_uvm_unified_views(search_only: bool = False) -> dict:
+    """Build unified `docs_view/` (UVM 1.2 + IEEE 1800.2 overlays & new pages) and UVM 1.2 `src_view/`."""
+    global OVERLAY_IDX
     print("=" * 60)
-    print("  UVM 1.2 Documentation & Web Source Viewer Generator")
+    print("  UVM Unified Documentation & Web Source Viewer Generator")
     print("=" * 60)
 
+    OVERLAY_IDX = uvm_version_overlay.load_overlay_index()
+    sh.configure_symbol_catalog(DB_JSON_PATH)
     index_source_symbols()
     map_docs_to_sources()
 
@@ -3006,22 +3471,125 @@ def main():
     nav_categories = parse_navigation_and_categories()
     init_doc_breadcrumbs_map(nav_categories)
 
-    if args.search_only:
+    if search_only:
+        # Ensure new IEEE 1800.2 doc paths are registered in maps even in search-only mode
+        for item in OVERLAY_IDX.new_doc_files:
+            srel = item['src_rel']
+            drel = item['doc_rel']
+            DOC_TO_SRC_MAP[drel] = srel
+            SRC_TO_DOC_MAP[srel] = drel
+            for cname in item['fmeta'].get('classes', []):
+                CLASS_TO_DOC_MAP[cname] = drel
         populate_doc_headings_from_docs_view()
-        generate_search_and_nav_data()
-        generate_quick_symbols.generate_quick_symbols()
     else:
         generate_source_views()
         modernize_doc_files()
         modernize_index_pages()
         generate_orphan_doc_pages()
+        uvm_version_overlay.generate_new_1800_2_doc_pages(
+            output_docs_view=OUTPUT_DOCS_VIEW,
+            overlay_idx=OVERLAY_IDX,
+            global_doc_anchor_maps=GLOBAL_DOC_ANCHOR_MAPS,
+            doc_headings_map=DOC_HEADINGS_MAP,
+            class_to_doc_map=CLASS_TO_DOC_MAP,
+            doc_to_src_map=DOC_TO_SRC_MAP,
+            src_to_doc_map=SRC_TO_DOC_MAP,
+            get_rel_root_fn=get_rel_root,
+            breadcrumbs_fn=build_breadcrumbs_html,
+            banner_fn=build_doc_source_banner,
+            extract_headings_fn=extract_doc_headings,
+            highlight_code_fn=process_doc_code_blocks,
+            highlight_proto_fn=process_doc_prototypes,
+        )
         copy_assets()
-        generate_search_and_nav_data()
-        generate_quick_symbols.generate_quick_symbols()
+
+    meta = UVM_DB.get("metadata", {})
+    stats = {
+        "filesCount": meta.get("total_files", 155),
+        "classesCount": meta.get("total_classes", 329),
+        "macrosCount": meta.get("total_macros", 373),
+        "methodsCount": meta.get("total_methods", 2330),
+        "symbolsCount": meta.get("total_symbols", 3421),
+    }
+    return stats
+
+
+def main():
+    global OVERLAY_IDX
+    parser = argparse.ArgumentParser(description="UVM Unified Multi-Version Documentation & Web Source Viewer Generator")
+    parser.add_argument("--version", help="Build source views for a specific version ID from config/uvm_versions.json (default: 1.2)")
+    parser.add_argument("--all", action="store_true", help="Build unified documentation and all 10 source view trees")
+    parser.add_argument("--search-only", action="store_true", help="Only regenerate search_data.js & uvm_symbol_quick.js without re-rendering HTML views")
+    parser.add_argument("--skip-shared", action="store_true", help="Accepted for CLI compatibility")
+    args = parser.parse_args()
+
+    reg = _load_registry()
+    versions = reg.get("versions", [])
+    stats_by_ver = {}
+
+    if args.all:
+        target_ids = [v["id"] for v in versions]
+    elif args.version:
+        if not any(v["id"] == args.version for v in versions):
+            raise SystemExit(f"Unknown version '{args.version}' in {REGISTRY_PATH}")
+        target_ids = [args.version]
+    else:
+        target_ids = [reg.get("defaultVersion", "1.2")]
+
+    # Always ensure unified OVERLAY_IDX and maps exist so unified JS indexes stay complete
+    build_unified = ("1.2" in target_ids) or args.all or args.search_only
+    if build_unified:
+        stats_by_ver["1.2"] = build_uvm_unified_views(search_only=args.search_only)
+    else:
+        OVERLAY_IDX = uvm_version_overlay.load_overlay_index()
+        sh.configure_symbol_catalog(DB_JSON_PATH)
+        index_source_symbols()
+        map_docs_to_sources()
+        for item in OVERLAY_IDX.new_doc_files:
+            DOC_TO_SRC_MAP[item['doc_rel']] = item['src_rel']
+            SRC_TO_DOC_MAP[item['src_rel']] = item['doc_rel']
+            for cname in item['fmeta'].get('classes', []):
+                CLASS_TO_DOC_MAP[cname] = item['doc_rel']
+        populate_doc_headings_from_docs_view()
+
+    # Build source_views_only for all IEEE 1800.2 targets (and preserve existing data for non-targeted versions)
+    source_trees_by_ver = {}
+    doc_to_src_by_ver = {}
+    src_to_doc_by_ver = {}
+
+    for ver_cfg in versions:
+        vid = ver_cfg["id"]
+        if ver_cfg.get("hasLegacyNaturalDocs", True):
+            continue
+        is_target = vid in target_ids
+        res = build_1800_2_docs.build_source_views_only(
+            ver_cfg,
+            unified_src_to_doc=SRC_TO_DOC_MAP,
+            search_only=(args.search_only or not is_target),
+        )
+        stats_by_ver[vid] = res["stats"]
+        source_trees_by_ver[vid] = res["sourceTree"]
+        doc_to_src_by_ver[vid] = res["docToSrc"]
+        src_to_doc_by_ver[vid] = res["srcToDoc"]
+
+    extra_ver_data = {
+        "sourceTreesByVer": source_trees_by_ver,
+        "docToSrcByVer": doc_to_src_by_ver,
+        "srcToDocByVer": src_to_doc_by_ver,
+    }
+    generate_search_and_nav_data(extra_ver_data=extra_ver_data)
+    generate_quick_symbols.generate_quick_symbols()
+
+    # Restore default symbol catalog & emit manifest + migration guide
+    sh.configure_symbol_catalog(None)
+    generate_versions_manifest(stats_by_ver)
+    if DIFFS_JSON_PATH.is_file():
+        build_migration_guide.generate_migration_guide()
 
     print("=" * 60)
     print("  Documentation build complete successfully!")
     print("=" * 60)
+
 
 if __name__ == "__main__":
     main()
