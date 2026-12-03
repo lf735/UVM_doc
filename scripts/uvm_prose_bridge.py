@@ -26,7 +26,8 @@ CBODY_RE = re.compile(
 )
 
 
-_ND_XREF_RE = re.compile(r'&lt;([A-Za-z_][A-Za-z0-9_:#(). ,*]*)&gt;')
+_ND_XREF_RE = re.compile(r'&lt;(`?[A-Za-z_][A-Za-z0-9_:#(). ,*]*)&gt;')
+_SV_MACRO_RE = re.compile(r'(?<!`)`(uvm_[A-Za-z0-9_*]+)(?!`)')
 _ND_TILDE_APOS_RE = re.compile(r'~([A-Za-z0-9_$.:#()*,/-]+)(&#x27;s|\'s)~')
 _ND_TILDE_RE = re.compile(r'~([^\s~][^~]{0,120}?[^\s~]|[^\s~])~')
 _ND_HEADER_PREFIX_RE = re.compile(
@@ -51,8 +52,9 @@ def _apply_outside_code_tags(html_fragment: str, fn) -> str:
 
 
 def _replace_nd_xrefs_in_text(text: str) -> str:
-    text = re.sub(r'`([^`\n]+)`', r'<code>\1</code>', text)
     text = _ND_XREF_RE.sub(r'<code>\1</code>', text)
+    text = _SV_MACRO_RE.sub(r'<code>`\1</code>', text)
+    text = re.sub(r'`([^`\n]+)`', r'<code>\1</code>', text)
     text = _ND_TILDE_APOS_RE.sub(r'<code>\1</code>\2', text)
     text = _ND_TILDE_RE.sub(r'<code>\1</code>', text)
     return text
@@ -257,17 +259,31 @@ def get_native_nd_prose_index(source_root: Path) -> Dict[str, Dict[Any, str]]:
 def _format_inline_nd_markdown(raw_text: str) -> str:
     """Format inline Markdown and NaturalDocs tokens (backticks, ~mono~, **bold**, *em*, <xref>)."""
     escaped = html.escape(raw_text)
-    # Protect inline backtick code spans first
     code_tokens: list[str] = []
+
+    def _stash_xref(match: re.Match) -> str:
+        idx = len(code_tokens)
+        code_tokens.append(f"<code>{match.group(1)}</code>")
+        return f"\x00CODE{idx}\x00"
+
+    def _stash_sv_macro(match: re.Match) -> str:
+        idx = len(code_tokens)
+        code_tokens.append(f"<code>`{match.group(1)}</code>")
+        return f"\x00CODE{idx}\x00"
 
     def _stash_code(match: re.Match) -> str:
         idx = len(code_tokens)
         code_tokens.append(f"<code>{match.group(1)}</code>")
         return f"\x00CODE{idx}\x00"
 
-    escaped = re.sub(r'`([^`]+)`', _stash_code, escaped)
+    # 1. NaturalDocs <symbol> / <`macro> cross-references first
+    escaped = _ND_XREF_RE.sub(_stash_xref, escaped)
+    # 2. Unclosed SystemVerilog macro calls like `uvm_field_* before backtick pairing
+    escaped = _SV_MACRO_RE.sub(_stash_sv_macro, escaped)
+    # 3. Inline Markdown backtick spans
+    escaped = re.sub(r'`([^`\n]+)`', _stash_code, escaped)
 
-    # Convert NaturalDocs ~identifier~ (including ~object's~)
+    # 4. NaturalDocs ~identifier~ (including ~object's~)
     def _stash_tilde_apos(match: re.Match) -> str:
         idx = len(code_tokens)
         code_tokens.append(f"<code>{match.group(1)}</code>{match.group(2)}")
@@ -280,14 +296,6 @@ def _format_inline_nd_markdown(raw_text: str) -> str:
 
     escaped = _ND_TILDE_APOS_RE.sub(_stash_tilde_apos, escaped)
     escaped = _ND_TILDE_RE.sub(_stash_tilde, escaped)
-
-    # Convert NaturalDocs <symbol> cross-references into <code>symbol</code>
-    def _stash_xref(match: re.Match) -> str:
-        idx = len(code_tokens)
-        code_tokens.append(f"<code>{match.group(1)}</code>")
-        return f"\x00CODE{idx}\x00"
-
-    escaped = _ND_XREF_RE.sub(_stash_xref, escaped)
 
     # Bold & Italic Markdown
     escaped = re.sub(r'\*\*([^*\n]+)\*\*', r'<strong>\1</strong>', escaped)
@@ -361,7 +369,51 @@ def _format_ast_doc_html(ast_doc: Optional[Dict[str, Any]]) -> str:
                 i += 1
             code_txt = html.escape("\n".join(code_lines).strip("\n"))
             if code_txt:
-                blocks.append(f"<pre><code>{code_txt}</code></pre>")
+                blocks.append(f"<pre>{code_txt}</pre>")
+            continue
+
+        # 1b. Markdown pipe table OR NaturalDocs `|` code / ASCII-diagram block
+        if stripped.startswith("|"):
+            # Check for GFM Markdown pipe table: | h1 | h2 |\n| --- | --- |
+            if (
+                i + 1 < n
+                and "|" in stripped[1:]
+                and re.match(r'^\|(?:\s*:?-{2,}:?\s*\|)+\s*$', lines[i + 1].strip())
+            ):
+                def _split_pipe_row(row_s: str) -> list[str]:
+                    s = row_s.strip()
+                    if s.startswith("|"):
+                        s = s[1:]
+                    if s.endswith("|"):
+                        s = s[:-1]
+                    return [c.strip() for c in s.split("|")]
+
+                headers = _split_pipe_row(stripped)
+                i += 2  # skip header + separator
+                body_rows = []
+                while i < n:
+                    rs = lines[i].strip()
+                    if not rs.startswith("|") or "|" not in rs[1:]:
+                        break
+                    body_rows.append(_split_pipe_row(rs))
+                    i += 1
+                thead = "<thead><tr>" + "".join(f"<th>{_format_inline_nd_markdown(h)}</th>" for h in headers) + "</tr></thead>"
+                tbody = "<tbody>" + "".join(
+                    "<tr>" + "".join(f"<td>{_format_inline_nd_markdown(c)}</td>" for c in row) + "</tr>"
+                    for row in body_rows
+                ) + "</tbody>"
+                blocks.append(f'<div class="mig-table-wrap"><table class="mig-table">{thead}{tbody}</table></div>')
+                continue
+
+            # NaturalDocs `|` preformatted code / ASCII diagram block
+            nd_code_lines = []
+            while i < n and lines[i].strip().startswith("|"):
+                cleaned_l = re.sub(r'^\s*\| ?', '', lines[i])
+                nd_code_lines.append(cleaned_l)
+                i += 1
+            code_txt = html.escape("\n".join(nd_code_lines).strip("\n"))
+            if code_txt:
+                blocks.append(f"<pre>{code_txt}</pre>")
             continue
 
         # 2. Markdown heading (# Title)
@@ -470,6 +522,7 @@ def _format_ast_doc_html(ast_doc: Optional[Dict[str, Any]]) -> str:
             if (
                 not nxt_s
                 or nxt_s.startswith("```")
+                or nxt_s.startswith("|")
                 or re.match(r'^\((?:start\s+)?code\)$', nxt_s, re.IGNORECASE)
                 or re.match(r'^#{1,6}\s+', nxt_s)
                 or re.match(r'^[-*]\s+\S', nxt_s)
