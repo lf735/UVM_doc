@@ -90,11 +90,363 @@
   }
 
   // =========================================================================
-  // Inherited Methods & Elements Explorer (From Parent Docs, Oldest -> Newest)
+  // Inherited Methods & Elements Explorer + Dynamic Multi-Version Overlay
   // =========================================================================
 
   const DOC_TOPIC_CACHE = Object.create(null);
   const DOC_TOPIC_WAITERS = Object.create(null);
+
+  const FALLBACK_VERSION_BITS = {
+    '1.2': 1,
+    '2017-0.9': 2,
+    '2017-1.0': 4,
+    '2017-1.1': 8,
+    '2020-1.0': 16,
+    '2020-1.1': 32,
+    '2020-2.0': 64,
+    '2020-3.0': 128,
+    '2020-3.1': 256,
+    '2020-3.2': 512
+  };
+
+  let activeOverlayVer = '1.2';
+  let activeShowOtherVersions = false;
+
+  function resolveInitialOverlayState() {
+    let ver = '1.2';
+    try {
+      if (window.parent && window.parent !== window && window.parent.__UVM_ACTIVE_VERSION__ && window.parent.__UVM_ACTIVE_VERSION__.id) {
+        ver = window.parent.__UVM_ACTIVE_VERSION__.id;
+      } else {
+        const qv = new URLSearchParams(window.location.search || '').get('v');
+        ver = qv || localStorage.getItem('uvm_active_version') || '1.2';
+      }
+    } catch (e) {
+      try { ver = localStorage.getItem('uvm_active_version') || '1.2'; } catch (e2) { }
+    }
+    let showOther = false;
+    try {
+      showOther = localStorage.getItem('uvm_show_other_versions') === 'true';
+    } catch (e) { }
+    activeOverlayVer = ver;
+    activeShowOtherVersions = showOther;
+  }
+
+  function getVersionBit(verId) {
+    const syms = getUvmSymbols();
+    if (syms && syms.versionBits && typeof syms.versionBits[verId] === 'number') {
+      return syms.versionBits[verId];
+    }
+    try {
+      if (window.parent && window.parent !== window && window.parent.UVM_VERSIONS_MANIFEST) {
+        const list = window.parent.UVM_VERSIONS_MANIFEST.versions || [];
+        const match = list.find(function (v) { return v.id === verId; });
+        if (match && typeof match.bit === 'number') return match.bit;
+      }
+    } catch (e) { }
+    return FALLBACK_VERSION_BITS[verId] || 1;
+  }
+
+  function rewriteSrcAnchorForVersion(aEl, verId, rootRel) {
+    if (!aEl) return;
+    if (typeof aEl._uvmOrigTitle === 'undefined' && aEl.hasAttribute('title')) {
+      aEl._uvmOrigTitle = aEl.getAttribute('title');
+    }
+    const absentHost = aEl.closest('.uvm-ver-absent-ghost, .uvm-ver-hidden');
+    if (absentHost) {
+      if (typeof aEl._uvmSavedHref === 'undefined') {
+        aEl._uvmSavedHref = aEl.getAttribute('href') || '';
+        aEl._uvmSavedDataSrcUrl = aEl.getAttribute('data-src-url') || '';
+      }
+      aEl.removeAttribute('href');
+      aEl.removeAttribute('data-src-url');
+      aEl.classList.add('uvm-src-link-disabled');
+      aEl.setAttribute('aria-disabled', 'true');
+      aEl.setAttribute('title', 'Not present in ' + verId);
+      return;
+    }
+
+    aEl.classList.remove('uvm-src-link-disabled');
+    aEl.removeAttribute('aria-disabled');
+
+    let targetRel = null;
+    let rawMap = aEl.getAttribute('data-uvm-src-map');
+    if (!rawMap && aEl.closest) {
+      const host = aEl.closest('[data-uvm-src-map]');
+      if (host) rawMap = host.getAttribute('data-uvm-src-map');
+    }
+    if (rawMap) {
+      try {
+        const parsed = JSON.parse(rawMap);
+        if (parsed && parsed[verId]) {
+          targetRel = parsed[verId];
+        }
+      } catch (e) { }
+    }
+    if (!targetRel) {
+      const f = aEl.getAttribute('data-src-file');
+      const l = aEl.getAttribute('data-src-line');
+      if (f) {
+        targetRel = f + '.html' + (l ? '#L' + l : '');
+      } else {
+        const cur = aEl.getAttribute('data-src-url') || aEl.getAttribute('href') || aEl._uvmSavedDataSrcUrl || aEl._uvmSavedHref || '';
+        const m = cur.match(/src_view\/(.*)$/);
+        if (m) targetRel = m[1];
+      }
+    }
+    if (!targetRel) {
+      if (aEl._uvmSavedHref) {
+        aEl.setAttribute('href', aEl._uvmSavedHref);
+      }
+      return;
+    }
+    const prefix = (verId === '1.2') ? 'src_view/' : ('versions/' + verId + '/src_view/');
+    const finalHref = rootRel + prefix + targetRel;
+    aEl.setAttribute('href', finalHref);
+    if (aEl.hasAttribute('data-src-url') || aEl._uvmSavedDataSrcUrl || aEl.classList.contains('banner-file-link')) {
+      aEl.setAttribute('data-src-url', finalHref);
+    }
+    const lineMatch = targetRel.match(/#L(\d+)$/);
+    if (lineMatch) {
+      if (aEl.hasAttribute('data-src-line')) {
+        aEl.setAttribute('data-src-line', lineMatch[1]);
+      }
+      if (aEl.classList.contains('banner-file-link') || (aEl._uvmOrigTitle && aEl._uvmOrigTitle.indexOf('Open source code at line') === 0)) {
+        aEl.setAttribute('title', 'Open source code at line ' + lineMatch[1]);
+      } else if (aEl._uvmOrigTitle) {
+        aEl.setAttribute('title', aEl._uvmOrigTitle);
+      } else {
+        aEl.removeAttribute('title');
+      }
+    } else if (aEl._uvmOrigTitle) {
+      aEl.setAttribute('title', aEl._uvmOrigTitle);
+    } else {
+      aEl.removeAttribute('title');
+    }
+  }
+
+  function formatInlineBadgesForTopic(topicEl, verId, isPresent, activeBit) {
+    const ctopic = topicEl.querySelector(':scope > .CTopic') || topicEl;
+    const titleEl = ctopic.querySelector(':scope > .CTitle, :scope > h1.CTitle, :scope > h2.CTitle, :scope > h3.CTitle');
+    if (!titleEl) return;
+
+    let metaBar = ctopic.querySelector(':scope > .method-meta-bar');
+    let slot = metaBar ? metaBar.querySelector(':scope > .uvm-ver-badges-slot') : null;
+
+    // In default UVM 1.2 mode when symbol is present, keep page visually 100% clean (zero IEEE clutter)
+    if (verId === '1.2' && isPresent) {
+      if (slot) slot.innerHTML = '';
+      if (metaBar && metaBar.getAttribute('data-uvm-synthetic') === '1' && !metaBar.children.length) {
+        metaBar.remove();
+      }
+      return;
+    }
+
+    const badges = [];
+    if (!isPresent) {
+      const rem = topicEl.getAttribute('data-uvm-removed');
+      const since = topicEl.getAttribute('data-uvm-since');
+      if (rem && (getVersionBit(rem) <= activeBit || verId !== '1.2')) {
+        badges.push('<span class="uvm-ver-ghost-pill">Removed in ' + escapeHtml(rem) + '</span>');
+      } else if (since) {
+        badges.push('<span class="uvm-ver-ghost-pill">Added in ' + escapeHtml(since) + '</span>');
+      } else {
+        badges.push('<span class="uvm-ver-ghost-pill">Not in ' + escapeHtml(verId) + '</span>');
+      }
+    } else if (verId !== '1.2') {
+      const since = topicEl.getAttribute('data-uvm-since');
+      if (since === verId) {
+        badges.push('<span class="uvm-ver-badge-inline is-added">Added in ' + escapeHtml(verId) + '</span>');
+      } else if (since) {
+        badges.push('<span class="uvm-ver-badge-inline is-added">Since ' + escapeHtml(since) + '</span>');
+      }
+
+      const rawIeee = topicEl.getAttribute('data-uvm-ieee-map');
+      if (rawIeee) {
+        try {
+          const ieeeObj = JSON.parse(rawIeee);
+          const pair = ieeeObj && ieeeObj[verId];
+          if (Array.isArray(pair)) {
+            const st = pair[0];
+            const cl = pair[1];
+            if (st === 'ieee' || cl) {
+              badges.push('<span class="badge-ieee">' + escapeHtml(cl || 'IEEE 1800.2') + '</span>');
+            } else if (st === 'accellera') {
+              badges.push('<span class="badge-accellera">@uvm-accellera</span>');
+            } else if (st === 'contrib') {
+              badges.push('<span class="badge-contrib">@uvm-contrib</span>');
+            } else if (st === 'compat') {
+              badges.push('<span class="badge-compat">@uvm-compat</span>');
+            }
+          }
+        } catch (e) { }
+      }
+
+      const bq = ctopic.querySelector(':scope > blockquote[data-uvm-sig-map]');
+      if (bq) {
+        try {
+          const sm = JSON.parse(bq.getAttribute('data-uvm-sig-map'));
+          if (sm && sm[verId] && sm[verId] !== '__ORIG__') {
+            badges.push('<span class="uvm-ver-badge-inline is-changed">Changed in ' + escapeHtml(verId) + '</span>');
+          }
+        } catch (e) { }
+      }
+    }
+
+    if (!badges.length) {
+      if (slot) slot.innerHTML = '';
+      if (metaBar && metaBar.getAttribute('data-uvm-synthetic') === '1' && !slot.innerHTML) {
+        metaBar.remove();
+      }
+      return;
+    }
+
+    if (!metaBar) {
+      metaBar = document.createElement('div');
+      metaBar.className = 'method-meta-bar';
+      metaBar.setAttribute('data-uvm-synthetic', '1');
+      titleEl.parentNode.insertBefore(metaBar, titleEl.nextSibling);
+    }
+    if (!slot) {
+      slot = document.createElement('span');
+      slot.className = 'uvm-ver-badges-slot';
+      slot.style.display = 'inline-flex';
+      slot.style.flexWrap = 'wrap';
+      slot.style.gap = '0.35rem';
+      metaBar.appendChild(slot);
+    }
+    slot.innerHTML = badges.join('');
+  }
+
+  function applyPrototypeSwap(bqEl, verId) {
+    if (!bqEl) return;
+    if (typeof bqEl._uvmOrigHtml === 'undefined') {
+      bqEl._uvmOrigHtml = bqEl.innerHTML;
+    }
+    try {
+      const sigMap = JSON.parse(bqEl.getAttribute('data-uvm-sig-map') || '{}');
+      const nextProto = sigMap[verId];
+      if (nextProto && nextProto !== '__ORIG__') {
+        bqEl.innerHTML = nextProto;
+        bqEl.classList.add('uvm-proto-changed');
+        bqEl.title = 'Signature modified in ' + verId;
+      } else {
+        bqEl.innerHTML = bqEl._uvmOrigHtml;
+        bqEl.classList.remove('uvm-proto-changed');
+        bqEl.removeAttribute('title');
+      }
+    } catch (e) { }
+  }
+
+  function ensureBreadcrumbsToggleButton() {
+    const bc = document.querySelector('.doc-breadcrumbs');
+    if (!bc || bc.querySelector('.uvm-other-versions-toggle')) return;
+    // Only show toggle on docs_view pages that contain version-stamped symbols
+    if (!document.querySelector('[data-uvm-vm]')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'uvm-other-versions-toggle';
+    btn.id = 'btn-doc-other-versions';
+    btn.title = 'Show/hide symbols from other UVM versions (added/removed APIs)';
+    btn.addEventListener('click', function () {
+      const next = !activeShowOtherVersions;
+      try { localStorage.setItem('uvm_show_other_versions', next ? 'true' : 'false'); } catch (e) { }
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ type: 'toggleShowOtherVersions', enabled: next }, '*'); } catch (e) { }
+      }
+      applyActiveVersion(activeOverlayVer, next);
+    });
+    bc.appendChild(btn);
+  }
+
+  function applyActiveVersion(verId, showOther) {
+    if (verId) activeOverlayVer = verId;
+    if (typeof showOther === 'boolean') activeShowOtherVersions = showOther;
+
+    const ver = activeOverlayVer || '1.2';
+    const showAll = !!activeShowOtherVersions;
+    const activeBit = getVersionBit(ver);
+    const rootRel = getDocRootRel();
+
+    document.documentElement.setAttribute('data-active-version', ver);
+    document.documentElement.setAttribute('data-show-other-versions', showAll ? 'true' : 'false');
+
+    // 1. Filter topics, summary rows, and details blocks
+    document.querySelectorAll('[data-uvm-vm]').forEach(function (el) {
+      if (el.id === 'doc-nav-main' && el.hasAttribute('data-page-vm')) {
+        // Never hide the main topic of the currently opened page; show a ghost pill if absent
+        const pvm = parseInt(el.getAttribute('data-page-vm'), 10);
+        const present = !pvm || ((pvm & activeBit) !== 0);
+        el.classList.toggle('uvm-ver-absent-ghost', !present);
+        formatInlineBadgesForTopic(el, ver, present, activeBit);
+        return;
+      }
+      const vm = parseInt(el.getAttribute('data-uvm-vm'), 10);
+      if (isNaN(vm)) return;
+      const present = (vm & activeBit) !== 0;
+      if (!present && !showAll) {
+        el.classList.add('uvm-ver-hidden');
+        el.classList.remove('uvm-ver-absent-ghost');
+      } else if (!present && showAll) {
+        el.classList.remove('uvm-ver-hidden');
+        el.classList.add('uvm-ver-absent-ghost');
+      } else {
+        el.classList.remove('uvm-ver-hidden');
+        el.classList.remove('uvm-ver-absent-ghost');
+      }
+      if (el.classList.contains('CClass') || el.classList.contains('CMethod') || el.classList.contains('CFunction') || el.classList.contains('CMacro') || el.classList.contains('CVariable')) {
+        formatInlineBadgesForTopic(el, ver, present, activeBit);
+      }
+    });
+
+    // 2. Auto-hide CGroup headers whose following sibling members are all hidden
+    document.querySelectorAll('#Content > .CGroup').forEach(function (grp) {
+      let hasVisibleChild = false;
+      let sib = grp.nextElementSibling;
+      while (sib && !sib.classList.contains('CGroup') && !sib.classList.contains('CClass')) {
+        if (!sib.classList.contains('uvm-ver-hidden')) {
+          hasVisibleChild = true;
+          break;
+        }
+        sib = sib.nextElementSibling;
+      }
+      if (!hasVisibleChild && !showAll) {
+        grp.classList.add('uvm-ver-hidden');
+      } else if (hasVisibleChild) {
+        grp.classList.remove('uvm-ver-hidden');
+      }
+    });
+
+    // 3. Swap prototypes for modified signatures/macros
+    document.querySelectorAll('blockquote[data-uvm-sig-map]').forEach(function (bq) {
+      applyPrototypeSwap(bq, ver);
+    });
+
+    // 4. Rewrite source code deep links (top banner + inline method/class titles + disabled ghost unlinking)
+    document.querySelectorAll('a.src-code-link, a.uvm-src-link-disabled, a[data-uvm-src-map], a[href*="src_view/"]').forEach(function (aEl) {
+      rewriteSrcAnchorForVersion(aEl, ver, rootRel);
+    });
+
+    // 5. Update Inherited Methods & Elements Explorer for active version
+    document.querySelectorAll('.class-hierarchy-widget[data-cname]').forEach(function (w) {
+      if (typeof w._updateInheritedForVersion === 'function') {
+        w._updateInheritedForVersion(ver, activeBit, showAll);
+      }
+    });
+
+    // 6. Refresh breadcrumbs toggle state & rebuild right-hand TOC
+    ensureBreadcrumbsToggleButton();
+    const toggleBtn = document.getElementById('btn-doc-other-versions');
+    if (toggleBtn) {
+      toggleBtn.classList.toggle('active', showAll);
+      toggleBtn.textContent = showAll ? 'Hide other versions' : 'Show other versions';
+      toggleBtn.setAttribute('aria-pressed', showAll ? 'true' : 'false');
+    }
+
+    if (typeof PC.initTOC === 'function') {
+      PC.initTOC();
+    }
+  }
 
   window.__registerUvmDocTopics = function (clsName, items) {
     DOC_TOPIC_CACHE[clsName] = Array.isArray(items) ? items : [];
@@ -108,6 +460,8 @@
   };
 
   function getDocRootRel() {
+    const vr = document.documentElement.getAttribute('data-version-root');
+    if (vr) return vr;
     const cleanPath = window.location.pathname.replace(/\\/g, '/');
     const m = cleanPath.match(/docs_view\/(.*)$/);
     if (m && m[1]) {
@@ -162,146 +516,181 @@
       if (!cname) return;
 
       const cNode = classParents[cname];
-      if (!cNode || !cNode.parent) return;
+      if (!cNode) return;
 
       const summaryEl = hierarchyWidget.closest('.Summary, .ClassSummary')
         || document.getElementById('doc-nav-summary-' + cname)
         || hierarchyWidget.closest('.CClass');
       if (!summaryEl || !summaryEl.parentNode) return;
 
-      function resolveParentName(clsName) {
-        const node = classParents[clsName];
-        if (!node || !node.parent) return '';
-        if (node.parent === 'BASE' && clsName === 'uvm_reg_sequence') return 'uvm_sequence';
-        if (node.parent === 'IF' && clsName === 'uvm_port_base') return 'uvm_void';
-        return node.parent;
-      }
+      let inheritedSection = null;
+      let toggleBtn = null;
+      let contentBox = null;
+      let chevron = null;
+      let hasRendered = false;
+      let isLoading = false;
+      let curAncestorsOldest = [];
+      let curRetainedByAnc = new Map();
 
-      // Build ancestor chain from direct parent upward to root
-      const ancestorsNearestFirst = [];
-      let curr = resolveParentName(cname);
-      const visited = new Set([cname]);
-      while (curr && !visited.has(curr)) {
-        visited.add(curr);
-        ancestorsNearestFirst.push(curr);
-        curr = resolveParentName(curr);
-      }
-      if (!ancestorsNearestFirst.length) return;
-
-      // Collect own documented/defined symbols on this class so redefined ones are excluded
-      const ownNames = new Set(['new']);
-      (classDocMembers[cname] || []).forEach(function (m) {
-        if (m && m.n) ownNames.add(m.n);
-      });
-      summaryEl.querySelectorAll('.STable tr:not(.SGroup):not(.SClass):not(.SMain):not(.SHierarchy):not(.SPrototype) td.SEntry a').forEach(function (a) {
-        const txt = (a.textContent || '').trim();
-        if (txt) ownNames.add(txt);
-      });
-
-      // Deduplicate nearest-to-oldest (nearest ancestor wins when overridden in hierarchy)
-      const seenNames = new Set(ownNames);
-      const retainedByAncestor = new Map();
-      ancestorsNearestFirst.forEach(function (anc) {
-        const members = classDocMembers[anc] || [];
-        const keep = [];
-        const keepSet = new Set();
-        members.forEach(function (m) {
-          if (!m || !m.n || seenNames.has(m.n)) return;
-          seenNames.add(m.n);
-          keep.push(m.n);
-          keepSet.add(m.n);
-        });
-        if (keep.length > 0) {
-          retainedByAncestor.set(anc, { names: keep, nameSet: keepSet });
+      function computeInheritedState(verId, activeBit, showOther) {
+        function resolveParentName(clsName) {
+          const node = classParents[clsName];
+          if (!node) return '';
+          let p = (node.parentByVer && Object.prototype.hasOwnProperty.call(node.parentByVer, verId))
+            ? node.parentByVer[verId]
+            : (node.parent || '');
+          if (p === 'BASE' && clsName === 'uvm_reg_sequence') return 'uvm_sequence';
+          if (p === 'IF' && clsName === 'uvm_port_base') return 'uvm_void';
+          return p;
         }
-      });
 
-      if (retainedByAncestor.size === 0) return;
+        const ancestorsNearestFirst = [];
+        let curr = resolveParentName(cname);
+        const visited = new Set([cname]);
+        while (curr && !visited.has(curr)) {
+          visited.add(curr);
+          ancestorsNearestFirst.push(curr);
+          curr = resolveParentName(curr);
+        }
 
-      // Display order: oldest ancestor -> most recent parent
-      const ancestorsOldestFirst = ancestorsNearestFirst
-        .slice()
-        .reverse()
-        .filter(function (anc) { return retainedByAncestor.has(anc); });
+        const ownNames = new Set(['new']);
+        (classDocMembers[cname] || []).forEach(function (m) {
+          if (!m || !m.n) return;
+          if (typeof m.vm === 'number' && (m.vm & activeBit) === 0 && !showOther) return;
+          ownNames.add(m.n);
+        });
+        summaryEl.querySelectorAll('.STable tr:not(.SGroup):not(.SClass):not(.SMain):not(.SHierarchy):not(.SPrototype) td.SEntry a').forEach(function (a) {
+          const tr = a.closest('tr');
+          if (tr && tr.classList.contains('uvm-ver-hidden')) return;
+          const txt = (a.textContent || '').trim();
+          if (txt) ownNames.add(txt);
+        });
 
-      let totalCount = 0;
-      ancestorsOldestFirst.forEach(function (anc) {
-        totalCount += retainedByAncestor.get(anc).names.length;
-      });
+        const seenNames = new Set(ownNames);
+        const retainedByAncestor = new Map();
+        ancestorsNearestFirst.forEach(function (anc) {
+          const members = classDocMembers[anc] || [];
+          const keep = [];
+          const keepSet = new Set();
+          members.forEach(function (m) {
+            if (!m || !m.n || seenNames.has(m.n)) return;
+            if (typeof m.vm === 'number' && (m.vm & activeBit) === 0 && !showOther) return;
+            seenNames.add(m.n);
+            keep.push(m.n);
+            keepSet.add(m.n);
+          });
+          if (keep.length > 0) {
+            retainedByAncestor.set(anc, { names: keep, nameSet: keepSet });
+          }
+        });
 
-      const inheritedSection = document.createElement('div');
+        const ancestorsOldestFirst = ancestorsNearestFirst
+          .slice()
+          .reverse()
+          .filter(function (anc) { return retainedByAncestor.has(anc); });
+
+        return { ancestorsOldestFirst, retainedByAncestor };
+      }
+
+      const initBit = getVersionBit(activeOverlayVer);
+      const initState = computeInheritedState(activeOverlayVer, initBit, activeShowOtherVersions);
+      if (initState.ancestorsOldestFirst.length === 0) return;
+
+      curAncestorsOldest = initState.ancestorsOldestFirst;
+      curRetainedByAnc = initState.retainedByAncestor;
+
+      inheritedSection = document.createElement('div');
       inheritedSection.className = 'inherited-methods-section inherited-doc-category';
       inheritedSection.id = 'doc-nav-inherited-' + cname.replace(/[^A-Za-z0-9_]/g, '_');
       inheritedSection.setAttribute('data-cname', cname);
 
       const inheritedPrefix = inheritedSection.id + '-';
-      const inheritedTocItems = [];
-      ancestorsOldestFirst.forEach(function (anc) {
-        const retained = retainedByAncestor.get(anc);
-        retained.names.forEach(function (name) {
-          const safeName = name.replace(/[^A-Za-z0-9_]/g, '_');
-          inheritedTocItems.push({
-            id: inheritedPrefix + safeName,
-            anchor: cname + '.' + name,
-            derivedAnchor: cname + '.' + name,
-            originAnchor: anc + '.' + name,
-            title: name,
-            originClass: anc,
-            isGroupHeader: false,
-            type: 'subitem',
-            inheritedSectionId: inheritedSection.id
+      function syncInheritedHeaderAndToc() {
+        let totalCount = 0;
+        const tocItems = [];
+        curAncestorsOldest.forEach(function (anc) {
+          const retained = curRetainedByAnc.get(anc);
+          if (!retained) return;
+          totalCount += retained.names.length;
+          retained.names.forEach(function (name) {
+            const safeName = name.replace(/[^A-Za-z0-9_]/g, '_');
+            tocItems.push({
+              id: inheritedPrefix + safeName,
+              anchor: cname + '.' + name,
+              derivedAnchor: cname + '.' + name,
+              originAnchor: anc + '.' + name,
+              title: name,
+              originClass: anc,
+              isGroupHeader: false,
+              type: 'subitem',
+              inheritedSectionId: inheritedSection.id
+            });
           });
         });
-      });
-      inheritedSection._inheritedTocItems = inheritedTocItems;
-      inheritedSection._inheritedTocTitle = 'Inherited Methods & Elements';
-      inheritedSection._ancestorList = ancestorsOldestFirst;
-      inheritedSection.setAttribute('data-ancestors', ancestorsOldestFirst.join(' '));
 
-      const ancestorAnchorsHtml = ancestorsOldestFirst.map(function (anc) {
-        return `<a name="${escapeHtml(anc)}" id="${escapeHtml(anc)}" class="inherited-ancestor-anchor" style="display:block;position:relative;top:-24px;visibility:hidden;"></a>`;
-      }).join('');
+        inheritedSection._inheritedTocItems = tocItems;
+        inheritedSection._inheritedTocTitle = 'Inherited Methods & Elements';
+        inheritedSection._ancestorList = curAncestorsOldest;
+        inheritedSection.setAttribute('data-ancestors', curAncestorsOldest.join(' '));
+        inheritedSection.classList.toggle('uvm-ver-hidden', totalCount === 0);
 
-      const summaryBadgesHtml = ancestorsOldestFirst.map(function (anc) {
-        const ancNode = classParents[anc] || {};
-        const ancDocRaw = ancNode.doc || '';
-        if (ancDocRaw) {
-          return `<a class="inherited-origin-badge" href="${escapeHtml(rootRel + ancDocRaw)}" data-doc-href="${escapeHtml(ancDocRaw)}" title="Open ${escapeHtml(anc)} documentation">${escapeHtml(anc)}</a>`;
+        const ancestorAnchorsHtml = curAncestorsOldest.map(function (anc) {
+          return `<a name="${escapeHtml(anc)}" id="${escapeHtml(anc)}" class="inherited-ancestor-anchor" style="display:block;position:relative;top:-24px;visibility:hidden;"></a>`;
+        }).join('');
+
+        const summaryBadgesHtml = curAncestorsOldest.map(function (anc) {
+          const ancNode = classParents[anc] || {};
+          const ancDocRaw = ancNode.doc || '';
+          if (ancDocRaw) {
+            return `<a class="inherited-origin-badge" href="${escapeHtml(rootRel + ancDocRaw)}" data-doc-href="${escapeHtml(ancDocRaw)}" title="Open ${escapeHtml(anc)} documentation">${escapeHtml(anc)}</a>`;
+          }
+          return `<span class="inherited-origin-badge">${escapeHtml(anc)}</span>`;
+        }).join('<span class="inherited-summary-arrow" aria-hidden="true">&rarr;</span>');
+
+        if (!inheritedSection.querySelector('.inherited-section-content')) {
+          inheritedSection.innerHTML = `
+            <a name="Inherited_Methods" id="Inherited_Methods" style="display:block;position:relative;top:-24px;visibility:hidden;"></a>
+            <a name="inherited-methods" id="inherited-methods" style="display:block;position:relative;top:-24px;visibility:hidden;"></a>
+            <a name="doc-nav-inherited" id="doc-nav-inherited" style="display:block;position:relative;top:-24px;visibility:hidden;"></a>
+            <span class="inherited-anc-anchors-slot">${ancestorAnchorsHtml}</span>
+            <div class="inherited-section-header" role="button" tabindex="0" aria-expanded="false" title="Click to expand inherited methods and elements (not overridden)">
+              <div class="inherited-header-title">
+                <svg class="inherited-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                <span class="inherited-header-count-label">Inherited Methods &amp; Elements (${totalCount})</span>
+              </div>
+              <span class="inherited-summary-badge">${summaryBadgesHtml}</span>
+            </div>
+            <div class="inherited-section-content" style="display: none;">
+              <div class="inherited-loading-state">Loading inherited documentation...</div>
+            </div>`;
+        } else {
+          const ancSlot = inheritedSection.querySelector('.inherited-anc-anchors-slot');
+          if (ancSlot) ancSlot.innerHTML = ancestorAnchorsHtml;
+          const cntEl = inheritedSection.querySelector('.inherited-header-count-label');
+          if (cntEl) cntEl.textContent = `Inherited Methods & Elements (${totalCount})`;
+          const badgeSlot = inheritedSection.querySelector('.inherited-summary-badge');
+          if (badgeSlot) badgeSlot.innerHTML = summaryBadgesHtml;
         }
-        return `<span class="inherited-origin-badge">${escapeHtml(anc)}</span>`;
-      }).join('<span class="inherited-summary-arrow" aria-hidden="true">&rarr;</span>');
+      }
 
-      inheritedSection.innerHTML = `
-        <a name="Inherited_Methods" id="Inherited_Methods" style="display:block;position:relative;top:-24px;visibility:hidden;"></a>
-        <a name="inherited-methods" id="inherited-methods" style="display:block;position:relative;top:-24px;visibility:hidden;"></a>
-        <a name="doc-nav-inherited" id="doc-nav-inherited" style="display:block;position:relative;top:-24px;visibility:hidden;"></a>
-        ${ancestorAnchorsHtml}
-        <div class="inherited-section-header" role="button" tabindex="0" aria-expanded="false" title="Click to expand inherited methods and elements (not overridden)">
-          <div class="inherited-header-title">
-            <svg class="inherited-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-            <span>Inherited Methods &amp; Elements (${totalCount})</span>
-          </div>
-          <span class="inherited-summary-badge">${summaryBadgesHtml}</span>
-        </div>
-        <div class="inherited-section-content" style="display: none;">
-          <div class="inherited-loading-state">Loading inherited documentation...</div>
-        </div>`;
-
+      syncInheritedHeaderAndToc();
       summaryEl.parentNode.insertBefore(inheritedSection, summaryEl.nextSibling);
 
-      const toggleBtn = inheritedSection.querySelector('.inherited-section-header');
-      const contentBox = inheritedSection.querySelector('.inherited-section-content');
-      const chevron = inheritedSection.querySelector('.inherited-chevron');
-      let hasRendered = false;
-      let isLoading = false;
+      toggleBtn = inheritedSection.querySelector('.inherited-section-header');
+      contentBox = inheritedSection.querySelector('.inherited-section-content');
+      chevron = inheritedSection.querySelector('.inherited-chevron');
 
       function renderUnifiedInheritedList() {
         const listEl = document.createElement('div');
         listEl.className = 'inherited-unified-list';
         const renderedNames = new Set();
+        const curVer = activeOverlayVer || '1.2';
+        const curBit = getVersionBit(curVer);
+        const curPrefix = (curVer === '1.2') ? 'src_view/' : ('versions/' + curVer + '/src_view/');
 
-        ancestorsOldestFirst.forEach(function (anc) {
-          const retained = retainedByAncestor.get(anc);
+        curAncestorsOldest.forEach(function (anc) {
+          const retained = curRetainedByAnc.get(anc);
+          if (!retained) return;
           const items = DOC_TOPIC_CACHE[anc] || [];
           const ancNode = classParents[anc] || {};
           const ancDocRaw = ancNode.doc || '';
@@ -310,15 +699,20 @@
             if (!item || !retained.nameSet.has(item.n) || renderedNames.has(item.n)) return;
             renderedNames.add(item.n);
 
+            const itemPresent = (typeof item.vm !== 'number') || ((item.vm & curBit) !== 0);
             const entryWrap = document.createElement('div');
-            entryWrap.className = 'inherited-topic-entry';
+            entryWrap.className = 'inherited-topic-entry' + (!itemPresent ? ' uvm-ver-absent-ghost' : '');
             entryWrap.id = inheritedPrefix + item.n.replace(/[^A-Za-z0-9_]/g, '_');
             entryWrap.setAttribute('data-origin-class', anc);
             entryWrap.setAttribute('data-anchor', cname + '.' + item.n);
             entryWrap.setAttribute('data-origin-anchor', anc + '.' + item.n);
             entryWrap.setAttribute('data-member-name', item.n);
-            if (item.s) {
-              entryWrap.setAttribute('data-src-url', rootRel + item.s);
+
+            let resolvedSrcRel = itemPresent ? (item.s || '') : '';
+            const cleanSrcTail = resolvedSrcRel.replace(/^versions\/[^/]+\//, '').replace(/^src_view\//, '');
+            const versionedSrcRel = (itemPresent && cleanSrcTail) ? (curPrefix + cleanSrcTail) : '';
+            if (versionedSrcRel) {
+              entryWrap.setAttribute('data-src-url', rootRel + versionedSrcRel);
             }
 
             const renderedHtml = (item.h || '').replace(/__ROOT_REL__/g, rootRel);
@@ -331,11 +725,15 @@
             const titleEl = entryWrap.querySelector('h3.CTitle, .CTitle');
             if (titleEl) {
               const textLabel = titleEl.textContent.trim();
-              const srcUrl = item.s ? (rootRel + item.s) : '';
+              const srcUrl = versionedSrcRel ? (rootRel + versionedSrcRel) : '';
 
               const titleMain = document.createElement('span');
               titleMain.className = 'inherited-title-main';
-              titleMain.innerHTML = `<a name="${escapeHtml(cname + '.' + item.n)}" id="${escapeHtml(cname + '.' + item.n)}" ${srcUrl ? `href="${escapeHtml(srcUrl)}" data-src-url="${escapeHtml(srcUrl)}" title="Open source definition"` : ''} class="src-code-link">${escapeHtml(textLabel)}</a>`;
+              if (srcUrl && itemPresent) {
+                titleMain.innerHTML = `<a name="${escapeHtml(cname + '.' + item.n)}" id="${escapeHtml(cname + '.' + item.n)}" href="${escapeHtml(srcUrl)}" data-src-url="${escapeHtml(srcUrl)}" title="Open source definition" class="src-code-link">${escapeHtml(textLabel)}</a>`;
+              } else {
+                titleMain.innerHTML = `<a name="${escapeHtml(cname + '.' + item.n)}" id="${escapeHtml(cname + '.' + item.n)}" aria-disabled="true" title="${escapeHtml('Not present in ' + curVer)}" class="src-code-link uvm-src-link-disabled">${escapeHtml(textLabel)}</a>`;
+              }
 
               titleEl.innerHTML = '';
               titleEl.appendChild(titleMain);
@@ -355,6 +753,13 @@
               }
             }
 
+            entryWrap.querySelectorAll('a.src-code-link, a.uvm-src-link-disabled, a[data-uvm-src-map], a[href*="src_view/"]').forEach(function (aEl) {
+              rewriteSrcAnchorForVersion(aEl, curVer, rootRel);
+            });
+            entryWrap.querySelectorAll('blockquote[data-uvm-sig-map]').forEach(function (bq) {
+              applyPrototypeSwap(bq, curVer);
+            });
+
             listEl.appendChild(entryWrap);
           });
         });
@@ -368,16 +773,32 @@
 
         listEl.addEventListener('click', function (ev) {
           if (ev.target.closest('.inherited-origin-badge') || ev.target.closest('.heading-anchor-btn')) return;
+          const entry = ev.target.closest('.inherited-topic-entry');
+          if (entry && entry.classList.contains('uvm-ver-absent-ghost')) return;
           const headerTitle = ev.target.closest('.inherited-topic-entry .CTitle');
           if (!headerTitle) return;
           if (ev.target.closest('a.src-code-link')) return;
-          const srcAnchor = headerTitle.querySelector('a.src-code-link');
-          if (srcAnchor) {
+          const srcAnchor = headerTitle.querySelector('a.src-code-link:not(.uvm-src-link-disabled)');
+          if (srcAnchor && srcAnchor.hasAttribute('href')) {
             ev.preventDefault();
             srcAnchor.click();
           }
         });
       }
+
+      hierarchyWidget._updateInheritedForVersion = function (verId, activeBit, showOther) {
+        const next = computeInheritedState(verId, activeBit, showOther);
+        curAncestorsOldest = next.ancestorsOldestFirst;
+        curRetainedByAnc = next.retainedByAncestor;
+        syncInheritedHeaderAndToc();
+        if (hasRendered) {
+          Promise.all(curAncestorsOldest.map(function (anc) {
+            return loadUvmDocTopics(anc, rootRel);
+          })).then(function () {
+            renderUnifiedInheritedList();
+          });
+        }
+      };
 
       const pendingReadyCallbacks = [];
 
@@ -400,7 +821,7 @@
         }
         if (!isLoading) {
           isLoading = true;
-          Promise.all(ancestorsOldestFirst.map(function (anc) {
+          Promise.all(curAncestorsOldest.map(function (anc) {
             return loadUvmDocTopics(anc, rootRel);
           })).then(function () {
             hasRendered = true;
@@ -469,11 +890,26 @@
   }
 
   function initDocFeatures() {
-    if (document.querySelector('.derived-classes-card, .derived-class-pill, .class-hierarchy-widget, .hierarchy-subclasses-card')) {
+    resolveInitialOverlayState();
+    if (document.querySelector('.class-hierarchy-widget[data-cname]')) {
       initDerivedClasses();
       initInheritedMethodsExplorer();
+    } else if (document.querySelector('.derived-classes-card, .derived-class-pill, .hierarchy-subclasses-card')) {
+      initDerivedClasses();
+    }
+    if (document.querySelector('[data-uvm-vm], a.src-code-link')) {
+      applyActiveVersion(activeOverlayVer, activeShowOtherVersions);
     }
   }
+
+  window.addEventListener('message', function (e) {
+    if (!e.data || typeof e.data !== 'object') return;
+    if (e.data.type === 'versionChanged') {
+      const nextVer = e.data.versionId || '1.2';
+      const nextShow = typeof e.data.showOtherVersions === 'boolean' ? e.data.showOtherVersions : activeShowOtherVersions;
+      applyActiveVersion(nextVer, nextShow);
+    }
+  });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initDocFeatures);
@@ -483,6 +919,7 @@
 
   global.DocPage = {
     initDerivedClasses: initDerivedClasses,
-    initInheritedMethodsExplorer: initInheritedMethodsExplorer
+    initInheritedMethodsExplorer: initInheritedMethodsExplorer,
+    applyActiveVersion: applyActiveVersion
   };
 })(window);

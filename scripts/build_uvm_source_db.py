@@ -22,18 +22,66 @@ import sys
 import json
 import html
 import sqlite3
+import argparse
+from datetime import date
 from pathlib import Path
 from collections import defaultdict
 
 # Root workspace paths
 BASE_DIR = Path(__file__).resolve().parent.parent
+REGISTRY_PATH = BASE_DIR / "config" / "uvm_versions.json"
 SRC_DIR = BASE_DIR / "uvm-1.2" / "src"
+COMPAT_DIR = None
+DOCS_INDEX_DIR = BASE_DIR / "uvm-1.2" / "docs" / "html" / "index"
 DATA_DIR = BASE_DIR / "data"
 
 SUBSYSTEMS = [
     'base', 'comps', 'dap', 'dpi', 'macros',
-    'reg', 'seq', 'tlm1', 'tlm2', 'deprecated'
+    'reg', 'seq', 'tlm1', 'tlm2', 'compat', 'deprecated'
 ]
+
+
+def load_version_registry():
+    if REGISTRY_PATH.is_file():
+        with open(REGISTRY_PATH, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    return {
+        "defaultVersion": "1.2",
+        "versions": [{
+            "id": "1.2",
+            "label": "UVM 1.2",
+            "standard": "Accellera UVM 1.2",
+            "sourceDir": "uvm-1.2",
+            "outputRoot": ".",
+            "hasLegacyNaturalDocs": True,
+        }]
+    }
+
+
+def extract_uvm_standard_tags(raw_lines):
+    """Extract @uvm-ieee, @uvm-accellera, @uvm-contrib, @uvm-compat tags from comment lines."""
+    if not raw_lines:
+        return None, None
+    status = None
+    clause = None
+    for line in raw_lines:
+        m_ieee = re.search(r'@uvm-ieee\s+(1800\.2-\d{4})(?:\s+auto)?\s+([0-9]+(?:\.[0-9]+)*(?:\.[a-z0-9]+)?)', line, re.IGNORECASE)
+        if m_ieee:
+            status = "ieee"
+            clause = f"{m_ieee.group(1)} §{m_ieee.group(2)}"
+            continue
+        m_ieee_raw = re.search(r'@uvm-ieee\s+([^\r\n*]+)', line, re.IGNORECASE)
+        if m_ieee_raw and not status:
+            status = "ieee"
+            clause = m_ieee_raw.group(1).strip()
+            continue
+        if '@uvm-accellera' in line and not status:
+            status = "accellera"
+        elif '@uvm-contrib' in line and not status:
+            status = "contrib"
+        elif '@uvm-compat' in line and not status:
+            status = "compat"
+    return status, clause
 
 def clean_doc_comment(raw_lines):
     """Parse NaturalDocs or inline comments into summary and full description."""
@@ -45,7 +93,11 @@ def clean_doc_comment(raw_lines):
         l = re.sub(r'\*/\s*$', '', l).rstrip()
         cleaned.append(l)
 
-    meaningful = [l for l in cleaned if not re.match(r'^[=\-_~#*|\s]{3,}$', l)]
+    meaningful = [
+        l for l in cleaned
+        if not re.match(r'^[=\-_~#*|\s]{3,}$', l)
+        and not re.match(r'^\s*@uvm-(?:ieee|accellera|contrib|compat)\b', l, re.IGNORECASE)
+    ]
     if not meaningful:
         return None
 
@@ -215,15 +267,15 @@ def _is_comment_only_line(s):
     return False
 
 
-def parse_doc_above(lines, line_idx):
-    """Extract doc comments situated immediately above a declaration."""
+def parse_doc_and_tags_above(lines, line_idx):
+    """Extract doc comments and (@uvm-ieee/@uvm-accellera/...) tags situated immediately above a declaration."""
     comment_lines = []
     idx = line_idx - 1
     # Allow small whitespace gap
     while idx >= 0 and not lines[idx].strip():
         idx -= 1
         if line_idx - idx > 3:
-            return None
+            return None, None, None
 
     in_block_comment = False
     while idx >= 0:
@@ -256,11 +308,39 @@ def parse_doc_above(lines, line_idx):
         else:
             break
 
-    return clean_doc_comment(comment_lines)
+    status, clause = extract_uvm_standard_tags(comment_lines)
+    doc = clean_doc_comment(comment_lines)
+    return doc, status, clause
 
-def build_database():
-    print(f"Analyzing UVM 1.2 source files from: {SRC_DIR}")
-    assert SRC_DIR.exists(), f"Source directory {SRC_DIR} does not exist"
+
+def parse_doc_above(lines, line_idx):
+    doc, _, _ = parse_doc_and_tags_above(lines, line_idx)
+    return doc
+
+
+def build_database(version_cfg=None, build_sqlite=None):
+    if version_cfg is None:
+        version_cfg = {
+            "id": "1.2",
+            "label": "UVM 1.2",
+            "standard": "Accellera UVM 1.2",
+            "sourceDir": "uvm-1.2",
+            "outputRoot": ".",
+            "hasLegacyNaturalDocs": True,
+        }
+    ver_id = version_cfg["id"]
+    ver_label = version_cfg.get("label", f"UVM {ver_id}")
+    source_root = BASE_DIR / version_cfg["sourceDir"]
+    src_dir = source_root / "src"
+    compat_dir = source_root / "compat"
+    docs_index_dir = source_root / "docs" / "html" / "index"
+    out_root = BASE_DIR if version_cfg.get("outputRoot", ".") in (".", "") else (BASE_DIR / version_cfg["outputRoot"])
+    data_dir = out_root / "data"
+    if build_sqlite is None:
+        build_sqlite = (ver_id == "1.2")
+
+    print(f"\nAnalyzing {ver_label} ({ver_id}) source files from: {src_dir}")
+    assert src_dir.exists(), f"Source directory {src_dir} does not exist"
 
     # Data containers
     files_db = {}
@@ -271,12 +351,18 @@ def build_database():
     dpi_imports = []
     dpi_c_functions = []
 
-    # 1. Walk and scan all files
-    all_files = sorted(list(SRC_DIR.rglob('*.*')))
-    print(f"Discovered {len(all_files)} total files.")
+    # 1. Walk and scan all files in src/ (and compat/ if present at distribution root)
+    scan_entries = []
+    for fpath in sorted(src_dir.rglob('*.*')):
+        if fpath.is_file():
+            scan_entries.append((fpath, fpath.relative_to(src_dir).as_posix()))
+    if compat_dir.is_dir():
+        for fpath in sorted(compat_dir.rglob('*.*')):
+            if fpath.is_file() and fpath.suffix.lower() in ('.sv', '.svh', '.c', '.cc', '.h'):
+                scan_entries.append((fpath, f"compat/{fpath.relative_to(compat_dir).as_posix()}"))
+    print(f"Discovered {len(scan_entries)} total files.")
 
-    for fpath in all_files:
-        rel_path = fpath.relative_to(SRC_DIR).as_posix()
+    for fpath, rel_path in scan_entries:
         ext = fpath.suffix.lower()
         subsystem = rel_path.split('/')[0] if '/' in rel_path else 'root'
 
@@ -380,12 +466,14 @@ def build_database():
                 target_inc = m_inc.group(1)
                 # Resolve target path relative to src
                 resolved = target_inc
-                target_path = SRC_DIR / target_inc
+                target_path = src_dir / target_inc
                 if not target_path.exists():
                     # check relative to current dir
                     cand = (fpath.parent / target_inc).resolve()
-                    if cand.is_relative_to(SRC_DIR):
-                        resolved = cand.relative_to(SRC_DIR).as_posix()
+                    if cand.is_relative_to(src_dir):
+                        resolved = cand.relative_to(src_dir).as_posix()
+                    elif compat_dir.is_dir() and cand.is_relative_to(compat_dir):
+                        resolved = f"compat/{cand.relative_to(compat_dir).as_posix()}"
 
                 includes_list.append({
                     "source": rel_path,
@@ -422,7 +510,7 @@ def build_database():
                     i = max(i, cur_i) + 1
                     continue
 
-                doc = parse_doc_above(lines, i)
+                doc, m_std_status, m_ieee_clause = parse_doc_and_tags_above(lines, i)
                 category = categorize_macro(macro_name, rel_path)
                 
                 # Clean body snippet
@@ -440,6 +528,8 @@ def build_database():
                     "category": category,
                     "body_snippet": body_snippet[:300] if body_snippet else "",
                     "is_deprecated": category == 'deprecated' or 'deprecated' in rel_path.lower(),
+                    "standard_status": m_std_status,
+                    "ieee_clause": m_ieee_clause,
                     "doc": doc
                 }
                 macros_db[macro_name] = macro_obj
@@ -532,7 +622,7 @@ def build_database():
                 m_params = re.search(r'class\s+[a-zA-Z0-9_]+\s*#\s*\(([\s\S]*?)\)\s*(?:extends|;)', full_header)
                 class_params_raw = m_params.group(1).strip() if m_params else None
 
-                class_doc = parse_doc_above(lines, i)
+                class_doc, cls_std_status, cls_ieee_clause = parse_doc_and_tags_above(lines, i)
 
                 # Find matching endclass
                 endclass_line = class_start_line
@@ -633,7 +723,7 @@ def build_database():
                         else:
                             k = max(decl_k, look_idx)
 
-                        m_doc = parse_doc_above(lines, k_no - (len(full_decl_lines) - 1))
+                        m_doc, m_std_status, m_ieee_clause = parse_doc_and_tags_above(lines, k_no - (len(full_decl_lines) - 1))
 
                         methods_in_class[m_name] = {
                             "name": m_name,
@@ -661,6 +751,8 @@ def build_database():
                             } if is_inline else None,
                             "parameters": parse_parameters(m_args),
                             "parameters_raw": f"({m_args.strip()})" if (m_args and not m_args.strip().startswith('(')) else (m_args.strip() if m_args else "()"),
+                            "standard_status": m_std_status,
+                            "ieee_clause": m_ieee_clause,
                             "doc": m_doc,
                             "overrides": False,
                             "overridden_from": None,
@@ -719,6 +811,8 @@ def build_database():
                     "descendants": [],
                     "depth": 0,
                     "is_deprecated": 'deprecated' in rel_path.lower(),
+                    "standard_status": cls_std_status,
+                    "ieee_clause": cls_ieee_clause,
                     "doc": class_doc,
                     "methods": methods_in_class,
                     "fields": fields_in_class
@@ -936,13 +1030,15 @@ def build_database():
         })
 
     # 6b. Extract Constants, Variables, Types, and Ports from NaturalDocs indices and SV sources
-    docs_index_dir = BASE_DIR / "uvm-1.2" / "docs" / "html" / "index"
     existing_sym_keys = set((s["name"], s.get("class")) for s in symbols_index)
 
     file_lines_cache = {}
     def get_lines(rel_file):
         if rel_file not in file_lines_cache:
-            p = SRC_DIR / rel_file
+            if rel_file.startswith("compat/") and compat_dir.is_dir():
+                p = compat_dir / rel_file[len("compat/"):]
+            else:
+                p = src_dir / rel_file
             if p.exists():
                 try:
                     file_lines_cache[rel_file] = p.read_text(encoding="latin-1").splitlines()
@@ -1119,6 +1215,74 @@ def build_database():
                 })
                 extra_count += 1
 
+    # 6c. AST fallback enrichment for non-legacy versions (fields, ports, parameters, top-level typedefs & enums)
+    if not version_cfg.get("hasLegacyNaturalDocs", True):
+        for cname, cinfo in classes_db.items():
+            for fname, finfo in cinfo.get("fields", {}).items():
+                if finfo.get("visibility") == "local":
+                    continue
+                full_name = f"{cname}::{fname}"
+                if (full_name, cname) in existing_sym_keys:
+                    continue
+                existing_sym_keys.add((full_name, cname))
+                symbols_index.append({
+                    "name": full_name,
+                    "short_name": fname,
+                    "type": finfo.get("kind", "variable"),
+                    "class": cname,
+                    "var_type": finfo.get("var_type") or None,
+                    "file": finfo.get("file", cinfo["file"]),
+                    "line": finfo.get("line", cinfo["start_line"]),
+                    "summary": ""
+                })
+                extra_count += 1
+
+        typedef_re = re.compile(r'^\s*typedef\s+(?:enum|struct|class)?[\s\S]*?\b([a-zA-Z_][a-zA-Z0-9_]*)\s*;')
+        enum_item_re = re.compile(r'^\s*(UVM_[A-Z0-9_]+)\b')
+        for rel_path, finfo in files_db.items():
+            if finfo.get("extension") not in (".sv", ".svh"):
+                continue
+            flines = get_lines(rel_path)
+            in_enum = False
+            for idx, l in enumerate(flines, 1):
+                s = re.sub(r'//.*$', '', l).strip()
+                if not s:
+                    continue
+                if re.match(r'^\s*typedef\s+enum\b', s):
+                    in_enum = True
+                if in_enum:
+                    for em in re.finditer(r'\b(UVM_[A-Z0-9_]+)\b', s):
+                        ename = em.group(1)
+                        if (ename, None) not in existing_sym_keys:
+                            existing_sym_keys.add((ename, None))
+                            symbols_index.append({
+                                "name": ename,
+                                "type": "constant",
+                                "class": None,
+                                "var_type": None,
+                                "file": rel_path,
+                                "line": idx,
+                                "summary": ""
+                            })
+                            extra_count += 1
+                    if '}' in s and ';' in s:
+                        in_enum = False
+                m_td = typedef_re.match(s)
+                if m_td and 'typedef class ' not in s:
+                    tname = m_td.group(1)
+                    if tname.startswith('uvm_') and (tname, None) not in existing_sym_keys:
+                        existing_sym_keys.add((tname, None))
+                        symbols_index.append({
+                            "name": tname,
+                            "type": "enum" if 'enum' in s else "type",
+                            "class": None,
+                            "var_type": None,
+                            "file": rel_path,
+                            "line": idx,
+                            "summary": ""
+                        })
+                        extra_count += 1
+
     print(f"Enriched symbols_index with {extra_count} additional constants, variables, types, and ports.")
 
     # 7. DPI Dedicated Database
@@ -1133,7 +1297,8 @@ def build_database():
 
     dpi_database = {
         "metadata": {
-            "title": "UVM 1.2 DPI (Direct Programming Interface) Database",
+            "title": f"{ver_label} DPI (Direct Programming Interface) Database",
+            "version_id": ver_id,
             "total_sv_imports": len(dpi_imports),
             "total_c_functions": len(dpi_c_functions),
             "total_bindings": len(dpi_bindings)
@@ -1146,14 +1311,16 @@ def build_database():
     # 8. Main Database Object
     main_database = {
         "metadata": {
-            "version": "UVM 1.2",
+            "version_id": ver_id,
+            "version": ver_label,
+            "standard": version_cfg.get("standard", ver_label),
             "total_files": len(files_db),
             "total_classes": len(classes_db),
             "total_macros": len(macros_db),
             "total_methods": sum(len(c["methods"]) for c in classes_db.values()),
             "total_overrides": total_overrides,
             "total_symbols": len(symbols_index),
-            "generated_at": "2026-10-31"
+            "generated_at": date.today().isoformat()
         },
         "files": files_db,
         "classes": classes_db,
@@ -1164,30 +1331,47 @@ def build_database():
         "dpi": dpi_database
     }
 
-    # Ensure DATA_DIR exists
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    # Ensure data_dir exists
+    data_dir.mkdir(parents=True, exist_ok=True)
 
     # 9. Write JSON Databases
-    json_path = DATA_DIR / "uvm_source_database.json"
-    js_path = DATA_DIR / "uvm_source_database.js"
-    dpi_json_path = DATA_DIR / "uvm_dpi_database.json"
+    json_path = data_dir / "uvm_source_database.json"
+    js_path = data_dir / "uvm_source_database.js"
+    dpi_json_path = data_dir / "uvm_dpi_database.json"
 
     print(f"Writing main JSON database to {json_path}...")
     with open(json_path, 'w', encoding='utf-8') as jf:
-        json.dump(main_database, jf, indent=2, ensure_ascii=False)
+        if ver_id == "1.2":
+            json.dump(main_database, jf, indent=2, ensure_ascii=False)
+        else:
+            json.dump(main_database, jf, separators=(',', ':'), ensure_ascii=False)
 
     print(f"Writing browser JS database to {js_path}...")
     with open(js_path, 'w', encoding='utf-8') as jsf:
-        jsf.write("window.UVM_SOURCE_DATABASE = ")
-        json.dump(main_database, jsf, indent=2, ensure_ascii=False)
+        jsf.write("window.UVM_SOURCE_DATABASES = window.UVM_SOURCE_DATABASES || {};\n")
+        jsf.write(f"window.UVM_SOURCE_DATABASES[{json.dumps(ver_id)}] = ")
+        if ver_id == "1.2":
+            json.dump(main_database, jsf, indent=2, ensure_ascii=False)
+        else:
+            json.dump(main_database, jsf, separators=(',', ':'), ensure_ascii=False)
         jsf.write(";\n")
+        if ver_id == "1.2":
+            jsf.write('window.UVM_SOURCE_DATABASE = window.UVM_SOURCE_DATABASES["1.2"];\n')
 
     print(f"Writing DPI JSON database to {dpi_json_path}...")
     with open(dpi_json_path, 'w', encoding='utf-8') as djf:
         json.dump(dpi_database, djf, indent=2, ensure_ascii=False)
 
+    if not build_sqlite:
+        print(f"Skipping SQLite generation for {ver_id} (use --sqlite to generate).")
+        print(
+            f"Summary ({ver_id}): {len(files_db)} files, {len(classes_db)} classes, "
+            f"{len(macros_db)} macros, {sum(len(c['methods']) for c in classes_db.values())} methods."
+        )
+        return main_database
+
     # 10. Generate SQLite Relational Database
-    sqlite_path = DATA_DIR / "uvm_source_database.sqlite"
+    sqlite_path = data_dir / "uvm_source_database.sqlite"
     print(f"Building normalized SQLite database at {sqlite_path}...")
     if sqlite_path.exists():
         sqlite_path.unlink()
@@ -1467,5 +1651,30 @@ def build_database():
     print(f"- Total Indexed Symbols: {len(symbols_index)}")
     print(f"- DPI SV Imports: {len(dpi_imports)}, C Functions: {len(dpi_c_functions)}")
 
+def main():
+    parser = argparse.ArgumentParser(description="Build UVM AST & symbol databases for one or all versions.")
+    parser.add_argument("--version", help="Specific version ID from config/uvm_versions.json (default: 1.2)")
+    parser.add_argument("--all", action="store_true", help="Build databases for all registered versions")
+    parser.add_argument("--sqlite", action="store_true", help="Force SQLite database generation for non-1.2 versions")
+    args = parser.parse_args()
+
+    reg = load_version_registry()
+    versions = reg.get("versions", [])
+
+    if args.all:
+        targets = versions
+    elif args.version:
+        targets = [v for v in versions if v["id"] == args.version]
+        if not targets:
+            raise SystemExit(f"Unknown version '{args.version}' in {REGISTRY_PATH}")
+    else:
+        default_id = reg.get("defaultVersion", "1.2")
+        targets = [v for v in versions if v["id"] == default_id] or versions[:1]
+
+    for ver_cfg in targets:
+        use_sqlite = True if args.sqlite else (ver_cfg["id"] == "1.2")
+        build_database(ver_cfg, build_sqlite=use_sqlite)
+
+
 if __name__ == "__main__":
-    build_database()
+    main()

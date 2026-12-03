@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" class="doc-page" data-uvm-version="1.2" data-version-root="../../" data-site-root="../../">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var p = window.parent && window.parent.document && window.parent.document.documentElement.getAttribute('data-theme');
+        var t = p || localStorage.getItem('theme');
+        if (t) {
+          document.documentElement.setAttribute('data-theme', t);
+          document.documentElement.style.colorScheme = t;
+        }
+      } catch (e) { }
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>uvm_time | UVM Documentation</title>
+  
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+
+<body class="doc-body">
+    <div class="doc-page-container">
+    <nav class="doc-breadcrumbs" aria-label="Breadcrumb navigation">
+  <a href="../../index.html#/doc/overviews/intro-txt.html" class="doc-breadcrumb-item doc-breadcrumb-link doc-breadcrumb-home" data-doc-href="docs_view/overviews/intro-txt.html">Home</a>
+  <span class="doc-breadcrumb-sep">/</span>
+  <a href="../../index.html#/doc/overviews/tlm_ifs_and_ports-txt.html" class="doc-breadcrumb-item doc-breadcrumb-link" data-doc-href="docs_view/overviews/tlm_ifs_and_ports-txt.html">TLM</a>
+  <span class="doc-breadcrumb-sep">/</span>
+  <a href="../../index.html#/doc/overviews/tlm2-txt.html" class="doc-breadcrumb-item doc-breadcrumb-link" data-doc-href="docs_view/overviews/tlm2-txt.html">TLM2</a>
+  <span class="doc-breadcrumb-sep">/</span>
+  <span class="doc-breadcrumb-item active">uvm_time</span>
+</nav>
+    <div class="doc-source-banner">
+  <div class="banner-info">
+    <svg class="banner-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span class="file-label">Source</span><a href="../../versions/2020-3.2/src_view/tlm2/uvm_tlm_time.svh.html#L47" class="banner-file-link src-code-link" data-src-url="../../versions/2020-3.2/src_view/tlm2/uvm_tlm_time.svh.html#L47" data-src-file="tlm2/uvm_tlm_time.svh" data-src-line="47" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L37&quot;,&quot;2017-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L37&quot;,&quot;2017-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L37&quot;,&quot;2020-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L37&quot;,&quot;2020-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L37&quot;,&quot;2020-2.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L37&quot;,&quot;2020-3.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L47&quot;,&quot;2020-3.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L47&quot;,&quot;2020-3.2&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L47&quot;}" title="Open source code at line 47"><code>src/tlm2/uvm_tlm_time.svh</code></a>
+  </div>
+  
+</div>
+    <div class="doc-layout-wrapper">
+      <div class="doc-main-content">
+        <div id="Content">
+<div class="CClass" id="doc-nav-main" data-doc-topic="doc-nav-main" data-anchor="uvm_time" data-uvm-vm="1022" data-uvm-since="2017-0.9" data-page-vm="1022" data-uvm-ieee-map="{&quot;2017-0.9&quot;:[&quot;ieee&quot;,&quot;1800.2-2017 \u00a75.6.1&quot;],&quot;2017-1.0&quot;:[&quot;ieee&quot;,&quot;1800.2-2017 \u00a75.6.1&quot;],&quot;2017-1.1&quot;:[&quot;ieee&quot;,&quot;1800.2-2017 \u00a75.6.1&quot;],&quot;2020-1.0&quot;:[&quot;ieee&quot;,&quot;1800.2-2020 \u00a75.6.1&quot;],&quot;2020-1.1&quot;:[&quot;ieee&quot;,&quot;1800.2-2020 \u00a75.6.1&quot;],&quot;2020-2.0&quot;:[&quot;ieee&quot;,&quot;1800.2-2020 \u00a75.6.1&quot;],&quot;2020-3.0&quot;:[&quot;ieee&quot;,&quot;1800.2-2020 \u00a75.6.1&quot;],&quot;2020-3.1&quot;:[&quot;ieee&quot;,&quot;1800.2-2020 \u00a75.6.1&quot;],&quot;2020-3.2&quot;:[&quot;ieee&quot;,&quot;1800.2-2020 \u00a75.6.1&quot;]}" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L37&quot;,&quot;2017-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L37&quot;,&quot;2017-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L37&quot;,&quot;2020-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L37&quot;,&quot;2020-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L37&quot;,&quot;2020-2.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L37&quot;,&quot;2020-3.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L47&quot;,&quot;2020-3.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L47&quot;,&quot;2020-3.2&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L47&quot;}">
+<div class="CTopic" id="MainTopic">
+  <h1 class="CTitle"><a name="uvm_time" id="uvm_time" href="../../versions/2020-3.2/src_view/tlm2/uvm_tlm_time.svh.html#L47" class="src-code-link" data-src-file="tlm2/uvm_tlm_time.svh" data-src-line="47" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L37&quot;,&quot;2017-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L37&quot;,&quot;2017-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L37&quot;,&quot;2020-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L37&quot;,&quot;2020-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L37&quot;,&quot;2020-2.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L37&quot;,&quot;2020-3.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L47&quot;,&quot;2020-3.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L47&quot;,&quot;2020-3.2&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L47&quot;}">uvm_time</a></h1>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-keyword-decl">class</span></span> <span class="sv-uvm-type"><span class="sv-uvm-type">uvm_time</span></span> <span class="sv-params"></span> <span class="sv-keyword"><span class="sv-keyword-decl">extends</span></span> <span class="sv-uvm-type"><span class="sv-uvm-type">uvm_void</span></span></td></tr></table></blockquote>
+  <div class="class-hierarchy-widget" data-uvm-parent-map="{&quot;2017-0.9&quot;:&quot;&quot;,&quot;2017-1.0&quot;:&quot;&quot;,&quot;2017-1.1&quot;:&quot;&quot;,&quot;2020-1.0&quot;:&quot;&quot;,&quot;2020-1.1&quot;:&quot;&quot;,&quot;2020-2.0&quot;:&quot;&quot;,&quot;2020-3.0&quot;:&quot;uvm_void&quot;,&quot;2020-3.1&quot;:&quot;uvm_void&quot;,&quot;2020-3.2&quot;:&quot;uvm_void&quot;}" data-cname="uvm_time">
+  <div class="hierarchy-widget-header">
+    <div class="hierarchy-widget-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><path d="M10 6.5h4M17.5 10v4"/></svg>
+      <span>Class Hierarchy &amp; Topology</span>
+    </div>
+    <div class="hierarchy-widget-badges">
+      <span class="hierarchy-role-tag role-utility">Utility</span>
+      
+      <span class="hierarchy-method-badge">10 methods</span>
+    </div>
+  </div>
+  <div class="hierarchy-lineage-flow">
+    <span class="hierarchy-flow-step"><a href="../../docs_view/base/uvm_misc-svh.html#uvm_void" class="hierarchy-flow-node parent" data-target-id="uvm_void" title="Base class: uvm_void">uvm_void</a><svg class="hierarchy-flow-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></span><span class="hierarchy-flow-step current-step"><span class="hierarchy-flow-node current" title="Current class: uvm_time">uvm_time</span></span>
+  </div>
+  
+</div>
+  <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/tlm2/uvm_tlm_time.svh.html#L47" class="src-code-link undoc-src-link" data-src-file="tlm2/uvm_tlm_time.svh" data-src-line="47">inspect source code</a></span></span></p></div>
+</div>
+<div class="Summary ClassSummary" id="doc-nav-summary-uvm_time" data-anchor="uvm_time.Summary"><div class="STitle">Methods Summary: uvm_time</div><div class="SBorder"><table border="0" cellspacing="0" cellpadding="0" class="STable">
+<tr class="SMethod SIndent1" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-102" data-target-id="doc-nav-item-v1800-102">set_time_resolution</a></td><td class="SDescription"><code>void set_time_resolution(real res)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-103" data-target-id="doc-nav-item-v1800-103">new</a></td><td class="SDescription"><code>void new(string name = &quot;uvm_tlm_time&quot;, real res = 0)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-104" data-target-id="doc-nav-item-v1800-104">get_name</a></td><td class="SDescription"><code>string get_name()</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-105" data-target-id="doc-nav-item-v1800-105">reset</a></td><td class="SDescription"><code>void reset()</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-106" data-target-id="doc-nav-item-v1800-106">get_realtime</a></td><td class="SDescription"><code>real get_realtime(time scaled, real secs = 1.0e-9)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-107" data-target-id="doc-nav-item-v1800-107">incr</a></td><td class="SDescription"><code>void incr(real t, time scaled, real secs = 1.0e-9)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-108" data-target-id="doc-nav-item-v1800-108">decr</a></td><td class="SDescription"><code>void decr(real t, time scaled, real secs)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-109" data-target-id="doc-nav-item-v1800-109">get_abstime</a></td><td class="SDescription"><code>real get_abstime(real secs)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-110" data-target-id="doc-nav-item-v1800-110">set_abstime</a></td><td class="SDescription"><code>void set_abstime(real t, real secs)</code></td></tr>
+</table></div></div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-102" data-doc-topic="doc-nav-item-v1800-102" data-anchor="uvm_time.set_time_resolution" data-uvm-vm="1022" data-uvm-since="2017-0.9" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L54&quot;,&quot;2017-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L54&quot;,&quot;2017-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L54&quot;,&quot;2020-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L54&quot;,&quot;2020-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L54&quot;,&quot;2020-2.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L54&quot;,&quot;2020-3.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L64&quot;,&quot;2020-3.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L64&quot;,&quot;2020-3.2&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L64&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_time.set_time_resolution" id="uvm_time.set_time_resolution" href="../../versions/2020-3.2/src_view/tlm2/uvm_tlm_time.svh.html#L64" class="src-code-link" data-src-file="tlm2/uvm_tlm_time.svh" data-src-line="64" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L54&quot;,&quot;2017-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L54&quot;,&quot;2017-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L54&quot;,&quot;2020-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L54&quot;,&quot;2020-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L54&quot;,&quot;2020-2.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L54&quot;,&quot;2020-3.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L64&quot;,&quot;2020-3.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L64&quot;,&quot;2020-3.2&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L64&quot;}">set_time_resolution</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">static</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">set_time_resolution</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-type">real</span> <span class="sv-ident">res</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/tlm2/uvm_tlm_time.svh.html#L64" class="src-code-link undoc-src-link" data-src-file="tlm2/uvm_tlm_time.svh" data-src-line="64">inspect source code</a></span></span></p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-103" data-doc-topic="doc-nav-item-v1800-103" data-anchor="uvm_time.new" data-uvm-vm="1022" data-uvm-since="2017-0.9" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L68&quot;,&quot;2017-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L68&quot;,&quot;2017-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L68&quot;,&quot;2020-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L68&quot;,&quot;2020-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L68&quot;,&quot;2020-2.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L68&quot;,&quot;2020-3.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L78&quot;,&quot;2020-3.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L78&quot;,&quot;2020-3.2&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L78&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_time.new" id="uvm_time.new" href="../../versions/2020-3.2/src_view/tlm2/uvm_tlm_time.svh.html#L78" class="src-code-link" data-src-file="tlm2/uvm_tlm_time.svh" data-src-line="78" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L68&quot;,&quot;2017-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L68&quot;,&quot;2017-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L68&quot;,&quot;2020-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L68&quot;,&quot;2020-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L68&quot;,&quot;2020-2.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L68&quot;,&quot;2020-3.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L78&quot;,&quot;2020-3.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L78&quot;,&quot;2020-3.2&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L78&quot;}">new</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">new</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-type">string</span> <span class="sv-ident">name</span> <span class="sv-op">=</span> &quot;<span class="sv-uvm-type">uvm_tlm_time</span>&quot;<span class="sv-op">,</span> <span class="sv-type">real</span> <span class="sv-ident">res</span> <span class="sv-op">=</span><span class="sv-ident"> 0</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/tlm2/uvm_tlm_time.svh.html#L78" class="src-code-link undoc-src-link" data-src-file="tlm2/uvm_tlm_time.svh" data-src-line="78">inspect source code</a></span></span></p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-104" data-doc-topic="doc-nav-item-v1800-104" data-anchor="uvm_time.get_name" data-uvm-vm="1022" data-uvm-since="2017-0.9" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L79&quot;,&quot;2017-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L79&quot;,&quot;2017-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L79&quot;,&quot;2020-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L79&quot;,&quot;2020-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L79&quot;,&quot;2020-2.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L79&quot;,&quot;2020-3.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L89&quot;,&quot;2020-3.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L89&quot;,&quot;2020-3.2&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L89&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_time.get_name" id="uvm_time.get_name" href="../../versions/2020-3.2/src_view/tlm2/uvm_tlm_time.svh.html#L89" class="src-code-link" data-src-file="tlm2/uvm_tlm_time.svh" data-src-line="89" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L79&quot;,&quot;2017-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L79&quot;,&quot;2017-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L79&quot;,&quot;2020-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L79&quot;,&quot;2020-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L79&quot;,&quot;2020-2.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L79&quot;,&quot;2020-3.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L89&quot;,&quot;2020-3.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L89&quot;,&quot;2020-3.2&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L89&quot;}">get_name</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">string</span></span> <span class="sv-proto-name"><span class="sv-proto-name">get_name</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/tlm2/uvm_tlm_time.svh.html#L89" class="src-code-link undoc-src-link" data-src-file="tlm2/uvm_tlm_time.svh" data-src-line="89">inspect source code</a></span></span></p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-105" data-doc-topic="doc-nav-item-v1800-105" data-anchor="uvm_time.reset" data-uvm-vm="1022" data-uvm-since="2017-0.9" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L87&quot;,&quot;2017-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L87&quot;,&quot;2017-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L87&quot;,&quot;2020-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L87&quot;,&quot;2020-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L87&quot;,&quot;2020-2.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L87&quot;,&quot;2020-3.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L97&quot;,&quot;2020-3.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L97&quot;,&quot;2020-3.2&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L97&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_time.reset" id="uvm_time.reset" href="../../versions/2020-3.2/src_view/tlm2/uvm_tlm_time.svh.html#L97" class="src-code-link" data-src-file="tlm2/uvm_tlm_time.svh" data-src-line="97" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L87&quot;,&quot;2017-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L87&quot;,&quot;2017-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L87&quot;,&quot;2020-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L87&quot;,&quot;2020-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L87&quot;,&quot;2020-2.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L87&quot;,&quot;2020-3.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L97&quot;,&quot;2020-3.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L97&quot;,&quot;2020-3.2&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L97&quot;}">reset</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">reset</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/tlm2/uvm_tlm_time.svh.html#L97" class="src-code-link undoc-src-link" data-src-file="tlm2/uvm_tlm_time.svh" data-src-line="97">inspect source code</a></span></span></p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-106" data-doc-topic="doc-nav-item-v1800-106" data-anchor="uvm_time.get_realtime" data-uvm-vm="1022" data-uvm-since="2017-0.9" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L113&quot;,&quot;2017-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L113&quot;,&quot;2017-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L113&quot;,&quot;2020-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L113&quot;,&quot;2020-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L113&quot;,&quot;2020-2.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L113&quot;,&quot;2020-3.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L123&quot;,&quot;2020-3.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L123&quot;,&quot;2020-3.2&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L123&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_time.get_realtime" id="uvm_time.get_realtime" href="../../versions/2020-3.2/src_view/tlm2/uvm_tlm_time.svh.html#L123" class="src-code-link" data-src-file="tlm2/uvm_tlm_time.svh" data-src-line="123" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L113&quot;,&quot;2017-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L113&quot;,&quot;2017-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L113&quot;,&quot;2020-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L113&quot;,&quot;2020-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L113&quot;,&quot;2020-2.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L113&quot;,&quot;2020-3.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L123&quot;,&quot;2020-3.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L123&quot;,&quot;2020-3.2&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L123&quot;}">get_realtime</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">real</span></span> <span class="sv-proto-name"><span class="sv-ident">get_realtime</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-type">time</span> <span class="sv-ident">scaled</span><span class="sv-op">,</span> <span class="sv-type">real</span> <span class="sv-ident">secs</span> <span class="sv-op">=</span><span class="sv-ident"> 1.0e-9</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/tlm2/uvm_tlm_time.svh.html#L123" class="src-code-link undoc-src-link" data-src-file="tlm2/uvm_tlm_time.svh" data-src-line="123">inspect source code</a></span></span></p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-107" data-doc-topic="doc-nav-item-v1800-107" data-anchor="uvm_time.incr" data-uvm-vm="1022" data-uvm-since="2017-0.9" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L132&quot;,&quot;2017-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L132&quot;,&quot;2017-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L132&quot;,&quot;2020-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L132&quot;,&quot;2020-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L132&quot;,&quot;2020-2.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L132&quot;,&quot;2020-3.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L142&quot;,&quot;2020-3.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L142&quot;,&quot;2020-3.2&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L142&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_time.incr" id="uvm_time.incr" href="../../versions/2020-3.2/src_view/tlm2/uvm_tlm_time.svh.html#L142" class="src-code-link" data-src-file="tlm2/uvm_tlm_time.svh" data-src-line="142" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L132&quot;,&quot;2017-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L132&quot;,&quot;2017-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L132&quot;,&quot;2020-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L132&quot;,&quot;2020-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L132&quot;,&quot;2020-2.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L132&quot;,&quot;2020-3.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L142&quot;,&quot;2020-3.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L142&quot;,&quot;2020-3.2&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L142&quot;}">incr</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">incr</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-type">real</span> <span class="sv-ident">t</span><span class="sv-op">,</span> <span class="sv-type">time</span> <span class="sv-ident">scaled</span><span class="sv-op">,</span> <span class="sv-type">real</span> <span class="sv-ident">secs</span> <span class="sv-op">=</span><span class="sv-ident"> 1.0e-9</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/tlm2/uvm_tlm_time.svh.html#L142" class="src-code-link undoc-src-link" data-src-file="tlm2/uvm_tlm_time.svh" data-src-line="142">inspect source code</a></span></span></p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-108" data-doc-topic="doc-nav-item-v1800-108" data-anchor="uvm_time.decr" data-uvm-vm="1022" data-uvm-since="2017-0.9" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L159&quot;,&quot;2017-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L159&quot;,&quot;2017-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L159&quot;,&quot;2020-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L159&quot;,&quot;2020-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L159&quot;,&quot;2020-2.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L159&quot;,&quot;2020-3.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L169&quot;,&quot;2020-3.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L169&quot;,&quot;2020-3.2&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L169&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_time.decr" id="uvm_time.decr" href="../../versions/2020-3.2/src_view/tlm2/uvm_tlm_time.svh.html#L169" class="src-code-link" data-src-file="tlm2/uvm_tlm_time.svh" data-src-line="169" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L159&quot;,&quot;2017-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L159&quot;,&quot;2017-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L159&quot;,&quot;2020-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L159&quot;,&quot;2020-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L159&quot;,&quot;2020-2.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L159&quot;,&quot;2020-3.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L169&quot;,&quot;2020-3.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L169&quot;,&quot;2020-3.2&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L169&quot;}">decr</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">decr</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-type">real</span> <span class="sv-ident">t</span><span class="sv-op">,</span> <span class="sv-type">time</span> <span class="sv-ident">scaled</span><span class="sv-op">,</span> <span class="sv-type">real</span> <span class="sv-ident">secs</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/tlm2/uvm_tlm_time.svh.html#L169" class="src-code-link undoc-src-link" data-src-file="tlm2/uvm_tlm_time.svh" data-src-line="169">inspect source code</a></span></span></p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-109" data-doc-topic="doc-nav-item-v1800-109" data-anchor="uvm_time.get_abstime" data-uvm-vm="1022" data-uvm-since="2017-0.9" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L189&quot;,&quot;2017-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L189&quot;,&quot;2017-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L189&quot;,&quot;2020-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L189&quot;,&quot;2020-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L189&quot;,&quot;2020-2.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L189&quot;,&quot;2020-3.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L199&quot;,&quot;2020-3.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L199&quot;,&quot;2020-3.2&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L199&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_time.get_abstime" id="uvm_time.get_abstime" href="../../versions/2020-3.2/src_view/tlm2/uvm_tlm_time.svh.html#L199" class="src-code-link" data-src-file="tlm2/uvm_tlm_time.svh" data-src-line="199" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L189&quot;,&quot;2017-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L189&quot;,&quot;2017-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L189&quot;,&quot;2020-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L189&quot;,&quot;2020-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L189&quot;,&quot;2020-2.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L189&quot;,&quot;2020-3.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L199&quot;,&quot;2020-3.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L199&quot;,&quot;2020-3.2&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L199&quot;}">get_abstime</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">real</span></span> <span class="sv-proto-name"><span class="sv-ident">get_abstime</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-type">real</span> <span class="sv-ident">secs</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/tlm2/uvm_tlm_time.svh.html#L199" class="src-code-link undoc-src-link" data-src-file="tlm2/uvm_tlm_time.svh" data-src-line="199">inspect source code</a></span></span></p></div>
+</div>
+</div>
+<div class="CMethod" id="doc-nav-item-v1800-110" data-doc-topic="doc-nav-item-v1800-110" data-anchor="uvm_time.set_abstime" data-uvm-vm="1022" data-uvm-since="2017-0.9" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L205&quot;,&quot;2017-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L205&quot;,&quot;2017-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L205&quot;,&quot;2020-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L205&quot;,&quot;2020-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L205&quot;,&quot;2020-2.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L205&quot;,&quot;2020-3.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L215&quot;,&quot;2020-3.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L215&quot;,&quot;2020-3.2&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L215&quot;}">
+<div class="CTopic">
+  <h3 class="CTitle"><a name="uvm_time.set_abstime" id="uvm_time.set_abstime" href="../../versions/2020-3.2/src_view/tlm2/uvm_tlm_time.svh.html#L215" class="src-code-link" data-src-file="tlm2/uvm_tlm_time.svh" data-src-line="215" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L205&quot;,&quot;2017-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L205&quot;,&quot;2017-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L205&quot;,&quot;2020-1.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L205&quot;,&quot;2020-1.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L205&quot;,&quot;2020-2.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L205&quot;,&quot;2020-3.0&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L215&quot;,&quot;2020-3.1&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L215&quot;,&quot;2020-3.2&quot;:&quot;tlm2/uvm_tlm_time.svh.html#L215&quot;}">set_abstime</a></h3>
+  <div class="method-meta-bar"></div>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">set_abstime</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-type">real</span> <span class="sv-ident">t</span><span class="sv-op">,</span> <span class="sv-type">real</span> <span class="sv-ident">secs</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/tlm2/uvm_tlm_time.svh.html#L215" class="src-code-link undoc-src-link" data-src-file="tlm2/uvm_tlm_time.svh" data-src-line="215">inspect source code</a></span></span></p></div>
+</div>
+</div>
+</div>
+      </div>
+      <aside class="doc-toc-sidebar" id="doc-toc-sidebar" aria-label="On this page">
+  <button class="doc-toc-mobile-trigger" id="doc-toc-mobile-trigger" type="button" aria-expanded="false" aria-controls="doc-toc-inner" title="Toggle table of contents">
+    <span class="doc-toc-mobile-left">
+      <svg class="doc-toc-mobile-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+        <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+      </svg>
+      <span class="doc-toc-mobile-label">On this page</span>
+      <span class="doc-toc-mobile-sep" aria-hidden="true">&rsaquo;</span>
+      <span class="doc-toc-mobile-current" id="doc-toc-mobile-current">Overview</span>
+    </span>
+    <svg class="doc-toc-mobile-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="6 9 12 15 18 9"/>
+    </svg>
+  </button>
+  <div class="doc-toc-inner" id="doc-toc-inner">
+    <div class="doc-toc-header">
+      <span class="doc-toc-title">On this page</span>
+      <button class="doc-toc-toggle-all-btn" id="doc-toc-toggle-all" type="button" title="Collapse or expand all sections">
+        <svg class="toc-toggle-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="4 14 12 6 20 14"/>
+        </svg>
+        <span class="toc-toggle-text">Collapse all</span>
+      </button>
+    </div>
+    <nav class="doc-toc-nav" id="doc-toc-nav"></nav>
+  </div>
+</aside>
+    </div>
+  </div>
+  <script src="../../js/page_common.js"></script>
+  <script src="../../js/doc_page.js"></script>
+</body>
+
+</html>

@@ -24,32 +24,50 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
 
       - name: Install RAG embedding dependencies
         run: pip install -r requirements-ci.txt
 
-      - name: Generate search data and views
-        run: python scripts/build_docs.py
+      - name: Parse SystemVerilog/C AST databases (all 10 releases)
+        run: python scripts/build_uvm_source_db.py --all
 
-      - name: Generate RAG embeddings database
+      - name: Compute cross-version API evolution snapshots
+        run: python scripts/build_version_diffs.py
+
+      - name: Generate documentation, source views, and migration guide (all 10 releases)
+        run: python scripts/build_docs.py --all
+
+      - name: Generate unified RAG embeddings database (with 10-bit version masks)
         run: python scripts/build_rag_embeddings.py
 
       - name: Verify generated search, symbol, and RAG assets
         run: |
           test -s js/search_data.js || { echo "::error::js/search_data.js missing or empty!" ; exit 1; }
           test -s js/uvm_symbol_quick.js || { echo "::error::js/uvm_symbol_quick.js missing or empty!" ; exit 1; }
+          test -s js/uvm_versions_manifest.js || { echo "::error::js/uvm_versions_manifest.js missing or empty!" ; exit 1; }
+          test -s js/version_diffs.js || { echo "::error::js/version_diffs.js missing or empty!" ; exit 1; }
+          test -s compare_versions.html || { echo "::error::compare_versions.html missing or empty!" ; exit 1; }
+          test -s migration_guide.html || { echo "::error::migration_guide.html missing or empty!" ; exit 1; }
           test -d js/doc_topics || { echo "::error::js/doc_topics directory not found!" ; exit 1; }
           topic_count=$(find js/doc_topics -maxdepth 1 -name '*.js' | wc -l)
           test "$topic_count" -gt 0 || { echo "::error::js/doc_topics has no .js bundles!" ; exit 1; }
-          test -s data/rag_chunks.json || { echo "::error::data/rag_chunks.json missing or empty!" ; exit 1; }
-          test -s data/rag_graph.json || { echo "::error::data/rag_graph.json missing or empty!" ; exit 1; }
-          test -s data/rag_embeddings.bin || { echo "::error::data/rag_embeddings.bin missing or empty!" ; exit 1; }
-          echo "Verified $topic_count doc_topics bundles."
-          ls -lh js/search_data.js js/uvm_symbol_quick.js data/rag_chunks.json data/rag_graph.json data/rag_embeddings.bin
+          test -s "data/rag_chunks.json" || { echo "::error::data/rag_chunks.json missing!" ; exit 1; }
+          test -s "data/rag_graph.json" || { echo "::error::data/rag_graph.json missing!" ; exit 1; }
+          test -s "data/rag_embeddings.bin" || { echo "::error::data/rag_embeddings.bin missing!" ; exit 1; }
+          echo "Verified $topic_count doc_topics bundles and unified RAG store."
 
       - name: Run automated verification test suites
         run: python scripts/run_tests.py
+
+      - name: Stage deployable Pages artifact (excluding oversized raw docs & sqlite caches)
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          tar --exclude='.git' --exclude='.github' --exclude='_site' --exclude='uvm-versions/*/docs' --exclude='versions/*/data/*.sqlite' --exclude='**/__pycache__' -cf - . | tar -xf - -C _site
+          size_mb=$(du -sm _site | awk '{print $1}')
+          echo "Staged _site size: ${size_mb} MB"
+          test "$size_mb" -lt 600 || { echo "::error::_site exceeds 600 MB Pages safety budget (${size_mb} MB)!" ; exit 1; }
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -57,7 +75,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: "_site"
 
   deploy:
     environment:
@@ -69,4 +87,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-

@@ -27,10 +27,10 @@
     <section class="home-hero" aria-labelledby="home-hero-title">
       <div class="home-hero-badge">
         <span class="home-hero-dot"></span>
-        <span>Accellera UVM 1.2 &middot; Interactive Reference</span>
+        <span id="home-hero-badge-text">Accellera UVM 1.2 &middot; Interactive Reference</span>
       </div>
       <h1 id="home-hero-title" class="home-hero-title">UVM 1.2 Interactive Reference &amp; Source Explorer</h1>
-      <p class="home-hero-subtitle">
+      <p id="home-hero-subtitle" class="home-hero-subtitle">
         Explore <strong>328</strong> classes, <strong>3,688</strong> symbols, <strong>155</strong> SystemVerilog/C
         source files, and <strong>39</strong> interactive simulation studios.
       </p>
@@ -100,6 +100,14 @@
         <button type="button" class="home-tab-pill home-tab-pill-subtle" data-doc="docs_view/overviews/intro-txt.html">
           <span>Legacy Class Reference Intro</span>
         </button>
+      </div>
+
+      <div class="home-version-strip" id="home-version-strip" aria-label="UVM version switcher and comparison tools">
+        <button type="button" class="home-version-chip active" data-switch-version="1.2">UVM 1.2 (Default)</button>
+        <button type="button" class="home-version-chip" data-switch-version="2017-1.1">IEEE 1800.2-2017 (1.1)</button>
+        <button type="button" class="home-version-chip" data-switch-version="2020-3.2">IEEE 1800.2-2020 (3.2)</button>
+        <button type="button" class="home-version-chip" data-action="compare">Compare Versions (API Diff)</button>
+        <button type="button" class="home-version-chip" data-action="migration">1.2 &rarr; 1800.2 Migration Guide</button>
       </div>
     </section>
 
@@ -397,6 +405,7 @@
   </main>
 
   <script src="js/tutorial_meta.js"></script>
+  <script src="js/uvm_versions_manifest.js"></script>
   <script src="js/home.js"></script>
 </body>
 

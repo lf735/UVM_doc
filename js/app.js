@@ -98,12 +98,20 @@ document.addEventListener('DOMContentLoaded', () => {
   let sidebarRegexEnabled = false;
   let searchSelectedIndex = -1;
   let filteredSearchResults = [];
+  let activeVersionId = '1.2';
+  let activeVersionBit = 1;
+  let showOtherVersions = (() => {
+    try { return localStorage.getItem('uvm_show_other_versions') === 'true'; } catch (e) { return false; }
+  })();
 
   // =========================================================================
   // URL Normalization Helpers (provided by js/app_utils.js)
   // =========================================================================
 
   const {
+    stripVersionPrefix,
+    extractVersionFromUrl,
+    resolveVersionUrl,
     normalizeDocUrl,
     normalizeExampleUrl,
     normalizeTutorialUrl,
@@ -123,6 +131,399 @@ document.addEventListener('DOMContentLoaded', () => {
     wipeRecentSearches
   } = window.UvmAppUtils;
 
+  // =========================================================================
+  // Multi-Version Registry, Data Loader & Switcher
+  // =========================================================================
+
+  const versionDataCache = Object.create(null);
+  const versionLoadPromises = Object.create(null);
+  if (typeof UVM_DATA !== 'undefined') {
+    versionDataCache['1.2'] = UVM_DATA;
+  }
+
+  window.__registerUvmVersionData = function (verId, data) {
+    if (verId && data) {
+      versionDataCache[verId] = data;
+    }
+  };
+
+  function getVersionsManifest() {
+    if (typeof window.UVM_VERSIONS_MANIFEST !== 'undefined' && window.UVM_VERSIONS_MANIFEST) {
+      return window.UVM_VERSIONS_MANIFEST;
+    }
+    return {
+      defaultVersion: '1.2',
+      families: [{ id: 'uvm-1.2', label: 'Legacy Accellera', ragOwner: '1.2' }],
+      versions: [{
+        id: '1.2',
+        label: 'UVM 1.2',
+        shortLabel: '1.2',
+        family: 'uvm-1.2',
+        familyLabel: 'Legacy Accellera',
+        standard: 'Accellera UVM 1.2',
+        isDefault: true,
+        isLatestInFamily: true,
+        outputRoot: '.',
+        ragOwner: '1.2',
+        hasOwnRag: true
+      }]
+    };
+  }
+
+  function getVersionMeta(verId) {
+    const m = getVersionsManifest();
+    return (m.versions || []).find(v => v.id === verId) || (m.versions || [])[0] || {
+      id: '1.2', label: 'UVM 1.2', shortLabel: '1.2', outputRoot: '.', ragOwner: '1.2'
+    };
+  }
+
+  function getActiveData() {
+    return (typeof UVM_DATA !== 'undefined' ? UVM_DATA : null) || versionDataCache[activeVersionId] || versionDataCache['1.2'] || null;
+  }
+
+  function getVersionBit(verId) {
+    const data = getActiveData();
+    if (data && data.versionBits && data.versionBits[verId]) {
+      return data.versionBits[verId];
+    }
+    const meta = getVersionMeta(verId);
+    return (meta && meta.bit) ? meta.bit : 1;
+  }
+
+  function isItemInVersion(item, verBit) {
+    if (!item || typeof item.vm !== 'number') return true;
+    const bit = typeof verBit === 'number' ? verBit : activeVersionBit;
+    return (item.vm & bit) !== 0;
+  }
+
+  function isItemInActiveVersion(item) {
+    return isItemInVersion(item, activeVersionBit);
+  }
+
+  function getActiveDocToSrc(data) {
+    if (!data) return {};
+    return (data.docToSrcByVer && data.docToSrcByVer[activeVersionId]) || data.docToSrc || {};
+  }
+
+  function getActiveSrcToDoc(data) {
+    if (!data) return {};
+    return (data.srcToDocByVer && data.srcToDocByVer[activeVersionId]) || data.srcToDoc || {};
+  }
+
+  function getActiveSourceTree(data) {
+    if (!data) return {};
+    return (data.sourceTreesByVer && data.sourceTreesByVer[activeVersionId]) || data.sourceTree || {};
+  }
+
+  function setShowOtherVersions(val) {
+    showOtherVersions = !!val;
+    try { localStorage.setItem('uvm_show_other_versions', showOtherVersions ? 'true' : 'false'); } catch (e) { }
+    const cb = document.getElementById('toggle-show-other-versions');
+    if (cb) cb.checked = showOtherVersions;
+    broadcastVersionToFrames();
+  }
+
+  window.__UVM_ACTIVE_VERSION__ = getVersionMeta('1.2');
+
+  let versionToastTimer = null;
+  function showVersionToast(msg) {
+    const toast = document.getElementById('version-switch-toast');
+    if (!toast || !msg) return;
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    if (versionToastTimer) clearTimeout(versionToastTimer);
+    versionToastTimer = setTimeout(() => {
+      toast.style.display = 'none';
+    }, 3600);
+  }
+
+  function loadVersionData(verId) {
+    const unified = getActiveData();
+    if (unified) {
+      versionDataCache[verId] = unified;
+      return Promise.resolve(unified);
+    }
+    return Promise.resolve(null);
+  }
+
+  function renderVersionSwitcher() {
+    const btnLabel = document.getElementById('version-switcher-label');
+    const listEl = document.getElementById('version-switcher-list');
+    const meta = getVersionMeta(activeVersionId);
+    if (btnLabel) {
+      btnLabel.textContent = meta.shortLabel || activeVersionId;
+    }
+    if (!listEl) return;
+
+    const manifest = getVersionsManifest();
+    const families = manifest.families || [];
+    const versions = manifest.versions || [];
+    let html = '';
+
+    families.forEach(fam => {
+      const famVers = versions.filter(v => v.family === fam.id);
+      if (!famVers.length) return;
+      html += `<div class="version-group-label">${escapeHtml(fam.label)}</div>`;
+      famVers.slice().reverse().forEach(v => {
+        const isActive = v.id === activeVersionId;
+        const badge = v.isDefault
+          ? '<span class="version-tag-pill">Default</span>'
+          : (v.isLatestInFamily ? '<span class="version-tag-pill is-latest">Latest</span>' : '');
+        html += `<button type="button" role="option" class="version-option${isActive ? ' active' : ''}" data-version-id="${escapeHtml(v.id)}" aria-selected="${isActive ? 'true' : 'false'}">
+          <span>${escapeHtml(v.shortLabel || v.id)}</span>
+          <span class="version-option-meta">${badge}</span>
+        </button>`;
+      });
+    });
+
+    listEl.innerHTML = html;
+    listEl.querySelectorAll('.version-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        const targetId = opt.getAttribute('data-version-id');
+        closeVersionMenu();
+        if (targetId && targetId !== activeVersionId) {
+          switchVersion(targetId, { preservePage: true, updateUrl: true });
+        }
+      });
+    });
+  }
+
+  const versionSwitcherBtn = document.getElementById('version-switcher-btn');
+  const versionSwitcherMenu = document.getElementById('version-switcher-menu');
+
+  function closeVersionMenu() {
+    if (versionSwitcherMenu) {
+      versionSwitcherMenu.classList.remove('open');
+      versionSwitcherMenu.style.display = 'none';
+    }
+    if (versionSwitcherBtn) {
+      versionSwitcherBtn.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  function openVersionMenu() {
+    if (versionSwitcherMenu) {
+      versionSwitcherMenu.style.display = 'block';
+      versionSwitcherMenu.classList.add('open');
+    }
+    if (versionSwitcherBtn) {
+      versionSwitcherBtn.setAttribute('aria-expanded', 'true');
+    }
+  }
+
+  if (versionSwitcherBtn && versionSwitcherMenu) {
+    versionSwitcherBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = versionSwitcherMenu.classList.contains('open');
+      if (isOpen) closeVersionMenu();
+      else openVersionMenu();
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#version-switcher')) closeVersionMenu();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeVersionMenu();
+    });
+    const btnOpenCompare = document.getElementById('btn-open-compare');
+    if (btnOpenCompare) {
+      btnOpenCompare.addEventListener('click', () => {
+        closeVersionMenu();
+        openComparePage('1.2', activeVersionId === '1.2' ? '2020-3.2' : activeVersionId);
+      });
+    }
+    const btnOpenMigration = document.getElementById('btn-open-migration');
+    if (btnOpenMigration) {
+      btnOpenMigration.addEventListener('click', () => {
+        closeVersionMenu();
+        openMigrationPage();
+      });
+    }
+    const toggleShowOther = document.getElementById('toggle-show-other-versions');
+    if (toggleShowOther) {
+      toggleShowOther.checked = showOtherVersions;
+      toggleShowOther.addEventListener('change', () => {
+        setShowOtherVersions(toggleShowOther.checked);
+      });
+    }
+  }
+
+  function broadcastVersionToFrames() {
+    const meta = getVersionMeta(activeVersionId);
+    const msg = {
+      type: 'versionChanged',
+      versionId: activeVersionId,
+      versionBit: activeVersionBit,
+      showOtherVersions: showOtherVersions,
+      label: meta.label,
+      shortLabel: meta.shortLabel || activeVersionId,
+      standard: meta.standard || meta.label,
+      stats: meta.stats || null
+    };
+    [docFrame, srcFrame].forEach(frame => {
+      try {
+        if (frame && frame.contentWindow) {
+          frame.contentWindow.postMessage(msg, '*');
+        }
+      } catch (e) { }
+    });
+  }
+
+  function openComparePage(fromVer, toVer, queryStr) {
+    const params = new URLSearchParams();
+    if (fromVer) params.set('from', fromVer);
+    if (toVer) params.set('to', toVer);
+    if (queryStr) params.set('q', queryStr);
+    const qs = params.toString();
+    const targetUrl = 'compare_versions.html' + (qs ? '?' + qs : '');
+    currentDocUrl = targetUrl;
+    if (currentMode === 'source' || currentMode === 'split') {
+      setViewMode('docs', false);
+    }
+    setFrameSrc(docFrame, targetUrl);
+    updateDocTitle(targetUrl);
+    updateHash();
+  }
+
+  function openMigrationPage(anchor) {
+    const targetUrl = 'migration_guide.html' + (anchor ? '#' + anchor.replace(/^#/, '') : '');
+    currentDocUrl = targetUrl;
+    if (currentMode === 'source' || currentMode === 'split') {
+      setViewMode('docs', false);
+    }
+    setFrameSrc(docFrame, targetUrl);
+    updateDocTitle(targetUrl);
+    updateHash();
+  }
+
+  function docExistsInVersion(canonicalDocUrl, targetData, targetVerId, targetVerBit) {
+    if (!canonicalDocUrl || !targetData) return false;
+    const [pathOnly] = canonicalDocUrl.split('#');
+    const docClean = pathOnly.replace(/^docs_view\//, '');
+    if (docClean === 'overviews/intro-txt.html' || docClean.startsWith('overviews/')) {
+      return true;
+    }
+    const verDocToSrc = (targetData.docToSrcByVer && targetData.docToSrcByVer[targetVerId]) || targetData.docToSrc || {};
+    if (verDocToSrc[docClean]) {
+      return true;
+    }
+    const stem = (docClean.split('/').pop() || '').replace(/-svh\.html$|-sv\.html$|\.html$/, '');
+    const nodes = (targetData.classHierarchy && targetData.classHierarchy.nodes) || {};
+    if (stem && nodes[stem] && isItemInVersion(nodes[stem], targetVerBit)) {
+      return true;
+    }
+    let foundInCat = false;
+    function walkCats(items) {
+      if (!Array.isArray(items) || foundInCat) return;
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        if (!it) continue;
+        if ((it.href === canonicalDocUrl || it.href === `docs_view/${docClean}` || it.overviewHref === `docs_view/${docClean}`) && isItemInVersion(it, targetVerBit)) {
+          foundInCat = true;
+          return;
+        }
+        if (Array.isArray(it.children)) walkCats(it.children);
+      }
+    }
+    walkCats(targetData.categories);
+    return foundInCat;
+  }
+
+  function resolveEquivalentDocInData(canonicalDocUrl, targetData, targetLabel, targetVerId, targetVerBit) {
+    if (!canonicalDocUrl || !targetData) return 'docs_view/overviews/intro-txt.html';
+    const [pathOnly] = canonicalDocUrl.split('#');
+    const docClean = pathOnly.replace(/^docs_view\//, '');
+    if (docExistsInVersion(canonicalDocUrl, targetData, targetVerId, targetVerBit)) {
+      return canonicalDocUrl;
+    }
+    const stem = (docClean.split('/').pop() || '').replace(/-svh\.html$|-sv\.html$|\.html$/, '');
+    const nodes = (targetData.classHierarchy && targetData.classHierarchy.nodes) || {};
+    if (stem && nodes[stem] && nodes[stem].doc && isItemInVersion(nodes[stem], targetVerBit)) {
+      return nodes[stem].doc;
+    }
+    showVersionToast(`${stem || docClean} is not present in ${targetLabel} — showing overview.`);
+    return 'docs_view/overviews/intro-txt.html';
+  }
+
+  function sourceExistsInTree(tree, srcClean) {
+    if (!tree) return false;
+    if (tree.type === 'file' && tree.path === srcClean) return true;
+    if (Array.isArray(tree.children)) {
+      return tree.children.some(ch => sourceExistsInTree(ch, srcClean));
+    }
+    return false;
+  }
+
+  async function switchVersion(targetId, options = { preservePage: true, updateUrl: true }) {
+    const manifest = getVersionsManifest();
+    const valid = (manifest.versions || []).some(v => v.id === targetId);
+    const resolvedId = valid ? targetId : (manifest.defaultVersion || '1.2');
+    const meta = getVersionMeta(resolvedId);
+
+    const data = await loadVersionData(resolvedId);
+    if (!data) {
+      showVersionToast(`Could not load data for ${resolvedId}.`);
+      return null;
+    }
+
+    activeVersionId = resolvedId;
+    activeVersionBit = getVersionBit(resolvedId);
+    window.__UVM_ACTIVE_VERSION__ = meta;
+    try { localStorage.setItem('uvm_active_version', resolvedId); } catch (e) { }
+    document.title = `${meta.label} Interactive Documentation & Source Explorer`;
+
+    if (window.UVMRagEngine && typeof window.UVMRagEngine.setVersion === 'function') {
+      window.UVMRagEngine.setVersion(resolvedId, activeVersionBit);
+    }
+
+    cachedAugmentedSearchIndex = null;
+    cachedAllowedBaseSymbols = null;
+    cachedAllowedAugmentedSymbols = null;
+    lastAiQuery = '';
+    lastAiRawResults = null;
+
+    renderVersionSwitcher();
+    renderSidebar();
+    broadcastVersionToFrames();
+
+    if (options && options.preservePage) {
+      if (currentDocUrl && currentDocUrl.startsWith('docs_view/')) {
+        if (showOtherVersions || docExistsInVersion(currentDocUrl, data, resolvedId, activeVersionBit)) {
+          // Unified single-doc overlay: update live in place without reloading docFrame
+          updateDocTitle(currentDocUrl);
+        } else {
+          const nextDoc = resolveEquivalentDocInData(currentDocUrl, data, meta.label, resolvedId, activeVersionBit);
+          currentDocUrl = nextDoc;
+          setFrameSrc(docFrame, nextDoc);
+          updateDocTitle(nextDoc);
+        }
+      } else if (isHomeUrl(currentDocUrl)) {
+        updateDocTitle('home.html');
+      }
+
+      if ((currentMode === 'source' || currentMode === 'split') && currentSrcUrl && currentSrcUrl.startsWith('src_view/')) {
+        const srcPathOnly = currentSrcUrl.split('#')[0].replace(/^src_view\//, '').replace(/\.html$/, '');
+        const verTree = getActiveSourceTree(data);
+        const verDocToSrc = getActiveDocToSrc(data);
+        if (sourceExistsInTree(verTree, srcPathOnly)) {
+          setFrameSrc(srcFrame, currentSrcUrl);
+          updateSrcTitle(currentSrcUrl);
+        } else {
+          const fallbackSrc = (verDocToSrc && currentDocUrl.startsWith('docs_view/') && verDocToSrc[currentDocUrl.split('#')[0].replace(/^docs_view\//, '')])
+            || 'src_view/uvm_pkg.sv.html#L1';
+          currentSrcUrl = fallbackSrc;
+          setFrameSrc(srcFrame, fallbackSrc);
+          updateSrcTitle(fallbackSrc);
+        }
+      }
+      highlightActiveSidebar(currentMode === 'source' ? currentSrcUrl : currentDocUrl);
+    }
+
+    if (!options || options.updateUrl !== false) {
+      updateHash();
+    }
+    return data;
+  }
+
   function cancelPendingFrameNav(frame) {
     if (!frame || !frame._pendingNav) return;
     const prev = frame._pendingNav;
@@ -137,6 +538,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function setFrameSrc(frame, relUrl) {
     if (!frame || !relUrl) return;
+    const effectiveUrl = resolveVersionUrl(relUrl, activeVersionId);
     cancelPendingFrameNav(frame);
     const navToken = (frame._navSeq = (frame._navSeq || 0) + 1);
     const pendingNav = { token: navToken, timeouts: [], onLoad: null };
@@ -158,7 +560,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       if (!frame.hasAttribute('srcdoc')) {
-        const targetUrl = new URL(relUrl, window.location.href);
+        const targetUrl = new URL(effectiveUrl, window.location.href);
         let currentPath = '';
         try {
           if (frame.contentWindow && frame.contentWindow.location) {
@@ -195,7 +597,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // When loading a new document, apply theme and execute cross-frame scroll once frame is loaded
     let rawAnchor = '';
     try {
-      const targetUrl = new URL(relUrl, window.location.href);
+      const targetUrl = new URL(effectiveUrl, window.location.href);
       rawAnchor = targetUrl.hash ? targetUrl.hash.replace(/^#/, '') : '';
     } catch (e) { }
 
@@ -204,6 +606,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!frame._pendingNav || frame._pendingNav.token !== navToken) return;
 
       const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      const activeMeta = getVersionMeta(activeVersionId);
       try {
         if (frame.contentDocument && frame.contentDocument.documentElement) {
           frame.contentDocument.documentElement.setAttribute('data-theme', currentTheme);
@@ -212,6 +615,16 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         if (frame.contentWindow) {
           frame.contentWindow.postMessage({ theme: currentTheme }, '*');
+          frame.contentWindow.postMessage({
+            type: 'versionChanged',
+            versionId: activeVersionId,
+            versionBit: activeVersionBit,
+            showOtherVersions: showOtherVersions,
+            label: activeMeta.label,
+            shortLabel: activeMeta.shortLabel || activeVersionId,
+            standard: activeMeta.standard || activeMeta.label,
+            stats: activeMeta.stats || null
+          }, '*');
         }
       } catch (e) { }
 
@@ -226,7 +639,7 @@ document.addEventListener('DOMContentLoaded', () => {
     frame.addEventListener('load', onFrameLoaded);
 
     frame.removeAttribute('srcdoc');
-    frame.src = relUrl;
+    frame.src = effectiveUrl;
   }
 
   // =========================================================================
@@ -320,12 +733,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   function autoPairSplitPane() {
+    const activeData = getActiveData();
     if (currentMode === 'docs') {
       if (currentDocUrl.includes('examples_view/')) {
         // Auto pair example with corresponding UVM source code
         const exClean = currentDocUrl.replace(/^examples_view\//, '');
-        if (typeof UVM_DATA !== 'undefined' && UVM_DATA.exampleToSrc && UVM_DATA.exampleToSrc[exClean]) {
-          const pairedSrc = UVM_DATA.exampleToSrc[exClean];
+        if (activeData && activeData.exampleToSrc && activeData.exampleToSrc[exClean]) {
+          const pairedSrc = activeData.exampleToSrc[exClean];
           currentSrcUrl = pairedSrc;
           setFrameSrc(srcFrame, pairedSrc);
           updateSrcTitle(pairedSrc);
@@ -333,8 +747,8 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (currentDocUrl.includes('tutorial_view/')) {
         // Auto pair tutorial chapter with its primary SystemVerilog file
         const tutClean = currentDocUrl.replace(/^tutorial_view\//, '').split('#')[0];
-        if (typeof UVM_DATA !== 'undefined' && UVM_DATA.tutorialToSrc && UVM_DATA.tutorialToSrc[tutClean]) {
-          const pairedSrc = UVM_DATA.tutorialToSrc[tutClean];
+        if (activeData && activeData.tutorialToSrc && activeData.tutorialToSrc[tutClean]) {
+          const pairedSrc = activeData.tutorialToSrc[tutClean];
           currentSrcUrl = pairedSrc;
           setFrameSrc(srcFrame, pairedSrc);
           updateSrcTitle(pairedSrc);
@@ -342,8 +756,9 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         // Auto pair with corresponding source code if available
         const docClean = currentDocUrl.replace(/^docs_view\//, '').split('#')[0];
-        if (typeof UVM_DATA !== 'undefined' && UVM_DATA.docToSrc && UVM_DATA.docToSrc[docClean]) {
-          const pairedSrc = UVM_DATA.docToSrc[docClean];
+        const verDocToSrc = getActiveDocToSrc(activeData);
+        if (verDocToSrc[docClean]) {
+          const pairedSrc = verDocToSrc[docClean];
           currentSrcUrl = pairedSrc;
           setFrameSrc(srcFrame, pairedSrc);
           updateSrcTitle(pairedSrc);
@@ -352,8 +767,9 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (currentMode === 'source') {
       // Auto pair with corresponding doc if available
       const srcClean = currentSrcUrl.replace(/^src_view\//, '').split('#')[0];
-      if (typeof UVM_DATA !== 'undefined' && UVM_DATA.srcToDoc && UVM_DATA.srcToDoc[srcClean]) {
-        const pairedDoc = UVM_DATA.srcToDoc[srcClean];
+      const verSrcToDoc = getActiveSrcToDoc(activeData);
+      if (verSrcToDoc[srcClean]) {
+        const pairedDoc = verSrcToDoc[srcClean];
         currentDocUrl = pairedDoc;
         setFrameSrc(docFrame, pairedDoc);
         updateDocTitle(pairedDoc);
@@ -531,8 +947,9 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   function getDefaultTutorialUrl() {
-    if (typeof UVM_DATA !== 'undefined' && Array.isArray(UVM_DATA.tutorialTree)) {
-      for (const part of UVM_DATA.tutorialTree) {
+    const activeData = getActiveData();
+    if (activeData && Array.isArray(activeData.tutorialTree)) {
+      for (const part of activeData.tutorialTree) {
         if (part.children && part.children.length > 0 && part.children[0].href) {
           return part.children[0].href;
         }
@@ -581,30 +998,30 @@ document.addEventListener('DOMContentLoaded', () => {
       fullDoc = normalizeDocUrl(docUrl);
     }
 
-    if (!fullDoc && rawSymbol && typeof UVM_DATA !== 'undefined' && UVM_DATA.searchIndex) {
+    function findSymbolDocInData(dataObj) {
+      if (!dataObj || !dataObj.searchIndex) return null;
       const symClean = rawSymbol.replace(/^`/, '');
       const symLower = rawSymbol.toLowerCase();
       const cleanLower = symClean.toLowerCase();
       let match = null;
 
-      // 0. Owner / ancestor-scoped match when ownerClass is known
       if (resolvedOwner) {
         if (resolvedOwner === 'Global' || resolvedOwner === 'Globals') {
-          match = UVM_DATA.searchIndex.find(s =>
+          match = dataObj.searchIndex.find(s =>
             s.doc && s.name === symClean && (!s.category || s.category === 'Global' || s.category === 'Globals')
           );
         } else {
           const chain = [];
           const seen = new Set();
           let curr = resolvedOwner;
-          const nodes = (UVM_DATA.classHierarchy && UVM_DATA.classHierarchy.nodes) || {};
+          const nodes = (dataObj.classHierarchy && dataObj.classHierarchy.nodes) || {};
           while (curr && !seen.has(curr)) {
             seen.add(curr);
             chain.push(curr);
             curr = nodes[curr] ? nodes[curr].parent : null;
           }
           for (const cls of chain) {
-            match = UVM_DATA.searchIndex.find(s => {
+            match = dataObj.searchIndex.find(s => {
               if (!s.doc || !s.name) return false;
               const nameOk = s.name === symClean || s.name === cls + '::' + symClean || s.name.endsWith('::' + symClean);
               const catOk = s.category && (s.category === cls || s.category.split('::')[0] === cls);
@@ -614,33 +1031,40 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
       }
-
-      // 1. Exact match
       if (!match) {
-        match = UVM_DATA.searchIndex.find(s => s.name === rawSymbol && s.doc);
+        match = dataObj.searchIndex.find(s => s.name === rawSymbol && s.doc);
       }
-      // 2. Exact match with or without macro backtick
       if (!match) {
-        match = UVM_DATA.searchIndex.find(s => (s.name === '`' + symClean || s.name === symClean) && s.doc);
+        match = dataObj.searchIndex.find(s => (s.name === '`' + symClean || s.name === symClean) && s.doc);
       }
-      // 3. Case-insensitive exact match
       if (!match) {
-        match = UVM_DATA.searchIndex.find(s => {
+        match = dataObj.searchIndex.find(s => {
           if (!s.name || !s.doc) return false;
           const sClean = s.name.replace(/^`/, '').toLowerCase();
           return sClean === cleanLower || s.name.toLowerCase() === symLower;
         });
       }
-      // 4. Suffix match (methods or nested types, e.g. class::method or class.method)
       if (!match && !resolvedOwner) {
-        match = UVM_DATA.searchIndex.find(s => {
+        match = dataObj.searchIndex.find(s => {
           if (!s.name || !s.doc) return false;
           return s.name.endsWith('::' + symClean) || s.name.endsWith('.' + symClean);
         });
       }
+      return (match && match.doc) ? normalizeDocUrl(match.doc) : null;
+    }
 
-      if (match && match.doc) {
-        fullDoc = normalizeDocUrl(match.doc);
+    if (!fullDoc && rawSymbol) {
+      const activeData = getActiveData();
+      fullDoc = findSymbolDocInData(activeData);
+      if (!fullDoc && activeVersionId !== '1.2' && versionDataCache['1.2']) {
+        const legacyDoc = findSymbolDocInData(versionDataCache['1.2']);
+        if (legacyDoc) {
+          showVersionToast(`'${rawSymbol}' is not present in ${getVersionMeta(activeVersionId).shortLabel}; opening UVM 1.2 reference.`);
+          switchVersion('1.2', { preservePage: false, updateUrl: false }).then(() => {
+            window.openDocView(legacyDoc, undefined, undefined, fromTutorial);
+          });
+          return;
+        }
       }
     }
 
@@ -721,24 +1145,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function recordRecentVisit(type, url) {
     if (!url || isHomeUrl(url)) return;
-    const cleanUrl = String(url).split('#')[0];
+    const cleanUrl = stripVersionPrefix(String(url).split('#')[0]);
+    if (cleanUrl === 'compare_versions.html' || cleanUrl === 'migration_guide.html') return;
+    const ver = (type === 'example' || type === 'tutorial') ? '1.2' : activeVersionId;
     const title = formatWorkspaceTitle(type, cleanUrl);
-    const list = readWorkspaceList(UVM_RECENT_KEY).filter(item => item && item.url !== cleanUrl);
-    list.unshift({ type, url: cleanUrl, title, ts: Date.now() });
+    const list = readWorkspaceList(UVM_RECENT_KEY).filter(item => !(item && item.url === cleanUrl && (item.versionId || '1.2') === ver));
+    list.unshift({ type, url: cleanUrl, versionId: ver, title, ts: Date.now() });
     if (list.length > 8) list.length = 8;
     writeWorkspaceList(UVM_RECENT_KEY, list);
   }
 
   function updateBookmarkButtonState() {
     if (!docBookmarkBtn) return;
-    if (isHomeUrl(currentDocUrl) || currentMode === 'source') {
+    const bareDoc = String(currentDocUrl || '').split('#')[0].split('?')[0];
+    if (isHomeUrl(currentDocUrl) || currentMode === 'source' || bareDoc === 'compare_versions.html' || bareDoc === 'migration_guide.html') {
       docBookmarkBtn.style.display = 'none';
       return;
     }
     docBookmarkBtn.style.display = 'inline-flex';
-    const cleanUrl = String(currentDocUrl || '').split('#')[0];
+    const cleanUrl = stripVersionPrefix(bareDoc);
+    const ver = (cleanUrl.includes('examples_view/') || cleanUrl.includes('tutorial_view/')) ? '1.2' : activeVersionId;
     const bookmarks = readWorkspaceList(UVM_BOOKMARKS_KEY);
-    const isPinned = bookmarks.some(b => b && b.url === cleanUrl);
+    const isPinned = bookmarks.some(b => b && b.url === cleanUrl && (b.versionId || '1.2') === ver);
     docBookmarkBtn.classList.toggle('is-bookmarked', isPinned);
     docBookmarkBtn.setAttribute('aria-pressed', isPinned ? 'true' : 'false');
     docBookmarkBtn.title = isPinned ? 'Unpin this page from Home' : 'Pin this page to Home';
@@ -747,18 +1175,20 @@ document.addEventListener('DOMContentLoaded', () => {
   if (docBookmarkBtn) {
     docBookmarkBtn.addEventListener('click', () => {
       if (isHomeUrl(currentDocUrl)) return;
-      const cleanUrl = String(currentDocUrl || '').split('#')[0];
+      const cleanUrl = stripVersionPrefix(String(currentDocUrl || '').split('#')[0]);
       const type = cleanUrl.includes('examples_view/')
         ? 'example'
         : (cleanUrl.includes('tutorial_view/') ? 'tutorial' : 'doc');
+      const ver = (type === 'example' || type === 'tutorial') ? '1.2' : activeVersionId;
       const bookmarks = readWorkspaceList(UVM_BOOKMARKS_KEY);
-      const existingIdx = bookmarks.findIndex(b => b && b.url === cleanUrl);
+      const existingIdx = bookmarks.findIndex(b => b && b.url === cleanUrl && (b.versionId || '1.2') === ver);
       if (existingIdx >= 0) {
         bookmarks.splice(existingIdx, 1);
       } else {
         bookmarks.unshift({
           type,
           url: cleanUrl,
+          versionId: ver,
           title: formatWorkspaceTitle(type, cleanUrl),
           ts: Date.now()
         });
@@ -870,6 +1300,27 @@ document.addEventListener('DOMContentLoaded', () => {
       closeImageZoomModal();
     } else if (e.data.type === 'setTutorialPanelFullscreen') {
       document.body.classList.toggle('tut-panel-fullscreen-overlay', !!e.data.active);
+    } else if (e.data.type === 'openCompareView') {
+      openComparePage(e.data.from || '1.2', e.data.to || (activeVersionId === '1.2' ? '2020-3.2' : activeVersionId), e.data.query || '');
+    } else if (e.data.type === 'openMigrationGuide') {
+      openMigrationPage(e.data.anchor || '');
+    } else if (e.data.type === 'toggleShowOtherVersions') {
+      setShowOtherVersions(typeof e.data.showOtherVersions === 'boolean' ? e.data.showOtherVersions : !showOtherVersions);
+    } else if (e.data.type === 'switchVersion' && e.data.versionId) {
+      const tgtUrl = e.data.targetUrl;
+      switchVersion(e.data.versionId, { preservePage: !tgtUrl, updateUrl: true }).then(() => {
+        if (tgtUrl) {
+          if (tgtUrl.startsWith('src_view/')) {
+            loadSource(tgtUrl, true, false);
+          } else if (tgtUrl.startsWith('examples_view/')) {
+            window.openExampleView(tgtUrl);
+          } else if (tgtUrl.startsWith('tutorial_view/')) {
+            window.openTutorialView(tgtUrl);
+          } else {
+            loadDoc(tgtUrl, true, false);
+          }
+        }
+      });
     }
   });
 
@@ -888,8 +1339,40 @@ document.addEventListener('DOMContentLoaded', () => {
   // Hash Routing
   // =========================================================================
 
-  function parseHash() {
-    const hash = window.location.hash || '';
+  async function parseHash() {
+    let hash = window.location.hash || '';
+
+    // Handle tool routes (#/compare, #/migration)
+    if (hash.startsWith('#/compare')) {
+      const qStr = hash.split('?')[1] || '';
+      const targetUrl = 'compare_versions.html' + (qStr ? '?' + qStr : '');
+      currentDocUrl = targetUrl;
+      setViewMode('docs', false);
+      setFrameSrc(docFrame, targetUrl);
+      updateDocTitle(targetUrl);
+      return;
+    }
+    if (hash.startsWith('#/migration')) {
+      const anc = hash.split('#')[2] || '';
+      const targetUrl = 'migration_guide.html' + (anc ? '#' + anc : '');
+      currentDocUrl = targetUrl;
+      setViewMode('docs', false);
+      setFrameSrc(docFrame, targetUrl);
+      updateDocTitle(targetUrl);
+      return;
+    }
+
+    // Handle versioned routes: #/v/<versionId>/...
+    const verMatch = hash.match(/^#\/v\/([^/]+)(\/.*)?$/);
+    if (verMatch) {
+      const targetVer = decodeURIComponent(verMatch[1]);
+      const rest = verMatch[2] || '/home';
+      if (targetVer && targetVer !== activeVersionId) {
+        await switchVersion(targetVer, { preservePage: false, updateUrl: false });
+      }
+      hash = '#' + rest;
+    }
+
     if (!hash || hash === '#/' || hash === '#/home') {
       // Default initial view: Home Page
       currentDocUrl = 'home.html';
@@ -898,6 +1381,8 @@ document.addEventListener('DOMContentLoaded', () => {
       updateDocTitle('home.html');
       return;
     }
+
+    const activeData = getActiveData();
 
     if (hash.startsWith('#/split')) {
       const query = hash.split('?')[1] || '';
@@ -911,12 +1396,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const fullDoc = rawDoc ? (isEx ? normalizeExampleUrl(rawDoc) : (isTut ? normalizeTutorialUrl(rawDoc) : normalizeDocUrl(rawDoc))) : currentDocUrl;
       let pairedFallbackSrc = currentSrcUrl;
-      if (!rawSrc && fullDoc && fullDoc.includes('tutorial_view/') && typeof UVM_DATA !== 'undefined' && UVM_DATA.tutorialToSrc) {
+      if (!rawSrc && fullDoc && fullDoc.includes('tutorial_view/') && activeData && activeData.tutorialToSrc) {
         const tutClean = fullDoc.replace(/^tutorial_view\//, '').split('#')[0];
-        if (UVM_DATA.tutorialToSrc[tutClean]) pairedFallbackSrc = UVM_DATA.tutorialToSrc[tutClean];
-      } else if (!rawSrc && fullDoc && fullDoc.includes('examples_view/') && typeof UVM_DATA !== 'undefined' && UVM_DATA.exampleToSrc) {
+        if (activeData.tutorialToSrc[tutClean]) pairedFallbackSrc = activeData.tutorialToSrc[tutClean];
+      } else if (!rawSrc && fullDoc && fullDoc.includes('examples_view/') && activeData && activeData.exampleToSrc) {
         const exClean = fullDoc.replace(/^examples_view\//, '').split('#')[0];
-        if (UVM_DATA.exampleToSrc[exClean]) pairedFallbackSrc = UVM_DATA.exampleToSrc[exClean];
+        if (activeData.exampleToSrc[exClean]) pairedFallbackSrc = activeData.exampleToSrc[exClean];
       }
       const fullSrc = rawSrc ? normalizeSrcUrl(rawSrc) : pairedFallbackSrc;
 
@@ -1004,7 +1489,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updateHash() {
     let nextHash = '';
-    if (currentMode === 'split') {
+    const verPrefix = (activeVersionId && activeVersionId !== '1.2') ? `/v/${encodeURIComponent(activeVersionId)}` : '';
+    if (currentDocUrl && currentDocUrl.startsWith('compare_versions.html')) {
+      const q = currentDocUrl.split('?')[1] || '';
+      nextHash = '#/compare' + (q ? '?' + q : '');
+    } else if (currentDocUrl && currentDocUrl.startsWith('migration_guide.html')) {
+      const anc = currentDocUrl.split('#')[1] || '';
+      nextHash = '#/migration' + (anc ? '#' + anc : '');
+    } else if (currentMode === 'split') {
       const isExample = currentDocUrl.includes('examples_view/');
       const isTutorial = currentDocUrl.includes('tutorial_view/');
       const doc = isExample
@@ -1013,10 +1505,10 @@ document.addEventListener('DOMContentLoaded', () => {
           ? 'tutorial_view/' + currentDocUrl.replace(/^tutorial_view\//, '')
           : currentDocUrl.replace(/^docs_view\//, ''));
       const src = currentSrcUrl.replace(/^src_view\//, '');
-      nextHash = `#/split?doc=${encodeURIComponent(doc)}&src=${encodeURIComponent(src)}`;
+      nextHash = `#${verPrefix}/split?doc=${encodeURIComponent(doc)}&src=${encodeURIComponent(src)}`;
     } else if (currentMode === 'source') {
       const src = currentSrcUrl.replace(/^src_view\//, '');
-      nextHash = `#/src/${src}`;
+      nextHash = `#${verPrefix}/src/${src}`;
     } else {
       if (currentDocUrl.includes('examples_view/')) {
         const ex = currentDocUrl.replace(/^examples_view\//, '');
@@ -1025,10 +1517,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const tut = currentDocUrl.replace(/^tutorial_view\//, '');
         nextHash = `#/tutorial/${tut}`;
       } else if (isHomeUrl(currentDocUrl)) {
-        nextHash = '#/home';
+        nextHash = `#${verPrefix}/home`;
       } else {
         const doc = currentDocUrl.replace(/^docs_view\//, '');
-        nextHash = `#/doc/${doc}`;
+        nextHash = `#${verPrefix}/doc/${doc}`;
       }
     }
     if (window.location.hash !== nextHash) {
@@ -1053,11 +1545,13 @@ document.addEventListener('DOMContentLoaded', () => {
     recordRecentVisit('doc', fullDoc);
     updateTutorialBackBtn();
 
+    const activeData = getActiveData();
     if (autoPair && currentMode === 'split') {
       // In split mode, check if we should pair with its source file
       const docClean = fullDoc.replace(/^docs_view\//, '').split('#')[0];
-      if (typeof UVM_DATA !== 'undefined' && UVM_DATA.docToSrc && UVM_DATA.docToSrc[docClean]) {
-        const pairedSrc = UVM_DATA.docToSrc[docClean];
+      const verDocToSrc = getActiveDocToSrc(activeData);
+      if (verDocToSrc[docClean]) {
+        const pairedSrc = verDocToSrc[docClean];
         currentSrcUrl = pairedSrc;
         setFrameSrc(srcFrame, pairedSrc);
         updateSrcTitle(pairedSrc);
@@ -1078,11 +1572,13 @@ document.addEventListener('DOMContentLoaded', () => {
     updateSrcTitle(fullSrc);
     recordRecentVisit('source', fullSrc);
 
+    const activeData = getActiveData();
     if (autoPair && currentMode === 'split') {
       // In split mode, check if we should pair with its doc file
       const srcClean = fullSrc.replace(/^src_view\//, '').split('#')[0];
-      if (typeof UVM_DATA !== 'undefined' && UVM_DATA.srcToDoc && UVM_DATA.srcToDoc[srcClean]) {
-        const pairedDoc = UVM_DATA.srcToDoc[srcClean];
+      const verSrcToDoc = getActiveSrcToDoc(activeData);
+      if (verSrcToDoc[srcClean]) {
+        const pairedDoc = verSrcToDoc[srcClean];
         currentDocUrl = pairedDoc;
         setFrameSrc(docFrame, pairedDoc);
         updateDocTitle(pairedDoc);
@@ -1098,8 +1594,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updateDocTitle(url) {
     if (!docPaneTitle) return;
+    const verLabel = getVersionMeta(activeVersionId).shortLabel || activeVersionId;
     if (isHomeUrl(url)) {
-      docPaneTitle.textContent = 'Home — UVM 1.2 Explorer';
+      docPaneTitle.textContent = `Home — UVM ${verLabel} Explorer`;
+    } else if (url && url.startsWith('compare_versions.html')) {
+      docPaneTitle.textContent = 'Compare UVM Versions (API Diff)';
+    } else if (url && url.startsWith('migration_guide.html')) {
+      docPaneTitle.textContent = 'UVM 1.2 → IEEE 1800.2 Migration Guide';
     } else if (url.includes('examples_view/')) {
       const clean = url.replace('examples_view/', '').replace('.html', '').split('#')[0];
       docPaneTitle.textContent = `Example: ${clean}`;
@@ -1108,7 +1609,7 @@ document.addEventListener('DOMContentLoaded', () => {
       docPaneTitle.textContent = `Tutorial: ${clean}`;
     } else {
       const clean = url.replace('docs_view/', '').replace('.html', '').split('#')[0];
-      docPaneTitle.textContent = clean;
+      docPaneTitle.textContent = activeVersionId === '1.2' ? clean : `[${verLabel}] ${clean}`;
     }
     updateBookmarkButtonState();
     updateTutorialBackBtn();
@@ -1133,10 +1634,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function getAugmentedSearchIndex() {
     if (cachedAugmentedSearchIndex) return cachedAugmentedSearchIndex;
-    if (typeof UVM_DATA === 'undefined' || !Array.isArray(UVM_DATA.searchIndex)) return [];
+    const activeData = getActiveData();
+    if (!activeData || !Array.isArray(activeData.searchIndex)) return [];
 
-    const baseItems = UVM_DATA.searchIndex;
-    const classNodes = (UVM_DATA.classHierarchy && UVM_DATA.classHierarchy.nodes) ? UVM_DATA.classHierarchy.nodes : null;
+    const baseItems = activeData.searchIndex.filter(isItemInActiveVersion);
+    const classNodes = (activeData.classHierarchy && activeData.classHierarchy.nodes) ? activeData.classHierarchy.nodes : null;
     if (!classNodes) {
       cachedAugmentedSearchIndex = baseItems;
       return cachedAugmentedSearchIndex;
@@ -1151,7 +1653,7 @@ document.addEventListener('DOMContentLoaded', () => {
     baseItems.forEach(item => {
       if (!item || !item.name || !item.category || !inheritableTypes.has(item.type)) return;
       const normClass = normalizeClassNameForSearch(item.category);
-      if (!normClass || !classNodes[normClass]) return;
+      if (!normClass || !classNodes[normClass] || !isItemInActiveVersion(classNodes[normClass])) return;
       if (!ownMembersByClass.has(normClass)) {
         ownMembersByClass.set(normClass, new Map());
       }
@@ -1164,16 +1666,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function resolveParentForSearch(clsName) {
       const node = classNodes[clsName];
-      if (!node || !node.parent) return '';
-      if (node.parent === 'BASE' && clsName === 'uvm_reg_sequence') return 'uvm_sequence';
-      if (node.parent === 'IF' && clsName === 'uvm_port_base') return 'uvm_void';
-      return node.parent;
+      if (!node || !isItemInActiveVersion(node)) return '';
+      const rawParent = (node.parentByVer && Object.prototype.hasOwnProperty.call(node.parentByVer, activeVersionId))
+        ? node.parentByVer[activeVersionId]
+        : (node.parent || '');
+      if (!rawParent) return '';
+      if (rawParent === 'BASE' && clsName === 'uvm_reg_sequence') return 'uvm_sequence';
+      if (rawParent === 'IF' && clsName === 'uvm_port_base') return 'uvm_void';
+      return rawParent;
     }
 
     const inheritedItems = [];
     Object.keys(classNodes).forEach(cname => {
       const cNode = classNodes[cname];
-      if (!cNode || !cNode.parent) return;
+      if (!cNode || !isItemInActiveVersion(cNode)) return;
+      const resolvedDirect = resolveParentForSearch(cname);
+      if (!resolvedDirect) return;
 
       const ancestorsNearestFirst = [];
       let curr = resolveParentForSearch(cname);
@@ -1265,6 +1773,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const hrefLower = href.toLowerCase();
     const titleLower = title.toLowerCase();
 
+    const activeData = getActiveData();
+
     // Check sidebar filter pills for docs tab
     if (activeSidebarTab === 'docs' && !sidebarFilterTypes.has('all') && sidebarFilterTypes.size > 0) {
       let pillMatch = false;
@@ -1274,7 +1784,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
       if (sidebarFilterTypes.has('macro')) {
-        if (hrefLower.includes('macro') || titleLower.includes('macro') || (typeof UVM_DATA !== 'undefined' && (UVM_DATA.docHeadings[href] || []).some(h => h.type === 'macro'))) {
+        if (hrefLower.includes('macro') || titleLower.includes('macro') || (activeData && activeData.docHeadings && (activeData.docHeadings[href] || []).some(h => isItemInActiveVersion(h) && h.type === 'macro'))) {
           pillMatch = true;
         }
       }
@@ -1303,31 +1813,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!matcher) return true;
 
-    if (matcher.type === 'regex') {
-      if (!matcher.valid || !matcher.regex) return false;
-      if (matcher.regex.test(title)) return true;
-      if (typeof UVM_DATA !== 'undefined' && UVM_DATA.docHeadings && item.href) {
-        const headings = UVM_DATA.docHeadings[item.href] || [];
-        return headings.some(h => {
-          const hTitle = h.title || '';
-          const hGroup = h.group || '';
-          return matcher.regex.test(hTitle) || matcher.regex.test(`${title}::${hTitle}`) || matcher.regex.test(`${title} ${hTitle}`) || matcher.regex.test(hGroup);
-        });
+      if (matcher.type === 'regex') {
+        if (!matcher.valid || !matcher.regex) return false;
+        if (matcher.regex.test(title)) return true;
+        if (activeData && activeData.docHeadings && item.href) {
+          const headings = (activeData.docHeadings[item.href] || []).filter(isItemInActiveVersion);
+          return headings.some(h => {
+            const hTitle = h.title || '';
+            const hGroup = h.group || '';
+            return matcher.regex.test(hTitle) || matcher.regex.test(`${title}::${hTitle}`) || matcher.regex.test(`${title} ${hTitle}`) || matcher.regex.test(hGroup);
+          });
+        }
+        return false;
       }
-      return false;
-    }
 
-    // Multi-word mode:
-    const words = matcher.words;
-    if (words.length === 0) return true;
-    const lowerTitle = matcher.isCaseSensitive ? title : title.toLowerCase();
+      // Multi-word mode:
+      const words = matcher.words;
+      if (words.length === 0) return true;
+      const lowerTitle = matcher.isCaseSensitive ? title : title.toLowerCase();
 
-    // If all words match in doc title (e.g. "uvm component")
-    if (words.every(w => lowerTitle.includes(w))) return true;
+      // If all words match in doc title (e.g. "uvm component")
+      if (words.every(w => lowerTitle.includes(w))) return true;
 
-    // If words match across title and method headings (e.g. "component build")
-    if (typeof UVM_DATA !== 'undefined' && UVM_DATA.docHeadings && item.href) {
-      const headings = UVM_DATA.docHeadings[item.href] || [];
+      // If words match across title and method headings (e.g. "component build")
+      if (activeData && activeData.docHeadings && item.href) {
+        const headings = (activeData.docHeadings[item.href] || []).filter(isItemInActiveVersion);
       return headings.some(h => {
         const hTitle = matcher.isCaseSensitive ? (h.title || '') : (h.title || '').toLowerCase();
         const hGroup = matcher.isCaseSensitive ? (h.group || '') : (h.group || '').toLowerCase();
@@ -1553,7 +2063,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderSidebar() {
     if (!sidebarContent) return;
-    if (typeof UVM_DATA === 'undefined') {
+    if (!getActiveData()) {
       sidebarContent.innerHTML = `
             <div style="padding: 1.5rem; text-align: center; color: var(--color-text-muted, #64748b);">
               <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 0.75rem; display: block; opacity: 0.6;">
@@ -1594,7 +2104,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderTutorialTree(rawQuery) {
-    const tutTree = UVM_DATA.tutorialTree || [];
+    const activeData = getActiveData();
+    const tutTree = (activeData && activeData.tutorialTree) || (versionDataCache['1.2'] && versionDataCache['1.2'].tutorialTree) || [];
     const matcher = getQueryMatcher(rawQuery, sidebarRegexEnabled, false, sidebarFilter);
     const completedMap = readTutorialCompletedMap();
 
@@ -1672,7 +2183,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderExamplesTree(rawQuery) {
-    const examplesTree = UVM_DATA.examplesTree || [];
+    const activeData = getActiveData();
+    const examplesTree = (activeData && activeData.examplesTree) || (versionDataCache['1.2'] && versionDataCache['1.2'].examplesTree) || [];
     const matcher = getQueryMatcher(rawQuery, sidebarRegexEnabled, false, sidebarFilter);
     let html = '';
 
@@ -1728,18 +2240,23 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderDocsMenu(rawQuery) {
-    const categories = UVM_DATA.categories || [];
+    const activeData = getActiveData();
+    const categories = (activeData && activeData.categories) || [];
     const matcher = getQueryMatcher(rawQuery, sidebarRegexEnabled, false, sidebarFilter);
     let html = '';
 
     categories.forEach(cat => {
+      if (!isItemInActiveVersion(cat)) return;
       if (cat.type === 'file' || cat.type === 'index') {
         const matches = docItemMatchesMatcher(cat, matcher);
         if (matches) {
           const isActive = urlsMatch(cat.href, currentDocUrl);
+          const badgeHtml = (activeVersionId !== '1.2' && cat.since)
+            ? `<span class="nav-ver-badge">${escapeHtml(cat.since === activeVersionId ? 'New' : cat.since)}</span>`
+            : '';
           html += `<div class="nav-single-item">
             <a href="#" data-doc-href="${cat.href}" class="nav-item-link ${isActive ? 'active' : ''}">
-              ${highlightMatch(cat.title, matcher)}
+              ${highlightMatch(cat.title, matcher)}${badgeHtml}
             </a>
           </div>`;
         }
@@ -1757,7 +2274,8 @@ document.addEventListener('DOMContentLoaded', () => {
           if (sidebarFilterTypes.has('macro') && cTitleLower.includes('macro')) catPillMatch = true;
           if (sidebarFilterTypes.has('overview') && (cTitleLower.includes('overview') || cat.overviewHref)) catPillMatch = true;
         }
-        if (subItems.length > 0 || groupTitleMatches || catPillMatch || (cat.overviewHref && (!matcher || groupTitleMatches))) {
+        const activeChildren = (cat.children || []).filter(isItemInActiveVersion);
+        if (subItems.length > 0 || (groupTitleMatches && activeChildren.length > 0) || (catPillMatch && activeChildren.length > 0) || (cat.overviewHref && (!matcher || groupTitleMatches))) {
           const hasOverview = !!cat.overviewHref;
           const isOverviewActive = hasOverview && urlsMatch(cat.overviewHref, currentDocUrl);
           const titleHtml = hasOverview
@@ -1772,7 +2290,7 @@ document.addEventListener('DOMContentLoaded', () => {
               </button>
             </div>
             <ul class="nav-group-items">
-              ${renderGroupItemsHtml(subItems.length > 0 ? subItems : cat.children, matcher)}
+              ${renderGroupItemsHtml(subItems.length > 0 ? subItems : activeChildren, matcher)}
             </ul>
           </div>`;
         }
@@ -1784,17 +2302,19 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function filterGroupItems(items, matcher) {
+    const versionItems = (items || []).filter(isItemInActiveVersion);
     if (!matcher) {
-      if (sidebarFilterTypes.has('all') || sidebarFilterTypes.size === 0) return items;
+      if (sidebarFilterTypes.has('all') || sidebarFilterTypes.size === 0) return versionItems;
     }
     const res = [];
-    items.forEach(item => {
+    versionItems.forEach(item => {
       if (item.type === 'file' || item.type === 'index') {
         if (docItemMatchesMatcher(item, matcher)) {
           res.push(item);
         }
       } else if (item.type === 'group') {
-        const subs = filterGroupItems(item.children || [], matcher);
+        const activeSubPool = (item.children || []).filter(isItemInActiveVersion);
+        const subs = filterGroupItems(activeSubPool, matcher);
         const titleMatches = matcher && matcher.type === 'words' && matcher.words.every(w => item.title.toLowerCase().includes(w));
         let groupPillMatch = false;
         if (activeSidebarTab === 'docs' && !sidebarFilterTypes.has('all') && sidebarFilterTypes.size > 0) {
@@ -1807,8 +2327,8 @@ document.addEventListener('DOMContentLoaded', () => {
           if (sidebarFilterTypes.has('macro') && gTitleLower.includes('macro')) groupPillMatch = true;
           if (sidebarFilterTypes.has('overview') && (gTitleLower.includes('overview') || item.overviewHref)) groupPillMatch = true;
         }
-        if (subs.length > 0 || titleMatches || groupPillMatch) {
-          res.push({ ...item, children: subs.length > 0 ? subs : item.children });
+        if (subs.length > 0 || (titleMatches && activeSubPool.length > 0) || (groupPillMatch && activeSubPool.length > 0)) {
+          res.push({ ...item, children: subs.length > 0 ? subs : activeSubPool });
         }
       }
     });
@@ -1818,11 +2338,15 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderGroupItemsHtml(items, matcher) {
     let out = '';
     items.forEach(item => {
+      if (!isItemInActiveVersion(item)) return;
       if (item.type === 'file' || item.type === 'index') {
         const isActive = urlsMatch(item.href, currentDocUrl);
+        const badgeHtml = (activeVersionId !== '1.2' && item.since)
+          ? `<span class="nav-ver-badge">${escapeHtml(item.since === activeVersionId ? 'New' : item.since)}</span>`
+          : '';
         out += `<li>
           <a href="#" data-doc-href="${item.href}" class="nav-item-link ${isActive ? 'active' : ''}">
-            ${highlightMatch(item.title, matcher)}
+            ${highlightMatch(item.title, matcher)}${badgeHtml}
           </a>
         </li>`;
       } else if (item.type === 'group') {
@@ -1849,7 +2373,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderSourceTree(rawQuery) {
-    const root = UVM_DATA.sourceTree || {};
+    const activeData = getActiveData();
+    const root = getActiveSourceTree(activeData);
     const matcher = getQueryMatcher(rawQuery, sidebarRegexEnabled, false, sidebarFilter);
 
     function renderNode(node, depth) {
@@ -1915,7 +2440,8 @@ document.addEventListener('DOMContentLoaded', () => {
       sourcePool = cachedAllowedAugmentedSymbols;
     } else {
       if (!cachedAllowedBaseSymbols) {
-        cachedAllowedBaseSymbols = (UVM_DATA.searchIndex || []).filter(x => x && INDEX_ALLOWED_TYPES.has(x.type));
+        const activeData = getActiveData();
+        cachedAllowedBaseSymbols = ((activeData && activeData.searchIndex) || []).filter(x => x && isItemInActiveVersion(x) && INDEX_ALLOWED_TYPES.has(x.type));
       }
       sourcePool = cachedAllowedBaseSymbols;
     }
@@ -2011,7 +2537,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // =========================================================================
 
   function renderHierarchyTree(rawQuery) {
-    if (!UVM_DATA || !UVM_DATA.classHierarchy) {
+    const activeData = getActiveData();
+    if (!activeData || !activeData.classHierarchy) {
       sidebarContent.innerHTML = `
         <div style="padding: 1.5rem; text-align: center; color: var(--text-muted); font-size: 0.85rem;">
           <p>Class hierarchy data not available.</p>
@@ -2019,16 +2546,42 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    const { nodes, roots } = UVM_DATA.classHierarchy;
+    const { nodes } = activeData.classHierarchy;
     const matcher = getQueryMatcher(rawQuery, sidebarRegexEnabled, false, sidebarFilter);
     const selectedRoles = sidebarFilterTypes;
     const filterByRole = !selectedRoles.has('all');
+
+    function getNodeParentInActiveVer(node) {
+      if (!node) return '';
+      if (node.parentByVer && Object.prototype.hasOwnProperty.call(node.parentByVer, activeVersionId)) {
+        return node.parentByVer[activeVersionId] || '';
+      }
+      return node.parent || '';
+    }
+
+    // Build dynamic active-version children map and root list (respecting vm and parentByVer)
+    const activeChildrenMap = new Map();
+    const dynamicRoots = [];
+    Object.keys(nodes).forEach(cname => {
+      const node = nodes[cname];
+      if (!node || !isItemInActiveVersion(node)) return;
+      if (!activeChildrenMap.has(cname)) activeChildrenMap.set(cname, []);
+      const parentName = getNodeParentInActiveVer(node);
+      if (parentName && nodes[parentName] && isItemInActiveVersion(nodes[parentName])) {
+        if (!activeChildrenMap.has(parentName)) activeChildrenMap.set(parentName, []);
+        activeChildrenMap.get(parentName).push(cname);
+      } else {
+        dynamicRoots.push(cname);
+      }
+    });
+    activeChildrenMap.forEach(list => list.sort());
+    dynamicRoots.sort((a, b) => (a === 'uvm_void' ? -1 : (b === 'uvm_void' ? 1 : a.localeCompare(b))));
 
     const matchCache = new Map();
     function nodeOrDescendantMatches(cname) {
       if (matchCache.has(cname)) return matchCache.get(cname);
       const node = nodes[cname];
-      if (!node) {
+      if (!node || !isItemInActiveVersion(node)) {
         const fallback = { selfMatches: false, anyChildMatches: false, keep: false };
         matchCache.set(cname, fallback);
         return fallback;
@@ -2052,12 +2605,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const selfMatches = roleMatches && textMatches;
       let anyChildMatches = false;
-      if (node.children && node.children.length > 0) {
-        for (const ch of node.children) {
-          const chRes = nodeOrDescendantMatches(ch);
-          if (chRes.keep) {
-            anyChildMatches = true;
-          }
+      const childrenList = activeChildrenMap.get(cname) || [];
+      for (const ch of childrenList) {
+        const chRes = nodeOrDescendantMatches(ch);
+        if (chRes.keep) {
+          anyChildMatches = true;
         }
       }
 
@@ -2070,12 +2622,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderNodeHtml(cname, depth = 0) {
       const node = nodes[cname];
-      if (!node) return '';
+      if (!node || !isItemInActiveVersion(node)) return '';
 
       const matchInfo = isSearching ? nodeOrDescendantMatches(cname) : { selfMatches: true, anyChildMatches: false, keep: true };
       if (isSearching && !matchInfo.keep) return '';
 
-      const hasChildren = node.children && node.children.length > 0;
+      const childrenList = activeChildrenMap.get(cname) || [];
+      const hasChildren = childrenList.length > 0;
       const shouldExpand = isSearching ? matchInfo.anyChildMatches : (depth === 0 && cname === 'uvm_void');
 
       const roleBadges = {
@@ -2094,7 +2647,7 @@ document.addEventListener('DOMContentLoaded', () => {
         metaBadges += `<span class="hierarchy-badge hierarchy-meta-methods" title="${node.methodsCount} methods">${node.methodsCount}m</span>`;
       }
       if (hasChildren) {
-        metaBadges += `<span class="hierarchy-badge hierarchy-meta-subs" title="${node.children.length} subclasses">${node.children.length}</span>`;
+        metaBadges += `<span class="hierarchy-badge hierarchy-meta-subs" title="${childrenList.length} subclasses">${childrenList.length}</span>`;
       }
 
       const srcBtn = node.src
@@ -2109,7 +2662,7 @@ document.addEventListener('DOMContentLoaded', () => {
       let childrenHtml = '';
       if (hasChildren) {
         let renderedChildren = '';
-        for (const ch of node.children) {
+        for (const ch of childrenList) {
           renderedChildren += renderNodeHtml(ch, depth + 1);
         }
         if (renderedChildren) {
@@ -2140,7 +2693,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let treeHtml = '<div class="hierarchy-tree-root">';
     let renderedCount = 0;
-    for (const rootName of roots) {
+    for (const rootName of dynamicRoots) {
       const rendered = renderNodeHtml(rootName, 0);
       if (rendered) {
         treeHtml += rendered;
@@ -2940,7 +3493,26 @@ document.addEventListener('DOMContentLoaded', () => {
   const openSearchSettingsModal = searchModalsController ? searchModalsController.openSearchSettingsModal : () => { };
   const closeSearchSettingsModal = searchModalsController ? searchModalsController.closeSearchSettingsModal : () => { };
 
+  function updateRagVersionBadge() {
+    const badge = document.getElementById('rag-version-badge');
+    if (!badge || !window.UVMRagEngine || typeof window.UVMRagEngine.getActiveRagContext !== 'function') return;
+    const ctx = window.UVMRagEngine.getActiveRagContext();
+    if (!ctx || ctx.versionId === '1.2') {
+      badge.style.display = 'none';
+      return;
+    }
+    badge.style.display = 'inline-flex';
+    if (ctx.isUnified) {
+      badge.textContent = `AI index: ${ctx.versionId} (Unified)`;
+    } else if (ctx.isInherited) {
+      badge.textContent = `AI index: ${ctx.ragOwnerId} (shared for ${ctx.versionId})`;
+    } else {
+      badge.textContent = `AI index: ${ctx.ragOwnerId}`;
+    }
+  }
+
   function renderPromptChips() {
+    updateRagVersionBadge();
     if (!promptsChips || !window.UVMRagEngine) return;
     const prompts = window.UVMRagEngine.prompts || [];
     if (!prompts.length) {
@@ -3434,13 +4006,15 @@ document.addEventListener('DOMContentLoaded', () => {
       // Filter results by active pills using isRagResultAllowed
       const filtered = results.filter(r => isRagResultAllowed(r, searchFilterTypes));
 
+      const activeData = getActiveData();
+      const verDocToSrc = getActiveDocToSrc(activeData);
       filteredSearchResults = filtered.map(r => ({
         item: {
           name: r.title,
           type: r.targetType || r.type || 'class',
           category: r.category,
           doc: r.targetUrl || r.chunk.url,
-          src: (typeof UVM_DATA !== 'undefined' && UVM_DATA.docToSrc) ? UVM_DATA.docToSrc[(r.targetUrl || r.chunk.url).split('#')[0]] : null,
+          src: verDocToSrc[(r.targetUrl || r.chunk.url).split('#')[0]] || null,
           desc: r.snippet
         },
         score: r.score,
@@ -3627,12 +4201,14 @@ document.addEventListener('DOMContentLoaded', () => {
           const targetUrl = btn.getAttribute('data-context-url');
           const targetName = btn.getAttribute('data-context-name') || 'UVM Reference';
           if (!targetUrl) return;
+          const activeData = getActiveData();
+          const verDocToSrc = getActiveDocToSrc(activeData);
           selectSearchResult({
             name: targetName,
             category: 'Reference',
             type: targetUrl.includes('examples_view/') ? 'example' : 'class',
             doc: targetUrl,
-            src: (typeof UVM_DATA !== 'undefined' && UVM_DATA.docToSrc) ? UVM_DATA.docToSrc[targetUrl.split('#')[0]] : null,
+            src: verDocToSrc[targetUrl.split('#')[0]] || null,
             desc: ''
           });
         });
@@ -3687,7 +4263,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (modalRecentSearches) modalRecentSearches.style.display = 'none';
     if (searchResults) searchResults.style.display = 'block';
 
-    if (typeof UVM_DATA === 'undefined') {
+    if (!getActiveData()) {
       searchResults.innerHTML = `<li style="padding:1.5rem; text-align:center; color:var(--text-muted, #64748b); font-size:0.875rem">
             <strong>Search index not available</strong><br>
             <span style="font-size:0.775rem;">Run <code>python scripts/build_docs.py --search-only</code> to generate search data.</span>
@@ -3712,6 +4288,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     items.forEach(item => {
+      if (!isItemInActiveVersion(item)) {
+        return;
+      }
       if (!isItemTypeAllowed(item.type, searchFilterTypes)) {
         return;
       }
@@ -3865,24 +4444,26 @@ document.addEventListener('DOMContentLoaded', () => {
         setFrameSrc(srcFrame, currentSrcUrl);
         updateSrcTitle(currentSrcUrl);
       } else if (item.doc) {
+        const activeData = getActiveData();
         if (isExample) {
           const exClean = currentDocUrl.replace(/^examples_view\//, '');
-          if (typeof UVM_DATA !== 'undefined' && UVM_DATA.exampleToSrc && UVM_DATA.exampleToSrc[exClean]) {
-            currentSrcUrl = UVM_DATA.exampleToSrc[exClean];
+          if (activeData && activeData.exampleToSrc && activeData.exampleToSrc[exClean]) {
+            currentSrcUrl = activeData.exampleToSrc[exClean];
             setFrameSrc(srcFrame, currentSrcUrl);
             updateSrcTitle(currentSrcUrl);
           }
         } else if (isTutorial) {
           const tutClean = currentDocUrl.replace(/^tutorial_view\//, '').split('#')[0];
-          if (typeof UVM_DATA !== 'undefined' && UVM_DATA.tutorialToSrc && UVM_DATA.tutorialToSrc[tutClean]) {
-            currentSrcUrl = UVM_DATA.tutorialToSrc[tutClean];
+          if (activeData && activeData.tutorialToSrc && activeData.tutorialToSrc[tutClean]) {
+            currentSrcUrl = activeData.tutorialToSrc[tutClean];
             setFrameSrc(srcFrame, currentSrcUrl);
             updateSrcTitle(currentSrcUrl);
           }
         } else {
           const docClean = currentDocUrl.replace(/^docs_view\//, '');
-          if (typeof UVM_DATA !== 'undefined' && UVM_DATA.docToSrc && UVM_DATA.docToSrc[docClean]) {
-            currentSrcUrl = UVM_DATA.docToSrc[docClean];
+          const verDocToSrc = getActiveDocToSrc(activeData);
+          if (verDocToSrc[docClean]) {
+            currentSrcUrl = verDocToSrc[docClean];
             setFrameSrc(srcFrame, currentSrcUrl);
             updateSrcTitle(currentSrcUrl);
           }
@@ -4137,6 +4718,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }, { capture: true, passive: true });
 
   // Initialize
+  renderVersionSwitcher();
   updateSidebarPillsForTab();
   renderSidebar();
   parseHash();

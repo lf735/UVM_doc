@@ -7,6 +7,52 @@
   const BOOKMARKS_KEY = 'uvm_pinned_bookmarks';
   const RECENT_KEY = 'uvm_recent_history';
   const TUTORIAL_PROGRESS_KEY = 'uvm_tutorial_progress';
+  const VERSION_STORAGE_KEY = 'uvm_active_version';
+  let activeVersionId = '1.2';
+
+  function getManifest() {
+    if (typeof window !== 'undefined' && window.UVM_VERSIONS_MANIFEST) {
+      return window.UVM_VERSIONS_MANIFEST;
+    }
+    return null;
+  }
+
+  function getVersionMeta(verId) {
+    const manifest = getManifest();
+    const list = (manifest && Array.isArray(manifest.versions)) ? manifest.versions : [];
+    return list.find((v) => v.id === verId) || null;
+  }
+
+  function applyVersionContext(versionId) {
+    const verId = versionId || '1.2';
+    activeVersionId = verId;
+    const meta = getVersionMeta(verId);
+    const badgeEl = document.getElementById('home-hero-badge-text');
+    const titleEl = document.getElementById('home-hero-title');
+    const subEl = document.getElementById('home-hero-subtitle');
+
+    if (meta) {
+      if (badgeEl) {
+        badgeEl.textContent = `${meta.label} (${meta.standard}) · Interactive Reference`;
+      }
+      if (titleEl) {
+        titleEl.textContent = `${meta.shortLabel || meta.label} Interactive Reference & Source Explorer`;
+      }
+      if (subEl && meta.stats) {
+        const clsCount = Number(meta.stats.classes || 328).toLocaleString('en-US');
+        const symCount = Number(meta.stats.symbols || meta.stats.searchItems || 3688).toLocaleString('en-US');
+        const fileCount = Number(meta.stats.files || 155).toLocaleString('en-US');
+        subEl.innerHTML = `Explore <strong>${clsCount}</strong> classes, <strong>${symCount}</strong> symbols, <strong>${fileCount}</strong> SystemVerilog/C source files, and <strong>39</strong> interactive simulation studios.`;
+      }
+    } else if (verId === '1.2') {
+      if (badgeEl) badgeEl.textContent = 'Accellera UVM 1.2 · Interactive Reference';
+      if (titleEl) titleEl.textContent = 'UVM 1.2 Interactive Reference & Source Explorer';
+    }
+
+    document.querySelectorAll('.home-version-chip[data-switch-version]').forEach((btn) => {
+      btn.classList.toggle('active', btn.getAttribute('data-switch-version') === verId);
+    });
+  }
 
   function getTutorialMeta() {
     if (typeof TUTORIAL_META !== 'undefined' && TUTORIAL_META) {
@@ -55,6 +101,10 @@
 
   function navigateToItem(item) {
     if (!item || !item.url) return;
+    if (item.versionId && item.versionId !== activeVersionId) {
+      postToParent({ type: 'switchVersion', versionId: item.versionId, targetUrl: item.url });
+      return;
+    }
     if (item.type === 'example') {
       postToParent({ type: 'openExampleView', url: item.url });
     } else if (item.type === 'tutorial') {
@@ -92,10 +142,14 @@
         const type = item.type || 'doc';
         const title = escapeHtml(item.title || item.url);
         const subtitle = escapeHtml((item.url || '').split('#')[0]);
+        const verPill = (item.versionId && item.versionId !== '1.2')
+          ? `<span class="badge-ieee" style="font-size:0.65rem; padding:0.08rem 0.32rem;">${escapeHtml(item.versionId)}</span>`
+          : '';
         return `
           <div class="home-ws-item" data-ws-kind="bookmark" data-ws-index="${idx}">
             <button type="button" class="home-ws-link" title="${subtitle}">
               <span class="home-ws-type home-ws-type-${escapeHtml(type)}">${getTypeLabel(type)}</span>
+              ${verPill}
               <span class="home-ws-title">${title}</span>
             </button>
             <button type="button" class="home-ws-remove" data-remove-bookmark="${idx}" title="Unpin bookmark" aria-label="Unpin ${title}">&times;</button>
@@ -143,10 +197,14 @@
         const type = item.type || 'doc';
         const title = escapeHtml(item.title || item.url);
         const subtitle = escapeHtml((item.url || '').split('#')[0]);
+        const verPill = (item.versionId && item.versionId !== '1.2')
+          ? `<span class="badge-ieee" style="font-size:0.65rem; padding:0.08rem 0.32rem;">${escapeHtml(item.versionId)}</span>`
+          : '';
         return `
           <div class="home-ws-item" data-ws-kind="recent" data-ws-index="${idx}">
             <button type="button" class="home-ws-link" title="${subtitle}">
               <span class="home-ws-type home-ws-type-${escapeHtml(type)}">${getTypeLabel(type)}</span>
+              ${verPill}
               <span class="home-ws-title">${title}</span>
             </button>
           </div>
@@ -263,6 +321,41 @@
         });
       }
 
+      document.querySelectorAll('[data-switch-version]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const versionId = btn.getAttribute('data-switch-version');
+          if (versionId) postToParent({ type: 'switchVersion', versionId });
+        });
+      });
+
+      document.querySelectorAll('[data-action="compare"]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          postToParent({
+            type: 'openCompareView',
+            from: '1.2',
+            to: activeVersionId === '1.2' ? '2020-3.2' : activeVersionId
+          });
+        });
+      });
+
+      document.querySelectorAll('[data-action="migration"]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          postToParent({ type: 'openMigrationGuide' });
+        });
+      });
+
+      let initialVer = '1.2';
+      try {
+        if (window.parent && window.parent !== window && window.parent.UVM_ACTIVE_VERSION) {
+          initialVer = window.parent.UVM_ACTIVE_VERSION;
+        } else {
+          initialVer = localStorage.getItem(VERSION_STORAGE_KEY) || '1.2';
+        }
+      } catch (e) {
+        try { initialVer = localStorage.getItem(VERSION_STORAGE_KEY) || '1.2'; } catch (e2) { }
+      }
+      applyVersionContext(initialVer);
+
       renderTutorialFeaturedCards();
       renderWorkspace();
     });
@@ -271,6 +364,8 @@
       if (!e.data || typeof e.data !== 'object') return;
       if (e.data.theme) {
         applyTheme(e.data.theme);
+      } else if (e.data.type === 'versionChanged') {
+        applyVersionContext(e.data.versionId);
       } else if (e.data.type === 'workspaceDataUpdated' || e.data.type === 'tutorialProgressUpdated') {
         renderWorkspace();
       }

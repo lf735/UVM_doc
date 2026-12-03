@@ -22,6 +22,8 @@ ROOT_HTML_FILES = [
     "home.html",
     "mobile_preview.html",
     "uvm_database_explorer.html",
+    "compare_versions.html",
+    "migration_guide.html",
 ]
 
 
@@ -124,6 +126,43 @@ def check_doc_topics_js(node_bin: str) -> list[str]:
     return []
 
 
+def check_versioned_js_bundles(node_bin: str) -> list[str]:
+    """Validate versioned AST JS databases (data/uvm_source_database.js) under versions/*/."""
+    versions_dir = BASE_DIR / "versions"
+    if not versions_dir.is_dir():
+        print("  [SKIP] versions/ directory not present")
+        return []
+
+    target_files: list[Path] = []
+    for ver_dir in sorted(versions_dir.iterdir()):
+        if not ver_dir.is_dir():
+            continue
+        p = ver_dir / "data" / "uvm_source_database.js"
+        if p.is_file():
+            target_files.append(p)
+
+    if not target_files:
+        return []
+
+    failures: list[str] = []
+    for js_file in target_files:
+        proc = subprocess.run(
+            [node_bin, "--check", str(js_file)],
+            cwd=BASE_DIR,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        if proc.returncode != 0:
+            err_msg = (proc.stderr or proc.stdout).strip()
+            failures.append(f"{js_file.relative_to(BASE_DIR)}:\n{err_msg}")
+
+    if not failures:
+        print(f"  [PASS] Checked {len(target_files)} versioned JS bundles via `node --check`")
+    return failures
+
+
 def check_inline_html_scripts(node_bin: str) -> list[str]:
     """Validate inline <script> blocks in root HTML files via V8 vm.Script."""
     failures: list[str] = []
@@ -196,6 +235,7 @@ def main() -> int:
     failures: list[str] = []
     failures.extend(check_top_level_js(node_bin))
     failures.extend(check_doc_topics_js(node_bin))
+    failures.extend(check_versioned_js_bundles(node_bin))
     failures.extend(check_inline_html_scripts(node_bin))
 
     if failures:

@@ -1,0 +1,1344 @@
+#!/usr/bin/env python3
+"""
+Unified Multi-Version Overlay Compiler (UVM 1.2 Base + IEEE 1800.2-2017 / 2020).
+
+Computes 10-bit version presence bitmasks (`vm`), lifecycle tags (`since`, `removedIn`),
+signature/parent evolution maps, and per-version source file/line mappings across all
+10 official Accellera UVM releases, then:
+1. Stamps existing UVM 1.2 `docs_view/` pages in place with `data-uvm-vm`, signature
+   breakpoints, versioned source maps, and IEEE 1800.2 member/class/macro additions.
+2. Generates the ~33 brand-new IEEE 1800.2 `.svh` reference pages directly into the
+   unified `docs_view/` directory using the identical shell, TOC, and `doc_page.js` setup.
+"""
+
+import html
+import json
+import re
+from collections import OrderedDict
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import page_builder_common as pbc
+import uvm_prose_bridge as prose_bridge
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+REGISTRY_PATH = BASE_DIR / "config" / "uvm_versions.json"
+DIFFS_JSON_PATH = BASE_DIR / "data" / "version_diffs.json"
+
+SUBSYSTEM_CATEGORIES = OrderedDict([
+    ("base", "Base"),
+    ("comps", "Components"),
+    ("seq", "Sequences"),
+    ("tlm1", "TLM"),
+    ("tlm2", "TLM"),
+    ("reg", "Registers"),
+    ("dap", "Configuration and Resources"),
+    ("dpi", "DPI-C Interface"),
+    ("macros", "Macros"),
+    ("compat", "Compatibility (compat)"),
+    ("deprecated", "Deprecated"),
+    ("root", "Base"),
+])
+
+
+def _is_internal_symbol(name: str) -> bool:
+    return bool(name) and (
+        name.startswith("m_")
+        or name.startswith("M_")
+        or name in ("get_t", "process_container_c", "sev_id_struct")
+    )
+
+
+def _src_rel_to_doc_rel(src_rel: str) -> str:
+    if src_rel.endswith(".svh"):
+        return src_rel[:-4] + "-svh.html"
+    if src_rel.endswith(".sv"):
+        return src_rel[:-3] + "-sv.html"
+    if src_rel.endswith(".h"):
+        return src_rel[:-2] + "-h.html"
+    if src_rel.endswith(".c"):
+        return src_rel[:-2] + "-c.html"
+    return src_rel + ".html"
+
+
+def _doc_rel_to_src_rel(doc_rel: str) -> str:
+    if doc_rel.endswith("-svh.html"):
+        return doc_rel[:-9] + ".svh"
+    if doc_rel.endswith("-sv.html"):
+        return doc_rel[:-8] + ".sv"
+    if doc_rel.endswith("-h.html"):
+        return doc_rel[:-7] + ".h"
+    if doc_rel.endswith("-c.html"):
+        return doc_rel[:-7] + ".c"
+    return doc_rel
+
+
+def _normalize_class_name(raw_name: str) -> str:
+    return re.sub(r'#\([^)]*\)', '', raw_name or '').strip()
+
+
+def _render_undocumented_notice(root_rel: str, src_file: str, src_line: int, ver_prefix: str = "") -> str:
+    src_href = f"{root_rel}{ver_prefix}src_view/{src_file}.html#L{src_line}"
+    return (
+        f'<span class="undocumented-notice">'
+        f'<svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
+        f'<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>'
+        f'<span>Refer to IEEE 1800.2 LRM or '
+        f'<a href="{src_href}" class="src-code-link undoc-src-link" data-src-file="{html.escape(src_file)}" data-src-line="{src_line}">inspect source code</a>'
+        f'</span></span>'
+    )
+
+
+def _render_internal_collapsible(title_label: str, inner_html: str, vm: int = 1023, note_html: Optional[str] = None) -> str:
+    note = note_html or 'Internal UVM implementation symbols (<code>m_*</code> / <code>M_*</code>) extracted from source.'
+    return f'''<details class="internal-details-section" data-uvm-vm="{vm}">
+  <summary class="internal-section-header">
+    <span class="internal-header-title">
+      <svg class="internal-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      <span>{html.escape(title_label)}</span>
+    </span>
+    <span class="badge-internal">Internal</span>
+  </summary>
+  <p class="internal-section-note">{note}</p>
+  <div class="internal-section-body">
+{inner_html}
+  </div>
+</details>'''
+
+
+def format_method_prototype_html(mname: str, minfo: Dict[str, Any]) -> str:
+    """Render an AST method prototype table matching UVM 1.2 styling."""
+    mods = []
+    if minfo.get("visibility") in ("local", "protected"):
+        mods.append(f'<span class="sv-qualifier">{html.escape(minfo["visibility"])}</span>')
+    if minfo.get("is_static"):
+        mods.append('<span class="sv-qualifier">static</span>')
+    if minfo.get("is_pure_virtual"):
+        mods.append('<span class="sv-qualifier">pure virtual</span>')
+    elif minfo.get("is_virtual"):
+        mods.append('<span class="sv-qualifier">virtual</span>')
+    mod_prefix = (" ".join(mods) + " ") if mods else ""
+    m_kind = minfo.get("kind") or "function"
+    m_ret = (minfo.get("return_type") or "").strip()
+    if not m_ret and m_kind == "function" and mname != "new":
+        m_ret = "void"
+    m_params = minfo.get("parameters_raw") or "()"
+    ret_part = f'<span class="sv-type">{html.escape(m_ret)}</span> ' if m_ret else ""
+    return (
+        f'<table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td>'
+        f'{mod_prefix}<span class="sv-keyword">{html.escape(m_kind)}</span> {ret_part}'
+        f'<span class="sv-proto-name">{html.escape(mname)}</span> '
+        f'<span class="sv-params">{html.escape(m_params)}</span>'
+        f'</td></tr></table>'
+    )
+
+
+def format_macro_prototype_html(mname: str, minfo: Dict[str, Any]) -> str:
+    """Render a compact AST macro signature prototype."""
+    params = (minfo.get("params_raw") or "").strip()
+    p_str = f"({html.escape(params)})" if params else ""
+    return (
+        f'<table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td>'
+        f'<span class="sv-keyword">`define</span> '
+        f'<span class="sv-proto-name">{html.escape(mname)}</span>'
+        f'<span class="sv-params">{p_str}</span>'
+        f'</td></tr></table>'
+    )
+
+
+def format_class_prototype_html(cname: str, cinfo: Dict[str, Any]) -> str:
+    """Render a class declaration prototype table."""
+    virt_kw = "virtual " if cinfo.get("is_virtual") else ""
+    c_params = cinfo.get("parameters_raw")
+    param_txt = f"#({c_params}) " if c_params else ""
+    ext_raw = cinfo.get("extends_raw") or ""
+    ext_part = f' <span class="sv-keyword">extends</span> <span class="sv-uvm-type">{html.escape(ext_raw)}</span>' if ext_raw else ""
+    return (
+        f'<table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td>'
+        f'<span class="sv-keyword">{html.escape(virt_kw)}class</span> '
+        f'<span class="sv-uvm-type">{html.escape(cname)}</span> '
+        f'<span class="sv-params">{html.escape(param_txt)}</span>'
+        f'{ext_part}'
+        f'</td></tr></table>'
+    )
+
+
+def _norm_sig_key(minfo: Dict[str, Any]) -> str:
+    mods = []
+    if minfo.get("visibility") in ("local", "protected"):
+        mods.append(minfo["visibility"])
+    if minfo.get("is_static"):
+        mods.append("static")
+    if minfo.get("is_pure_virtual"):
+        mods.append("pure_virtual")
+    elif minfo.get("is_virtual"):
+        mods.append("virtual")
+    ret = re.sub(r'\s+', ' ', (minfo.get("return_type") or "")).strip()
+    params = re.sub(r'\s+', ' ', (minfo.get("parameters_raw") or "()")).strip()
+    kind = minfo.get("kind") or "function"
+    return f"{','.join(mods)}|{kind}|{ret}|{params}"
+
+
+def _build_attr_str(attrs: Dict[str, str]) -> str:
+    parts = []
+    for k, v in attrs.items():
+        if v is not None and v != "":
+            parts.append(f'{k}="{html.escape(str(v), quote=True)}"')
+    return (" " + " ".join(parts)) if parts else ""
+
+
+class OverlayIndex:
+    """In-memory multi-version metadata index built from all 10 AST databases."""
+
+    def __init__(self, versions: List[Dict[str, Any]]):
+        self.versions = versions
+        self.version_order = [v["id"] for v in versions]
+        self.version_bits = {v["id"]: (1 << idx) for idx, v in enumerate(versions)}
+        self.all_mask = (1 << len(versions)) - 1
+        self.ver_cfg_map = {v["id"]: v for v in versions}
+        self.dbs: Dict[str, Dict[str, Any]] = {}
+        self.classes: Dict[str, Dict[str, Any]] = {}
+        self.methods: Dict[str, Dict[str, Any]] = {}
+        self.macros: Dict[str, Dict[str, Any]] = {}
+        self.files: Dict[str, Dict[str, Any]] = {}
+        self.doc_to_file_meta: Dict[str, Dict[str, Any]] = {}
+        self.new_doc_files: List[Dict[str, Any]] = []
+        self.native_nd_latest: Dict[str, Any] = {"classes": {}, "members": {}, "globals": {}}
+        self.uvm12_nd: Dict[str, Any] = {"classes": {}, "members": {}, "globals": {}}
+
+    def compute_lifecycle(self, vm: int) -> Tuple[str, str]:
+        since = ""
+        removed_in = ""
+        seen_present = False
+        for vid in self.version_order:
+            bit = self.version_bits[vid]
+            present = bool(vm & bit)
+            if present:
+                if not since and (vm & 1) == 0:
+                    since = vid
+                seen_present = True
+            elif seen_present and not removed_in:
+                removed_in = vid
+        return since, removed_in
+
+    def get_parent_for_version(self, cname: str, vid: str) -> str:
+        cmeta = self.classes.get(cname)
+        if not cmeta:
+            return ""
+        p = cmeta["parentByVer"].get(vid)
+        if p is not None:
+            return p
+        return cmeta.get("defaultParent") or ""
+
+    def get_src_href(self, vid: str, rel_file: str, line_num: int, root_rel: str = "") -> str:
+        clean_f = (rel_file or "").lstrip("/")
+        if vid == "1.2":
+            return f"{root_rel}src_view/{clean_f}.html#L{line_num}"
+        return f"{root_rel}versions/{vid}/src_view/{clean_f}.html#L{line_num}"
+
+
+def load_overlay_index() -> OverlayIndex:
+    """Load all 10 AST databases and build the unified OverlayIndex."""
+    reg = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+    versions = reg.get("versions", [])
+    idx = OverlayIndex(versions)
+
+    for v in versions:
+        vid = v["id"]
+        out_root = v.get("outputRoot", ".")
+        db_path = (BASE_DIR / "data" / "uvm_source_database.json") if out_root in (".", "") else (BASE_DIR / out_root / "data" / "uvm_source_database.json")
+        if db_path.is_file():
+            idx.dbs[vid] = json.loads(db_path.read_text(encoding="utf-8"))
+
+    idx.uvm12_nd = prose_bridge.get_uvm12_prose_index()
+    # Combine native Accellera NaturalDocs prose across latest 2017 and 2020 distributions
+    for candidate_ver in ("2017-1.1", "2020-3.2"):
+        vcfg = idx.ver_cfg_map.get(candidate_ver)
+        if vcfg:
+            nd = prose_bridge.get_native_nd_prose_index(BASE_DIR / vcfg["sourceDir"])
+            for k in ("classes", "members", "globals"):
+                idx.native_nd_latest[k].update(nd.get(k, {}))
+
+    # Populate unified classes, methods, macros, files
+    for vid in idx.version_order:
+        db = idx.dbs.get(vid)
+        if not db:
+            continue
+        bit = idx.version_bits[vid]
+
+        for rel_path, finfo in db.get("files", {}).items():
+            fmeta = idx.files.setdefault(rel_path, {
+                "vm": 0,
+                "subsystem": finfo.get("subsystem") or "root",
+                "classes": list(finfo.get("classes", [])),
+                "macros": list(finfo.get("macros", [])),
+                "versions": {},
+                "extension": finfo.get("extension", ""),
+            })
+            fmeta["vm"] |= bit
+            fmeta["versions"][vid] = finfo
+            # Keep union of classes & macros in order of appearance
+            for cname in finfo.get("classes", []):
+                if cname not in fmeta["classes"]:
+                    fmeta["classes"].append(cname)
+            for mname in finfo.get("macros", []):
+                if mname not in fmeta["macros"]:
+                    fmeta["macros"].append(mname)
+            if finfo.get("subsystem"):
+                fmeta["subsystem"] = finfo["subsystem"]
+
+        for cname, cinfo in db.get("classes", {}).items():
+            cmeta = idx.classes.setdefault(cname, {
+                "vm": 0,
+                "parentByVer": {},
+                "defaultParent": "",
+                "ieeeByVer": {},
+                "statusByVer": {},
+                "srcByVer": {},
+                "depMask": 0,
+                "latestVer": vid,
+                "latestInfo": cinfo,
+            })
+            cmeta["vm"] |= bit
+            cmeta["latestVer"] = vid
+            cmeta["latestInfo"] = cinfo
+            parent = _normalize_class_name(cinfo.get("parent") or "")
+            cmeta["parentByVer"][vid] = parent
+            if vid == "1.2" or not cmeta["defaultParent"]:
+                cmeta["defaultParent"] = parent
+            if cinfo.get("ieee_clause"):
+                cmeta["ieeeByVer"][vid] = cinfo["ieee_clause"]
+            if cinfo.get("standard_status"):
+                cmeta["statusByVer"][vid] = cinfo["standard_status"]
+            c_file = cinfo.get("file") or ""
+            c_line = cinfo.get("start_line") or 1
+            cmeta["srcByVer"][vid] = (c_file, c_line)
+            if cinfo.get("is_deprecated"):
+                cmeta["depMask"] |= bit
+
+            for mname, minfo in cinfo.get("methods", {}).items():
+                if minfo.get("visibility") == "local":
+                    continue
+                mkey = f"{cname}::{mname}"
+                mmeta = idx.methods.setdefault(mkey, {
+                    "vm": 0,
+                    "class": cname,
+                    "name": mname,
+                    "sigKeyByVer": {},
+                    "sigHtmlByVer": {},
+                    "ieeeByVer": {},
+                    "statusByVer": {},
+                    "srcByVer": {},
+                    "latestVer": vid,
+                    "latestInfo": minfo,
+                })
+                mmeta["vm"] |= bit
+                mmeta["latestVer"] = vid
+                mmeta["latestInfo"] = minfo
+                mmeta["sigKeyByVer"][vid] = _norm_sig_key(minfo)
+                mmeta["sigHtmlByVer"][vid] = format_method_prototype_html(mname, minfo)
+                if minfo.get("ieee_clause"):
+                    mmeta["ieeeByVer"][vid] = minfo["ieee_clause"]
+                if minfo.get("standard_status"):
+                    mmeta["statusByVer"][vid] = minfo["standard_status"]
+                decl = minfo.get("decl") or {}
+                impl = minfo.get("impl") if isinstance(minfo.get("impl"), dict) else {}
+                mf = (impl.get("file") if impl.get("start_line") else None) or decl.get("file") or c_file
+                ml = (impl.get("start_line") if impl.get("start_line") else None) or decl.get("start_line") or 1
+                mmeta["srcByVer"][vid] = (mf, ml)
+
+        for mname, minfo in db.get("macros", {}).items():
+            mac_meta = idx.macros.setdefault(mname, {
+                "vm": 0,
+                "name": mname,
+                "paramsKeyByVer": {},
+                "protoHtmlByVer": {},
+                "ieeeByVer": {},
+                "statusByVer": {},
+                "srcByVer": {},
+                "depMask": 0,
+                "latestVer": vid,
+                "latestInfo": minfo,
+            })
+            mac_meta["vm"] |= bit
+            mac_meta["latestVer"] = vid
+            mac_meta["latestInfo"] = minfo
+            pr = re.sub(r'\s+', ' ', (minfo.get("params_raw") or "")).strip()
+            mac_meta["paramsKeyByVer"][vid] = pr
+            mac_meta["protoHtmlByVer"][vid] = format_macro_prototype_html(mname, minfo)
+            if minfo.get("ieee_clause"):
+                mac_meta["ieeeByVer"][vid] = minfo["ieee_clause"]
+            if minfo.get("standard_status"):
+                mac_meta["statusByVer"][vid] = minfo["standard_status"]
+            if minfo.get("is_deprecated"):
+                mac_meta["depMask"] |= bit
+            mac_f = minfo.get("file") or ""
+            mac_l = minfo.get("start_line") or minfo.get("line") or 1
+            mac_meta["srcByVer"][vid] = (mac_f, mac_l)
+
+    # Finalize lifecycle tags and compact maps
+    for cname, cmeta in idx.classes.items():
+        since, removed_in = idx.compute_lifecycle(cmeta["vm"])
+        cmeta["since"] = since
+        cmeta["removedIn"] = removed_in
+        distinct_parents = set(cmeta["parentByVer"].values())
+        if len(distinct_parents) <= 1:
+            cmeta["compactParentMap"] = None
+        else:
+            cmeta["compactParentMap"] = cmeta["parentByVer"]
+
+    for mkey, mmeta in idx.methods.items():
+        since, removed_in = idx.compute_lifecycle(mmeta["vm"])
+        mmeta["since"] = since
+        mmeta["removedIn"] = removed_in
+        distinct_sigs = set(mmeta["sigKeyByVer"].values())
+        if len(distinct_sigs) > 1:
+            # Build compact run-length / full per-version signature HTML map for JS swapping
+            base_key = mmeta["sigKeyByVer"].get("1.2")
+            sig_map = {}
+            for vid in idx.version_order:
+                if vid in mmeta["sigKeyByVer"]:
+                    if base_key is not None and mmeta["sigKeyByVer"][vid] == base_key:
+                        sig_map[vid] = "__ORIG__"
+                    else:
+                        sig_map[vid] = mmeta["sigHtmlByVer"][vid]
+            # Only emit map if at least one version differs from baseline
+            if any(v != "__ORIG__" for v in sig_map.values()):
+                mmeta["compactSigMap"] = sig_map
+            else:
+                mmeta["compactSigMap"] = None
+        else:
+            mmeta["compactSigMap"] = None
+
+    for mname, mac_meta in idx.macros.items():
+        since, removed_in = idx.compute_lifecycle(mac_meta["vm"])
+        mac_meta["since"] = since
+        mac_meta["removedIn"] = removed_in
+        distinct_params = set(mac_meta["paramsKeyByVer"].values())
+        if len(distinct_params) > 1:
+            base_pr = mac_meta["paramsKeyByVer"].get("1.2")
+            pmap = {}
+            for vid in idx.version_order:
+                if vid in mac_meta["paramsKeyByVer"]:
+                    if base_pr is not None and mac_meta["paramsKeyByVer"][vid] == base_pr:
+                        pmap[vid] = "__ORIG__"
+                    else:
+                        pmap[vid] = mac_meta["protoHtmlByVer"][vid]
+            mac_meta["compactSigMap"] = pmap if any(v != "__ORIG__" for v in pmap.values()) else None
+        else:
+            mac_meta["compactSigMap"] = None
+
+    for rel_path, fmeta in idx.files.items():
+        since, removed_in = idx.compute_lifecycle(fmeta["vm"])
+        fmeta["since"] = since
+        fmeta["removedIn"] = removed_in
+        doc_rel = _src_rel_to_doc_rel(rel_path)
+        fmeta["doc_rel"] = doc_rel
+        idx.doc_to_file_meta[doc_rel] = fmeta
+        if fmeta["extension"] in (".sv", ".svh") and (fmeta["vm"] & 1) == 0:
+            # Brand-new IEEE 1800.2 source file (not in UVM 1.2)
+            # Only emit dedicated doc page when it defines public classes, macros, or top-level symbols
+            if fmeta["classes"] or fmeta["macros"] or rel_path.startswith("compat/"):
+                idx.new_doc_files.append({
+                    "src_rel": rel_path,
+                    "doc_rel": doc_rel,
+                    "fmeta": fmeta,
+                })
+
+    return idx
+
+
+def _compact_src_map(src_by_ver: Dict[str, Tuple[str, int]], version_order: List[str]) -> Optional[Dict[str, str]]:
+    """Build compact per-version src_view path#line map (stored relative to site root as 'src_rel#line')."""
+    if not src_by_ver:
+        return None
+    pairs = set(src_by_ver.values())
+    if len(pairs) <= 1 and ("1.2" in src_by_ver or len(src_by_ver) == 1):
+        # Even if line is unchanged across 1800.2 versions, non-1.2 versions live under versions/<id>/src_view/
+        # which doc_page.js builds automatically from data-src-file + data-src-line when no per-ver override differs!
+        # Wait: if line differs between 1.2 and 2020-3.2, we MUST emit src_by_ver!
+        return None
+    out = {}
+    for vid in version_order:
+        if vid in src_by_ver:
+            f, l = src_by_ver[vid]
+            out[vid] = f"{f}.html#L{l}"
+    return out
+
+
+def _compact_ieee_map(ieee_by_ver: Dict[str, str], status_by_ver: Dict[str, str], version_order: List[str]) -> Optional[Dict[str, List[str]]]:
+    if not ieee_by_ver and not status_by_ver:
+        return None
+    out = {}
+    for vid in version_order:
+        if vid == "1.2":
+            continue
+        st = status_by_ver.get(vid, "")
+        cl = ieee_by_ver.get(vid, "")
+        if st or cl:
+            out[vid] = [st, cl]
+    return out or None
+
+
+def _render_added_method_block(
+    cname: str,
+    mname: str,
+    mmeta: Dict[str, Any],
+    overlay_idx: OverlayIndex,
+    item_id: str,
+    root_rel: str,
+    is_internal: bool = False,
+) -> str:
+    minfo = mmeta["latestInfo"]
+    latest_ver = mmeta["latestVer"]
+    mf, ml = mmeta["srcByVer"][latest_ver]
+    vm = mmeta["vm"]
+    since = mmeta["since"]
+    removed_in = mmeta["removedIn"]
+
+    ieee_map = _compact_ieee_map(mmeta["ieeeByVer"], mmeta["statusByVer"], overlay_idx.version_order)
+    src_map = _compact_src_map(mmeta["srcByVer"], overlay_idx.version_order)
+    sig_map = mmeta.get("compactSigMap")
+
+    attrs: Dict[str, str] = {
+        "data-uvm-vm": str(vm),
+        "data-uvm-since": since,
+        "data-uvm-removed": removed_in,
+    }
+    if ieee_map:
+        attrs["data-uvm-ieee-map"] = json.dumps(ieee_map, separators=(",", ":"))
+    if src_map:
+        attrs["data-uvm-src-map"] = json.dumps(src_map, separators=(",", ":"))
+
+    proto_html = format_method_prototype_html(mname, minfo)
+    sig_attr = ""
+    if sig_map:
+        sig_attr = f' data-uvm-sig-map="{html.escape(json.dumps(sig_map, separators=(",", ":")), quote=True)}"'
+
+    desc_html, _ = prose_bridge.resolve_hybrid_description(
+        "method",
+        mname,
+        cname,
+        minfo.get("doc"),
+        overlay_idx.native_nd_latest,
+        overlay_idx.uvm12_nd,
+        ieee_clause=minfo.get("ieee_clause"),
+        std_status=minfo.get("standard_status"),
+    )
+    ver_prefix = "" if latest_ver == "1.2" else f"versions/{latest_ver}/"
+    if not desc_html:
+        desc_html = f"<p>{_render_undocumented_notice(root_rel, mf, ml, ver_prefix=ver_prefix)}</p>"
+    elif src_map:
+        # Ensure any inline notice link also gets updated on version switch
+        pass
+
+    anchor = f"{cname}.{mname}"
+    src_href = f"{root_rel}{ver_prefix}src_view/{mf}.html#L{ml}"
+    attr_str = _build_attr_str(attrs)
+    int_badge = '<span class="badge-internal" title="Internal UVM implementation member">Internal</span>' if is_internal else ""
+    meta_bar = f'<div class="method-meta-bar">{int_badge}</div>'
+
+    return f'''<div class="CMethod" id="{item_id}" data-doc-topic="{item_id}" data-anchor="{html.escape(anchor)}"{attr_str}>
+<div class="CTopic">
+  <h3 class="CTitle"><a name="{html.escape(anchor)}" id="{html.escape(anchor)}" href="{src_href}" class="src-code-link" data-src-file="{html.escape(mf)}" data-src-line="{ml}"{_build_attr_str({"data-uvm-src-map": attrs.get("data-uvm-src-map", "")})}>{html.escape(mname)}</a></h3>
+  {meta_bar}
+  <blockquote{sig_attr}>{proto_html}</blockquote>
+  <div class="CBody">{desc_html}</div>
+</div>
+</div>'''
+
+
+def _render_added_macro_block(
+    mname: str,
+    mac_meta: Dict[str, Any],
+    overlay_idx: OverlayIndex,
+    item_id: str,
+    root_rel: str,
+    is_internal: bool = False,
+) -> str:
+    minfo = mac_meta["latestInfo"]
+    latest_ver = mac_meta["latestVer"]
+    mf, ml = mac_meta["srcByVer"][latest_ver]
+    vm = mac_meta["vm"]
+    since = mac_meta["since"]
+    removed_in = mac_meta["removedIn"]
+
+    ieee_map = _compact_ieee_map(mac_meta["ieeeByVer"], mac_meta["statusByVer"], overlay_idx.version_order)
+    src_map = _compact_src_map(mac_meta["srcByVer"], overlay_idx.version_order)
+    sig_map = mac_meta.get("compactSigMap")
+
+    attrs: Dict[str, str] = {
+        "data-uvm-vm": str(vm),
+        "data-uvm-since": since,
+        "data-uvm-removed": removed_in,
+    }
+    if ieee_map:
+        attrs["data-uvm-ieee-map"] = json.dumps(ieee_map, separators=(",", ":"))
+    if src_map:
+        attrs["data-uvm-src-map"] = json.dumps(src_map, separators=(",", ":"))
+
+    proto_html = format_macro_prototype_html(mname, minfo)
+    sig_attr = ""
+    if sig_map:
+        sig_attr = f' data-uvm-sig-map="{html.escape(json.dumps(sig_map, separators=(",", ":")), quote=True)}"'
+
+    desc_html, _ = prose_bridge.resolve_hybrid_description(
+        "macro",
+        mname,
+        None,
+        minfo.get("doc"),
+        overlay_idx.native_nd_latest,
+        overlay_idx.uvm12_nd,
+        ieee_clause=minfo.get("ieee_clause"),
+        std_status=minfo.get("standard_status"),
+    )
+    ver_prefix = "" if latest_ver == "1.2" else f"versions/{latest_ver}/"
+    if not desc_html:
+        desc_html = f"<p>{_render_undocumented_notice(root_rel, mf, ml, ver_prefix=ver_prefix)}</p>"
+
+    src_href = f"{root_rel}{ver_prefix}src_view/{mf}.html#L{ml}"
+    attr_str = _build_attr_str(attrs)
+    int_badge = '<span class="badge-internal">Internal</span>' if is_internal else ""
+    meta_bar = f'<div class="method-meta-bar">{int_badge}</div>'
+
+    return f'''<div class="CMacro" id="{item_id}" data-doc-topic="{item_id}" data-anchor="{html.escape(mname)}"{attr_str}>
+<div class="CTopic">
+  <h3 class="CTitle"><a name="{html.escape(mname)}" id="{html.escape(mname)}" href="{src_href}" class="src-code-link" data-src-file="{html.escape(mf)}" data-src-line="{ml}"{_build_attr_str({"data-uvm-src-map": attrs.get("data-uvm-src-map", "")})}>{html.escape(mname)}</a></h3>
+  {meta_bar}
+  <blockquote{sig_attr}>{proto_html}</blockquote>
+  <div class="CBody">{desc_html}</div>
+</div>
+</div>'''
+
+
+def _render_class_block_unified(
+    cname: str,
+    src_rel: str,
+    root_rel: str,
+    seq_counter: List[int],
+    a_map: Dict[str, str],
+    overlay_idx: OverlayIndex,
+    class_to_doc: Dict[str, str],
+    global_anchor_maps: Dict[str, Dict[str, str]],
+    is_main: bool = False,
+    is_internal: bool = False,
+    page_vm_override: Optional[int] = None,
+) -> str:
+    """Render a unified .CClass block + summary + IEEE-stamped methods for added/new classes."""
+    cmeta = overlay_idx.classes.get(cname, {})
+    cinfo = cmeta.get("latestInfo", {})
+    latest_ver = cmeta.get("latestVer", "2020-3.2")
+    vm = page_vm_override if page_vm_override is not None else cmeta.get("vm", 1022)
+    since = cmeta.get("since", "")
+    removed_in = cmeta.get("removedIn", "")
+    c_file, c_line = cmeta.get("srcByVer", {}).get(latest_ver, (src_rel, cinfo.get("start_line", 1)))
+
+    seq_counter[0] += 1
+    topic_id = "doc-nav-main" if is_main else f"doc-nav-item-v1800-{seq_counter[0]}"
+    a_map[cname] = topic_id
+    if is_main:
+        a_map["MainTopic"] = topic_id
+
+    latest_db = overlay_idx.dbs.get(latest_ver) or overlay_idx.dbs.get("2020-3.2") or {}
+    hierarchy_widget = pbc.render_class_hierarchy_card(
+        cname, root_rel, class_to_doc, latest_db, global_anchor_maps
+    )
+    if cmeta.get("compactParentMap") and 'class="class-hierarchy-widget"' in hierarchy_widget:
+        pm_json = html.escape(json.dumps(cmeta["compactParentMap"], separators=(",", ":")), quote=True)
+        hierarchy_widget = hierarchy_widget.replace(
+            'class="class-hierarchy-widget"',
+            f'class="class-hierarchy-widget" data-uvm-parent-map="{pm_json}"',
+            1,
+        )
+
+    ieee_map = _compact_ieee_map(cmeta.get("ieeeByVer", {}), cmeta.get("statusByVer", {}), overlay_idx.version_order)
+    src_map = _compact_src_map(cmeta.get("srcByVer", {}), overlay_idx.version_order)
+    attrs: Dict[str, str] = {
+        "data-uvm-vm": str(cmeta.get("vm", vm)),
+        "data-uvm-since": since,
+        "data-uvm-removed": removed_in,
+    }
+    if is_main:
+        attrs["data-page-vm"] = str(vm)
+    if ieee_map:
+        attrs["data-uvm-ieee-map"] = json.dumps(ieee_map, separators=(",", ":"))
+    if src_map:
+        attrs["data-uvm-src-map"] = json.dumps(src_map, separators=(",", ":"))
+
+    badges = []
+    if cinfo.get("is_virtual"):
+        badges.append('<span class="badge-subclass">virtual class</span>')
+    if is_internal:
+        badges.append('<span class="badge-internal">Internal</span>')
+    meta_bar = f'<div class="method-meta-bar">{"".join(badges)}</div>'
+
+    desc_html, _ = prose_bridge.resolve_hybrid_description(
+        "class",
+        cname,
+        None,
+        cinfo.get("doc"),
+        overlay_idx.native_nd_latest,
+        overlay_idx.uvm12_nd,
+        ieee_clause=cinfo.get("ieee_clause"),
+        std_status=cinfo.get("standard_status"),
+    )
+    ver_prefix = "" if latest_ver == "1.2" else f"versions/{latest_ver}/"
+    if not desc_html:
+        desc_html = f"<p>{_render_undocumented_notice(root_rel, c_file, c_line, ver_prefix=ver_prefix)}</p>"
+
+    decl_proto = f"<blockquote>{format_class_prototype_html(cname, cinfo)}</blockquote>"
+    title_tag = "h1" if is_main else "h2"
+    main_id_attr = ' id="MainTopic"' if is_main else ""
+    css_cls = "CSection" if is_main and not cinfo else "CClass"
+    src_href = f"{root_rel}{ver_prefix}src_view/{c_file}.html#L{c_line}"
+    attr_str = _build_attr_str(attrs)
+
+    parts = [f'''<div class="{css_cls}" id="{topic_id}" data-doc-topic="{topic_id}" data-anchor="{html.escape(cname)}"{attr_str}>
+<div class="CTopic"{main_id_attr}>
+  <{title_tag} class="CTitle"><a name="{html.escape(cname)}" id="{html.escape(cname)}" href="{src_href}" class="src-code-link" data-src-file="{html.escape(c_file)}" data-src-line="{c_line}"{_build_attr_str({"data-uvm-src-map": attrs.get("data-uvm-src-map", "")})}>{html.escape(cname)}</a></{title_tag}>
+  {meta_bar}
+  {decl_proto}
+  {hierarchy_widget}
+  <div class="CBody">{desc_html}</div>
+</div>''']
+
+    # Collect union of all non-local methods belonging to this class across versions
+    cls_methods = []
+    prefix = f"{cname}::"
+    for mkey, mmeta in overlay_idx.methods.items():
+        if mkey.startswith(prefix):
+            cls_methods.append((mmeta["name"], mmeta))
+    cls_methods.sort(key=lambda pair: (pair[1]["latestInfo"].get("decl") or {}).get("start_line", 1))
+
+    pub_methods = [(mn, mm) for mn, mm in cls_methods if not _is_internal_symbol(mn)]
+    int_methods = [(mn, mm) for mn, mm in cls_methods if _is_internal_symbol(mn)]
+
+    if pub_methods:
+        sum_id = f"doc-nav-summary-{cname}"
+        parts.append(
+            f'<div class="Summary ClassSummary" id="{sum_id}" data-anchor="{html.escape(cname)}.Summary">'
+            f'<div class="STitle">Methods Summary: {html.escape(cname)}</div>'
+            f'<div class="SBorder"><table border="0" cellspacing="0" cellpadding="0" class="STable">'
+        )
+        m_ids = {}
+        for mname, mmeta in pub_methods:
+            seq_counter[0] += 1
+            mid = f"doc-nav-item-v1800-{seq_counter[0]}"
+            m_ids[mname] = mid
+            a_map[f"{cname}.{mname}"] = mid
+            minfo = mmeta["latestInfo"]
+            m_ret = minfo.get("return_type") or ""
+            m_params = minfo.get("parameters_raw") or "()"
+            row_attrs = _build_attr_str({
+                "data-uvm-vm": str(mmeta["vm"]),
+                "data-uvm-since": mmeta["since"],
+                "data-uvm-removed": mmeta["removedIn"],
+            })
+            parts.append(
+                f'<tr class="SMethod SIndent1"{row_attrs}>'
+                f'<td class="SEntry"><a href="#{mid}" data-target-id="{mid}">{html.escape(mname)}</a></td>'
+                f'<td class="SDescription"><code>{html.escape((m_ret + " ").lstrip())}{html.escape(mname)}{html.escape(m_params)}</code></td>'
+                f'</tr>'
+            )
+        parts.append("</table></div></div>")
+        parts.append("</div>")
+
+        for mname, mmeta in pub_methods:
+            parts.append(_render_added_method_block(cname, mname, mmeta, overlay_idx, m_ids[mname], root_rel, is_internal=False))
+    else:
+        parts.append("</div>")
+
+    if int_methods:
+        int_union_vm = 0
+        int_parts = []
+        for mname, mmeta in int_methods:
+            int_union_vm |= mmeta["vm"]
+            seq_counter[0] += 1
+            mid = f"doc-nav-item-v1800-{seq_counter[0]}"
+            a_map[f"{cname}.{mname}"] = mid
+            int_parts.append(_render_added_method_block(cname, mname, mmeta, overlay_idx, mid, root_rel, is_internal=True))
+        parts.append(_render_internal_collapsible(
+            f"Internal Methods: {cname} ({len(int_methods)})",
+            "\n".join(int_parts),
+            vm=int_union_vm or vm,
+        ))
+
+    block_html = "\n".join(parts)
+    if is_internal and not is_main:
+        return _render_internal_collapsible(f"Internal Class: {cname}", block_html, vm=vm)
+    return block_html
+
+
+def stamp_existing_page_versions(
+    body_content: str,
+    rel_path: str,
+    associated_src: Optional[str],
+    root_rel: str,
+    local_map: Dict[str, str],
+    overlay_idx: OverlayIndex,
+    class_to_doc: Dict[str, str],
+    global_anchor_maps: Dict[str, Dict[str, str]],
+    inject_summary_fn,
+) -> str:
+    """
+    Stamp UVM 1.2 page DOM nodes with multi-version bitmasks, signature swap maps,
+    versioned source maps, and inject IEEE 1800.2 additions on existing files.
+    """
+    if not overlay_idx:
+        return body_content
+
+    file_meta = overlay_idx.files.get(associated_src) if associated_src else None
+    page_vm = file_meta["vm"] if file_meta else overlay_idx.all_mask
+    doc_primary_class = None
+
+    # Find highest numerical suffix in existing doc-nav-item-v1800-* to avoid ID collisions
+    seq_counter = [5000]
+    for m in re.finditer(r'doc-nav-(?:item-v1800|group-v1800|item-ast)-(\d+)', body_content):
+        val = int(m.group(1))
+        if val >= seq_counter[0]:
+            seq_counter[0] = val + 1
+
+    # Track topic IDs -> version attrs so summary rows can inherit exact bitmasks
+    topic_meta_by_id: Dict[str, Dict[str, Any]] = {}
+    existing_anchors = set()
+    for m in re.finditer(r'(?:data-anchor|name)=["\']([^"\']+)["\']', body_content):
+        a = m.group(1)
+        existing_anchors.add(a)
+        existing_anchors.add(_normalize_class_name(a))
+
+    def _resolve_symbol_meta(div_cls: str, anchor: str, fallback_cls: Optional[str]) -> Optional[Dict[str, Any]]:
+        if not anchor:
+            return None
+        clean_a = _normalize_class_name(anchor).lstrip("`")
+        if div_cls == "CClass" or clean_a in overlay_idx.classes:
+            return ("class", overlay_idx.classes[clean_a]) if clean_a in overlay_idx.classes else None
+
+        if "." in clean_a:
+            cpart, mpart = clean_a.split(".", 1)
+            cpart = _normalize_class_name(cpart)
+            mkey = f"{cpart}::{mpart}"
+            if mkey in overlay_idx.methods:
+                return ("method", overlay_idx.methods[mkey])
+        if fallback_cls:
+            mkey = f"{fallback_cls}::{clean_a}"
+            if mkey in overlay_idx.methods:
+                return ("method", overlay_idx.methods[mkey])
+
+        if clean_a in overlay_idx.macros or div_cls == "CMacro":
+            if clean_a in overlay_idx.macros:
+                return ("macro", overlay_idx.macros[clean_a])
+            # Check backtick or stripped
+            for cand in (anchor.lstrip("`"), clean_a):
+                if cand in overlay_idx.macros:
+                    return ("macro", overlay_idx.macros[cand])
+        return None
+
+    # 1. Stamp topic wrappers (<div class="CClass|CMethod|CFunction|CMacro|..." id="..." data-anchor="...">)
+    topic_open_re = re.compile(
+        r'<div\s+class=["\'](C[A-Za-z0-9_]+)["\']([^>]*)>',
+        re.IGNORECASE,
+    )
+    current_cls_ctx = None
+    last_pos = 0
+    stamped_chunks = []
+
+    # First pass collects class context & stamps topic openings
+    for tm in topic_open_re.finditer(body_content):
+        div_cls = tm.group(1)
+        attrs_raw = tm.group(2)
+        if "data-uvm-vm=" in attrs_raw:
+            continue
+
+        id_m = re.search(r'\bid=["\']([^"\']+)["\']', attrs_raw)
+        anc_m = re.search(r'\bdata-anchor=["\']([^"\']+)["\']', attrs_raw)
+        tid = id_m.group(1) if id_m else ""
+        anchor = anc_m.group(1) if anc_m else ""
+
+        if div_cls == "CClass" and anchor:
+            clean_c = _normalize_class_name(anchor)
+            if clean_c in overlay_idx.classes:
+                current_cls_ctx = clean_c
+                if doc_primary_class is None:
+                    doc_primary_class = clean_c
+
+        resolved = _resolve_symbol_meta(div_cls, anchor, current_cls_ctx)
+        extra_attrs: Dict[str, str] = {}
+        if tid == "doc-nav-main":
+            extra_attrs["data-page-vm"] = str(page_vm)
+
+        if resolved:
+            kind, meta = resolved
+            vm = meta["vm"]
+            since = meta.get("since", "")
+            removed_in = meta.get("removedIn", "")
+            extra_attrs["data-uvm-vm"] = str(vm)
+            if since:
+                extra_attrs["data-uvm-since"] = since
+            if removed_in:
+                extra_attrs["data-uvm-removed"] = removed_in
+            ieee_map = _compact_ieee_map(meta.get("ieeeByVer", {}), meta.get("statusByVer", {}), overlay_idx.version_order)
+            if ieee_map:
+                extra_attrs["data-uvm-ieee-map"] = json.dumps(ieee_map, separators=(",", ":"))
+            src_map = _compact_src_map(meta.get("srcByVer", {}), overlay_idx.version_order)
+            if src_map:
+                extra_attrs["data-uvm-src-map"] = json.dumps(src_map, separators=(",", ":"))
+            if tid:
+                topic_meta_by_id[tid] = {
+                    "kind": kind,
+                    "vm": vm,
+                    "since": since,
+                    "removedIn": removed_in,
+                    "sigMap": meta.get("compactSigMap"),
+                    "srcMap": src_map,
+                }
+        elif div_cls in ("CMethod", "CFunction", "CMacro", "CVariable", "CPort", "CType", "CEnum"):
+            # Fallback to owning class or file vm
+            fallback_vm = overlay_idx.classes[current_cls_ctx]["vm"] if (current_cls_ctx and current_cls_ctx in overlay_idx.classes) else page_vm
+            extra_attrs["data-uvm-vm"] = str(fallback_vm)
+            if tid:
+                topic_meta_by_id[tid] = {"kind": "other", "vm": fallback_vm, "since": "", "removedIn": ""}
+
+        if extra_attrs:
+            stamped_chunks.append(body_content[last_pos:tm.end() - 1])
+            stamped_chunks.append(_build_attr_str(extra_attrs) + ">")
+            last_pos = tm.end()
+
+    stamped_chunks.append(body_content[last_pos:])
+    body_content = "".join(stamped_chunks)
+
+    # 2. Stamp data-uvm-sig-map onto <blockquote> inside topics that have signature changes
+    sig_targets = {tid: tmeta for tid, tmeta in topic_meta_by_id.items() if tmeta.get("sigMap")}
+    if sig_targets:
+        for tid, tmeta in sig_targets.items():
+            # Find opening div for tid and the first <blockquote> within next 2500 chars
+            pos = body_content.find(f'id="{tid}"')
+            if pos == -1:
+                continue
+            bq_idx = body_content.find("<blockquote>", pos, pos + 3500)
+            if bq_idx != -1:
+                sig_json = html.escape(json.dumps(tmeta["sigMap"], separators=(",", ":")), quote=True)
+                body_content = (
+                    body_content[:bq_idx]
+                    + f'<blockquote data-uvm-sig-map="{sig_json}">'
+                    + body_content[bq_idx + len("<blockquote>"):]
+                )
+
+    # 3. Stamp matching src-code-link elements inside topics with data-uvm-src-map
+    src_targets = {tid: tmeta for tid, tmeta in topic_meta_by_id.items() if tmeta.get("srcMap")}
+    if src_targets:
+        for tid, tmeta in src_targets.items():
+            pos = body_content.find(f'id="{tid}"')
+            if pos == -1:
+                continue
+            next_topic = body_content.find('data-doc-topic=', pos + 20)
+            limit = next_topic if next_topic != -1 else min(len(body_content), pos + 3000)
+            sub_slice = body_content[pos:limit]
+            sm_json = html.escape(json.dumps(tmeta["srcMap"], separators=(",", ":")), quote=True)
+            patched_slice = re.sub(
+                r'(<a\b[^>]*class=["\'][^"\']*src-code-link[^"\']*["\'])(?![^>]*data-uvm-src-map)',
+                rf'\1 data-uvm-src-map="{sm_json}"',
+                sub_slice,
+                count=2,
+            )
+            if patched_slice != sub_slice:
+                body_content = body_content[:pos] + patched_slice + body_content[limit:]
+
+    # 4. Stamp data-uvm-parent-map onto .class-hierarchy-widget[data-cname="..."]
+    def _stamp_hier_widget(wm):
+        tag_full = wm.group(0)
+        cname = wm.group(1)
+        cmeta = overlay_idx.classes.get(cname)
+        if cmeta and cmeta.get("compactParentMap") and "data-uvm-parent-map=" not in tag_full:
+            pm_json = html.escape(json.dumps(cmeta["compactParentMap"], separators=(",", ":")), quote=True)
+            return tag_full[:-1] + f' data-uvm-parent-map="{pm_json}">'
+        return tag_full
+
+    body_content = re.sub(
+        r'<div\s+class=["\']class-hierarchy-widget["\'][^>]*data-cname=["\']([^"\']+)["\'][^>]*>',
+        _stamp_hier_widget,
+        body_content,
+    )
+
+    # 5. Stamp Summary table rows (<tr class="SMethod ..."><td class=SEntry><a href="#doc-nav-item-...">)
+    def _stamp_summary_row(rm):
+        row_html = rm.group(0)
+        if "data-uvm-vm=" in row_html:
+            return row_html
+        tm = re.search(r'(?:data-target-id|href)=["\']#?(doc-nav-[^"\']+)["\']', row_html)
+        if not tm:
+            return row_html
+        tid = tm.group(1)
+        tmeta = topic_meta_by_id.get(tid)
+        if not tmeta:
+            return row_html
+        attrs = {"data-uvm-vm": str(tmeta["vm"])}
+        if tmeta.get("since"):
+            attrs["data-uvm-since"] = tmeta["since"]
+        if tmeta.get("removedIn"):
+            attrs["data-uvm-removed"] = tmeta["removedIn"]
+        return row_html.replace("<tr", f"<tr{_build_attr_str(attrs)}", 1)
+
+    body_content = re.sub(
+        r'<tr\b[^>]*class=["\'][^"\']*\bS(?:Method|Function|Macro|Variable|Property|Port|Type|Class)\b[^"\']*["\'][^>]*>[\s\S]*?</tr>',
+        _stamp_summary_row,
+        body_content,
+    )
+
+    # 6. Inject IEEE 1800.2 additions on existing UVM 1.2 classes (methods added in 2017/2020)
+    class_blocks = list(re.finditer(r'<div\s+class=["\']CClass["\'][^>]*data-anchor=["\']([^"\']+)["\']', body_content))
+    documented_classes = []
+    for cb_m in class_blocks:
+        clean_c = _normalize_class_name(cb_m.group(1))
+        if clean_c in overlay_idx.classes:
+            documented_classes.append((cb_m.start(), clean_c))
+
+    for idx_pos in range(len(documented_classes) - 1, -1, -1):
+        cb_start, cname = documented_classes[idx_pos]
+        cb_end = documented_classes[idx_pos + 1][0] if (idx_pos + 1 < len(documented_classes)) else len(body_content)
+        slice_html = body_content[cb_start:cb_end]
+
+        prefix = f"{cname}::"
+        pub_added = []
+        int_added = []
+        for mkey, mmeta in overlay_idx.methods.items():
+            if not mkey.startswith(prefix):
+                continue
+            if (mmeta["vm"] & 1) != 0:
+                continue  # Already in UVM 1.2 (handled above or by AST injector)
+            mname = mmeta["name"]
+            if f"{cname}.{mname}" in existing_anchors or mname in existing_anchors:
+                continue
+            if _is_internal_symbol(mname):
+                int_added.append((mname, mmeta))
+            else:
+                pub_added.append((mname, mmeta))
+
+        if not pub_added and not int_added:
+            continue
+
+        pub_added.sort(key=lambda pair: (pair[1]["latestInfo"].get("decl") or {}).get("start_line", 1))
+        int_added.sort(key=lambda pair: (pair[1]["latestInfo"].get("decl") or {}).get("start_line", 1))
+
+        sum_rows = []
+        detail_blocks = []
+        if pub_added:
+            union_vm = 0
+            for _, mm in pub_added:
+                union_vm |= mm["vm"]
+            seq_counter[0] += 1
+            grp_id = f"doc-nav-group-v1800-{seq_counter[0]}"
+            grp_anchor = f"{cname}.IEEE_1800_2_Additions"
+            local_map[grp_anchor] = grp_id
+            sum_rows.append(
+                f'<tr class="SGroup SIndent1" data-uvm-vm="{union_vm}">'
+                f'<td class="SEntry"><a href="#{grp_id}" data-target-id="{grp_id}">IEEE 1800.2 Additions</a></td>'
+                f'<td class="SDescription"></td></tr>'
+            )
+            detail_blocks.append(
+                f'<div class="CGroup" id="{grp_id}" data-doc-topic="{grp_id}" data-anchor="{html.escape(grp_anchor)}" data-uvm-vm="{union_vm}">'
+                f'<div class="CTopic"><h3 class="CTitle"><a name="{html.escape(grp_anchor)}" id="{html.escape(grp_anchor)}">IEEE 1800.2 Additions</a></h3></div></div>'
+            )
+            for mname, mmeta in pub_added:
+                seq_counter[0] += 1
+                mid = f"doc-nav-item-v1800-{seq_counter[0]}"
+                local_map[f"{cname}.{mname}"] = mid
+                existing_anchors.add(f"{cname}.{mname}")
+                minfo = mmeta["latestInfo"]
+                m_ret = minfo.get("return_type") or ""
+                m_params = minfo.get("parameters_raw") or "()"
+                row_attrs = _build_attr_str({
+                    "data-uvm-vm": str(mmeta["vm"]),
+                    "data-uvm-since": mmeta["since"],
+                    "data-uvm-removed": mmeta["removedIn"],
+                })
+                sum_rows.append(
+                    f'<tr class="SMethod SIndent2"{row_attrs}>'
+                    f'<td class="SEntry"><a href="#{mid}" data-target-id="{mid}">{html.escape(mname)}</a></td>'
+                    f'<td class="SDescription"><code>{html.escape((m_ret + " ").lstrip())}{html.escape(mname)}{html.escape(m_params)}</code></td>'
+                    f'</tr>'
+                )
+                detail_blocks.append(_render_added_method_block(cname, mname, mmeta, overlay_idx, mid, root_rel, is_internal=False))
+
+        if sum_rows:
+            slice_html = inject_summary_fn(slice_html, sum_rows, cname, seq_counter)
+
+        int_block_html = ""
+        if int_added:
+            int_vm = 0
+            int_parts = []
+            for mname, mmeta in int_added:
+                int_vm |= mmeta["vm"]
+                seq_counter[0] += 1
+                mid = f"doc-nav-item-v1800-{seq_counter[0]}"
+                local_map[f"{cname}.{mname}"] = mid
+                existing_anchors.add(f"{cname}.{mname}")
+                int_parts.append(_render_added_method_block(cname, mname, mmeta, overlay_idx, mid, root_rel, is_internal=True))
+            int_block_html = _render_internal_collapsible(
+                f"IEEE 1800.2 Internal Additions: {cname} ({len(int_added)})",
+                "\n".join(int_parts),
+                vm=int_vm,
+            )
+
+        appended = "\n".join(detail_blocks) + ("\n" + int_block_html if int_block_html else "")
+        if appended.strip():
+            end_marker = "</div><!--Content-->"
+            if idx_pos == len(documented_classes) - 1 and end_marker in slice_html:
+                slice_html = slice_html.replace(end_marker, "\n" + appended + "\n" + end_marker, 1)
+            else:
+                slice_html = slice_html + "\n" + appended
+
+        body_content = body_content[:cb_start] + slice_html + body_content[cb_end:]
+
+    # 7. Inject classes & macros added in IEEE 1800.2 onto this existing UVM 1.2 file
+    if file_meta:
+        extra_tail = []
+        for cname in file_meta.get("classes", []):
+            cmeta = overlay_idx.classes.get(cname)
+            if not cmeta or (cmeta["vm"] & 1) != 0:
+                continue
+            if cname in existing_anchors or re.match(r'^uvm_.*_(port|export|imp)$', cname):
+                continue
+            existing_anchors.add(cname)
+            is_int = _is_internal_symbol(cname)
+            extra_tail.append(
+                _render_class_block_unified(
+                    cname,
+                    associated_src or "",
+                    root_rel,
+                    seq_counter,
+                    local_map,
+                    overlay_idx,
+                    class_to_doc,
+                    global_anchor_maps,
+                    is_main=False,
+                    is_internal=is_int,
+                )
+            )
+
+        pub_macs = []
+        int_macs = []
+        for mname in file_meta.get("macros", []):
+            mac_meta = overlay_idx.macros.get(mname)
+            if not mac_meta or (mac_meta["vm"] & 1) != 0:
+                continue
+            if mname in existing_anchors or f"`{mname}" in existing_anchors:
+                continue
+            existing_anchors.add(mname)
+            seq_counter[0] += 1
+            mid = f"doc-nav-item-v1800-{seq_counter[0]}"
+            local_map[mname] = mid
+            is_int = _is_internal_symbol(mname)
+            blk = _render_added_macro_block(mname, mac_meta, overlay_idx, mid, root_rel, is_internal=is_int)
+            if is_int:
+                int_macs.append((blk, mac_meta["vm"]))
+            else:
+                pub_macs.append((blk, mac_meta["vm"]))
+
+        if pub_macs:
+            mac_vm = 0
+            for _, v in pub_macs:
+                mac_vm |= v
+            seq_counter[0] += 1
+            grp_id = f"doc-nav-group-v1800-{seq_counter[0]}"
+            extra_tail.append(
+                f'<div class="CGroup" id="{grp_id}" data-doc-topic="{grp_id}" data-anchor="IEEE_1800_2_Added_Macros" data-uvm-vm="{mac_vm}">'
+                f'<div class="CTopic"><h3 class="CTitle"><a name="IEEE_1800_2_Added_Macros" id="IEEE_1800_2_Added_Macros">IEEE 1800.2 Added Macros</a></h3></div></div>'
+            )
+            extra_tail.extend(b for b, _ in pub_macs)
+
+        if int_macs:
+            int_vm = 0
+            for _, v in int_macs:
+                int_vm |= v
+            extra_tail.append(_render_internal_collapsible(
+                f"IEEE 1800.2 Internal Macros ({len(int_macs)})",
+                "\n".join(b for b, _ in int_macs),
+                vm=int_vm,
+            ))
+
+        if extra_tail:
+            tail_html = "\n".join(extra_tail)
+            if "</div><!--Content-->" in body_content:
+                body_content = body_content.replace("</div><!--Content-->", "\n" + tail_html + "\n</div><!--Content-->", 1)
+            else:
+                body_content = body_content + "\n" + tail_html
+
+    return body_content
+
+
+def generate_new_1800_2_doc_pages(
+    output_docs_view: Path,
+    overlay_idx: OverlayIndex,
+    global_doc_anchor_maps: Dict[str, Dict[str, str]],
+    doc_headings_map: Dict[str, List[Dict[str, str]]],
+    class_to_doc_map: Dict[str, str],
+    doc_to_src_map: Dict[str, str],
+    src_to_doc_map: Dict[str, str],
+    get_rel_root_fn,
+    breadcrumbs_fn,
+    banner_fn,
+    extract_headings_fn,
+    highlight_code_fn,
+    highlight_proto_fn,
+) -> int:
+    """
+    Generate documentation pages directly into unified `docs_view/` for all brand-new
+    IEEE 1800.2 `.svh` files (~33 files not present in UVM 1.2).
+    """
+    count = 0
+    for item in overlay_idx.new_doc_files:
+        src_rel = item["src_rel"]
+        doc_rel = item["doc_rel"]
+        fmeta = item["fmeta"]
+        file_vm = fmeta["vm"]
+        since = fmeta["since"]
+        removed_in = fmeta["removedIn"]
+        classes_in_file = [c for c in fmeta.get("classes", []) if c in overlay_idx.classes]
+        macros_in_file = [m for m in fmeta.get("macros", []) if m in overlay_idx.macros]
+
+        primary_title = classes_in_file[0] if classes_in_file else Path(src_rel).stem
+        out_file = output_docs_view / doc_rel
+        out_file.parent.mkdir(parents=True, exist_ok=True)
+        depth = len(doc_rel.split("/"))
+        root_rel = get_rel_root_fn(depth)
+
+        doc_to_src_map[doc_rel] = src_rel
+        src_to_doc_map[src_rel] = doc_rel
+        for c in classes_in_file:
+            class_to_doc_map[c] = doc_rel
+
+        # Determine latest version & starting line + full version source map
+        file_src_by_ver: Dict[str, Tuple[str, int]] = {}
+        latest_ver = "2020-3.2"
+        first_line = 1
+        if classes_in_file:
+            c0 = overlay_idx.classes[classes_in_file[0]]
+            file_src_by_ver = c0["srcByVer"]
+            latest_ver = c0["latestVer"]
+            _, first_line = file_src_by_ver.get(latest_ver, (src_rel, 1))
+        elif macros_in_file:
+            m0 = overlay_idx.macros[macros_in_file[0]]
+            file_src_by_ver = m0["srcByVer"]
+            latest_ver = m0["latestVer"]
+            _, first_line = file_src_by_ver.get(latest_ver, (src_rel, 1))
+        else:
+            for vid in overlay_idx.version_order:
+                if vid in fmeta["versions"]:
+                    file_src_by_ver[vid] = (src_rel, 1)
+                    latest_ver = vid
+
+        seq_counter = [100]
+        a_map: Dict[str, str] = {}
+        body_parts = ['<div id="Content">']
+
+        if classes_in_file:
+            pub_cls = [c for c in classes_in_file if not _is_internal_symbol(c)]
+            int_cls = [c for c in classes_in_file if _is_internal_symbol(c)]
+            ordered_cls = pub_cls + int_cls
+            for idx_c, cname in enumerate(ordered_cls):
+                body_parts.append(
+                    _render_class_block_unified(
+                        cname,
+                        src_rel,
+                        root_rel,
+                        seq_counter,
+                        a_map,
+                        overlay_idx,
+                        class_to_doc_map,
+                        global_doc_anchor_maps,
+                        is_main=(idx_c == 0),
+                        is_internal=(cname in int_cls),
+                        page_vm_override=file_vm,
+                    )
+                )
+        elif macros_in_file:
+            ver_prefix = "" if latest_ver == "1.2" else f"versions/{latest_ver}/"
+            src_href = f"{root_rel}{ver_prefix}src_view/{src_rel}.html#L{first_line}"
+            src_map = _compact_src_map(file_src_by_ver, overlay_idx.version_order)
+            main_attrs = _build_attr_str({
+                "data-uvm-vm": str(file_vm),
+                "data-page-vm": str(file_vm),
+                "data-uvm-since": since,
+                "data-uvm-removed": removed_in,
+                "data-uvm-src-map": json.dumps(src_map, separators=(",", ":")) if src_map else "",
+            })
+            body_parts.append(
+                f'<div class="CSection" id="doc-nav-main" data-doc-topic="doc-nav-main" data-anchor="{html.escape(primary_title)}"{main_attrs}>'
+                f'<div class="CTopic" id="MainTopic">'
+                f'<h1 class="CTitle"><a name="{html.escape(primary_title)}" id="{html.escape(primary_title)}" href="{src_href}" class="src-code-link" data-src-file="{html.escape(src_rel)}" data-src-line="{first_line}">{html.escape(primary_title)}</a></h1>'
+                f'<div class="method-meta-bar"></div>'
+                f'<div class="CBody"><p>IEEE 1800.2 macros &amp; defines declared in <code>{html.escape(src_rel)}</code>.</p></div>'
+                f'</div></div>'
+            )
+            a_map[primary_title] = "doc-nav-main"
+            a_map["MainTopic"] = "doc-nav-main"
+            pub_macs = []
+            int_macs = []
+            for mname in macros_in_file:
+                mac_meta = overlay_idx.macros[mname]
+                seq_counter[0] += 1
+                mid = f"doc-nav-item-v1800-{seq_counter[0]}"
+                a_map[mname] = mid
+                is_int = _is_internal_symbol(mname)
+                blk = _render_added_macro_block(mname, mac_meta, overlay_idx, mid, root_rel, is_internal=is_int)
+                if is_int:
+                    int_macs.append((blk, mac_meta["vm"]))
+                else:
+                    pub_macs.append(blk)
+            body_parts.extend(pub_macs)
+            if int_macs:
+                int_vm = 0
+                for _, v in int_macs:
+                    int_vm |= v
+                body_parts.append(_render_internal_collapsible(
+                    f"Internal Macros ({len(int_macs)})",
+                    "\n".join(b for b, _ in int_macs),
+                    vm=int_vm or file_vm,
+                ))
+        else:
+            ver_prefix = "" if latest_ver == "1.2" else f"versions/{latest_ver}/"
+            src_href = f"{root_rel}{ver_prefix}src_view/{src_rel}.html#L1"
+            main_attrs = _build_attr_str({
+                "data-uvm-vm": str(file_vm),
+                "data-page-vm": str(file_vm),
+                "data-uvm-since": since,
+                "data-uvm-removed": removed_in,
+            })
+            body_parts.append(
+                f'<div class="CSection" id="doc-nav-main" data-doc-topic="doc-nav-main" data-anchor="{html.escape(primary_title)}"{main_attrs}>'
+                f'<div class="CTopic" id="MainTopic">'
+                f'<h1 class="CTitle"><a name="{html.escape(primary_title)}" id="{html.escape(primary_title)}" href="{src_href}" class="src-code-link" data-src-file="{html.escape(src_rel)}" data-src-line="1">{html.escape(primary_title)}</a></h1>'
+                f'<div class="method-meta-bar"></div>'
+                f'<div class="CBody"><p>IEEE 1800.2 reference module <code>{html.escape(src_rel)}</code>.</p></div>'
+                f'</div></div>'
+            )
+            a_map[primary_title] = "doc-nav-main"
+            a_map["MainTopic"] = "doc-nav-main"
+
+        body_parts.append("</div>")
+        body_html = "\n".join(body_parts)
+        body_html = highlight_code_fn(body_html)
+        body_html = highlight_proto_fn(body_html)
+
+        global_doc_anchor_maps[doc_rel] = a_map
+        doc_key = f"docs_view/{doc_rel}"
+        doc_headings_map[doc_key] = extract_headings_fn(body_html, doc_rel)
+
+        src_map = _compact_src_map(file_src_by_ver, overlay_idx.version_order)
+        banner_html = banner_fn(src_rel, first_line, root_rel, src_map=src_map, default_ver=latest_ver)
+        breadcrumbs_html = breadcrumbs_fn(doc_rel, primary_title, root_rel)
+
+        full_html = pbc.render_html_shell(
+            title=f"{primary_title} | UVM Documentation",
+            body_content=body_html,
+            root_rel=root_rel,
+            breadcrumbs_html=breadcrumbs_html,
+            banner_html=banner_html,
+            extra_scripts=[f"{root_rel}js/doc_page.js"],
+            include_toc=True,
+        )
+        out_file.write_text(full_html, encoding="utf-8", newline="\n")
+        count += 1
+
+    print(f"Generated {count} IEEE 1800.2 documentation pages directly in {output_docs_view}.")
+    return count

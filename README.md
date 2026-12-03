@@ -1,13 +1,19 @@
-# UVM 1.2 Interactive Documentation & Source Explorer
+# UVM Interactive Documentation & Source Explorer (UVM 1.2 & IEEE 1800.2)
 
-A modern, dynamic web documentation platform and SystemVerilog source code explorer for **Universal Verification Methodology (UVM 1.2)**.
+A modern, dynamic web documentation platform and SystemVerilog source code explorer covering **Accellera UVM 1.2** (default) as well as all **9 official IEEE 1800.2-2017 and IEEE 1800.2-2020 Accellera releases** (`2017-0.9`, `2017-1.0`, `2017-1.1`, `2020-1.0`, `2020-1.1`, `2020-2.0`, `2020-3.0`, `2020-3.1`, `2020-3.2`).
 
-Ready for local browsing and automated continuous deployment to **GitHub Pages**.
+Ready for local browsing (including `file:///`) and automated continuous deployment to **GitHub Pages**.
 
 ---
 
 ## 🚀 Key Features
 
+- **Multi-Version Portal & Standard Evolution (`UVM 1.2` + `IEEE 1800.2-2017 / 2020`)**:
+  - Instant header switcher across **10 official Accellera UVM releases** while keeping **UVM 1.2** as the default (`#/doc/...`, `#/src/...`) and scoping IEEE releases under `#/v/<version>/...`.
+  - Hybrid IEEE 1800.2 documentation combining SystemVerilog/C AST extraction, Accellera NaturalDocs annotations (`@uvm-ieee`, `@uvm-accellera`, `@uvm-contrib`, `@uvm-compat`), and clearly badged UVM 1.2 inherited prose (Apache 2.0).
+  - Interactive **Compare Versions (API Diff)** explorer (`compare_versions.html` / `#/compare`) with signature diffs, regex/subsystem/tag filters, and direct source deep links.
+  - Automated **UVM 1.2 → IEEE 1800.2 Migration Guide** (`migration_guide.html` / `#/migration`) covering `uvm_init`, `push/pop_active_object`, phasing/RAL updates, and deprecated APIs.
+  - Shared **Interactive Tutorial** & **39 Example Studios** accessible from any selected standard with context banners and active-version symbol resolution.
 - **Dynamic Interactive Web Portal**: Fast, responsive layout with single-page navigation and deep-linking.
 - **Interactive UVM 1.2 Step-by-Step Tutorial Course (13 Chapters)**:
   - Guided progression from verification fundamentals (V-Cycle, Architect / Designer / Verifier role split, Stimuli / Checks / Metrics separation) through minimal stimuli to production techniques (Factory, Scoreboard, SVA, Coverage, Layered & Virtual Sequences, Callbacks, Report Catcher, Phasing/Heartbeat, RAL, TLM-2.0 Sockets, DPI-C, and Vertical Reuse).
@@ -120,26 +126,35 @@ Then open your browser at **[http://localhost:8000](http://localhost:8000)**.
 
 ## 🛠️ Rebuilding the Documentation
 
-If you modify or update any files in `uvm-1.2/src` or `uvm-1.2/docs`, you can regenerate the entire documentation site with a single command:
+If you modify or update any files in `uvm-1.2/` or `uvm-versions/`, you can regenerate all AST databases, cross-version diffs, documentation views, and RAG indices:
 
 ```bash
-# Full rebuild: parses sources, regenerates HTML views, modernizes docs, and builds search index
-python scripts/build_docs.py
+# 1. Fetch/verify official IEEE 1800.2 Accellera releases under uvm-versions/
+python scripts/fetch_uvm_versions.py --all
+
+# 2. Parse SystemVerilog/C AST databases for all 10 versions
+python scripts/build_uvm_source_db.py --all
+
+# 3. Compute cross-version API diffs (data/version_diffs.json & js/version_diffs.js)
+python scripts/build_version_diffs.py
+
+# 4. Full rebuild: compiles the Unified Single-Doc Overlay (docs_view/ with all 10 versions), 10 src_view/ trees, unified search/symbols, manifest, and migration_guide.html
+python scripts/build_docs.py --all
 
 # Fast search-only build (< 1s): regenerates js/search_data.js from existing views
 python scripts/build_docs.py --search-only
 
-# Generate RAG intelligent chunks and vector embeddings (data/rag_embeddings.bin)
+# 5. Generate the unified RAG intelligent chunk/graph index and dense vector embeddings (with 10-bit version masks)
 python scripts/build_rag_embeddings.py
 ```
 
 The build scripts will:
-1. Parse all 155 source files in `uvm-1.2/src/`.
-2. Generate syntax-highlighted HTML files in `src_view/` with clickable line anchors.
-3. Map every class, method, and macro to its definition line number.
-4. Modernize all 146 documentation files in `docs_view/` and inject **"View Source"** deep links.
-5. Generate `js/search_data.js` containing category trees, source directory trees, and search indices.
-6. Generate `data/rag_chunks.json` and `data/rag_embeddings.bin` for client-side semantic vector search.
+1. Parse all 155 source files in `uvm-1.2/src/` and all 9 Accellera IEEE 1800.2 source trees under `uvm-versions/`.
+2. Generate syntax-highlighted HTML files across all 10 `src_view/` trees with clickable line anchors.
+3. Map every class, method, and macro to its definition line number across all 10 releases.
+4. Compile all 10 releases into the Unified Single-Doc Overlay under `docs_view/` (stamping 10-bit `vm` version masks, changed signatures/parents, and adding ~33 new IEEE 1800.2 pages) and inject per-version **"View Source"** deep links.
+5. Generate unified `js/search_data.js` and `js/uvm_symbol_quick.js` containing `vm`-filtered category trees, per-version source trees, and search indices.
+6. Generate unified `data/rag_chunks.json`, `data/rag_graph.json`, and `data/rag_embeddings*.bin` with `vm` bitmasks for client-side semantic vector search.
 
 > **Note on version control:** `js/search_data.js` (~1.5 MB), `js/uvm_symbol_quick.js`, `js/doc_topics/` and `data/` (~5.8 MB) are excluded from Git tracking (`.gitignore`) to avoid repository bloat and diff churn. The GitHub Actions deployment workflow automatically builds these files upon deployment.
 

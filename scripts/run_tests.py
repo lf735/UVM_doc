@@ -26,6 +26,7 @@ TEST_SUITES = [
     ("Shell Layout & Mobile Header", "verify_shell_layout.py"),
     ("Source Notes & License Hygiene", "verify_source_notes.py"),
     ("Stepper Calibration & Log Sync", "verify_stepper_calibration.py"),
+    ("Multi-Version Architecture & Diffs", "verify_multiversion.py"),
 ]
 
 

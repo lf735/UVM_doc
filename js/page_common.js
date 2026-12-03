@@ -73,6 +73,54 @@ window.PageCommon = (function () {
 
   let uvmSymbolsWaiters = null;
 
+  function getPageVersionId() {
+    const cleanPath = window.location.pathname.replace(/\\/g, '/');
+    const verInUrl = cleanPath.match(/\/versions\/([^/]+)\//);
+    if (verInUrl) return verInUrl[1];
+    try {
+      if (window.parent && window.parent !== window && window.parent.__UVM_ACTIVE_VERSION__ && window.parent.__UVM_ACTIVE_VERSION__.id) {
+        return window.parent.__UVM_ACTIVE_VERSION__.id;
+      }
+    } catch (e) { }
+    try {
+      const qv = new URLSearchParams(window.location.search || '').get('v');
+      if (qv) return qv;
+    } catch (e) { }
+    const attrVer = document.documentElement.getAttribute('data-active-version');
+    if (attrVer) return attrVer;
+    try {
+      const stored = localStorage.getItem('uvm_active_version');
+      if (stored) return stored;
+    } catch (e) { }
+    return document.documentElement.getAttribute('data-uvm-version') || '1.2';
+  }
+
+  function getDocRootRel() {
+    const vr = document.documentElement.getAttribute('data-version-root');
+    if (vr) return vr;
+    const cleanPath = window.location.pathname.replace(/\\/g, '/');
+    const m = cleanPath.match(/(?:docs_view|src_view|examples_view|tutorial_view)\/(.*)$/);
+    if (m && m[1]) {
+      const parts = m[1].split('/').filter(Boolean);
+      return '../'.repeat(parts.length);
+    }
+    return '../../';
+  }
+
+  function getSiteRootRel() {
+    const sr = document.documentElement.getAttribute('data-site-root');
+    if (sr) return sr;
+    const cleanPath = window.location.pathname.replace(/\\/g, '/');
+    const m = cleanPath.match(/(?:versions\/[^/]+\/)?(?:docs_view|src_view|examples_view|tutorial_view)\/(.*)$/);
+    if (m && m[1]) {
+      const verMatch = cleanPath.match(/\/versions\/[^/]+\//);
+      const extra = verMatch ? 2 : 0;
+      const parts = m[1].split('/').filter(Boolean);
+      return '../'.repeat(parts.length + 1 + extra);
+    }
+    return '../../';
+  }
+
   function getUvmSymbols() {
     if (window.UVM_SYMBOLS) return window.UVM_SYMBOLS;
     try {
@@ -93,7 +141,14 @@ window.PageCommon = (function () {
     if (!uvmSymbolsWaiters) {
       uvmSymbolsWaiters = [];
       const flushWaiters = function () {
-        const syms = getUvmSymbols();
+        const syms = window.UVM_SYMBOLS || getUvmSymbols();
+        if (syms) {
+          try {
+            if (window.parent && window.parent !== window) {
+              window.parent.UVM_SYMBOLS = syms;
+            }
+          } catch (e) { }
+        }
         const q = uvmSymbolsWaiters || [];
         uvmSymbolsWaiters = null;
         q.forEach(function (fn) {
@@ -107,7 +162,7 @@ window.PageCommon = (function () {
         setTimeout(flushWaiters, 1500);
       } else {
         const s = document.createElement('script');
-        s.src = getDocRootRel() + 'js/uvm_symbol_quick.js';
+        s.src = getSiteRootRel() + 'js/uvm_symbol_quick.js';
         s.async = true;
         s.onload = flushWaiters;
         s.onerror = flushWaiters;
@@ -500,6 +555,7 @@ window.PageCommon = (function () {
     const processedInheritedSections = new Set();
     function createInheritedGroupEntry(sec) {
       if (!sec || !sec.id || processedInheritedSections.has(sec.id)) return null;
+      if (sec.classList && sec.classList.contains('uvm-ver-hidden')) return null;
       if (!Array.isArray(sec._inheritedTocItems) || sec._inheritedTocItems.length === 0) return null;
       processedInheritedSections.add(sec.id);
       return {
@@ -575,6 +631,7 @@ window.PageCommon = (function () {
 
     topicWrappers.forEach(function (wrap) {
       if (wrap.id === 'doc-nav-main' || wrap.querySelector('#MainTopic')) return;
+      if (wrap.classList && wrap.classList.contains('uvm-ver-hidden')) return;
 
       if (wrap.matches && wrap.matches('details.internal-details-section')) {
         const intId = wrap.id || ('doc-nav-internal-' + (++topicSeq));
@@ -590,6 +647,7 @@ window.PageCommon = (function () {
           isCollapsedByDefault: true
         };
         wrap.querySelectorAll('.internal-section-body > div').forEach(function (subEl) {
+          if (subEl.classList && subEl.classList.contains('uvm-ver-hidden')) return;
           const subTitleEl = subEl.querySelector('.CTitle');
           const subTitle = extractHeadingTitle(subTitleEl, '');
           if (!subTitle) return;
@@ -732,20 +790,36 @@ window.PageCommon = (function () {
       }
     });
 
-    const totalItemsCount = tocEntries.length + allGroups.reduce(function (acc, g) { return acc + g.items.length; }, 0);
+    const filteredTocEntries = tocEntries.filter(function (entry) {
+      if (entry.kind === 'group' && entry.data && !entry.data.isInheritedGroup) {
+        if (entry.el && entry.el.classList && entry.el.classList.contains('uvm-ver-hidden')) return false;
+        if (Array.isArray(entry.data.items) && entry.data.items.length === 0 && entry.el && entry.el.hasAttribute('data-uvm-vm')) {
+          return false;
+        }
+      }
+      return true;
+    });
+
+    const filteredGroups = allGroups.filter(function (g) {
+      return filteredTocEntries.some(function (e) { return e.kind === 'group' && e.data === g; });
+    });
+
+    const totalItemsCount = filteredTocEntries.length + filteredGroups.reduce(function (acc, g) { return acc + g.items.length; }, 0);
     if (totalItemsCount <= 1) {
+      tocNav.innerHTML = '';
       tocSidebar.style.display = 'none';
       return;
     }
+    tocSidebar.style.display = '';
 
     if (toggleAllBtn) {
-      toggleAllBtn.style.display = (allGroups.length === 0) ? 'none' : 'inline-flex';
+      toggleAllBtn.style.display = (filteredGroups.length === 0) ? 'none' : 'inline-flex';
     }
 
     // Render TOC HTML as a single continuous list
     let tocHtml = '<ul class="doc-toc-list">';
 
-    tocEntries.forEach(function (entry) {
+    filteredTocEntries.forEach(function (entry) {
       if (entry.kind === 'item') {
         const item = entry.data;
         const cleanTitle = item.title.replace(/"/g, '&quot;');
@@ -825,7 +899,7 @@ window.PageCommon = (function () {
     }
 
     const allNavItems = [];
-    tocEntries.forEach(function (entry) {
+    filteredTocEntries.forEach(function (entry) {
       if (entry.kind === 'item') {
         const item = entry.data;
         const link = tocNav.querySelector('.doc-toc-link[data-target-id="' + item.id + '"]');
@@ -1928,7 +2002,9 @@ window.PageCommon = (function () {
             window.parent.postMessage({ type: 'exampleNavigated', url: exRel + hash }, '*');
           } else {
             const docClean = docRel.replace(/^docs_view\//, '');
-            fullUrl = `${parentBase}#/doc/${docClean}${hash}`;
+            const ver = getPageVersionId();
+            const verSeg = ver !== '1.2' ? `/v/${encodeURIComponent(ver)}` : '';
+            fullUrl = `${parentBase}#${verSeg}/doc/${docClean}${hash}`;
             window.parent.postMessage({ type: 'docNavigated', url: docRel + hash }, '*');
           }
         } catch (err) {
@@ -2430,9 +2506,11 @@ window.PageCommon = (function () {
         } else if (srcMatch) {
           const srcClean = srcMatch[1].replace(/^src_view\//, '').replace(/\.html$/, '');
           if (!parentBase) {
-            parentBase = window.location.href.split('/src_view/')[0] + '/index.html';
+            parentBase = window.location.href.split(/(?:\/versions\/[^/]+)?\/src_view\//)[0] + '/index.html';
           }
-          fullUrl = `${parentBase}#/src/${srcClean}#L${lineNum}`;
+          const ver = getPageVersionId();
+          const verSeg = ver !== '1.2' ? `/v/${encodeURIComponent(ver)}` : '';
+          fullUrl = `${parentBase}#${verSeg}/src/${srcClean}#L${lineNum}`;
         }
 
         copyText(fullUrl).then(function () {
@@ -4903,6 +4981,11 @@ window.PageCommon = (function () {
 
       // 3. Source Code Links
       if (link.classList.contains('src-code-link') || href.includes('src_view/')) {
+        if (link.classList.contains('uvm-src-link-disabled') || !link.hasAttribute('href') || link.closest('.uvm-ver-absent-ghost, .uvm-ver-hidden')) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
         if (link.classList.contains('wildcard-src-trigger') && !currentWildcardVariant) {
           e.preventDefault();
           e.stopPropagation();
@@ -4933,6 +5016,20 @@ window.PageCommon = (function () {
         return;
       }
 
+      const compareBtn = e.target.closest('[data-compare-from]');
+      if (compareBtn) {
+        e.preventDefault();
+        const fromV = compareBtn.getAttribute('data-compare-from') || '1.2';
+        const toV = compareBtn.getAttribute('data-compare-to') || '2020-3.2';
+        const q = compareBtn.getAttribute('data-compare-query') || '';
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'openCompareView', from: fromV, to: toV, query: q }, '*');
+        } else {
+          window.location.href = getSiteRootRel() + 'compare_versions.html?from=' + encodeURIComponent(fromV) + '&to=' + encodeURIComponent(toV) + (q ? '&q=' + encodeURIComponent(q) : '');
+        }
+        return;
+      }
+
       // 4. Breadcrumb Navigation
       if (link.classList.contains('doc-breadcrumb-link')) {
         e.preventDefault();
@@ -4956,10 +5053,6 @@ window.PageCommon = (function () {
             window.parent.postMessage({ type: 'openDocView', url: docHref, fromTutorial: fromCtx }, '*');
             return;
           }
-          try {
-            window.parent.location.hash = '#/doc/' + cleanHashDoc;
-            return;
-          } catch (err) { }
           window.parent.postMessage({ type: 'openDocView', url: docHref }, '*');
           return;
         }
@@ -4976,10 +5069,11 @@ window.PageCommon = (function () {
         const match = window.location.pathname.match(/(?:docs_view|examples_view|tutorial_view|src_view)\/(.*)$/);
         if (match) {
           const relPath = match[1];
-          const depth = relPath.split('/').length;
-          const rootRel = '../'.repeat(depth + 1);
-          const routePrefix = isExample ? '#/example/' : (isTutorial ? '#/tutorial/' : (isSrc ? '#/src/' : '#/doc/'));
-          window.location.replace(rootRel + 'index.html' + routePrefix + relPath + window.location.hash);
+          const siteRoot = getSiteRootRel();
+          const ver = getPageVersionId();
+          const verSeg = (!isExample && !isTutorial && ver !== '1.2') ? `v/${encodeURIComponent(ver)}/` : '';
+          const routePrefix = isExample ? '#/example/' : (isTutorial ? '#/tutorial/' : (isSrc ? `#/${verSeg}src/` : `#/${verSeg}doc/`));
+          window.location.replace(siteRoot + 'index.html' + routePrefix + relPath + window.location.hash);
         }
       }
     } catch (e) { }
@@ -5480,6 +5574,49 @@ window.PageCommon = (function () {
   // Universal Initializer (Executes for any page type on DOMContentLoaded)
   // =========================================================================
 
+  function updateVersionContextBanner(versionId, label) {
+    const p = (window.location.pathname || '').replace(/\\/g, '/');
+    const isShared = p.includes('examples_view/') || p.includes('tutorial_view/');
+    if (!isShared) return;
+
+    let banner = document.getElementById('version-context-banner');
+    if (!versionId || versionId === '1.2') {
+      if (banner) banner.style.display = 'none';
+      return;
+    }
+
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'version-context-banner';
+      banner.className = 'version-context-banner';
+      const container = document.querySelector('.doc-page-container') || document.body;
+      const anchor = container.querySelector('.doc-source-banner') || container.querySelector('.doc-breadcrumbs');
+      if (anchor && anchor.nextSibling) {
+        container.insertBefore(banner, anchor.nextSibling);
+      } else {
+        container.insertBefore(banner, container.firstChild);
+      }
+    }
+    const safeLabel = escapeHtml(label || versionId);
+    banner.style.display = 'flex';
+    banner.innerHTML =
+      `<span>Written for <strong>UVM 1.2</strong> &middot; Active standard: <strong>${safeLabel}</strong> &mdash; UVM symbol links resolve to <code>${escapeHtml(versionId)}</code> when available.</span>`;
+  }
+
+  function initVersionContextBanner() {
+    registerMessageHandler(function (msg) {
+      if (msg && msg.type === 'versionChanged') {
+        updateVersionContextBanner(msg.versionId, msg.label);
+      }
+    });
+    try {
+      if (window.parent && window.parent !== window && window.parent.__UVM_ACTIVE_VERSION__) {
+        const av = window.parent.__UVM_ACTIVE_VERSION__;
+        updateVersionContextBanner(av.id, av.label);
+      }
+    } catch (e) { }
+  }
+
   let currentStudioController = null;
 
   function initAll() {
@@ -5490,6 +5627,7 @@ window.PageCommon = (function () {
     initDiagramModeToggle();
     initBreadcrumbs();
     initScrollAnchor();
+    initVersionContextBanner();
 
     if (document.getElementById('doc-toc-sidebar')) {
       initTOC();

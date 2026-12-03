@@ -847,7 +847,10 @@ def render_html_shell(
     extra_head_html: str = "",
     data_payloads: Optional[Dict[str, str]] = None,
     include_toc: bool = True,
-    is_full_page: bool = False
+    is_full_page: bool = False,
+    site_root_rel: Optional[str] = None,
+    version_root_rel: Optional[str] = None,
+    version_id: str = "1.2",
 ) -> str:
     """
     Renders a complete, unified HTML page shell complying with UVM modern design tokens.
@@ -860,6 +863,9 @@ def render_html_shell(
     - Data payloads (e.g. #zip-payload, #stepper-payload)
     - js/page_common.js script + any extra scripts
     """
+    s_root = site_root_rel if site_root_rel is not None else root_rel
+    v_root = version_root_rel if version_root_rel is not None else root_rel
+
     if is_full_page:
         html_cls = extra_html_classes.strip() if extra_html_classes else "full-page"
         body_cls = extra_body_classes.strip() if extra_body_classes else "full-body"
@@ -867,11 +873,16 @@ def render_html_shell(
         html_cls = f"doc-page {extra_html_classes}".strip()
         body_cls = f"doc-body {extra_body_classes}".strip()
 
-    # Scripts: page_common.js is always loaded; uvm_symbol_quick.js is included on code/studio pages
-    # (doc pages inherit window.parent.UVM_SYMBOLS in 0ms inside index.html or lazy-load via ensureUvmSymbolsLoaded)
-    scripts_list = [f"{root_rel}js/page_common.js"]
+    html_attrs = (
+        f' data-uvm-version="{html.escape(version_id)}"'
+        f' data-version-root="{html.escape(v_root)}"'
+        f' data-site-root="{html.escape(s_root)}"'
+    )
+
+    # Scripts: both page_common.js and unified uvm_symbol_quick.js live at site_root
+    scripts_list = [f"{s_root}js/page_common.js"]
     if "monaco-editor-pane" in body_content:
-        scripts_list.insert(0, f"{root_rel}js/uvm_symbol_quick.js")
+        scripts_list.insert(0, f"{s_root}js/uvm_symbol_quick.js")
     if extra_scripts:
         scripts_list.extend(extra_scripts)
 
@@ -913,8 +924,9 @@ def render_html_shell(
 
     return Template(_load_template("page_shell.html")).substitute(
         html_cls=html_cls,
+        html_attrs=html_attrs,
         title=html.escape(title),
-        root_rel=root_rel,
+        site_root_rel=s_root,
         extra_head_html=extra_head_html,
         body_cls=body_cls,
         inner_body=inner_body,
@@ -929,26 +941,35 @@ def render_source_viewer(
     syms: List[Dict[str, Any]],
     doc_rel: Optional[str] = None,
     root_rel: str = "../../",
-    raw_href: Optional[str] = None
+    raw_href: Optional[str] = None,
+    site_root_rel: Optional[str] = None,
+    version_id: str = "1.2",
+    version_label: str = "UVM 1.2",
+    source_tree_rel: str = "uvm-1.2/src",
 ) -> str:
     """
     Renders a unified, syntax-highlighted source view page (single file) for src_view/.
     Uses the unified render_html_shell, render_code_container, and render_code_pane.
     """
+    s_root = site_root_rel if site_root_rel is not None else root_rel
     line_count = len(rows)
     file_size_kb = round(len(code.encode('utf-8')) / 1024, 1)
 
-    # Document link button
+    # Document link button (points to unified root docs_view/)
     doc_btn = ""
     if doc_rel:
-        doc_href = f"{root_rel}docs_view/{doc_rel}"
-        doc_btn = f'''<a href="{doc_href}" class="btn btn-outline src-to-doc-btn" data-doc-url="{doc_href}" title="View Reference Documentation for this file">
+        doc_href = f"{s_root}docs_view/{doc_rel}"
+        doc_btn = f'''<a href="{doc_href}" class="btn btn-outline src-to-doc-btn" data-doc-url="docs_view/{html.escape(doc_rel)}" title="View Reference Documentation for this file">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
         <span>Documentation</span>
       </a>'''
 
     if not raw_href:
-        raw_href = f"{root_rel}uvm-1.2/src/{rel_path}"
+        if rel_path.startswith("compat/") and source_tree_rel.endswith("/src"):
+            compat_base = source_tree_rel[:-4]
+            raw_href = f"{s_root}{compat_base}/{rel_path}"
+        else:
+            raw_href = f"{s_root}{source_tree_rel}/{rel_path}"
 
     # Symbol jump select
     sym_options = "".join([
@@ -1008,9 +1029,12 @@ def render_source_viewer(
     body_content = f"{toolbar_html}\n  {container_html}\n{raw_textarea}"
 
     return render_html_shell(
-        title=f"{rel_path} | UVM 1.2 Source Code",
+        title=f"{rel_path} | {version_label} Source Code",
         body_content=body_content,
         root_rel=root_rel,
+        site_root_rel=s_root,
+        version_root_rel=root_rel,
+        version_id=version_id,
         extra_html_classes="src-page",
         extra_body_classes="src-viewer-body",
         include_toc=False,
