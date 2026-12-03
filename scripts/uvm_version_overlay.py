@@ -293,6 +293,154 @@ class OverlayIndex:
                     break
         return out
 
+    def collect_toplevel_funcs_for_file(self, rel_file: str) -> Dict[str, Dict[str, Any]]:
+        """Extract package-level (non-class) functions and tasks across all 10 releases for `rel_file`."""
+        if not rel_file:
+            return {}
+        if not hasattr(self, "_toplevel_func_cache"):
+            self._toplevel_func_cache: Dict[str, Dict[str, Dict[str, Any]]] = {}
+        if rel_file in self._toplevel_func_cache:
+            return self._toplevel_func_cache[rel_file]
+
+        funcs: Dict[str, Dict[str, Any]] = {}
+        func_start_re = re.compile(
+            r'^\s*(?:(?:automatic|static)\s+)*(function|task)\s+(.+)$'
+        )
+        ieee_re = re.compile(r'@uvm-ieee\s+(1800\.2-\d{4})(?:\s+auto)?\s+([0-9]+(?:\.[0-9]+)*(?:\.[a-z0-9]+)?)', re.I)
+
+        for vid in self.version_order:
+            vbit = self.version_bits[vid]
+            vcfg = self.ver_cfg_map.get(vid)
+            src_base = (BASE_DIR / "uvm-1.2" / "src") if vid == "1.2" else (BASE_DIR / vcfg["sourceDir"] / "src" if vcfg else None)
+            fp = (src_base / rel_file) if src_base else None
+            if not fp or not fp.is_file():
+                continue
+            lines = fp.read_text(encoding="utf-8", errors="replace").splitlines()
+            class_depth = 0
+            in_block_comment = False
+            i = 0
+            n = len(lines)
+            while i < n:
+                raw = lines[i]
+                st = raw.strip()
+                if in_block_comment:
+                    if "*/" in st:
+                        in_block_comment = False
+                    i += 1
+                    continue
+                if st.startswith("/*"):
+                    if "*/" not in st:
+                        in_block_comment = True
+                    i += 1
+                    continue
+                if st.startswith("//") or not st:
+                    i += 1
+                    continue
+                if re.match(r'^(?:virtual\s+|interface\s+)?class\b', st):
+                    class_depth += 1
+                    i += 1
+                    continue
+                if re.match(r'^endclass\b', st):
+                    class_depth = max(0, class_depth - 1)
+                    i += 1
+                    continue
+                if class_depth == 0 and not st.startswith("extern ") and not st.startswith("typedef "):
+                    fm = func_start_re.match(raw)
+                    if fm:
+                        kind = fm.group(1)
+                        # Gather full header up to ';' or ')'
+                        decl_buf = [st]
+                        j = i
+                        while ';' not in decl_buf[-1] and j + 1 < n and len(decl_buf) < 12:
+                            j += 1
+                            decl_buf.append(lines[j].strip())
+                        full_decl = re.sub(r'\s+', ' ', " ".join(decl_buf))
+                        # Strip leading qualifiers + kind
+                        rest = re.sub(r'^(?:(?:automatic|static)\s+)*(?:function|task)\s+', '', full_decl)
+                        # Parse: [return_type] name [(params)];
+                        pm = re.match(r'^(.*?)\b([A-Za-z_][A-Za-z0-9_]*)\s*(\([^;]*\))?\s*;', rest)
+                        if pm:
+                            ret_type = (pm.group(1) or "").strip()
+                            fname = pm.group(2)
+                            params_raw = (pm.group(3) or "()").strip()
+                            # Collect doc comments / @uvm tags immediately above line i
+                            doc_lines: List[str] = []
+                            std_status = ""
+                            ieee_clause = ""
+                            k = i - 1
+                            while k >= 0 and (i - k) <= 35:
+                                ks = lines[k].strip()
+                                if not ks:
+                                    if doc_lines:
+                                        break
+                                    k -= 1
+                                    continue
+                                if ks.startswith("//"):
+                                    body_c = ks[2:].strip()
+                                    im = ieee_re.search(body_c)
+                                    if im:
+                                        std_status = "ieee"
+                                        ieee_clause = f"{im.group(1)} §{im.group(2)}"
+                                    elif "@uvm-accellera" in body_c:
+                                        std_status = std_status or "accellera"
+                                    elif "@uvm-contrib" in body_c:
+                                        std_status = std_status or "contrib"
+                                    elif "@uvm-compat" in body_c:
+                                        std_status = std_status or "compat"
+                                    elif not re.match(r'^-+$', body_c):
+                                        doc_lines.insert(0, body_c)
+                                    k -= 1
+                                    continue
+                                break
+                            minfo = {
+                                "kind": kind,
+                                "return_type": ret_type,
+                                "parameters_raw": params_raw,
+                                "ieee_clause": ieee_clause,
+                                "standard_status": std_status,
+                                "doc": {"full_text": "\n".join(doc_lines)} if doc_lines else None,
+                            }
+                            fmeta = funcs.setdefault(fname, {
+                                "vm": 0,
+                                "class": "",
+                                "name": fname,
+                                "sigKeyByVer": {},
+                                "sigHtmlByVer": {},
+                                "ieeeByVer": {},
+                                "statusByVer": {},
+                                "srcByVer": {},
+                                "latestVer": vid,
+                                "latestInfo": minfo,
+                            })
+                            fmeta["vm"] |= vbit
+                            fmeta["latestVer"] = vid
+                            fmeta["latestInfo"] = minfo
+                            fmeta["sigKeyByVer"][vid] = _norm_sig_key(minfo)
+                            fmeta["sigHtmlByVer"][vid] = format_method_prototype_html(fname, minfo)
+                            if ieee_clause:
+                                fmeta["ieeeByVer"][vid] = ieee_clause
+                            if std_status:
+                                fmeta["statusByVer"][vid] = std_status
+                            fmeta["srcByVer"][vid] = (rel_file, i + 1)
+                i += 1
+
+        for fname, fmeta in funcs.items():
+            since_v, rem_v = self.compute_lifecycle(fmeta["vm"])
+            fmeta["since"] = since_v
+            fmeta["removedIn"] = rem_v
+            sig_keys = set(fmeta["sigKeyByVer"].values())
+            if len(sig_keys) > 1:
+                compact_sig = {}
+                base_k = fmeta["sigKeyByVer"].get("1.2")
+                for vid in self.version_order:
+                    if vid in fmeta["sigKeyByVer"] and fmeta["sigKeyByVer"][vid] != base_k:
+                        compact_sig[vid] = fmeta["sigHtmlByVer"][vid]
+                if compact_sig:
+                    fmeta["compactSigMap"] = compact_sig
+
+        self._toplevel_func_cache[rel_file] = funcs
+        return funcs
+
 
 def load_overlay_index() -> OverlayIndex:
     """Load all 10 AST databases and build the unified OverlayIndex."""
@@ -573,9 +721,9 @@ def _render_added_method_block(
         sig_attr = f' data-uvm-sig-map="{html.escape(json.dumps(sig_map, separators=(",", ":")), quote=True)}"'
 
     desc_html, _ = prose_bridge.resolve_hybrid_description(
-        "method",
+        "method" if cname else "function",
         mname,
-        cname,
+        cname or None,
         minfo.get("doc"),
         overlay_idx.native_nd_latest,
         overlay_idx.uvm12_nd,
@@ -589,7 +737,7 @@ def _render_added_method_block(
         # Ensure any inline notice link also gets updated on version switch
         pass
 
-    anchor = f"{cname}.{mname}"
+    anchor = f"{cname}.{mname}" if cname else mname
     src_href = f"{root_rel}{ver_prefix}src_view/{mf}.html#L{ml}"
     attr_str = _build_attr_str(attrs)
     int_badge = '<span class="badge-internal" title="Internal UVM implementation member">Internal</span>' if is_internal else ""
@@ -951,7 +1099,8 @@ def stamp_existing_page_versions(
         elif div_cls in ("CMethod", "CFunction", "CMacro", "CVariable", "CPort", "CType", "CEnum", "CEnumeration", "CConstant"):
             # Fallback to owning class or file vm, and resolve per-version source line if present in source
             fallback_vm = overlay_idx.classes[current_cls_ctx]["vm"] if (current_cls_ctx and current_cls_ctx in overlay_idx.classes) else page_vm
-            extra_attrs["data-uvm-vm"] = str(fallback_vm)
+            since_f = ""
+            rem_f = ""
             src_map = None
             if anchor:
                 # Prefer explicit data-src-file on the topic's src-code-link if available
@@ -960,11 +1109,23 @@ def stamp_existing_page_versions(
                 target_sf = sf_m.group(1) if sf_m else file_rel
                 if target_sf:
                     sbv = overlay_idx.find_symbol_src_by_ver(target_sf, anchor)
+                    if sbv and not current_cls_ctx:
+                        sym_vm = 0
+                        for v_found in sbv:
+                            sym_vm |= overlay_idx.version_bits.get(v_found, 0)
+                        if sym_vm:
+                            fallback_vm = sym_vm
+                            since_f, rem_f = overlay_idx.compute_lifecycle(sym_vm)
                     src_map = _compact_src_map(sbv, overlay_idx.version_order)
                     if src_map:
                         extra_attrs["data-uvm-src-map"] = json.dumps(src_map, separators=(",", ":"))
+            extra_attrs["data-uvm-vm"] = str(fallback_vm)
+            if since_f:
+                extra_attrs["data-uvm-since"] = since_f
+            if rem_f:
+                extra_attrs["data-uvm-removed"] = rem_f
             if tid:
-                topic_meta_by_id[tid] = {"kind": "other", "vm": fallback_vm, "since": "", "removedIn": "", "srcMap": src_map}
+                topic_meta_by_id[tid] = {"kind": "other", "vm": fallback_vm, "since": since_f, "removedIn": rem_f, "srcMap": src_map}
 
         if extra_attrs:
             stamped_chunks.append(body_content[last_pos:tm.end() - 1])
@@ -1223,6 +1384,47 @@ def stamp_existing_page_versions(
                 "\n".join(b for b, _ in int_macs),
                 vm=int_vm,
             ))
+
+        # 7b. Inject package-level (non-class) functions/tasks added in IEEE 1800.2 (e.g. uvm_init, get_core_state)
+        if associated_src:
+            tl_funcs = overlay_idx.collect_toplevel_funcs_for_file(associated_src)
+            pub_tl = []
+            int_tl = []
+            for fname, fmeta in tl_funcs.items():
+                if (fmeta["vm"] & 1) != 0:
+                    continue
+                if fname in existing_anchors:
+                    continue
+                existing_anchors.add(fname)
+                seq_counter[0] += 1
+                mid = f"doc-nav-item-v1800-{seq_counter[0]}"
+                local_map[fname] = mid
+                is_int = _is_internal_symbol(fname)
+                blk = _render_added_method_block("", fname, fmeta, overlay_idx, mid, root_rel, is_internal=is_int)
+                if is_int:
+                    int_tl.append((blk, fmeta["vm"]))
+                else:
+                    pub_tl.append((blk, fmeta["vm"]))
+            if pub_tl:
+                tl_vm = 0
+                for _, v in pub_tl:
+                    tl_vm |= v
+                seq_counter[0] += 1
+                grp_id = f"doc-nav-group-v1800-{seq_counter[0]}"
+                extra_tail.append(
+                    f'<div class="CGroup" id="{grp_id}" data-doc-topic="{grp_id}" data-anchor="IEEE_1800_2_Added_Functions" data-uvm-vm="{tl_vm}">'
+                    f'<div class="CTopic"><h3 class="CTitle"><a name="IEEE_1800_2_Added_Functions" id="IEEE_1800_2_Added_Functions">IEEE 1800.2 Added Functions</a></h3></div></div>'
+                )
+                extra_tail.extend(b for b, _ in pub_tl)
+            if int_tl:
+                int_vm = 0
+                for _, v in int_tl:
+                    int_vm |= v
+                extra_tail.append(_render_internal_collapsible(
+                    f"IEEE 1800.2 Internal Functions ({len(int_tl)})",
+                    "\n".join(b for b, _ in int_tl),
+                    vm=int_vm,
+                ))
 
         if extra_tail:
             tail_html = "\n".join(extra_tail)
