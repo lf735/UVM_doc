@@ -2953,6 +2953,45 @@ def build_search_index(categories):
         all_mask = OVERLAY_IDX.all_mask
         seen_unified = set()
 
+        # Pre-index non-method AST symbols (constant, variable, type, port, enum) across all 10 releases
+        extra_sym_index = {}
+        for vid in OVERLAY_IDX.version_order:
+            db = OVERLAY_IDX.dbs.get(vid)
+            if not db:
+                continue
+            vbit = OVERLAY_IDX.version_bits[vid]
+            for s in db.get('symbols_index', []):
+                stype = s.get('type')
+                if stype not in ('constant', 'variable', 'type', 'port', 'enum'):
+                    continue
+                sname = (s.get('short_name') or s.get('name') or '').strip()
+                if not sname:
+                    continue
+                cname = (s.get('class') or '').strip()
+                k = (stype, sname, cname)
+                rec = extra_sym_index.setdefault(k, {
+                    'vm': 0,
+                    'sname': sname,
+                    'stype': stype,
+                    'cname': cname,
+                    'latestVer': vid,
+                    'file': s.get('file') or '',
+                    'line': s.get('line') or 1,
+                    'summary': s.get('summary') or '',
+                })
+                rec['vm'] |= vbit
+                rec['latestVer'] = vid
+                if s.get('file'):
+                    rec['file'] = s['file']
+                    rec['line'] = s.get('line') or 1
+                if s.get('summary'):
+                    rec['summary'] = s['summary']
+
+        for k, rec in extra_sym_index.items():
+            since_v, rem_v = OVERLAY_IDX.compute_lifecycle(rec['vm'])
+            rec['since'] = since_v
+            rec['removedIn'] = rem_v
+
         # 1. Tag every existing UVM 1.2 search item with its 10-bit vm mask & lifecycle
         for item in search_items:
             itype = item.get('type')
@@ -2972,6 +3011,8 @@ def build_search_index(categories):
                     meta = OVERLAY_IDX.methods[mkey]
             elif itype == 'file' and iname in OVERLAY_IDX.files:
                 meta = OVERLAY_IDX.files[iname]
+            elif itype in ('constant', 'variable', 'type', 'port', 'enum'):
+                meta = extra_sym_index.get((itype, clean_n, clean_c)) or extra_sym_index.get((itype, clean_n, ''))
 
             if meta:
                 item['vm'] = meta['vm']
@@ -3075,6 +3116,33 @@ def build_search_index(categories):
             if fmeta.get('removedIn'):
                 entry['removedIn'] = fmeta['removedIn']
             search_items.append(entry)
+
+        # Append IEEE 1800.2-only constant/variable/type/port/enum symbols
+        for (stype, sname, cname), rec in sorted(extra_sym_index.items()):
+            if (rec['vm'] & 1) != 0:
+                continue
+            if (stype, sname, cname) in seen_unified or (stype, sname, '') in seen_unified:
+                continue
+            src_file = rec['file']
+            src_line = rec['line']
+            doc_rel = (CLASS_TO_DOC_MAP.get(cname) if cname else None) or (SRC_TO_DOC_MAP.get(src_file) if src_file else None) or (uvm_version_overlay._src_rel_to_doc_rel(src_file) if src_file else None)
+            anchor_key = f"{cname}.{sname}" if cname else sname
+            doc_anchor = GLOBAL_DOC_ANCHOR_MAPS.get(doc_rel, {}).get(anchor_key, sname) if doc_rel else ""
+            cat_label = cname or (src_file.split('/')[0].capitalize() if src_file else 'Reference')
+            entry = {
+                'name': sname,
+                'type': stype,
+                'category': cat_label,
+                'src': f"src_view/{src_file}.html#L{src_line}" if src_file else None,
+                'doc': f"docs_view/{doc_rel}#{doc_anchor}" if doc_rel else None,
+                'desc': rec['summary'] or f"IEEE 1800.2 {stype.capitalize()}: {sname} ({rec['since'] or rec['latestVer']})",
+                'vm': rec['vm'],
+                'since': rec['since'],
+            }
+            if rec.get('removedIn'):
+                entry['removedIn'] = rec['removedIn']
+            search_items.append(entry)
+            seen_unified.add((stype, sname, cname))
 
     return search_items
 
