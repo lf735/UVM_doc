@@ -2768,14 +2768,17 @@ def build_search_index(categories):
                     'parameter': 'Parameter'
                 }
                 desc_label = type_label_map.get(mkind, mkind.capitalize())
-                search_items.append({
+                _entry = {
                     'name': sym_name,
                     'type': mkind,
                     'category': class_name,
                     'src': src_link,
                     'doc': doc_link,
                     'desc': f"{desc_label} in {class_name}" + (f" ({h['group']})" if h.get('group') else "")
-                })
+                }
+                if isinstance(h.get('vm'), int):
+                    _entry['_doc_vm'] = h['vm']
+                search_items.append(_entry)
 
     # 7. Extract Constants, Variables, Types, and Ports from NaturalDocs indices and UVM_DB
     seen_search_keys = set((item['name'], item.get('category')) for item in search_items)
@@ -2993,12 +2996,21 @@ def build_search_index(categories):
             rec['removedIn'] = rem_v
 
         # 1. Tag every existing UVM 1.2 search item with its 10-bit vm mask & lifecycle
+        toplevel_funcs_cache = {}
+        def _get_toplevel_funcs(rel_src):
+            if not rel_src:
+                return {}
+            if rel_src not in toplevel_funcs_cache:
+                toplevel_funcs_cache[rel_src] = OVERLAY_IDX.collect_toplevel_funcs_for_file(rel_src)
+            return toplevel_funcs_cache[rel_src]
+
         for item in search_items:
             itype = item.get('type')
             iname = (item.get('name') or '').strip()
             icls = (item.get('category') or '').strip()
             clean_c = re.sub(r'#\([^)]*\)', '', icls).strip()
             clean_n = re.sub(r'#\([^)]*\)', '', iname).lstrip('`').strip()
+            doc_vm = item.pop('_doc_vm', None)
 
             meta = None
             if itype == 'class' and clean_n in OVERLAY_IDX.classes:
@@ -3009,6 +3021,20 @@ def build_search_index(categories):
                 mkey = f"{clean_c}::{clean_n}"
                 if mkey in OVERLAY_IDX.methods:
                     meta = OVERLAY_IDX.methods[mkey]
+                else:
+                    src_str = item.get('src') or ''
+                    src_rel_guess = src_str.split('#')[0]
+                    if src_rel_guess.startswith('src_view/'):
+                        src_rel_guess = src_rel_guess[len('src_view/'):]
+                    if src_rel_guess.endswith('.html'):
+                        src_rel_guess = src_rel_guess[:-5]
+                    if not src_rel_guess:
+                        doc_str = (item.get('doc') or '').split('#')[0]
+                        if doc_str.startswith('docs_view/'):
+                            src_rel_guess = DOC_TO_SRC_MAP.get(doc_str[len('docs_view/'):], '')
+                    tf_map = _get_toplevel_funcs(src_rel_guess)
+                    if clean_n in tf_map:
+                        meta = tf_map[clean_n]
             elif itype == 'file' and iname in OVERLAY_IDX.files:
                 meta = OVERLAY_IDX.files[iname]
             elif itype in ('constant', 'variable', 'type', 'port', 'enum'):
@@ -3020,6 +3046,13 @@ def build_search_index(categories):
                     item['since'] = meta['since']
                 if meta.get('removedIn'):
                     item['removedIn'] = meta['removedIn']
+            elif isinstance(doc_vm, int):
+                item['vm'] = doc_vm
+                since_v, rem_v = OVERLAY_IDX.compute_lifecycle(doc_vm)
+                if since_v:
+                    item['since'] = since_v
+                if rem_v:
+                    item['removedIn'] = rem_v
             else:
                 item['vm'] = all_mask
             seen_unified.add((itype, iname, icls))

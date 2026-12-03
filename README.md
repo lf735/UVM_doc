@@ -9,11 +9,11 @@ Ready for local browsing (including `file:///`) and automated continuous deploym
 ## 🚀 Key Features
 
 - **Multi-Version Portal & Standard Evolution (`UVM 1.2` + `IEEE 1800.2-2017 / 2020`)**:
-  - Instant header switcher across **10 official Accellera UVM releases** while keeping **UVM 1.2** as the default (`#/doc/...`, `#/src/...`) and scoping IEEE releases under `#/v/<version>/...`.
-  - Hybrid IEEE 1800.2 documentation combining SystemVerilog/C AST extraction, Accellera NaturalDocs annotations (`@uvm-ieee`, `@uvm-accellera`, `@uvm-contrib`, `@uvm-compat`), and clearly badged UVM 1.2 inherited prose (Apache 2.0).
+  - **Unified Single-Doc Overlay (`docs_view/`)** across all **10 official Accellera UVM releases** (`1.2` default, `2017-0.9/1.0/1.1`, `2020-1.0/1.1/2.0/3.0/3.1/3.2`) using a 10-bit version bitmask (`vm`) for instant live in-place switching, dynamic signature/parent swapping, optional **"Show other versions"** ghost mode, and **10 dedicated `src_view/` trees** (`src_view/` + `versions/<id>/src_view/`).
+  - Hybrid IEEE 1800.2 documentation combining SystemVerilog/C AST extraction (including package-level functions & added macros), NaturalDocs/Markdown prose formatting (`uvm_prose_bridge.py`), Accellera annotations (`@uvm-ieee`, `@uvm-accellera`, `@uvm-contrib`, `@uvm-compat`), and clearly badged UVM 1.2 inherited prose (Apache 2.0).
   - Interactive **Compare Versions (API Diff)** explorer (`compare_versions.html` / `#/compare`) with signature diffs, regex/subsystem/tag filters, and direct source deep links.
-  - Automated **UVM 1.2 → IEEE 1800.2 Migration Guide** (`migration_guide.html` / `#/migration`) covering `uvm_init`, `push/pop_active_object`, phasing/RAL updates, and deprecated APIs.
-  - Shared **Interactive Tutorial** & **39 Example Studios** accessible from any selected standard with context banners and active-version symbol resolution.
+  - Enriched **UVM 1.2 → IEEE 1800.2 Migration Guide** (`migration_guide.html` / `#/migration`) featuring a 4-step migration roadmap, `localStorage`-persisted interactive checklist, before/after SystemVerilog patterns (`uvm_policy`, `uvm_init()`, `uvm_config_db`, `compat/`), and live-searchable AST diff tables (classes, 19 inheritance changes, 71 signature diffs, removed/added methods & macros).
+  - Unified **Search / Index A-Z (`6,116` items)**, **Quick Symbols (`uvm_symbol_quick.js`)**, and **RAG V2 (`data/rag_*`, `4,753` chunks)** strictly filtered client-side to the active version (`vm` bitmask, including top-level functions and inherited RAG resolutions), plus shared **Interactive Tutorial** & **39 Example Studios**.
 - **Dynamic Interactive Web Portal**: Fast, responsive layout with single-page navigation and deep-linking.
 - **Interactive UVM 1.2 Step-by-Step Tutorial Course (13 Chapters)**:
   - Guided progression from verification fundamentals (V-Cycle, Architect / Designer / Verifier role split, Stimuli / Checks / Metrics separation) through minimal stimuli to production techniques (Factory, Scoreboard, SVA, Coverage, Layered & Virtual Sequences, Callbacks, Report Catcher, Phasing/Heartbeat, RAL, TLM-2.0 Sockets, DPI-C, and Vertical Reuse).
@@ -68,15 +68,20 @@ UVM_doc/
 │   ├── rag_engine.js         # Client-side RAG & vector similarity search engine
 │   └── search_data.js        # Generated index (untracked, built at deployment & locally)
 ├── scripts/
-│   ├── build_docs.py         # Python build script generating docs_view, src_view, tutorial_view, and nav data
+│   ├── build_docs.py         # Python build script generating unified docs_view, 10 src_view trees, and nav data
+│   ├── uvm_version_overlay.py # 10-bit vm overlay compiler, signature/parent maps, and package-level function injector
+│   ├── uvm_prose_bridge.py   # Hybrid NaturalDocs/Markdown prose parser (lists, alpha lists, | code blocks, tables)
+│   ├── build_1800_2_docs.py  # Generates per-version src_view/ trees under versions/<id>/src_view/
+│   ├── build_version_diffs.py # Computes cross-version AST diff snapshots (data/version_diffs.json & js/version_diffs.js)
+│   ├── build_migration_guide.py # Generates interactive migration_guide.html with checklist & live AST diff tables
 │   ├── doc_diagrams.py       # Modern vector SVG UML/architecture diagrams replacing legacy uvm_ref_*.gif assets
 │   ├── build_examples.py     # Python generator for all 39 interactive example studios
 │   ├── build_tutorial.py     # Jinja2 + markdown-it-py + PyYAML modular generator for tutorial chapters
-│   ├── build_rag_embeddings.py # Generates intelligent chunks & dense vector embeddings
+│   ├── build_rag_embeddings.py # Generates unified RAG chunks, graph & dense vector embeddings with vm masks
 │   ├── build_uvm_source_db.py # Python parser extracting classes, methods, overrides, and macros
-│   ├── generate_quick_symbols.py # Fast symbol extractor with types, methods, constants & inheritance
+│   ├── generate_quick_symbols.py # Unified symbol extractor with vm masks, methods, constants & parentByVer
 │   ├── query_uvm_db.py       # Interactive CLI explorer tool for terminal navigation
-│   ├── run_tests.py          # Unified test runner executing all verification suites
+│   ├── run_tests.py          # Unified test runner executing all 13 verification suites
 │   ├── syntax_highlighter.py # Unified high-fidelity tokenizer for SystemVerilog, UVM, C/DPI & Makefiles
 │   ├── test_syntax_highlighter.py # Automated unit test suite for syntax tokenization & clickable symbols
 │   ├── verify_code_editor_tools.py # Verification suite for code editor tools & clickable UVM symbols
@@ -84,6 +89,7 @@ UVM_doc/
 │   ├── verify_tutorial.py    # Data-driven verification suite for tutorial chapters, Capstone & cross-links
 │   ├── verify_inherited_members.py # Verification suite for class inheritance & inherited members
 │   ├── verify_js_syntax.py   # V8 JavaScript syntax & redeclaration verification suite
+│   ├── verify_multiversion.py # Verification suite for unified overlay, 10 src_view trees, RAG vm & UI
 │   ├── verify_source_notes.py # Verification suite for source notes & Apache license hygiene
 │   └── verify_stepper_calibration.py # Verification suite for stepper scenarios & terminal logs
 ├── data/

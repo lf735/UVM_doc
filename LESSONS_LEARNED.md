@@ -1585,3 +1585,31 @@ Le reset CSS global `* { box-sizing: border-box; margin: 0; padding: 0; }` met �
    - Encapsulation des sous-groupes `.nav-group` dans `<li style="list-style:none;">` au sein de `<ul class="nav-group-items">`.
    - Ajustement de `--text-subtle` (`#5f6368` en thème clair, `#9aa0a6` en thème sombre, ratio > 4.5:1).
 6. **Règle d'or de cohérence du pipeline de build** : toute modification de l'architecture des conteneurs de code doit être synchronisée simultanément sur les 5 couches (**`scripts/page_builder_common.py` → `python scripts/build_docs.py` → `css/style.css` → `js/page_common.js` → `python scripts/run_tests.py`**).
+
+---
+
+## 52. Architecture Overlay Unifiée Multi-Versions (10 Releases), Rendu NaturalDocs/Markdown & Résolution des Liens Source (`uvm_version_overlay.py`, `uvm_prose_bridge.py`, `doc_page.js`, `app.js`, `app_utils.js`)
+
+### Les Symptômes Observés
+1. **Explosion de taille par duplication (`606,48 Mo`)** : générer 10 copies complètes de `docs_view/`, `js/` (`search_data.js`, `uvm_symbol_quick.js`, `doc_topics/`) et 3 stores RAG complets dépassait inutilement l'empreinte cible et multipliait par 3 le temps de vectorisation.
+2. **404 sur `/versions/<id>/js/uvm_symbol_quick.js` et sur les sources tutoriels/exemples** : l'ouverture d'une vue source `versions/<id>/src_view/` cherchait `uvm_symbol_quick.js` localement au sous-dossier de version, et l'ouverture de `src_view/tutorial/` ou `src_view/examples/` sous une version IEEE 1800.2 redirigeait vers `versions/<id>/src_view/tutorial/...` (inexistant).
+3. **Liens vers le code non mis à jour ou actifs sur éléments absents** : en basculant de version, les méthodes gardaient les numéros de ligne d'UVM 1.2, les fonctions globales hors-classe (`uvm_globals.svh` : `run_test`, `uvm_report_info`, `uvm_init`, `set_config_*`) n'avaient ni `data-uvm-src-map` ni `vm` exact, et les éléments fantômes (`.uvm-ver-absent-ghost`) conservaient des liens source cliquables.
+4. **Prose NaturalDocs/Markdown brute et listes `a) b) c)` en majuscules** : les descriptions extraites de l'AST laissaient apparaître `~identifiant~`, `Class -- NODOCS --`, `` `uvm_post_init_decl `` non apparié, blocs `|` préformatés en un seul `<p>`, balises `<code>` littérales dans `<pre><code>`, et la règle CSS `.CBody ol[type="A"]` écrasait `.CBody ol[type="a"]` à cause de l'insensibilité à la casse de l'attribut HTML `type`.
+5. **Symboles manquants dans l'Index A-Z et faux positif regex** : les 623 symboles `type`/`enum`/`constant`/`variable`/`port` propres à IEEE 1800.2 (`uvm_core_state`, `uvm_tr_handle_t`) manquaient dans `searchIndex`, et l'ajout de `replace(/^src_view\//, '')` sur la même ligne qu'une accolade `{` déclenchait un faux positif de comptage d'accolades dans `verify_search_pilot.py` (`re.sub(r'//.*', ...)`).
+
+### Les Solutions Appliquées
+1. **Architecture Overlay 10 bits (`vm`) (`scripts/uvm_version_overlay.py`, `scripts/build_docs.py`, `scripts/build_rag_embeddings.py`)** :
+   - Compilation des 10 releases (`1` à `512`, `1023` pour l'union) dans **une unique documentation `docs_view/`**, **un seul `js/search_data.js` (`6 088` items)**, **un seul `js/uvm_symbol_quick.js` + `288` `doc_topics/`** et **un seul store RAG V2 (`4 753` chunks dans `data/`)**, tout en conservant les **10 arborescences `src_view/`** (`462,23 Mo` déployables, `13/13` suites `PASS`).
+2. **Séparation stricte `site_root` vs `version_root` (`page_builder_common.py`, `app_utils.js`, `app.js`)** :
+   - `uvm_symbol_quick.js` pointe toujours vers `s_root` (`/js/uvm_symbol_quick.js`).
+   - `resolveVersionUrl()` exclut `src_view/examples/` et `src_view/tutorial/` du préfixage `versions/<ver>/`, et `switchVersion()` synchronise le fichier appairé (`verDocToSrc`) en Split-View.
+3. **Résolution complète des liens et fonctions globales (`uvm_version_overlay.py`, `doc_page.js`, `page_common.js`, `style.css`)** :
+   - `rewriteSrcAnchorForVersion()` lit `data-uvm-src-map` sur le conteneur parent (`.CMethod`/`.CClass`/`.CMacro`) via `aEl.closest('[data-uvm-src-map]')`, et retire `href` / `data-src-url` + ajoute `.uvm-src-link-disabled` (`pointer-events: none`) dans `.uvm-ver-absent-ghost`.
+   - `find_symbol_src_by_ver()` et `collect_toplevel_funcs_for_file()` résolvent les fonctions/tâches hors-classe sur les 10 versions (`uvm_init`, `get_core_state`, `set_config_*`).
+4. **Parseur prose `uvm_prose_bridge.py` & CSS `.CBody ol[type="a"]`** :
+   - Prise en charge des en-têtes `NODOCS`, `~mono~`, `<xref>`, macros SV à backtick unique (`_SV_MACRO_RE`), tableaux pipe GFM, blocs `|` préformatés (`<pre>...</pre>` sans `<code>` imbriqué avant `modernize_code_blocks`), listes `a) b) c)` en ligne et multi-lignes, et compteur CSS dédié `counter(alpha-list, lower-alpha) ") "` sans règle `[type="A"]` concurrente.
+5. **Hygiène Index A-Z & Test Runner** :
+   - Fusion des `symbols_index` (`type`, `enum`, `constant`, `variable`, `port`) des 10 bases AST dans `searchIndex`, réattachement de `attachSidebarListeners()` sur `#az-show-all-btn`, et évitement du motif `//` devant `{` sur une même ligne JS.
+6. **Filtrage Strict des Recherches par Version Active (`build_docs.py`, `rag_engine.js`, `app.js`)** :
+   - *Piège* : les fonctions globales/top-level ajoutées en IEEE 1800.2 (ex. `uvm_init`, `get_core_state`, `uvm_string_to_verbosity` dans `uvm_globals.svh`) et extraites via `DOC_HEADINGS_MAP` ne figuraient pas dans `OVERLAY_IDX.methods` (indexé par `Classe::méthode`) et recevaient par défaut `vm = 1023` (`all_mask`), polluant la recherche UVM 1.2 ; côté RAG, `resolveInheritedMatches()` ne vérifiait pas `isChunkAllowedInVersion()` sur les chunks ancêtres/cibles.
+   - *Solution* : conservation de `data-uvm-vm` (`_doc_vm`) sur les entrées issues de `DOC_HEADINGS_MAP`, résolution des fonctions top-level via `OVERLAY_IDX.collect_toplevel_funcs_for_file(...)` dans `build_docs.py`, garde `isChunkAllowedInVersion()` dans `resolveInheritedMatches()` et `formatConsolidatedResults()` (`js/rag_engine.js`), et filtrage `isItemInActiveVersion()` sur `cachedAllowedAugmentedSymbols` dans `js/app.js`.
