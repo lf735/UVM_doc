@@ -2450,7 +2450,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let sourcePool;
     if (hasQuery) {
       if (!cachedAllowedAugmentedSymbols) {
-        cachedAllowedAugmentedSymbols = getAugmentedSearchIndex().filter(x => x && INDEX_ALLOWED_TYPES.has(x.type));
+        cachedAllowedAugmentedSymbols = getAugmentedSearchIndex().filter(x => x && isItemInActiveVersion(x) && INDEX_ALLOWED_TYPES.has(x.type));
       }
       sourcePool = cachedAllowedAugmentedSymbols;
     } else {

@@ -565,6 +565,8 @@
       for (const clsName of intent.targetClasses) {
         const clsInfo = classesNode[clsName];
         if (!clsInfo) continue;
+        const clsDocChunk = (clsInfo.docUrl && this.docUrlToChunk) ? this.docUrlToChunk.get(clsInfo.docUrl) : null;
+        if (clsDocChunk && !this.isChunkAllowedInVersion(clsDocChunk)) continue;
 
         for (const mName of intent.targetMethods) {
           if ((clsInfo.ownMethods || []).includes(mName)) continue; // Already on class
@@ -575,6 +577,7 @@
             const match = candidates.find(c => c.class === anc);
             if (match && this.chunks[match.chunkId]) {
               const ancChunk = this.chunks[match.chunkId];
+              if (!this.isChunkAllowedInVersion(ancChunk)) continue;
               const overrideInfo = (clsInfo.overrides || {})[mName];
               syntheticHits.push({
                 targetClass: clsName,
@@ -960,7 +963,7 @@
           pChunk = (this.docUrlToChunk && this.docUrlToChunk.get(docUrl)) ||
                    (entry.children.length > 0 ? entry.children[0].chunk : null);
         }
-        if (!pChunk) continue;
+        if (!pChunk || !this.isChunkAllowedInVersion(pChunk)) continue;
 
         let effectiveParentScore = (entry.parentScore !== null) ? entry.parentScore : (entry.topScore * 0.78);
         const pType = pChunk.type || (docUrl.includes('examples_view/') ? 'example' : (docUrl.includes('tutorial_view/') ? 'tutorial' : 'class'));
