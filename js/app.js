@@ -654,6 +654,13 @@ document.addEventListener('DOMContentLoaded', () => {
     frame.addEventListener('load', onFrameLoaded);
 
     frame.removeAttribute('srcdoc');
+    try {
+      const resolvedUrl = new URL(effectiveUrl, window.location.href).href;
+      if (frame.contentWindow && frame.contentWindow.location && frame.getAttribute('src')) {
+        frame.contentWindow.location.replace(resolvedUrl);
+        return;
+      }
+    } catch (e) { }
     frame.src = effectiveUrl;
   }
 
@@ -1228,6 +1235,15 @@ document.addEventListener('DOMContentLoaded', () => {
       window.openSourceView(e.data.url);
     } else if (e.data.type === 'openDocView' && (e.data.url || e.data.symbol)) {
       window.openDocView(e.data.url, e.data.symbol, e.data.ownerClass, e.data.fromTutorial);
+    } else if (e.data.type === 'syncDocAnchor' && e.data.anchor) {
+      if (currentDocUrl) {
+        const baseDoc = currentDocUrl.split('#')[0];
+        const nextDoc = `${baseDoc}#${e.data.anchor}`;
+        if (currentDocUrl !== nextDoc) {
+          currentDocUrl = nextDoc;
+          updateHash();
+        }
+      }
     } else if (e.data.type === 'openExampleView' && e.data.url) {
       window.openExampleView(e.data.url, e.data.fromTutorial);
     } else if (e.data.type === 'openTutorialView' && e.data.url) {
@@ -1386,6 +1402,8 @@ document.addEventListener('DOMContentLoaded', () => {
         await switchVersion(targetVer, { preservePage: false, updateUrl: false });
       }
       hash = '#' + rest;
+    } else if (activeVersionId !== '1.2' && !hash.startsWith('#/compare') && !hash.startsWith('#/migration')) {
+      await switchVersion('1.2', { preservePage: false, updateUrl: false });
     }
 
     if (!hash || hash === '#/' || hash === '#/home') {
@@ -1571,11 +1589,11 @@ document.addEventListener('DOMContentLoaded', () => {
         setFrameSrc(srcFrame, pairedSrc);
         updateSrcTitle(pairedSrc);
       }
-      updateHash();
+      if (pushState) updateHash();
     } else if (currentMode === 'source') {
-      setViewMode('docs', true);
+      setViewMode('docs', pushState);
     } else {
-      updateHash();
+      if (pushState) updateHash();
     }
     highlightActiveSidebar(fullDoc);
   }
@@ -1598,11 +1616,11 @@ document.addEventListener('DOMContentLoaded', () => {
         setFrameSrc(docFrame, pairedDoc);
         updateDocTitle(pairedDoc);
       }
-      updateHash();
+      if (pushState) updateHash();
     } else if (currentMode === 'docs') {
-      setViewMode('source', true);
+      setViewMode('source', pushState);
     } else {
-      updateHash();
+      if (pushState) updateHash();
     }
     highlightActiveSidebar(fullSrc);
   }

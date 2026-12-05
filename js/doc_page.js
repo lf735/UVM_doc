@@ -59,8 +59,12 @@
 
         if (isSamePage && hash) {
           e.preventDefault();
-          history.pushState(null, '', hash);
           const raw = decodeURIComponent(hash.replace(/^#/, ''));
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'syncDocAnchor', anchor: raw }, '*');
+          } else {
+            history.pushState(null, '', hash);
+          }
           window.postMessage({ type: 'scrollToSection', anchor: raw, id: raw }, '*');
           return;
         }

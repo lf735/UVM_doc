@@ -1975,10 +1975,16 @@ window.PageCommon = (function () {
       anchor = resolveWildcardCopyAnchor(anchor, isPageLink);
 
       const hash = anchor ? ('#' + anchor) : '';
-      try {
-        history.pushState(null, '', hash || (window.location.pathname + window.location.search));
-      } catch (err) {
-        if (hash) window.location.hash = hash;
+      if (window.parent && window.parent !== window) {
+        if (anchor) {
+          window.parent.postMessage({ type: 'syncDocAnchor', anchor }, '*');
+        }
+      } else {
+        try {
+          history.pushState(null, '', hash || (window.location.pathname + window.location.search));
+        } catch (err) {
+          if (hash) window.location.hash = hash;
+        }
       }
 
       let fullUrl = '';
@@ -4939,9 +4945,13 @@ window.PageCommon = (function () {
         } catch (e) { }
         if (inhMatch || (directTarget && (directTarget.closest('.derived-classes-card.collapsed') || directTarget.closest('.hierarchy-subclasses-card.collapsed') || directTarget.closest('details:not([open])')))) {
           e.preventDefault();
-          try {
-            history.pushState(null, '', '#' + rawTarget);
-          } catch (err) { }
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'syncDocAnchor', anchor: rawTarget }, '*');
+          } else {
+            try {
+              history.pushState(null, '', '#' + rawTarget);
+            } catch (err) { }
+          }
           window.postMessage({ type: 'scrollToSection', anchor: rawTarget, id: rawTarget }, '*');
           return;
         }
