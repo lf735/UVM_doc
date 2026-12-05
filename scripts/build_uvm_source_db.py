@@ -110,10 +110,10 @@ def clean_doc_comment(raw_lines):
             is_legal_header = True
 
     if is_legal_header:
-        # Search if there is a real doc tag afterwards (e.g. CLASS-, Function-, etc.)
+        # Search if there is a real doc tag afterwards (e.g. CLASS-, Class -, Function -- NODOCS --, etc.)
         doc_tag_idx = -1
         for idx, l in enumerate(meaningful):
-            if re.match(r'^(?:CLASS|Function|Task|MACRO|Group|Variable|Topic|TITLE)[:\-]\s*', l, re.IGNORECASE):
+            if re.match(r'^(?:CLASS|Function|Task|MACRO|Group|Variable|Topic|TITLE|Interface|Package|Typedef|Type|Enum|Port|Constant)\s*(?::|--?)\s*', l, re.IGNORECASE):
                 doc_tag_idx = idx
                 break
         if doc_tag_idx != -1:
@@ -124,7 +124,7 @@ def clean_doc_comment(raw_lines):
     title = ""
     start_idx = 0
     for idx, l in enumerate(meaningful):
-        m = re.match(r'^(?:CLASS|Function|Task|MACRO|Group|Variable|Topic|TITLE)[:\-]\s*(.*)', l, re.IGNORECASE)
+        m = re.match(r'^(?:CLASS|Function|Task|MACRO|Group|Variable|Topic|TITLE|Interface|Package|Typedef|Type|Enum|Port|Constant)\s*(?::|--?)\s*(?:NODOCS\s*(?::|--?)\s*)?(.*)', l, re.IGNORECASE)
         if m:
             title = m.group(1).strip()
             start_idx = idx + 1
@@ -302,7 +302,9 @@ def parse_doc_and_tags_above(lines, line_idx):
             comment_lines.insert(0, l)
             idx -= 1
         elif not stripped and comment_lines:
-            # Blank line inside comment block
+            # Allow at most 1 blank line inside a comment block; stop at 2+ blank lines (file header / copyright separator)
+            if idx - 1 >= 0 and not lines[idx - 1].strip():
+                break
             comment_lines.insert(0, l)
             idx -= 1
         else:
@@ -723,7 +725,7 @@ def build_database(version_cfg=None, build_sqlite=None):
                         else:
                             k = max(decl_k, look_idx)
 
-                        m_doc, m_std_status, m_ieee_clause = parse_doc_and_tags_above(lines, k_no - (len(full_decl_lines) - 1))
+                        m_doc, m_std_status, m_ieee_clause = parse_doc_and_tags_above(lines, decl_start - 1)
 
                         methods_in_class[m_name] = {
                             "name": m_name,

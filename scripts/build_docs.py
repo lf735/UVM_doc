@@ -29,6 +29,7 @@ import doc_diagrams
 import generate_quick_symbols
 import syntax_highlighter as sh
 import page_builder_common as pbc
+import uvm_prose_bridge
 import uvm_version_overlay
 OVERLAY_IDX = None
 REGISTRY_PATH = BASE_DIR / "config" / "uvm_versions.json"
@@ -1147,43 +1148,64 @@ def _render_ast_class_block(cname, src_rel, root_rel, seq_counter, a_map, is_mai
 <div class="CTopic" {"id='MainTopic'" if is_main else ""}>
   <h2 class="CTitle"><a name="{html.escape(cname)}" id="{html.escape(cname)}" href="{root_rel}src_view/{c_file}.html#L{c_line}" class="src-code-link" data-src-file="{c_file}" data-src-line="{c_line}">{html.escape(cname)}</a></h2>
   {meta_bar}
-  {hierarchy_widget}
   <div class="CBody">
     <p>{c_doc}</p>
     {f"<p><b>Base Class:</b> <code>{html.escape(c_parent)}</code></p>" if c_parent else ""}
     {f"<p><b>Parameters:</b> <code>#({html.escape(c_params)})</code></p>" if c_params else ""}
-  </div>
-</div>''']
+  </div>''']
 
     methods = c_info.get('methods', {})
     pub_methods = [(m, mi) for m, mi in methods.items() if not _is_internal_symbol(m)]
     int_methods = [(m, mi) for m, mi in methods.items() if _is_internal_symbol(m)]
 
-    if pub_methods:
-        sum_id = f"doc-nav-summary-{cname}"
-        parts.append(f'''<div class="Summary ClassSummary" id="{sum_id}" data-anchor="{html.escape(cname)}.Summary">
-<div class="STitle">Methods Summary: {html.escape(cname)}</div>
-<div class="SBorder">
-<table border="0" cellspacing="0" cellpadding="0" class="STable">''')
-        for mname, minfo in pub_methods:
-            seq_counter[0] += 1
-            m_item_id = f"doc-nav-item-ast-{seq_counter[0]}"
-            minfo['_ast_nav_id'] = m_item_id
-            a_map[f"{cname}.{mname}"] = m_item_id
-            m_ret = minfo.get('return_type') or ''
-            m_params = minfo.get('parameters_raw', '()')
-            parts.append(f'''<tr class="SMethod SIndent1">
-  <td class="SEntry"><a href="#{m_item_id}" data-target-id="{m_item_id}">{html.escape(mname)}</a></td>
-  <td class="SDescription"><code>{html.escape(m_ret)} {html.escape(mname)}{html.escape(m_params)}</code></td>
-</tr>''')
-        parts.append('</table></div></div>')
-        parts.append('</div>')
+    c_proto_html = ''
+    if uvm_version_overlay is not None:
+        c_proto_html = f'<blockquote>{uvm_version_overlay.format_class_prototype_html(cname, c_info)}</blockquote>'
 
+    c_sum_desc = ''
+    if 'No inline documentation' not in c_doc and 'Not officially documented' not in c_doc:
+        c_sum_desc = uvm_prose_bridge.extract_first_sentence_html(f'<p>{c_doc}</p>')
+
+    sum_id = f"doc-nav-summary-{cname}"
+    parts.append(f'''<div class="Summary ClassSummary" id="{sum_id}" data-anchor="{html.escape(cname)}.Summary">
+<div class="STitle">Summary</div>
+<div class="SBorder">
+<table border="0" cellspacing="0" cellpadding="0" class="STable">
+<tr class="SClass"><td colspan="2" class="SEntry"><a href="#{html.escape(cname)}" data-target-id="{html.escape(cname)}">{html.escape(cname)}</a></td></tr>''')
+    if c_sum_desc:
+        parts.append(f'<tr class="SMain"><td colspan="2" class="SWideDescription">{c_sum_desc}</td></tr>')
+    if hierarchy_widget:
+        parts.append(
+            '<tr class="SHierarchy SIndent1"><td colspan="2" class="SEntry SIndent1">Class Hierarchy</td></tr>'
+            f'<tr class="SPrototype SIndent1"><td colspan="2" class="SDescription">{hierarchy_widget}</td></tr>'
+        )
+    if c_proto_html:
+        parts.append(
+            '<tr class="SPrototype SIndent1"><td colspan="2" class="SEntry SIndent1">Class Declaration</td></tr>'
+            f'<tr class="SPrototype SIndent1"><td colspan="2" class="SDescription">{c_proto_html}</td></tr>'
+        )
+    for m_idx, (mname, minfo) in enumerate(pub_methods):
+        seq_counter[0] += 1
+        m_item_id = f"doc-nav-item-ast-{seq_counter[0]}"
+        minfo['_ast_nav_id'] = m_item_id
+        a_map[f"{cname}.{mname}"] = m_item_id
+        m_ret = minfo.get('return_type') or ''
+        m_params = minfo.get('parameters_raw', '()')
+        fallback_sig = f'<code>{html.escape(m_ret)} {html.escape(mname)}{html.escape(m_params)}</code>'
+        m_raw_doc = _clean_ast_doc(minfo.get('doc'), '')
+        m_sum_desc = uvm_prose_bridge.extract_first_sentence_html(f'<p>{m_raw_doc}</p>', fallback_sig) if m_raw_doc else fallback_sig
+        marked_cls = ' SMarked' if (m_idx % 2 == 1) else ''
+        parts.append(f'''<tr class="SMethod SIndent1{marked_cls}">
+  <td class="SEntry"><a href="#{m_item_id}" data-target-id="{m_item_id}">{html.escape(mname)}</a></td>
+  <td class="SDescription">{m_sum_desc}</td>
+</tr>''')
+    parts.append('</table></div></div>')
+    parts.append('</div>\n</div>')
+
+    if pub_methods:
         for mname, minfo in pub_methods:
             m_id = minfo.get('_ast_nav_id')
             parts.append(_render_ast_method_entry(cname, mname, minfo, c_file, root_rel, m_id, is_internal=False))
-    else:
-        parts.append('</div>')
 
     if int_methods:
         int_html_parts = []
@@ -1906,7 +1928,7 @@ def generate_orphan_doc_pages():
 </div>
 </div>''')
             if bindings:
-                body_parts.append('<div class="Summary" id="doc-nav-summary" data-anchor="uvm_dpi.Summary"><div class="STitle">DPI-C Imports Summary</div><div class="SBorder"><table border="0" cellspacing="0" cellpadding="0" class="STable">')
+                body_parts.append('<div class="Summary ClassSummary" id="doc-nav-summary" data-anchor="uvm_dpi.Summary"><div class="STitle">DPI-C Imports Summary</div><div class="SBorder"><table border="0" cellspacing="0" cellpadding="0" class="STable">')
                 for b in bindings:
                     sv = b.get('sv_import', {})
                     bname = sv.get('name', '')
@@ -2017,7 +2039,7 @@ def generate_orphan_doc_pages():
                     sum_rows.append(f'<tr class="SMethod SIndent1"><td class="SEntry"><a href="#{sid}" data-target-id="{sid}">{html.escape(sname)}</a></td><td class="SDescription">{html.escape(s.get("type", "symbol"))} (line {s.get("line", 1)})</td></tr>')
                     pub_items.append(entry)
             if sum_rows:
-                body_parts.append(f'<div class="Summary" id="doc-nav-summary" data-anchor="{html.escape(main_cname)}.Summary"><div class="STitle">Summary</div><div class="SBorder"><table border="0" cellspacing="0" cellpadding="0" class="STable">{"".join(sum_rows)}</table></div></div>')
+                body_parts.append(f'<div class="Summary ClassSummary" id="doc-nav-summary" data-anchor="{html.escape(main_cname)}.Summary"><div class="STitle">Summary</div><div class="SBorder"><table border="0" cellspacing="0" cellpadding="0" class="STable">{"".join(sum_rows)}</table></div></div>')
             if pub_items:
                 body_parts.append(f'<div class="CGroup"><div class="CTopic"><h2 class="CTitle">Definitions</h2></div></div>')
                 body_parts.extend(pub_items)
@@ -2051,39 +2073,61 @@ def generate_orphan_doc_pages():
             body_parts.append(f'''<div class="CClass" id="{topic_id}" data-doc-topic="{topic_id}" data-anchor="{cname}">
 <div class="CTopic" {"id='MainTopic'" if is_main else ""}>
   <h1 class="CTitle"><a href="{root_rel}src_view/{src_rel}.html#L{c_line}" class="src-code-link" data-src-file="{src_rel}" data-src-line="{c_line}">{cname}</a></h1>
-  {hierarchy_widget}
   <div class="CBody">
     <p>{html.escape(c_doc)}</p>
     {f"<p><b>Base Class:</b> <code>{c_parent}</code></p>" if c_parent else ""}
     {f"<p><b>Parameters:</b> <code>#({c_params})</code></p>" if c_params else ""}
-  </div>
-</div>
-</div>''')
+  </div>''')
 
             # Summary table of methods (split public vs internal m_*)
             methods = c_info.get('methods', {})
             pub_methods = [(m, mi) for m, mi in methods.items() if not _is_internal_symbol(m)]
             int_methods = [(m, mi) for m, mi in methods.items() if _is_internal_symbol(m)]
-            if pub_methods:
-                sum_id = f"doc-nav-summary-{cname}"
-                body_parts.append(f'''<div class="Summary" id="{sum_id}" data-anchor="{cname}.Summary">
-<div class="STitle">Methods Summary: {cname}</div>
-<div class="SBody">
-<table border="0" cellspacing="0" cellpadding="0" class="STable">''')
-                for mname, minfo in pub_methods:
-                    seq += 1
-                    m_item_id = f"doc-nav-item-m-{seq}"
-                    minfo['_nav_id'] = m_item_id
-                    a_map[f"{cname}.{mname}"] = m_item_id
-                    a_map[mname] = m_item_id
-                    m_ret = minfo.get('return_type') or ''
-                    m_params = minfo.get("parameters_raw", "()")
-                    body_parts.append(f'''<tr class="SMethod SIndent1">
-  <td class="SEntry"><a href="#{m_item_id}" data-target-id="{m_item_id}">{mname}</a></td>
-  <td class="SDescription"><code>{m_ret} {mname}{m_params}</code></td>
-</tr>''')
-                body_parts.append('</table></div></div>')
+            c_proto_html = ''
+            if uvm_version_overlay is not None:
+                c_proto_html = f'<blockquote>{uvm_version_overlay.format_class_prototype_html(cname, c_info)}</blockquote>'
+            c_sum_desc = ''
+            if c_doc and 'No inline documentation' not in c_doc:
+                c_sum_desc = uvm_prose_bridge.extract_first_sentence_html(f'<p>{html.escape(c_doc)}</p>')
 
+            sum_id = f"doc-nav-summary-{cname}"
+            body_parts.append(f'''<div class="Summary ClassSummary" id="{sum_id}" data-anchor="{cname}.Summary">
+<div class="STitle">Summary</div>
+<div class="SBorder">
+<table border="0" cellspacing="0" cellpadding="0" class="STable">
+<tr class="SClass"><td colspan="2" class="SEntry"><a href="#{cname}" data-target-id="{cname}">{cname}</a></td></tr>''')
+            if c_sum_desc:
+                body_parts.append(f'<tr class="SMain"><td colspan="2" class="SWideDescription">{c_sum_desc}</td></tr>')
+            if hierarchy_widget:
+                body_parts.append(
+                    '<tr class="SHierarchy SIndent1"><td colspan="2" class="SEntry SIndent1">Class Hierarchy</td></tr>'
+                    f'<tr class="SPrototype SIndent1"><td colspan="2" class="SDescription">{hierarchy_widget}</td></tr>'
+                )
+            if c_proto_html:
+                body_parts.append(
+                    '<tr class="SPrototype SIndent1"><td colspan="2" class="SEntry SIndent1">Class Declaration</td></tr>'
+                    f'<tr class="SPrototype SIndent1"><td colspan="2" class="SDescription">{c_proto_html}</td></tr>'
+                )
+            for m_idx, (mname, minfo) in enumerate(pub_methods):
+                seq += 1
+                m_item_id = f"doc-nav-item-m-{seq}"
+                minfo['_nav_id'] = m_item_id
+                a_map[f"{cname}.{mname}"] = m_item_id
+                a_map[mname] = m_item_id
+                m_ret = minfo.get('return_type') or ''
+                m_params = minfo.get("parameters_raw", "()")
+                fallback_sig = f'<code>{m_ret} {mname}{m_params}</code>'
+                m_raw_doc = _clean_ast_doc(minfo.get('doc'), '')
+                m_sum_desc = uvm_prose_bridge.extract_first_sentence_html(f'<p>{m_raw_doc}</p>', fallback_sig) if m_raw_doc else fallback_sig
+                marked_cls = ' SMarked' if (m_idx % 2 == 1) else ''
+                body_parts.append(f'''<tr class="SMethod SIndent1{marked_cls}">
+  <td class="SEntry"><a href="#{m_item_id}" data-target-id="{m_item_id}">{mname}</a></td>
+  <td class="SDescription">{m_sum_desc}</td>
+</tr>''')
+            body_parts.append('</table></div></div>')
+            body_parts.append('</div>\n</div>')
+
+            if pub_methods:
                 # Method definitions
                 body_parts.append(f'''<div class="CGroup"><div class="CTopic"><h2 class="CTitle">Methods: {cname}</h2></div></div>''')
                 for mname, minfo in pub_methods:
