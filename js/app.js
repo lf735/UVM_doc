@@ -2374,9 +2374,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!isItemInActiveVersion(item)) return;
       if (item.type === 'file' || item.type === 'index') {
         const isActive = urlsMatch(item.href, currentDocUrl);
-        const badgeHtml = (activeVersionId !== '1.2' && item.since)
-          ? `<span class="nav-ver-badge">${escapeHtml(item.since === activeVersionId ? 'New' : item.since)}</span>`
-          : '';
+        let badgeHtml = '';
+        if (item.removedIn && getVersionBit(item.removedIn) > activeVersionBit) {
+          badgeHtml = `<span class="nav-ver-badge is-deprecated" title="Removed in UVM ${escapeHtml(item.removedIn)}">Removed in ${escapeHtml(item.removedIn)}</span>`;
+        } else if (activeVersionId !== '1.2' && item.since) {
+          badgeHtml = `<span class="nav-ver-badge">${escapeHtml(item.since === activeVersionId ? 'New' : item.since)}</span>`;
+        }
         out += `<li>
           <a href="#" data-doc-href="${item.href}" class="nav-item-link ${isActive ? 'active' : ''}">
             ${highlightMatch(item.title, matcher)}${badgeHtml}

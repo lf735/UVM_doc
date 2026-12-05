@@ -2393,7 +2393,7 @@ def parse_navigation_and_categories():
             href = (node.get('href') or '').split('#')[0]
             if 'vm' not in node:
                 doc_rel = href[len('docs_view/'):] if href.startswith('docs_view/') else href
-                fmeta = OVERLAY_IDX.doc_to_file_meta.get(doc_rel)
+                fmeta = OVERLAY_IDX.doc_to_file_meta.get(doc_rel) or OVERLAY_IDX.files.get(DOC_TO_SRC_MAP.get(doc_rel, ''))
                 if fmeta:
                     node['vm'] = fmeta['vm']
                     if fmeta.get('since'):

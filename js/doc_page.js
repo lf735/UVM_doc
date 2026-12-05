@@ -229,6 +229,8 @@
     }
   }
 
+  const DEPRECATED_ICON_SVG = '<svg class="uvm-dep-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+
   function formatInlineBadgesForTopic(topicEl, verId, isPresent, activeBit) {
     const ctopic = topicEl.querySelector(':scope > .CTopic') || topicEl;
     const titleEl = ctopic.querySelector(':scope > .CTitle, :scope > h1.CTitle, :scope > h2.CTitle, :scope > h3.CTitle');
@@ -237,63 +239,60 @@
     let metaBar = ctopic.querySelector(':scope > .method-meta-bar');
     let slot = metaBar ? metaBar.querySelector(':scope > .uvm-ver-badges-slot') : null;
 
-    // In default UVM 1.2 mode when symbol is present, keep page visually 100% clean (zero IEEE clutter)
-    if (verId === '1.2' && isPresent) {
-      if (slot) slot.innerHTML = '';
-      if (metaBar && metaBar.getAttribute('data-uvm-synthetic') === '1' && !metaBar.children.length) {
-        metaBar.remove();
-      }
-      return;
-    }
-
     const badges = [];
     if (!isPresent) {
       const rem = topicEl.getAttribute('data-uvm-removed');
       const since = topicEl.getAttribute('data-uvm-since');
       if (rem && (getVersionBit(rem) <= activeBit || verId !== '1.2')) {
-        badges.push('<span class="uvm-ver-ghost-pill">Removed in ' + escapeHtml(rem) + '</span>');
+        badges.push('<span class="uvm-ver-ghost-pill">' + DEPRECATED_ICON_SVG + 'Removed in ' + escapeHtml(rem) + '</span>');
       } else if (since) {
         badges.push('<span class="uvm-ver-ghost-pill">Added in ' + escapeHtml(since) + '</span>');
       } else {
         badges.push('<span class="uvm-ver-ghost-pill">Not in ' + escapeHtml(verId) + '</span>');
       }
-    } else if (verId !== '1.2') {
-      const since = topicEl.getAttribute('data-uvm-since');
-      if (since === verId) {
-        badges.push('<span class="uvm-ver-badge-inline is-added">Added in ' + escapeHtml(verId) + '</span>');
-      } else if (since) {
-        badges.push('<span class="uvm-ver-badge-inline is-added">Since ' + escapeHtml(since) + '</span>');
+    } else {
+      const rem = topicEl.getAttribute('data-uvm-removed');
+      if (rem && getVersionBit(rem) > activeBit) {
+        badges.push('<span class="uvm-ver-badge-inline is-deprecated" title="Deprecated: removed in UVM ' + escapeHtml(rem) + '">' + DEPRECATED_ICON_SVG + 'Removed in ' + escapeHtml(rem) + '</span>');
       }
+      if (verId !== '1.2') {
+        const since = topicEl.getAttribute('data-uvm-since');
+        if (since === verId) {
+          badges.push('<span class="uvm-ver-badge-inline is-added">Added in ' + escapeHtml(verId) + '</span>');
+        } else if (since) {
+          badges.push('<span class="uvm-ver-badge-inline is-added">Since ' + escapeHtml(since) + '</span>');
+        }
 
-      const rawIeee = topicEl.getAttribute('data-uvm-ieee-map');
-      if (rawIeee) {
-        try {
-          const ieeeObj = JSON.parse(rawIeee);
-          const pair = ieeeObj && ieeeObj[verId];
-          if (Array.isArray(pair)) {
-            const st = pair[0];
-            const cl = pair[1];
-            if (st === 'ieee' || cl) {
-              badges.push('<span class="badge-ieee">' + escapeHtml(cl || 'IEEE 1800.2') + '</span>');
-            } else if (st === 'accellera') {
-              badges.push('<span class="badge-accellera">@uvm-accellera</span>');
-            } else if (st === 'contrib') {
-              badges.push('<span class="badge-contrib">@uvm-contrib</span>');
-            } else if (st === 'compat') {
-              badges.push('<span class="badge-compat">@uvm-compat</span>');
+        const rawIeee = topicEl.getAttribute('data-uvm-ieee-map');
+        if (rawIeee) {
+          try {
+            const ieeeObj = JSON.parse(rawIeee);
+            const pair = ieeeObj && ieeeObj[verId];
+            if (Array.isArray(pair)) {
+              const st = pair[0];
+              const cl = pair[1];
+              if (st === 'ieee' || cl) {
+                badges.push('<span class="badge-ieee">' + escapeHtml(cl || 'IEEE 1800.2') + '</span>');
+              } else if (st === 'accellera') {
+                badges.push('<span class="badge-accellera">@uvm-accellera</span>');
+              } else if (st === 'contrib') {
+                badges.push('<span class="badge-contrib">@uvm-contrib</span>');
+              } else if (st === 'compat') {
+                badges.push('<span class="badge-compat">@uvm-compat</span>');
+              }
             }
-          }
-        } catch (e) { }
-      }
+          } catch (e) { }
+        }
 
-      const bq = ctopic.querySelector(':scope > blockquote[data-uvm-sig-map]');
-      if (bq) {
-        try {
-          const sm = JSON.parse(bq.getAttribute('data-uvm-sig-map'));
-          if (sm && sm[verId] && sm[verId] !== '__ORIG__') {
-            badges.push('<span class="uvm-ver-badge-inline is-changed">Changed in ' + escapeHtml(verId) + '</span>');
-          }
-        } catch (e) { }
+        const bq = ctopic.querySelector(':scope > blockquote[data-uvm-sig-map]');
+        if (bq) {
+          try {
+            const sm = JSON.parse(bq.getAttribute('data-uvm-sig-map'));
+            if (sm && sm[verId] && sm[verId] !== '__ORIG__') {
+              badges.push('<span class="uvm-ver-badge-inline is-changed">Changed in ' + escapeHtml(verId) + '</span>');
+            }
+          } catch (e) { }
+        }
       }
     }
 
@@ -402,6 +401,56 @@
         formatInlineBadgesForTopic(el, ver, present, activeBit);
       }
     });
+
+    // 1a. Mark all Summary rows whose element (or target topic) is removed in a later version
+    document.querySelectorAll('.Summary .STable tr').forEach(function (tr) {
+      const entryTd = tr.querySelector(':scope > .SEntry');
+      if (!entryTd) return;
+      const oldPill = entryTd.querySelector('.uvm-summary-deprecated-pill');
+      if (oldPill) oldPill.remove();
+      if (tr.classList.contains('uvm-ver-hidden') || tr.classList.contains('uvm-ver-absent-ghost')) return;
+      let rem = tr.getAttribute('data-uvm-removed');
+      if (!rem) {
+        const link = entryTd.querySelector('a[data-target-id], a[href^="#"]');
+        if (link) {
+          const tid = (link.getAttribute('data-target-id') || (link.getAttribute('href') || '').replace(/^#/, '')).trim();
+          if (tid) {
+            let targetEl = null;
+            try {
+              targetEl = document.getElementById(tid) || document.querySelector('[data-anchor="' + CSS.escape(tid) + '"]');
+            } catch (e) { }
+            const host = targetEl ? targetEl.closest('[data-uvm-removed]') : null;
+            if (host) rem = host.getAttribute('data-uvm-removed');
+          }
+        }
+      }
+      if (rem && getVersionBit(rem) > activeBit) {
+        const pill = document.createElement('span');
+        pill.className = 'uvm-ver-badge-inline is-deprecated is-summary-pill uvm-summary-deprecated-pill';
+        pill.title = 'Deprecated: removed in UVM ' + rem;
+        pill.innerHTML = DEPRECATED_ICON_SVG + 'Removed in ' + escapeHtml(rem);
+        entryTd.appendChild(document.createTextNode(' '));
+        entryTd.appendChild(pill);
+      }
+    });
+
+    // 1b. Update source banner deprecation indicator for files removed in later versions
+    const mainTopicWrap = document.getElementById('doc-nav-main');
+    const bannerInfo = document.querySelector('.doc-source-banner .banner-info');
+    if (bannerInfo && mainTopicWrap) {
+      const oldBannerPill = bannerInfo.querySelector('.uvm-banner-deprecated-pill');
+      if (oldBannerPill) oldBannerPill.remove();
+      const pageRem = mainTopicWrap.getAttribute('data-uvm-removed');
+      const pvm = parseInt(mainTopicWrap.getAttribute('data-page-vm') || '0', 10);
+      const pagePresent = !pvm || ((pvm & activeBit) !== 0);
+      if (pagePresent && pageRem && getVersionBit(pageRem) > activeBit) {
+        const bPill = document.createElement('span');
+        bPill.className = 'uvm-ver-badge-inline is-deprecated uvm-banner-deprecated-pill';
+        bPill.title = 'Deprecated: file removed in UVM ' + pageRem;
+        bPill.innerHTML = DEPRECATED_ICON_SVG + 'Removed in ' + escapeHtml(pageRem);
+        bannerInfo.appendChild(bPill);
+      }
+    }
 
     // 2. Auto-hide CGroup headers whose following sibling members are all hidden
     document.querySelectorAll('#Content > .CGroup').forEach(function (grp) {
