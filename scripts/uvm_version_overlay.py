@@ -77,21 +77,36 @@ def _normalize_class_name(raw_name: str) -> str:
     return re.sub(r'#\([^)]*\)', '', raw_name or '').strip()
 
 
-def _render_undocumented_notice(root_rel: str, src_file: str, src_line: int, ver_prefix: str = "") -> str:
+def _render_undocumented_notice(
+    root_rel: str,
+    src_file: str,
+    src_line: int,
+    ver_prefix: str = "",
+    prefix_text: str = "Refer to IEEE 1800.2 LRM or ",
+    link_text: str = "inspect source code",
+) -> str:
     src_href = f"{root_rel}{ver_prefix}src_view/{src_file}.html#L{src_line}"
     return (
         f'<span class="undocumented-notice">'
         f'<svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
         f'<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>'
-        f'<span>Refer to IEEE 1800.2 LRM or '
-        f'<a href="{src_href}" class="src-code-link undoc-src-link" data-src-file="{html.escape(src_file)}" data-src-line="{src_line}">inspect source code</a>'
+        f'<span>{prefix_text}'
+        f'<a href="{src_href}" class="src-code-link undoc-src-link" data-src-file="{html.escape(src_file)}" data-src-line="{src_line}">{link_text}</a>'
         f'</span></span>'
     )
 
 
-def _render_internal_collapsible(title_label: str, inner_html: str, vm: int = 1023, note_html: Optional[str] = None) -> str:
+def _render_internal_collapsible(
+    title_label: str,
+    inner_html: str,
+    vm: Optional[int] = 1023,
+    note_html: Optional[str] = None,
+    section_id: Optional[str] = None,
+) -> str:
     note = note_html or 'Internal UVM implementation symbols (<code>m_*</code> / <code>M_*</code>) extracted from source.'
-    return f'''<details class="internal-details-section" data-uvm-vm="{vm}">
+    id_attr = f' id="{section_id}"' if section_id else ''
+    vm_attr = f' data-uvm-vm="{vm}"' if vm is not None else ''
+    return f'''<details class="internal-details-section"{id_attr}{vm_attr}>
   <summary class="internal-section-header">
     <span class="internal-header-title">
       <svg class="internal-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
@@ -889,6 +904,102 @@ def _compact_ieee_map(ieee_by_ver: Dict[str, str], status_by_ver: Dict[str, str]
     return out or None
 
 
+def render_method_block(
+    cname: str,
+    mname: str,
+    minfo: Dict[str, Any],
+    src_file: str,
+    src_line: int,
+    root_rel: str,
+    item_id: str,
+    desc_html: str,
+    is_internal: bool = False,
+    ver_prefix: str = "",
+    attrs: Optional[Dict[str, str]] = None,
+    sig_map: Optional[Dict[str, str]] = None,
+    overridden_from: Optional[str] = None,
+    overridden_by: Optional[List[str]] = None,
+) -> str:
+    """Unified .CMethod block renderer shared by UVM 1.2 AST and IEEE 1800.2 overlay generators."""
+    attrs = attrs or {}
+    proto_html = format_method_prototype_html(mname, minfo)
+    sig_attr = ""
+    if sig_map:
+        sig_attr = f' data-uvm-sig-map="{html.escape(json.dumps(sig_map, separators=(",", ":")), quote=True)}"'
+
+    badges = []
+    if is_internal:
+        badges.append('<span class="badge-internal" title="Internal UVM implementation member">Internal</span>')
+    if overridden_from:
+        badges.append(
+            f'<span class="badge-override" title="Overrides base method from {html.escape(overridden_from)}">'
+            f'Overrides {html.escape(overridden_from)}</span>'
+        )
+    if overridden_by:
+        badges.append(
+            f'<span class="badge-subclass" title="Overridden in {len(overridden_by)} derived class(es)">'
+            f'Overridden in {len(overridden_by)} subclasses</span>'
+        )
+    meta_bar = f'<div class="method-meta-bar">{"".join(badges)}</div>' if badges else '<div class="method-meta-bar"></div>'
+
+    anchor = f"{cname}.{mname}" if cname else mname
+    src_href = f"{root_rel}{ver_prefix}src_view/{src_file}.html#L{src_line}"
+    attr_str = _build_attr_str(attrs)
+    src_map_attr = _build_attr_str({"data-uvm-src-map": attrs.get("data-uvm-src-map", "")})
+
+    return f'''<div class="CMethod" id="{item_id}" data-doc-topic="{item_id}" data-anchor="{html.escape(anchor)}"{attr_str}>
+<div class="CTopic">
+  <h3 class="CTitle"><a name="{html.escape(anchor)}" id="{html.escape(anchor)}" href="{src_href}" class="src-code-link" data-src-file="{html.escape(src_file)}" data-src-line="{src_line}"{src_map_attr}>{html.escape(mname)}</a></h3>
+  {meta_bar}
+  <blockquote{sig_attr}>{proto_html}</blockquote>
+  <div class="CBody">{desc_html}</div>
+</div>
+</div>'''
+
+
+def render_class_summary_box(
+    cname: str,
+    cls_summary_desc: str,
+    hierarchy_widget: str,
+    decl_proto: str,
+    method_rows: List[Tuple[str, str, str, Optional[Dict[str, str]]]],
+) -> str:
+    """
+    Unified .Summary.ClassSummary table builder shared by UVM 1.2 AST and 1800.2 generators.
+    Each item in `method_rows` is `(item_id, mname, summary_desc_html, optional_row_attrs)`.
+    """
+    sum_id = f"doc-nav-summary-{cname}"
+    parts = [
+        f'<div class="Summary ClassSummary" id="{sum_id}" data-anchor="{html.escape(cname)}.Summary">'
+        f'<div class="STitle">Summary</div>'
+        f'<div class="SBorder"><table border="0" cellspacing="0" cellpadding="0" class="STable">'
+        f'<tr class="SClass"><td colspan="2" class="SEntry"><a href="#{html.escape(cname)}" data-target-id="{html.escape(cname)}">{html.escape(cname)}</a></td></tr>'
+    ]
+    if cls_summary_desc:
+        parts.append(f'<tr class="SMain"><td colspan="2" class="SWideDescription">{cls_summary_desc}</td></tr>')
+    if hierarchy_widget:
+        parts.append(
+            '<tr class="SHierarchy SIndent1"><td colspan="2" class="SEntry SIndent1">Class Hierarchy</td></tr>'
+            f'<tr class="SPrototype SIndent1"><td colspan="2" class="SDescription">{hierarchy_widget}</td></tr>'
+        )
+    if decl_proto:
+        parts.append(
+            '<tr class="SPrototype SIndent1"><td colspan="2" class="SEntry SIndent1">Class Declaration</td></tr>'
+            f'<tr class="SPrototype SIndent1"><td colspan="2" class="SDescription">{decl_proto}</td></tr>'
+        )
+    for m_idx, (mid, mname, m_sum_desc, r_attrs) in enumerate(method_rows):
+        row_attrs = _build_attr_str(r_attrs or {})
+        marked_cls = " SMarked" if (m_idx % 2 == 1) else ""
+        parts.append(
+            f'<tr class="SMethod SIndent1{marked_cls}"{row_attrs}>'
+            f'<td class="SEntry"><a href="#{mid}" data-target-id="{mid}">{html.escape(mname)}</a></td>'
+            f'<td class="SDescription">{m_sum_desc}</td>'
+            f'</tr>'
+        )
+    parts.append("</table></div></div>")
+    return "\n".join(parts)
+
+
 def _render_added_method_block(
     cname: str,
     mname: str,
@@ -901,28 +1012,19 @@ def _render_added_method_block(
     minfo = mmeta["latestInfo"]
     latest_ver = mmeta["latestVer"]
     mf, ml = mmeta["srcByVer"][latest_ver]
-    vm = mmeta["vm"]
-    since = mmeta["since"]
-    removed_in = mmeta["removedIn"]
 
     ieee_map = _compact_ieee_map(mmeta["ieeeByVer"], mmeta["statusByVer"], overlay_idx.version_order)
     src_map = _compact_src_map(mmeta["srcByVer"], overlay_idx.version_order)
-    sig_map = mmeta.get("compactSigMap")
 
     attrs: Dict[str, str] = {
-        "data-uvm-vm": str(vm),
-        "data-uvm-since": since,
-        "data-uvm-removed": removed_in,
+        "data-uvm-vm": str(mmeta["vm"]),
+        "data-uvm-since": mmeta["since"],
+        "data-uvm-removed": mmeta["removedIn"],
     }
     if ieee_map:
         attrs["data-uvm-ieee-map"] = json.dumps(ieee_map, separators=(",", ":"))
     if src_map:
         attrs["data-uvm-src-map"] = json.dumps(src_map, separators=(",", ":"))
-
-    proto_html = format_method_prototype_html(mname, minfo)
-    sig_attr = ""
-    if sig_map:
-        sig_attr = f' data-uvm-sig-map="{html.escape(json.dumps(sig_map, separators=(",", ":")), quote=True)}"'
 
     desc_html, _ = prose_bridge.resolve_hybrid_description(
         "method" if cname else "function",
@@ -939,24 +1041,21 @@ def _render_added_method_block(
     ver_prefix = "" if latest_ver == "1.2" else f"versions/{latest_ver}/"
     if not desc_html:
         desc_html = f"<p>{_render_undocumented_notice(root_rel, mf, ml, ver_prefix=ver_prefix)}</p>"
-    elif src_map:
-        # Ensure any inline notice link also gets updated on version switch
-        pass
 
-    anchor = f"{cname}.{mname}" if cname else mname
-    src_href = f"{root_rel}{ver_prefix}src_view/{mf}.html#L{ml}"
-    attr_str = _build_attr_str(attrs)
-    int_badge = '<span class="badge-internal" title="Internal UVM implementation member">Internal</span>' if is_internal else ""
-    meta_bar = f'<div class="method-meta-bar">{int_badge}</div>'
-
-    return f'''<div class="CMethod" id="{item_id}" data-doc-topic="{item_id}" data-anchor="{html.escape(anchor)}"{attr_str}>
-<div class="CTopic">
-  <h3 class="CTitle"><a name="{html.escape(anchor)}" id="{html.escape(anchor)}" href="{src_href}" class="src-code-link" data-src-file="{html.escape(mf)}" data-src-line="{ml}"{_build_attr_str({"data-uvm-src-map": attrs.get("data-uvm-src-map", "")})}>{html.escape(mname)}</a></h3>
-  {meta_bar}
-  <blockquote{sig_attr}>{proto_html}</blockquote>
-  <div class="CBody">{desc_html}</div>
-</div>
-</div>'''
+    return render_method_block(
+        cname=cname,
+        mname=mname,
+        minfo=minfo,
+        src_file=mf,
+        src_line=ml,
+        root_rel=root_rel,
+        item_id=item_id,
+        desc_html=desc_html,
+        is_internal=is_internal,
+        ver_prefix=ver_prefix,
+        attrs=attrs,
+        sig_map=mmeta.get("compactSigMap"),
+    )
 
 
 def _render_added_macro_block(
@@ -1126,27 +1225,9 @@ def _render_class_block_unified(
     int_methods = [(mn, mm) for mn, mm in cls_methods if _is_internal_symbol(mn)]
 
     cls_summary_desc = prose_bridge.extract_first_sentence_html(desc_html)
-    sum_id = f"doc-nav-summary-{cname}"
-    parts.append(
-        f'<div class="Summary ClassSummary" id="{sum_id}" data-anchor="{html.escape(cname)}.Summary">'
-        f'<div class="STitle">Summary</div>'
-        f'<div class="SBorder"><table border="0" cellspacing="0" cellpadding="0" class="STable">'
-        f'<tr class="SClass"><td colspan="2" class="SEntry"><a href="#{html.escape(cname)}" data-target-id="{html.escape(cname)}">{html.escape(cname)}</a></td></tr>'
-    )
-    if cls_summary_desc:
-        parts.append(f'<tr class="SMain"><td colspan="2" class="SWideDescription">{cls_summary_desc}</td></tr>')
-    if hierarchy_widget:
-        parts.append(
-            '<tr class="SHierarchy SIndent1"><td colspan="2" class="SEntry SIndent1">Class Hierarchy</td></tr>'
-            f'<tr class="SPrototype SIndent1"><td colspan="2" class="SDescription">{hierarchy_widget}</td></tr>'
-        )
-    if decl_proto:
-        parts.append(
-            '<tr class="SPrototype SIndent1"><td colspan="2" class="SEntry SIndent1">Class Declaration</td></tr>'
-            f'<tr class="SPrototype SIndent1"><td colspan="2" class="SDescription">{decl_proto}</td></tr>'
-        )
     m_ids = {}
-    for m_idx, (mname, mmeta) in enumerate(pub_methods):
+    summary_rows = []
+    for mname, mmeta in pub_methods:
         seq_counter[0] += 1
         mid = f"doc-nav-item-v1800-{seq_counter[0]}"
         m_ids[mname] = mid
@@ -1168,19 +1249,17 @@ def _render_class_block_unified(
             root_rel=root_rel,
         )
         m_sum_desc = prose_bridge.extract_first_sentence_html(m_desc_html, fallback_sig)
-        row_attrs = _build_attr_str({
-            "data-uvm-vm": str(mmeta["vm"]),
-            "data-uvm-since": mmeta["since"],
-            "data-uvm-removed": mmeta["removedIn"],
-        })
-        marked_cls = " SMarked" if (m_idx % 2 == 1) else ""
-        parts.append(
-            f'<tr class="SMethod SIndent1{marked_cls}"{row_attrs}>'
-            f'<td class="SEntry"><a href="#{mid}" data-target-id="{mid}">{html.escape(mname)}</a></td>'
-            f'<td class="SDescription">{m_sum_desc}</td>'
-            f'</tr>'
-        )
-    parts.append("</table></div></div>")
+        summary_rows.append((
+            mid,
+            mname,
+            m_sum_desc,
+            {
+                "data-uvm-vm": str(mmeta["vm"]),
+                "data-uvm-since": mmeta["since"],
+                "data-uvm-removed": mmeta["removedIn"],
+            },
+        ))
+    parts.append(render_class_summary_box(cname, cls_summary_desc, hierarchy_widget, decl_proto, summary_rows))
     parts.append("</div>\n</div>")
 
     if pub_methods:

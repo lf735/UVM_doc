@@ -1019,43 +1019,35 @@ def _clean_ast_doc(doc_obj, fallback):
 
 def _render_undocumented_notice(root_rel, src_file, src_line):
     """Render a visual notice linking directly to the SystemVerilog source line when undocumented."""
-    src_href = f"{root_rel}src_view/{src_file}.html#L{src_line}"
-    return (
-        f'<span class="undocumented-notice">'
-        f'<svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
-        f'<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>'
-        f'<span>Not officially documented &mdash; '
-        f'<a href="{src_href}" class="src-code-link undoc-src-link" data-src-file="{html.escape(src_file)}" data-src-line="{src_line}">see source code</a>'
-        f'</span></span>'
+    return uvm_version_overlay._render_undocumented_notice(
+        root_rel,
+        src_file,
+        src_line,
+        ver_prefix="",
+        prefix_text="Not officially documented &mdash; ",
+        link_text="see source code",
     )
 
 
 def _is_internal_symbol(name):
     """Return True for UVM internal implementation symbols (m_*, M_*)."""
-    return bool(name) and (name.startswith('m_') or name.startswith('M_') or name in ('get_t', 'process_container_c', 'sev_id_struct'))
+    return uvm_version_overlay._is_internal_symbol(name)
 
 
 def _render_internal_collapsible(title_label, inner_html, section_id=None, note_html=None):
     """Wrap internal symbols in a clearly marked collapsible <details> section."""
     note = note_html or 'Internal UVM implementation symbols (<code>m_*</code> / <code>M_*</code>) extracted from source. Not part of the public IEEE 1800.2 / Accellera API.'
-    id_attr = f' id="{section_id}"' if section_id else ''
-    return f'''<details class="internal-details-section"{id_attr}>
-  <summary class="internal-section-header">
-    <span class="internal-header-title">
-      <svg class="internal-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-      <span>{html.escape(title_label)}</span>
-    </span>
-    <span class="badge-internal">Internal</span>
-  </summary>
-  <p class="internal-section-note">{note}</p>
-  <div class="internal-section-body">
-{inner_html}
-  </div>
-</details>'''
+    return uvm_version_overlay._render_internal_collapsible(
+        title_label,
+        inner_html,
+        vm=None,
+        note_html=note,
+        section_id=section_id,
+    )
 
 
 def _render_ast_method_entry(cname, mname, minfo, fallback_src, root_rel, item_id, is_internal=False, show_ast_badge=True):
-    """Render a standardized .CMethod block from UVM AST database metadata."""
+    """Render a standardized .CMethod block from UVM AST database metadata using the unified overlay renderer."""
     decl = minfo.get('decl') or {}
     decl_f = decl.get('file') or fallback_src
     decl_l = decl.get('start_line') or 1
@@ -1065,40 +1057,21 @@ def _render_ast_method_entry(cname, mname, minfo, fallback_src, root_rel, item_i
     target_f = impl_f if (impl_f and impl_l) else decl_f
     target_l = impl_l if (impl_f and impl_l) else decl_l
 
-    m_kind = minfo.get('kind', 'function')
-    m_ret = minfo.get('return_type') or ('void' if m_kind == 'function' else '')
-    m_params = minfo.get('parameters_raw', '()')
-    overridden_from = minfo.get('overridden_from')
-    overridden_by = minfo.get('overridden_by', [])
-
-    badges = []
-    if is_internal:
-        badges.append('<span class="badge-internal" title="Internal UVM implementation member">Internal</span>')
-    if overridden_from:
-        badges.append(f'<span class="badge-override" title="Overrides base method from {html.escape(overridden_from)}">Overrides {html.escape(overridden_from)}</span>')
-    if overridden_by:
-        badges.append(f'<span class="badge-subclass" title="Overridden in {len(overridden_by)} derived class(es)">Overridden in {len(overridden_by)} subclasses</span>')
-
-    meta_bar = f'<div class="method-meta-bar">{"".join(badges)}</div>' if badges else ''
-    ret_part = f'<span class="sv-type">{html.escape(m_ret)}</span> ' if m_ret else ''
-    proto_html = (
-        f'<table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td>'
-        f'<span class="sv-keyword">{html.escape(m_kind)}</span> {ret_part}'
-        f'<span class="sv-proto-name">{html.escape(mname)}</span> '
-        f'<span class="sv-params">{html.escape(m_params)}</span>'
-        f'</td></tr></table>'
-    )
     m_doc = _clean_ast_doc(minfo.get('doc'), _render_undocumented_notice(root_rel, target_f, target_l))
-    anchor = f"{cname}.{mname}"
-
-    return f'''<div class="CMethod" id="{item_id}" data-doc-topic="{item_id}" data-anchor="{html.escape(anchor)}">
-<div class="CTopic">
-  <h3 class="CTitle"><a name="{html.escape(anchor)}" id="{html.escape(anchor)}" href="{root_rel}src_view/{target_f}.html#L{target_l}" class="src-code-link" data-src-file="{target_f}" data-src-line="{target_l}">{html.escape(mname)}</a></h3>
-  {meta_bar}
-  <blockquote>{proto_html}</blockquote>
-  <div class="CBody"><p>{m_doc}</p></div>
-</div>
-</div>'''
+    return uvm_version_overlay.render_method_block(
+        cname=cname,
+        mname=mname,
+        minfo=minfo,
+        src_file=target_f,
+        src_line=target_l,
+        root_rel=root_rel,
+        item_id=item_id,
+        desc_html=f"<p>{m_doc}</p>",
+        is_internal=is_internal,
+        ver_prefix="",
+        overridden_from=minfo.get('overridden_from'),
+        overridden_by=minfo.get('overridden_by', []),
+    )
 
 
 def _render_ast_symbol_entry(sym_name, sym_type, sym_file, sym_line, root_rel, item_id, owner_cls=None, extra_desc=None, is_internal=False):
@@ -1120,7 +1093,7 @@ def _render_ast_symbol_entry(sym_name, sym_type, sym_file, sym_line, root_rel, i
 </div>'''
 
 
-def _render_ast_class_block(cname, src_rel, root_rel, seq_counter, a_map, is_main=False, is_internal=False):
+def _render_ast_class_block(cname, src_rel, root_rel, seq_counter, a_map, is_main=False, is_internal=False, title_tag="h2", include_methods_group=False):
     """Render a complete .CClass block (hierarchy, summary, public & internal members) from UVM_DB."""
     c_info = UVM_DB.get('classes', {}).get(cname, {})
     c_file = c_info.get('file') or src_rel
@@ -1146,7 +1119,7 @@ def _render_ast_class_block(cname, src_rel, root_rel, seq_counter, a_map, is_mai
 
     parts = [f'''<div class="CClass" id="{topic_id}" data-doc-topic="{topic_id}" data-anchor="{html.escape(cname)}">
 <div class="CTopic" {"id='MainTopic'" if is_main else ""}>
-  <h2 class="CTitle"><a name="{html.escape(cname)}" id="{html.escape(cname)}" href="{root_rel}src_view/{c_file}.html#L{c_line}" class="src-code-link" data-src-file="{c_file}" data-src-line="{c_line}">{html.escape(cname)}</a></h2>
+  <{title_tag} class="CTitle"><a name="{html.escape(cname)}" id="{html.escape(cname)}" href="{root_rel}src_view/{c_file}.html#L{c_line}" class="src-code-link" data-src-file="{c_file}" data-src-line="{c_line}">{html.escape(cname)}</a></{title_tag}>
   {meta_bar}
   <div class="CBody">
     <p>{c_doc}</p>
@@ -1158,51 +1131,31 @@ def _render_ast_class_block(cname, src_rel, root_rel, seq_counter, a_map, is_mai
     pub_methods = [(m, mi) for m, mi in methods.items() if not _is_internal_symbol(m)]
     int_methods = [(m, mi) for m, mi in methods.items() if _is_internal_symbol(m)]
 
-    c_proto_html = ''
-    if uvm_version_overlay is not None:
-        c_proto_html = f'<blockquote>{uvm_version_overlay.format_class_prototype_html(cname, c_info)}</blockquote>'
-
+    c_proto_html = f'<blockquote>{uvm_version_overlay.format_class_prototype_html(cname, c_info)}</blockquote>'
     c_sum_desc = ''
     if 'No inline documentation' not in c_doc and 'Not officially documented' not in c_doc:
         c_sum_desc = uvm_prose_bridge.extract_first_sentence_html(f'<p>{c_doc}</p>')
 
-    sum_id = f"doc-nav-summary-{cname}"
-    parts.append(f'''<div class="Summary ClassSummary" id="{sum_id}" data-anchor="{html.escape(cname)}.Summary">
-<div class="STitle">Summary</div>
-<div class="SBorder">
-<table border="0" cellspacing="0" cellpadding="0" class="STable">
-<tr class="SClass"><td colspan="2" class="SEntry"><a href="#{html.escape(cname)}" data-target-id="{html.escape(cname)}">{html.escape(cname)}</a></td></tr>''')
-    if c_sum_desc:
-        parts.append(f'<tr class="SMain"><td colspan="2" class="SWideDescription">{c_sum_desc}</td></tr>')
-    if hierarchy_widget:
-        parts.append(
-            '<tr class="SHierarchy SIndent1"><td colspan="2" class="SEntry SIndent1">Class Hierarchy</td></tr>'
-            f'<tr class="SPrototype SIndent1"><td colspan="2" class="SDescription">{hierarchy_widget}</td></tr>'
-        )
-    if c_proto_html:
-        parts.append(
-            '<tr class="SPrototype SIndent1"><td colspan="2" class="SEntry SIndent1">Class Declaration</td></tr>'
-            f'<tr class="SPrototype SIndent1"><td colspan="2" class="SDescription">{c_proto_html}</td></tr>'
-        )
-    for m_idx, (mname, minfo) in enumerate(pub_methods):
+    summary_rows = []
+    for mname, minfo in pub_methods:
         seq_counter[0] += 1
         m_item_id = f"doc-nav-item-ast-{seq_counter[0]}"
         minfo['_ast_nav_id'] = m_item_id
         a_map[f"{cname}.{mname}"] = m_item_id
+        a_map[mname] = m_item_id
         m_ret = minfo.get('return_type') or ''
         m_params = minfo.get('parameters_raw', '()')
         fallback_sig = f'<code>{html.escape(m_ret)} {html.escape(mname)}{html.escape(m_params)}</code>'
         m_raw_doc = _clean_ast_doc(minfo.get('doc'), '')
         m_sum_desc = uvm_prose_bridge.extract_first_sentence_html(f'<p>{m_raw_doc}</p>', fallback_sig) if m_raw_doc else fallback_sig
-        marked_cls = ' SMarked' if (m_idx % 2 == 1) else ''
-        parts.append(f'''<tr class="SMethod SIndent1{marked_cls}">
-  <td class="SEntry"><a href="#{m_item_id}" data-target-id="{m_item_id}">{html.escape(mname)}</a></td>
-  <td class="SDescription">{m_sum_desc}</td>
-</tr>''')
-    parts.append('</table></div></div>')
+        summary_rows.append((m_item_id, mname, m_sum_desc, None))
+
+    parts.append(uvm_version_overlay.render_class_summary_box(cname, c_sum_desc, hierarchy_widget, c_proto_html, summary_rows))
     parts.append('</div>\n</div>')
 
     if pub_methods:
+        if include_methods_group:
+            parts.append(f'<div class="CGroup"><div class="CTopic"><h2 class="CTitle">Methods: {html.escape(cname)}</h2></div></div>')
         for mname, minfo in pub_methods:
             m_id = minfo.get('_ast_nav_id')
             parts.append(_render_ast_method_entry(cname, mname, minfo, c_file, root_rel, m_id, is_internal=False))
@@ -1220,7 +1173,7 @@ def _render_ast_class_block(cname, src_rel, root_rel, seq_counter, a_map, is_mai
         ))
 
     block_html = "\n".join(parts)
-    if is_internal:
+    if is_internal and not is_main:
         return _render_internal_collapsible(f"Internal Class: {cname}", block_html)
     return block_html
 
@@ -2052,102 +2005,22 @@ def generate_orphan_doc_pages():
                     "\n".join(int_items)
                 ))
 
+        seq_box = [seq]
         for c_idx, cname in enumerate(classes_in_file):
-            c_info = UVM_DB.get('classes', {}).get(cname, {})
-            c_line = c_info.get('start_line', 1)
-            raw_doc = c_info.get('doc', {}).get('summary', '') if c_info.get('doc') else ''
-            if raw_doc and ('copyright' in raw_doc.lower() or 'all rights reserved' in raw_doc.lower()):
-                raw_doc = ''
-            c_doc = raw_doc or f"Class {cname} defined in src/{src_rel}."
-            c_params = c_info.get('parameters_raw')
-            c_parent = c_info.get('parent')
-            children = c_info.get('children', [])
-
-            is_main = (c_idx == 0)
-            topic_id = 'doc-nav-main' if is_main else f'doc-nav-item-{c_idx}'
-            a_map[cname] = cname
-            if is_main:
-                a_map['MainTopic'] = cname
-
-            hierarchy_widget = pbc.render_class_hierarchy_card(
-                cname, root_rel, CLASS_TO_DOC_MAP, UVM_DB, GLOBAL_DOC_ANCHOR_MAPS
+            body_parts.append(
+                _render_ast_class_block(
+                    cname,
+                    src_rel,
+                    root_rel,
+                    seq_box,
+                    a_map,
+                    is_main=(c_idx == 0),
+                    is_internal=_is_internal_symbol(cname),
+                    title_tag="h1" if c_idx == 0 else "h2",
+                    include_methods_group=True,
+                )
             )
-
-            body_parts.append(f'''<div class="CClass" id="{topic_id}" data-doc-topic="{topic_id}" data-anchor="{cname}">
-<div class="CTopic" {"id='MainTopic'" if is_main else ""}>
-  <h1 class="CTitle"><a href="{root_rel}src_view/{src_rel}.html#L{c_line}" class="src-code-link" data-src-file="{src_rel}" data-src-line="{c_line}">{cname}</a></h1>
-  <div class="CBody">
-    <p>{html.escape(c_doc)}</p>
-    {f"<p><b>Base Class:</b> <code>{c_parent}</code></p>" if c_parent else ""}
-    {f"<p><b>Parameters:</b> <code>#({c_params})</code></p>" if c_params else ""}
-  </div>''')
-
-            # Summary table of methods (split public vs internal m_*)
-            methods = c_info.get('methods', {})
-            pub_methods = [(m, mi) for m, mi in methods.items() if not _is_internal_symbol(m)]
-            int_methods = [(m, mi) for m, mi in methods.items() if _is_internal_symbol(m)]
-            c_proto_html = ''
-            if uvm_version_overlay is not None:
-                c_proto_html = f'<blockquote>{uvm_version_overlay.format_class_prototype_html(cname, c_info)}</blockquote>'
-            c_sum_desc = ''
-            if c_doc and 'No inline documentation' not in c_doc:
-                c_sum_desc = uvm_prose_bridge.extract_first_sentence_html(f'<p>{html.escape(c_doc)}</p>')
-
-            sum_id = f"doc-nav-summary-{cname}"
-            body_parts.append(f'''<div class="Summary ClassSummary" id="{sum_id}" data-anchor="{cname}.Summary">
-<div class="STitle">Summary</div>
-<div class="SBorder">
-<table border="0" cellspacing="0" cellpadding="0" class="STable">
-<tr class="SClass"><td colspan="2" class="SEntry"><a href="#{cname}" data-target-id="{cname}">{cname}</a></td></tr>''')
-            if c_sum_desc:
-                body_parts.append(f'<tr class="SMain"><td colspan="2" class="SWideDescription">{c_sum_desc}</td></tr>')
-            if hierarchy_widget:
-                body_parts.append(
-                    '<tr class="SHierarchy SIndent1"><td colspan="2" class="SEntry SIndent1">Class Hierarchy</td></tr>'
-                    f'<tr class="SPrototype SIndent1"><td colspan="2" class="SDescription">{hierarchy_widget}</td></tr>'
-                )
-            if c_proto_html:
-                body_parts.append(
-                    '<tr class="SPrototype SIndent1"><td colspan="2" class="SEntry SIndent1">Class Declaration</td></tr>'
-                    f'<tr class="SPrototype SIndent1"><td colspan="2" class="SDescription">{c_proto_html}</td></tr>'
-                )
-            for m_idx, (mname, minfo) in enumerate(pub_methods):
-                seq += 1
-                m_item_id = f"doc-nav-item-m-{seq}"
-                minfo['_nav_id'] = m_item_id
-                a_map[f"{cname}.{mname}"] = m_item_id
-                a_map[mname] = m_item_id
-                m_ret = minfo.get('return_type') or ''
-                m_params = minfo.get("parameters_raw", "()")
-                fallback_sig = f'<code>{m_ret} {mname}{m_params}</code>'
-                m_raw_doc = _clean_ast_doc(minfo.get('doc'), '')
-                m_sum_desc = uvm_prose_bridge.extract_first_sentence_html(f'<p>{m_raw_doc}</p>', fallback_sig) if m_raw_doc else fallback_sig
-                marked_cls = ' SMarked' if (m_idx % 2 == 1) else ''
-                body_parts.append(f'''<tr class="SMethod SIndent1{marked_cls}">
-  <td class="SEntry"><a href="#{m_item_id}" data-target-id="{m_item_id}">{mname}</a></td>
-  <td class="SDescription">{m_sum_desc}</td>
-</tr>''')
-            body_parts.append('</table></div></div>')
-            body_parts.append('</div>\n</div>')
-
-            if pub_methods:
-                # Method definitions
-                body_parts.append(f'''<div class="CGroup"><div class="CTopic"><h2 class="CTitle">Methods: {cname}</h2></div></div>''')
-                for mname, minfo in pub_methods:
-                    m_id = minfo.get('_nav_id', f"doc-nav-item-m-{seq}")
-                    body_parts.append(_render_ast_method_entry(cname, mname, minfo, src_rel, root_rel, m_id, is_internal=False, show_ast_badge=False))
-
-            if int_methods:
-                int_parts = []
-                for mname, minfo in int_methods:
-                    seq += 1
-                    m_id = f"doc-nav-item-m-{seq}"
-                    a_map[f"{cname}.{mname}"] = m_id
-                    int_parts.append(_render_ast_method_entry(cname, mname, minfo, src_rel, root_rel, m_id, is_internal=True, show_ast_badge=True))
-                body_parts.append(_render_internal_collapsible(
-                    f"Internal / Implementation Details: {cname} ({len(int_methods)})",
-                    "\n".join(int_parts)
-                ))
+        seq = seq_box[0]
 
         body_parts.append('</div>')
         body_content = "\n".join(body_parts)
