@@ -1795,6 +1795,8 @@ def modernize_doc_files():
                     class_to_doc=CLASS_TO_DOC_MAP,
                     global_anchor_maps=GLOBAL_DOC_ANCHOR_MAPS,
                     inject_summary_fn=_inject_rows_into_class_summary,
+                    highlight_code_fn=process_doc_code_blocks,
+                    highlight_proto_fn=process_doc_prototypes,
                 )
 
             # Wrap diagrams in clean framing card with enlarge/zoom button
@@ -2159,6 +2161,8 @@ def generate_orphan_doc_pages():
                 class_to_doc=CLASS_TO_DOC_MAP,
                 global_anchor_maps=GLOBAL_DOC_ANCHOR_MAPS,
                 inject_summary_fn=_inject_rows_into_class_summary,
+                highlight_code_fn=process_doc_code_blocks,
+                highlight_proto_fn=process_doc_prototypes,
             )
 
         # Update global maps

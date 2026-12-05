@@ -705,6 +705,24 @@ def build_database(version_cfg=None, build_sqlite=None):
                             full_decl_lines.append(lines[decl_k])
                         decl_end = decl_k + 1
 
+                        # Re-extract complete balanced parameter list from full_decl_lines
+                        clean_decl_str = re.sub(r'\s+', ' ', " ".join(re.sub(r'//.*', '', dl).strip() for dl in full_decl_lines)).strip()
+                        p_open = clean_decl_str.find('(', clean_decl_str.find(m_name))
+                        if p_open != -1:
+                            depth = 0
+                            p_close = -1
+                            for ci in range(p_open, len(clean_decl_str)):
+                                ch = clean_decl_str[ci]
+                                if ch == '(':
+                                    depth += 1
+                                elif ch == ')':
+                                    depth -= 1
+                                    if depth == 0:
+                                        p_close = ci
+                                        break
+                            if p_close != -1:
+                                m_args = clean_decl_str[p_open + 1:p_close].strip()
+
                         # If not extern and not pure, find inline body
                         if not is_m_extern and not is_m_pure:
                             is_inline = True

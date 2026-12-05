@@ -6000,9 +6000,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_component",
               "name": "comp",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase",
+              "name": "phase",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase_state",
+              "name": "state",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_component comp,)",
+          "parameters_raw": "(uvm_component comp, uvm_phase phase, uvm_phase_state state)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -6053,9 +6065,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_component",
               "name": "comp",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase",
+              "name": "phase",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_component comp,)",
+          "parameters_raw": "(uvm_component comp, uvm_phase phase)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -6904,12 +6922,18 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
           "parameters": [
             {
               "direction": "input",
-              "type": "uvm_queue#(",
-              "name": "uvm_callback",
+              "type": "uvm_queue#(uvm_callback)",
+              "name": "q",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_callback",
+              "name": "cb",
               "default": null
             }
           ],
-          "parameters_raw": "(uvm_queue#(uvm_callback)",
+          "parameters_raw": "(uvm_queue#(uvm_callback) q, uvm_callback cb)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -6948,12 +6972,24 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
           "parameters": [
             {
               "direction": "input",
-              "type": "uvm_queue#(",
-              "name": "uvm_callback",
+              "type": "uvm_queue#(uvm_callback)",
+              "name": "q",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "where",
               "default": null
             }
           ],
-          "parameters_raw": "(uvm_queue#(uvm_callback)",
+          "parameters_raw": "(uvm_queue#(uvm_callback) q, string name, string where)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -7488,9 +7524,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_callback",
+              "name": "cb",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_component",
+              "name": "root",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_apprepend",
+              "name": "ordering",
+              "default": "UVM_APPEND"
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, uvm_callback cb, uvm_component root, uvm_apprepend ordering=UVM_APPEND)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -7596,9 +7650,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_callback",
               "name": "cb",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_component",
+              "name": "root",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name, uvm_callback cb,)",
+          "parameters_raw": "(string name, uvm_callback cb, uvm_component root)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -7641,12 +7701,18 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
           "parameters": [
             {
               "direction": "ref",
-              "type": "uvm_queue #(",
-              "name": "uvm_callback",
+              "type": "uvm_queue #(uvm_callback)",
+              "name": "q",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "T",
+              "name": "obj",
               "default": null
             }
           ],
-          "parameters_raw": "(ref uvm_queue #(uvm_callback)",
+          "parameters_raw": "(ref uvm_queue #(uvm_callback) q, input T obj)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -11581,9 +11647,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_bitstream_t",
+              "name": "lhs",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_bitstream_t",
+              "name": "rhs",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_radix_enum",
+              "name": "radix",
+              "default": "UVM_NORADIX"
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, uvm_bitstream_t lhs, uvm_bitstream_t rhs, int size, uvm_radix_enum radix=UVM_NORADIX)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -11629,9 +11719,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_integral_t",
+              "name": "lhs",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_integral_t",
+              "name": "rhs",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_radix_enum",
+              "name": "radix",
+              "default": "UVM_NORADIX"
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, uvm_integral_t lhs, uvm_integral_t rhs, int size, uvm_radix_enum radix=UVM_NORADIX)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -11677,9 +11791,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "real",
+              "name": "lhs",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "real",
+              "name": "rhs",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, real lhs, real rhs)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -11725,9 +11851,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "lhs",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "rhs",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, uvm_object lhs, uvm_object rhs)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -11773,9 +11911,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "lhs",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "rhs",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, string lhs, string rhs)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -15091,9 +15241,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "inst_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "field_name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_bitstream_t",
+              "name": "value",
+              "default": null
             }
           ],
-          "parameters_raw": "(string inst_name,)",
+          "parameters_raw": "(string inst_name, string field_name, uvm_bitstream_t value)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -15140,9 +15302,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "inst_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "field_name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "value",
+              "default": null
             }
           ],
-          "parameters_raw": "(string inst_name,)",
+          "parameters_raw": "(string inst_name, string field_name, string value)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -15189,9 +15363,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "inst_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "field_name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "clone",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(string inst_name,)",
+          "parameters_raw": "(string inst_name, string field_name, uvm_object value, bit clone=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -15238,9 +15430,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "field_name",
               "default": null
+            },
+            {
+              "direction": "inout",
+              "type": "uvm_bitstream_t",
+              "name": "value",
+              "default": null
             }
           ],
-          "parameters_raw": "(string field_name,)",
+          "parameters_raw": "(string field_name, inout uvm_bitstream_t value)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -15287,9 +15485,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "field_name",
               "default": null
+            },
+            {
+              "direction": "inout",
+              "type": "string",
+              "name": "value",
+              "default": null
             }
           ],
-          "parameters_raw": "(string field_name,)",
+          "parameters_raw": "(string field_name, inout string value)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -15336,9 +15540,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "field_name",
               "default": null
+            },
+            {
+              "direction": "inout",
+              "type": "uvm_object",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "clone",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(string field_name,)",
+          "parameters_raw": "(string field_name, inout uvm_object value, input bit clone=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -15481,9 +15697,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "field",
               "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "uvm_component",
+              "name": "comp",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "recurse",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string field=\"\",)",
+          "parameters_raw": "(string field=\"\", uvm_component comp=null, bit recurse=0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -15637,9 +15865,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "source_obj",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_objection objection, uvm_object source_obj,)",
+          "parameters_raw": "(uvm_objection objection, uvm_object source_obj, string description, int count)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -15691,9 +15931,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "source_obj",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_objection objection, uvm_object source_obj,)",
+          "parameters_raw": "(uvm_objection objection, uvm_object source_obj, string description, int count)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -15745,9 +15997,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "source_obj",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_objection objection, uvm_object source_obj,)",
+          "parameters_raw": "(uvm_objection objection, uvm_object source_obj, string description, int count)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -15793,9 +16057,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "requested_type_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": null
             }
           ],
-          "parameters_raw": "(string requested_type_name,)",
+          "parameters_raw": "(string requested_type_name, string name)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -15841,9 +16111,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "requested_type_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(string requested_type_name,)",
+          "parameters_raw": "(string requested_type_name, string name=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -15890,9 +16166,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object_wrapper",
               "name": "original_type",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object_wrapper",
+              "name": "override_type",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "replace",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(uvm_object_wrapper original_type,)",
+          "parameters_raw": "(uvm_object_wrapper original_type, uvm_object_wrapper override_type, bit replace=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -15938,9 +16226,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "relative_inst_path",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object_wrapper",
+              "name": "original_type",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object_wrapper",
+              "name": "override_type",
+              "default": null
             }
           ],
-          "parameters_raw": "(string relative_inst_path,)",
+          "parameters_raw": "(string relative_inst_path, uvm_object_wrapper original_type, uvm_object_wrapper override_type)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -15987,9 +16287,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "original_type_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "override_type_name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "replace",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(string original_type_name,)",
+          "parameters_raw": "(string original_type_name, string override_type_name, bit replace=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -16035,9 +16347,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "relative_inst_path",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "original_type_name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "override_type_name",
+              "default": null
             }
           ],
-          "parameters_raw": "(string relative_inst_path,)",
+          "parameters_raw": "(string relative_inst_path, string original_type_name, string override_type_name)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -16083,9 +16407,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "requested_type_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(string requested_type_name,)",
+          "parameters_raw": "(string requested_type_name, string name=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -16131,9 +16461,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "id",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": null
             }
           ],
-          "parameters_raw": "(string id,)",
+          "parameters_raw": "(string id, int verbosity)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -16179,9 +16515,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_severity",
               "name": "severity",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_severity severity,)",
+          "parameters_raw": "(uvm_severity severity, string id, int verbosity)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -16227,9 +16575,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_severity",
               "name": "severity",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_action",
+              "name": "action",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_severity severity,)",
+          "parameters_raw": "(uvm_severity severity, uvm_action action)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -16275,9 +16629,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "id",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_action",
+              "name": "action",
+              "default": null
             }
           ],
-          "parameters_raw": "(string id,)",
+          "parameters_raw": "(string id, uvm_action action)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -16323,9 +16683,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_severity",
               "name": "severity",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_action",
+              "name": "action",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_severity severity,)",
+          "parameters_raw": "(uvm_severity severity, string id, uvm_action action)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -16419,9 +16791,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_severity",
               "name": "severity",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "UVM_FILE",
+              "name": "file",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_severity severity,)",
+          "parameters_raw": "(uvm_severity severity, UVM_FILE file)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -16467,9 +16845,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "id",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "UVM_FILE",
+              "name": "file",
+              "default": null
             }
           ],
-          "parameters_raw": "(string id,)",
+          "parameters_raw": "(string id, UVM_FILE file)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -16515,9 +16899,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_severity",
               "name": "severity",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "UVM_FILE",
+              "name": "file",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_severity severity,)",
+          "parameters_raw": "(uvm_severity severity, string id, UVM_FILE file)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -16715,9 +17111,39 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_transaction",
               "name": "tr",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "stream_name",
+              "default": "\"main\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "label",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "desc",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "time",
+              "name": "begin_time",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "integer",
+              "name": "parent_handle",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_transaction tr,)",
+          "parameters_raw": "(uvm_transaction tr, string stream_name=\"main\", string label=\"\", string desc=\"\", time begin_time=0, integer parent_handle=0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -16763,9 +17189,39 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_transaction",
               "name": "tr",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "integer",
+              "name": "parent_handle",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "stream_name",
+              "default": "\"main\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "label",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "desc",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "time",
+              "name": "begin_time",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_transaction tr,)",
+          "parameters_raw": "(uvm_transaction tr, integer parent_handle=0, string stream_name=\"main\", string label=\"\", string desc=\"\", time begin_time=0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -16813,9 +17269,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_transaction",
               "name": "tr",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "stream_name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "integer",
+              "name": "tr_handle",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_transaction tr,)",
+          "parameters_raw": "(uvm_transaction tr, string stream_name, integer tr_handle)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -16861,9 +17329,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_transaction",
               "name": "tr",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "time",
+              "name": "end_time",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "free_handle",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(uvm_transaction tr,)",
+          "parameters_raw": "(uvm_transaction tr, time end_time=0, bit free_handle=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -16911,9 +17391,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_transaction",
               "name": "tr",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "integer",
+              "name": "tr_handle",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_transaction tr,)",
+          "parameters_raw": "(uvm_transaction tr, integer tr_handle)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -16959,9 +17445,39 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "stream_name",
               "default": "\"main\""
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "info",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "label",
+              "default": "\"error_tr\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "desc",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "time",
+              "name": "error_time",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "keep_active",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string stream_name=\"main\",)",
+          "parameters_raw": "(string stream_name=\"main\", uvm_object info=null, string label=\"error_tr\", string desc=\"\", time error_time=0, bit keep_active=0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -17007,9 +17523,39 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "stream_name",
               "default": "\"main\""
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "info",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "label",
+              "default": "\"event_tr\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "desc",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "time",
+              "name": "event_time",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "keep_active",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string stream_name=\"main\",)",
+          "parameters_raw": "(string stream_name=\"main\", uvm_object info=null, string label=\"event_tr\", string desc=\"\", time event_time=0, bit keep_active=0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -17056,9 +17602,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "stream_type_name",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, string stream_type_name=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -17195,9 +17747,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "field_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_bitstream_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "recurse",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(string field_name,)",
+          "parameters_raw": "(string field_name, uvm_bitstream_t value, bit recurse=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -17486,9 +18050,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "string",
+              "name": "leaf",
+              "default": null
+            },
+            {
+              "direction": "output",
+              "type": "string",
+              "name": "remainder",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name ,)",
+          "parameters_raw": "(string name , output string leaf , output string remainder)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -17643,9 +18219,39 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_transaction",
               "name": "tr",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "integer",
+              "name": "parent_handle",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "stream_name",
+              "default": "\"main\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "label",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "desc",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "time",
+              "name": "begin_time",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_transaction tr,)",
+          "parameters_raw": "(uvm_transaction tr, integer parent_handle=0, string stream_name=\"main\", string label=\"\", string desc=\"\", time begin_time=0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -18348,9 +18954,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_component",
               "name": "cntxt",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "inst_name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "field_name",
+              "default": null
+            },
+            {
+              "direction": "inout",
+              "type": "T",
+              "name": "value",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_component cntxt,)",
+          "parameters_raw": "(uvm_component cntxt, string inst_name, string field_name, inout T value)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -18396,9 +19020,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_component",
               "name": "cntxt",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "inst_name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "field_name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "T",
+              "name": "value",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_component cntxt,)",
+          "parameters_raw": "(uvm_component cntxt, string inst_name, string field_name, T value)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -18455,9 +19097,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "inst_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "field_name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "spell_chk",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_component cntxt, string inst_name,)",
+          "parameters_raw": "(uvm_component cntxt, string inst_name, string field_name, bit spell_chk=0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -18509,9 +19163,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "inst_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "field_name",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_component cntxt, string inst_name,)",
+          "parameters_raw": "(uvm_component cntxt, string inst_name, string field_name)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -19079,12 +19739,12 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
           "parameters": [
             {
               "direction": "input",
-              "type": "uvm_visitor#(",
-              "name": "uvm_component",
+              "type": "uvm_visitor#(uvm_component)",
+              "name": "v",
               "default": null
             }
           ],
-          "parameters_raw": "(uvm_visitor#(uvm_component)",
+          "parameters_raw": "(uvm_visitor#(uvm_component) v)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -19628,12 +20288,12 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
           "parameters": [
             {
               "direction": "input",
-              "type": "uvm_visitor#(",
-              "name": "uvm_component",
+              "type": "uvm_visitor#(uvm_component)",
+              "name": "v",
               "default": null
             }
           ],
-          "parameters_raw": "(uvm_visitor#(uvm_component)",
+          "parameters_raw": "(uvm_visitor#(uvm_component) v)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -21237,12 +21897,18 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
           "parameters": [
             {
               "direction": "input",
-              "type": "uvm_event_callback#(",
-              "name": "T",
+              "type": "uvm_event_callback#(T)",
+              "name": "cb",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "append",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(uvm_event_callback#(T)",
+          "parameters_raw": "(uvm_event_callback#(T) cb, bit append=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -21285,12 +21951,12 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
           "parameters": [
             {
               "direction": "input",
-              "type": "uvm_event_callback#(",
-              "name": "T",
+              "type": "uvm_event_callback#(T)",
+              "name": "cb",
               "default": null
             }
           ],
-          "parameters_raw": "(uvm_event_callback#(T)",
+          "parameters_raw": "(uvm_event_callback#(T) cb)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -21577,12 +22243,18 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
           "parameters": [
             {
               "direction": "input",
-              "type": "uvm_event#(",
-              "name": "T",
+              "type": "uvm_event#(T)",
+              "name": "e",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "T",
+              "name": "data",
               "default": null
             }
           ],
-          "parameters_raw": "(uvm_event#(T)",
+          "parameters_raw": "(uvm_event#(T) e, T data)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -21625,12 +22297,18 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
           "parameters": [
             {
               "direction": "input",
-              "type": "uvm_event#(",
-              "name": "T",
+              "type": "uvm_event#(T)",
+              "name": "e",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "T",
+              "name": "data",
               "default": null
             }
           ],
-          "parameters_raw": "(uvm_event#(T)",
+          "parameters_raw": "(uvm_event#(T) e, T data)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -21875,9 +22553,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object_wrapper",
               "name": "original_type",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object_wrapper",
+              "name": "override_type",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "full_inst_path",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object_wrapper original_type,)",
+          "parameters_raw": "(uvm_object_wrapper original_type, uvm_object_wrapper override_type, string full_inst_path)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -21925,9 +22615,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "original_type_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "override_type_name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "full_inst_path",
+              "default": null
             }
           ],
-          "parameters_raw": "(string original_type_name,)",
+          "parameters_raw": "(string original_type_name, string override_type_name, string full_inst_path)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -21975,9 +22677,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object_wrapper",
               "name": "original_type",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object_wrapper",
+              "name": "override_type",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "replace",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(uvm_object_wrapper original_type,)",
+          "parameters_raw": "(uvm_object_wrapper original_type, uvm_object_wrapper override_type, bit replace=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -22025,9 +22739,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "original_type_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "override_type_name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "replace",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(string original_type_name,)",
+          "parameters_raw": "(string original_type_name, string override_type_name, bit replace=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -22075,9 +22801,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object_wrapper",
               "name": "requested_type",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "parent_inst_path",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(uvm_object_wrapper requested_type,)",
+          "parameters_raw": "(uvm_object_wrapper requested_type, string parent_inst_path=\"\", string name=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -22125,9 +22863,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object_wrapper",
               "name": "requested_type",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "parent_inst_path",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_component",
+              "name": "parent",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object_wrapper requested_type,)",
+          "parameters_raw": "(uvm_object_wrapper requested_type, string parent_inst_path=\"\", string name, uvm_component parent)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -22175,9 +22931,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "requested_type_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "parent_inst_path",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(string requested_type_name,)",
+          "parameters_raw": "(string requested_type_name, string parent_inst_path=\"\", string name=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -22225,9 +22993,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "requested_type_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "parent_inst_path",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_component",
+              "name": "parent",
+              "default": null
             }
           ],
-          "parameters_raw": "(string requested_type_name,)",
+          "parameters_raw": "(string requested_type_name, string parent_inst_path=\"\", string name, uvm_component parent)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -22275,9 +23061,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object_wrapper",
               "name": "requested_type",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "parent_inst_path",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(uvm_object_wrapper requested_type,)",
+          "parameters_raw": "(uvm_object_wrapper requested_type, string parent_inst_path=\"\", string name=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -22325,9 +23123,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "requested_type_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "parent_inst_path",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(string requested_type_name,)",
+          "parameters_raw": "(string requested_type_name, string parent_inst_path=\"\", string name=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -22375,9 +23185,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object_wrapper",
               "name": "requested_type",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "full_inst_path",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object_wrapper requested_type,)",
+          "parameters_raw": "(uvm_object_wrapper requested_type, string full_inst_path)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -22425,9 +23241,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "requested_type_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "full_inst_path",
+              "default": null
             }
           ],
-          "parameters_raw": "(string requested_type_name,)",
+          "parameters_raw": "(string requested_type_name, string full_inst_path)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -22663,9 +23485,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object_wrapper",
               "name": "original_type",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object_wrapper",
+              "name": "override_type",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "full_inst_path",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object_wrapper original_type,)",
+          "parameters_raw": "(uvm_object_wrapper original_type, uvm_object_wrapper override_type, string full_inst_path)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -22717,9 +23551,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "original_type_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "override_type_name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "full_inst_path",
+              "default": null
             }
           ],
-          "parameters_raw": "(string original_type_name,)",
+          "parameters_raw": "(string original_type_name, string override_type_name, string full_inst_path)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -22771,9 +23617,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object_wrapper",
               "name": "original_type",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object_wrapper",
+              "name": "override_type",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "replace",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(uvm_object_wrapper original_type,)",
+          "parameters_raw": "(uvm_object_wrapper original_type, uvm_object_wrapper override_type, bit replace=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -22825,9 +23683,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "original_type_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "override_type_name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "replace",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(string original_type_name,)",
+          "parameters_raw": "(string original_type_name, string override_type_name, bit replace=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -22879,9 +23749,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object_wrapper",
               "name": "requested_type",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "parent_inst_path",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(uvm_object_wrapper requested_type,)",
+          "parameters_raw": "(uvm_object_wrapper requested_type, string parent_inst_path=\"\", string name=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -22933,9 +23815,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object_wrapper",
               "name": "requested_type",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "parent_inst_path",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_component",
+              "name": "parent",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object_wrapper requested_type,)",
+          "parameters_raw": "(uvm_object_wrapper requested_type, string parent_inst_path=\"\", string name, uvm_component parent)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -22987,9 +23887,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "requested_type_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "parent_inst_path",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(string requested_type_name,)",
+          "parameters_raw": "(string requested_type_name, string parent_inst_path=\"\", string name=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -23041,9 +23953,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "requested_type_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "parent_inst_path",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_component",
+              "name": "parent",
+              "default": null
             }
           ],
-          "parameters_raw": "(string requested_type_name,)",
+          "parameters_raw": "(string requested_type_name, string parent_inst_path=\"\", string name, uvm_component parent)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -23095,9 +24025,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object_wrapper",
               "name": "requested_type",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "parent_inst_path",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(uvm_object_wrapper requested_type,)",
+          "parameters_raw": "(uvm_object_wrapper requested_type, string parent_inst_path=\"\", string name=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -23149,9 +24091,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "requested_type_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "parent_inst_path",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(string requested_type_name,)",
+          "parameters_raw": "(string requested_type_name, string parent_inst_path=\"\", string name=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -23203,9 +24157,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object_wrapper",
               "name": "requested_type",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "full_inst_path",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object_wrapper requested_type,)",
+          "parameters_raw": "(uvm_object_wrapper requested_type, string full_inst_path)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -23257,9 +24217,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "requested_type_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "full_inst_path",
+              "default": null
             }
           ],
-          "parameters_raw": "(string requested_type_name,)",
+          "parameters_raw": "(string requested_type_name, string full_inst_path)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -23419,9 +24385,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "requested_type_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object_wrapper",
+              "name": "requested_type",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "parent_inst_path",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": null
             }
           ],
-          "parameters_raw": "(string requested_type_name,)",
+          "parameters_raw": "(string requested_type_name, uvm_object_wrapper requested_type, string parent_inst_path, string name)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -23468,9 +24452,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "requested_type_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object_wrapper",
+              "name": "result",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "full_inst_path",
+              "default": null
             }
           ],
-          "parameters_raw": "(string requested_type_name,)",
+          "parameters_raw": "(string requested_type_name, uvm_object_wrapper result, string full_inst_path)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -23560,9 +24556,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object_wrapper",
               "name": "original_type",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object_wrapper",
+              "name": "override_type",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "full_inst_path",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object_wrapper original_type,)",
+          "parameters_raw": "(uvm_object_wrapper original_type, uvm_object_wrapper override_type, string full_inst_path)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -23768,9 +24776,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_component",
+              "name": "parent",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, uvm_component parent)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -23896,9 +24910,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "full_inst_path",
               "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "orig_type_name",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object_wrapper",
+              "name": "orig_type",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object_wrapper",
+              "name": "ovrd_type",
+              "default": null
             }
           ],
-          "parameters_raw": "(string full_inst_path=\"\",)",
+          "parameters_raw": "(string full_inst_path=\"\", string orig_type_name=\"\", uvm_object_wrapper orig_type=null, uvm_object_wrapper ovrd_type)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -24298,12 +25330,18 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
           "parameters": [
             {
               "direction": "input",
-              "type": "uvm_event#(",
-              "name": "uvm_object",
+              "type": "uvm_event#(uvm_object)",
+              "name": "e",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_component",
+              "name": "comps[$]",
               "default": null
             }
           ],
-          "parameters_raw": "(uvm_event#(uvm_object)",
+          "parameters_raw": "(uvm_event#(uvm_object) e, ref uvm_component comps[$])",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -24436,12 +25474,12 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
           "parameters": [
             {
               "direction": "input",
-              "type": "uvm_event#(",
-              "name": "uvm_object",
-              "default": null
+              "type": "uvm_event#(uvm_object)",
+              "name": "e",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(uvm_event#(uvm_object)",
+          "parameters_raw": "(uvm_event#(uvm_object) e=null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -24762,9 +25800,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_objection",
               "name": "objection",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "obj",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "source_obj",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_objection objection,)",
+          "parameters_raw": "(uvm_objection objection, uvm_object obj, uvm_object source_obj, string description, int count)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -24811,9 +25873,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_objection",
               "name": "objection",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "obj",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "source_obj",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_objection objection,)",
+          "parameters_raw": "(uvm_objection objection, uvm_object obj, uvm_object source_obj, string description, int count)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -25537,9 +26623,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "lhs",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "rhs",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": "\"pc_link\""
             }
           ],
-          "parameters_raw": "(uvm_object lhs,)",
+          "parameters_raw": "(uvm_object lhs, uvm_object rhs, string name=\"pc_link\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -25881,9 +26979,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "lhs",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "rhs",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": "\"ce_link\""
             }
           ],
-          "parameters_raw": "(uvm_object lhs,)",
+          "parameters_raw": "(uvm_object lhs, uvm_object rhs, string name=\"ce_link\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -26225,9 +27335,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "lhs",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "rhs",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": "\"ce_link\""
             }
           ],
-          "parameters_raw": "(uvm_object lhs,)",
+          "parameters_raw": "(uvm_object lhs, uvm_object rhs, string name=\"ce_link\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -30089,9 +31211,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "rhs",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_comparer",
+              "name": "comparer",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object  rhs,)",
+          "parameters_raw": "(uvm_object rhs, uvm_comparer comparer)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -30210,9 +31338,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "bit",
               "name": "bitstream[]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_packer",
+              "name": "packer",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(ref bit bitstream[],)",
+          "parameters_raw": "(ref bit bitstream[], input uvm_packer packer=null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -30258,9 +31392,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "byte unsigned",
               "name": "bytestream[]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_packer",
+              "name": "packer",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(ref byte unsigned bytestream[],)",
+          "parameters_raw": "(ref byte unsigned bytestream[], input uvm_packer packer=null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -30306,9 +31446,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "int unsigned",
               "name": "intstream[]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_packer",
+              "name": "packer",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(ref int unsigned intstream[],)",
+          "parameters_raw": "(ref int unsigned intstream[], input uvm_packer packer=null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -30470,9 +31616,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "bit",
               "name": "bitstream[]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_packer",
+              "name": "packer",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(ref   bit        bitstream[],)",
+          "parameters_raw": "(ref bit bitstream[], input uvm_packer packer=null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -30518,9 +31670,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "byte unsigned",
               "name": "bytestream[]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_packer",
+              "name": "packer",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(ref byte unsigned bytestream[],)",
+          "parameters_raw": "(ref byte unsigned bytestream[], input uvm_packer packer=null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -30566,9 +31724,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "int unsigned",
               "name": "intstream[]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_packer",
+              "name": "packer",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(ref   int unsigned intstream[],)",
+          "parameters_raw": "(ref int unsigned intstream[], input uvm_packer packer=null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -30731,9 +31895,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "field_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_bitstream_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "recurse",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(string      field_name,)",
+          "parameters_raw": "(string field_name, uvm_bitstream_t value, bit recurse=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -30787,9 +31963,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "field_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "recurse",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(string field_name,)",
+          "parameters_raw": "(string field_name, string value, bit recurse=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -30836,9 +32024,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "field_name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "clone",
+              "default": "1"
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "recurse",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(string      field_name,)",
+          "parameters_raw": "(string field_name, uvm_object value, bit clone=1, bit recurse=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -31032,9 +32238,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "tmp_data__",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "what__",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "str__",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object tmp_data__,)",
+          "parameters_raw": "(uvm_object tmp_data__, int what__, string str__)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -31477,9 +32695,39 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "obj",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "source_obj",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "raise",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "in_top_thread",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object obj,)",
+          "parameters_raw": "(uvm_object obj, uvm_object source_obj, string description, int count, bit raise, int in_top_thread)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -31610,9 +32858,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "obj",
               "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(uvm_object obj=null,)",
+          "parameters_raw": "(uvm_object obj=null, string description=\"\", int count=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -31663,9 +32923,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "obj",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "source_obj",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(uvm_object obj,)",
+          "parameters_raw": "(uvm_object obj, uvm_object source_obj, string description=\"\", int count=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -31711,9 +32989,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "obj",
               "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(uvm_object obj=null,)",
+          "parameters_raw": "(uvm_object obj=null, string description=\"\", int count=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -31764,9 +33054,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "obj",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "source_obj",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": "1"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "in_top_thread",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_object obj,)",
+          "parameters_raw": "(uvm_object obj, uvm_object source_obj, string description=\"\", int count=1, int in_top_thread=0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -31899,9 +33213,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "obj",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "source_obj",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": "1"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "in_top_thread",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_object obj,)",
+          "parameters_raw": "(uvm_object obj, uvm_object source_obj, string description=\"\", int count=1, int in_top_thread=0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -32040,9 +33378,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "obj",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "source_obj",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object obj,)",
+          "parameters_raw": "(uvm_object obj, uvm_object source_obj, string description, int count)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -32088,9 +33444,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "obj",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "source_obj",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object obj,)",
+          "parameters_raw": "(uvm_object obj, uvm_object source_obj, string description, int count)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -32136,9 +33510,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "obj",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "source_obj",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object obj,)",
+          "parameters_raw": "(uvm_object obj, uvm_object source_obj, string description, int count)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -33023,9 +34415,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "obj",
               "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "is_raise",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object obj=null,)",
+          "parameters_raw": "(uvm_object obj=null, bit is_raise, string description)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -33191,9 +34595,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "obj",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "source_obj",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object obj,)",
+          "parameters_raw": "(uvm_object obj, uvm_object source_obj, string description, int count)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -33244,9 +34666,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "obj",
               "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(uvm_object obj=null,)",
+          "parameters_raw": "(uvm_object obj=null, string description=\"\", int count=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -33297,9 +34731,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "obj",
               "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(uvm_object obj=null,)",
+          "parameters_raw": "(uvm_object obj=null, string description=\"\", int count=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -33807,9 +35253,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "obj",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "source_obj",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_objection objection, uvm_object obj,)",
+          "parameters_raw": "(uvm_objection objection, uvm_object obj, uvm_object source_obj, string description, int count)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -33868,9 +35332,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "obj",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "source_obj",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_objection objection, uvm_object obj,)",
+          "parameters_raw": "(uvm_objection objection, uvm_object obj, uvm_object source_obj, string description, int count)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -33929,9 +35411,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "obj",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "source_obj",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_objection objection, uvm_object obj,)",
+          "parameters_raw": "(uvm_objection objection, uvm_object obj, uvm_object source_obj, string description, int count)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -35909,9 +37409,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": "\"uvm_phase\""
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase_type",
+              "name": "phase_type",
+              "default": "UVM_PHASE_SCHEDULE"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase",
+              "name": "parent",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(string name=\"uvm_phase\",)",
+          "parameters_raw": "(string name=\"uvm_phase\", uvm_phase_type phase_type=UVM_PHASE_SCHEDULE, uvm_phase parent=null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -36598,9 +38110,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_phase",
               "name": "phase",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase",
+              "name": "with_phase",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase",
+              "name": "after_phase",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase",
+              "name": "before_phase",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(uvm_phase phase,)",
+          "parameters_raw": "(uvm_phase phase, uvm_phase with_phase=null, uvm_phase after_phase=null, uvm_phase before_phase=null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -37049,9 +38579,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "obj",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "action",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object obj,)",
+          "parameters_raw": "(uvm_object obj, string description, int count, string action)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -37137,9 +38685,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "obj",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(uvm_object obj,)",
+          "parameters_raw": "(uvm_object obj, string description=\"\", int count=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -37186,9 +38746,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "obj",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "description",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(uvm_object obj,)",
+          "parameters_raw": "(uvm_object obj, string description=\"\", int count=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -37283,9 +38855,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_domain",
               "name": "target",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase",
+              "name": "phase",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase",
+              "name": "with_phase",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(uvm_domain target,)",
+          "parameters_raw": "(uvm_domain target, uvm_phase phase=null, uvm_phase with_phase=null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -37331,9 +38915,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_domain",
               "name": "target",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase",
+              "name": "phase",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase",
+              "name": "with_phase",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(uvm_domain target,)",
+          "parameters_raw": "(uvm_domain target, uvm_phase phase=null, uvm_phase with_phase=null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -37955,9 +39551,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_component",
               "name": "comp",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase",
+              "name": "phase",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase_state",
+              "name": "state",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_component comp,)",
+          "parameters_raw": "(uvm_component comp, uvm_phase phase, uvm_phase_state state)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -38022,9 +39630,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_component",
               "name": "comp",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase",
+              "name": "phase",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_component comp,)",
+          "parameters_raw": "(uvm_component comp, uvm_phase phase)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -38327,8 +39941,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
             "is_inline": false,
             "calls_super": false
           },
-          "parameters": [],
-          "parameters_raw": "()",
+          "parameters": [
+            {
+              "direction": "input",
+              "type": "uvm_phase_state",
+              "name": "state",
+              "default": "UVM_PHASE_DORMANT"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase",
+              "name": "end_state",
+              "default": "null"
+            }
+          ],
+          "parameters_raw": "(uvm_phase_state state = UVM_PHASE_DORMANT, uvm_phase end_state=null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -39284,9 +40911,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_phase",
               "name": "phase",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase_state_change",
+              "name": "change",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_phase phase,)",
+          "parameters_raw": "(uvm_phase phase, uvm_phase_state_change change)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -41671,9 +43304,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_component",
+              "name": "parent",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_port_type_e",
+              "name": "port_type",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "min_size",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "max_size",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, uvm_component parent, uvm_port_type_e port_type, int min_size=0, int max_size=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -42991,9 +44648,39 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_bitstream_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_radix_enum",
+              "name": "radix",
+              "default": "UVM_NORADIX"
+            },
+            {
+              "direction": "input",
+              "type": "byte",
+              "name": "scope_separator",
+              "default": "\".\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "type_name",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(string          name,)",
+          "parameters_raw": "(string name, uvm_bitstream_t value, int size, uvm_radix_enum radix=UVM_NORADIX, byte scope_separator=\".\", string type_name=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -43039,9 +44726,39 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_bitstream_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_radix_enum",
+              "name": "radix",
+              "default": "UVM_NORADIX"
+            },
+            {
+              "direction": "input",
+              "type": "byte",
+              "name": "scope_separator",
+              "default": "\".\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "type_name",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(string          name,)",
+          "parameters_raw": "(string name, uvm_bitstream_t value, int size, uvm_radix_enum radix=UVM_NORADIX, byte scope_separator=\".\", string type_name=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -43088,9 +44805,39 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_integral_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_radix_enum",
+              "name": "radix",
+              "default": "UVM_NORADIX"
+            },
+            {
+              "direction": "input",
+              "type": "byte",
+              "name": "scope_separator",
+              "default": "\".\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "type_name",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, uvm_integral_t value, int size, uvm_radix_enum radix=UVM_NORADIX, byte scope_separator=\".\", string type_name=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -43137,9 +44884,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "byte",
+              "name": "scope_separator",
+              "default": "\".\""
             }
           ],
-          "parameters_raw": "(string     name,)",
+          "parameters_raw": "(string name, uvm_object value, byte scope_separator=\".\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -43186,9 +44945,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "byte",
+              "name": "scope_separator",
+              "default": "\".\""
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, uvm_object value, byte scope_separator=\".\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -43235,9 +45006,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "byte",
+              "name": "scope_separator",
+              "default": "\".\""
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, string value, byte scope_separator=\".\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -43284,9 +45067,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "time",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "byte",
+              "name": "scope_separator",
+              "default": "\".\""
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, time value, byte scope_separator=\".\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -43333,9 +45128,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "real",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "byte",
+              "name": "scope_separator",
+              "default": "\".\""
             }
           ],
-          "parameters_raw": "(string  name,)",
+          "parameters_raw": "(string name, real value, byte scope_separator=\".\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -43382,9 +45189,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "type_name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "byte",
+              "name": "scope_separator",
+              "default": "\".\""
             }
           ],
-          "parameters_raw": "(string  name,)",
+          "parameters_raw": "(string name, string type_name, int size, string value, byte scope_separator=\".\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -43618,9 +45449,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "id",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "byte",
+              "name": "scope_separator",
+              "default": "\".\""
             }
           ],
-          "parameters_raw": "(string id,)",
+          "parameters_raw": "(string id, byte scope_separator=\".\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -43667,9 +45504,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "arraytype",
+              "default": "\"array\""
+            },
+            {
+              "direction": "input",
+              "type": "byte",
+              "name": "scope_separator",
+              "default": "\".\""
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, int size, string arraytype=\"array\", byte scope_separator=\".\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -45969,9 +47824,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_bitstream_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_radix_enum",
+              "name": "radix",
+              "default": "UVM_NORADIX"
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, uvm_bitstream_t value, int size, uvm_radix_enum radix=UVM_NORADIX)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -46015,9 +47888,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_integral_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_radix_enum",
+              "name": "radix",
+              "default": "UVM_NORADIX"
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, uvm_integral_t value, int size, uvm_radix_enum radix=UVM_NORADIX)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -46061,9 +47952,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "real",
+              "name": "value",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, real value)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -46107,9 +48004,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "value",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, uvm_object value)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -46153,9 +48056,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "value",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, string value)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -46199,9 +48108,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "time",
+              "name": "value",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, time value)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -46245,9 +48160,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "type_name",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, string value, string type_name=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -46376,9 +48303,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_tr_stream",
               "name": "stream",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "time",
+              "name": "open_time",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "type_name",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_tr_stream stream,)",
+          "parameters_raw": "(uvm_tr_stream stream, time open_time, string type_name)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -46532,9 +48471,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_bitstream_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_radix_enum",
+              "name": "radix",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, uvm_bitstream_t value, int size, uvm_radix_enum radix)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -46583,9 +48540,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_integral_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_radix_enum",
+              "name": "radix",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, uvm_integral_t value, int size, uvm_radix_enum radix)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -46634,9 +48609,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "real",
+              "name": "value",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, real value)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -46685,9 +48666,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "value",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, uvm_object value)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -46736,9 +48723,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "value",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, string value)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -46787,9 +48780,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "time",
+              "name": "value",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, time value)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -46838,9 +48837,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "type_name",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, string value, string type_name)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -46941,9 +48952,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "t",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "scope",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, string t, string scope)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -46996,9 +49019,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "integer",
               "name": "txh",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "nm",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "value",
+              "default": null
             }
           ],
-          "parameters_raw": "(integer txh,)",
+          "parameters_raw": "(integer txh, string nm, string value)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -47051,9 +49086,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "integer",
               "name": "txh",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "nm",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "logic [1023:0]",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_radix_enum",
+              "name": "radix",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "integer",
+              "name": "numbits",
+              "default": "1024"
             }
           ],
-          "parameters_raw": "(integer txh,)",
+          "parameters_raw": "(integer txh, string nm, logic [1023:0] value, uvm_radix_enum radix, integer numbits=1024)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -47167,9 +49226,39 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "txtype",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "integer",
+              "name": "stream",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "nm",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "label",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "desc",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "time",
+              "name": "begin_time",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string txtype,)",
+          "parameters_raw": "(string txtype, integer stream, string nm, string label=\"\", string desc=\"\", time begin_time=0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -47283,9 +49372,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "integer",
               "name": "h1",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "integer",
+              "name": "h2",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "relation",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(integer h1,)",
+          "parameters_raw": "(integer h1, integer h2, string relation=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -47596,9 +49697,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_tr_stream",
               "name": "stream",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "time",
+              "name": "open_time",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "type_name",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_tr_stream stream,)",
+          "parameters_raw": "(uvm_tr_stream stream, time open_time, string type_name)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -47751,9 +49864,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_bitstream_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_radix_enum",
+              "name": "radix",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, uvm_bitstream_t value, int size, uvm_radix_enum radix)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -47805,9 +49936,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_integral_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_radix_enum",
+              "name": "radix",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, uvm_integral_t value, int size, uvm_radix_enum radix)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -47859,9 +50008,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "real",
+              "name": "value",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, real value)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -47913,9 +50068,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "value",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, uvm_object value)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -47967,9 +50128,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "value",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, string value)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -48021,9 +50188,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "time",
+              "name": "value",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, time value)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -48075,9 +50248,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "type_name",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, string value, string type_name)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -48126,9 +50311,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "nm",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_bitstream_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_radix_enum",
+              "name": "radix",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "integer",
+              "name": "numbits",
+              "default": "$bits(uvm_bitstream_t)"
             }
           ],
-          "parameters_raw": "(string nm,)",
+          "parameters_raw": "(string nm, uvm_bitstream_t value, uvm_radix_enum radix, integer numbits=$bits(uvm_bitstream_t))",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -48172,9 +50375,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "nm",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_integral_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_radix_enum",
+              "name": "radix",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "integer",
+              "name": "numbits",
+              "default": "$bits(uvm_bitstream_t)"
             }
           ],
-          "parameters_raw": "(string  nm,)",
+          "parameters_raw": "(string nm, uvm_integral_t value, uvm_radix_enum radix, integer numbits=$bits(uvm_bitstream_t))",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -48266,9 +50487,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "t",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "scope",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, string t, string scope)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -48319,9 +50552,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "integer",
               "name": "txh",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "nm",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "value",
+              "default": null
             }
           ],
-          "parameters_raw": "(integer txh,)",
+          "parameters_raw": "(integer txh, string nm, string value)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -48372,9 +50617,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "integer",
               "name": "txh",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "nm",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "logic [1023:0]",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_radix_enum",
+              "name": "radix",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "integer",
+              "name": "numbits",
+              "default": "1024"
             }
           ],
-          "parameters_raw": "(integer txh,)",
+          "parameters_raw": "(integer txh, string nm, logic [1023:0] value, uvm_radix_enum radix, integer numbits=1024)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -48484,9 +50753,39 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "txtype",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "integer",
+              "name": "stream",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "nm",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "label",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "desc",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "time",
+              "name": "begin_time",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string txtype,)",
+          "parameters_raw": "(string txtype, integer stream, string nm, string label=\"\", string desc=\"\", time begin_time=0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -48596,9 +50895,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "integer",
               "name": "h1",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "integer",
+              "name": "h2",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "relation",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(integer h1,)",
+          "parameters_raw": "(integer h1, integer h2, string relation=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -48763,9 +51074,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_component",
+              "name": "parent",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, uvm_component parent)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -48963,9 +51280,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object_wrapper",
               "name": "override_type",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "replace",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(uvm_object_wrapper override_type,)",
+          "parameters_raw": "(uvm_object_wrapper override_type, bit replace=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -49011,9 +51334,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object_wrapper",
               "name": "override_type",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "inst_path",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_component",
+              "name": "parent",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(uvm_object_wrapper override_type,)",
+          "parameters_raw": "(uvm_object_wrapper override_type, string inst_path, uvm_component parent=null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -49250,9 +51585,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_component",
               "name": "parent",
               "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "contxt",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(string name=\"\", uvm_component parent=null,)",
+          "parameters_raw": "(string name=\"\", uvm_component parent=null, string contxt=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -49298,9 +51639,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object_wrapper",
               "name": "override_type",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "replace",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(uvm_object_wrapper override_type,)",
+          "parameters_raw": "(uvm_object_wrapper override_type, bit replace=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -49346,9 +51693,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object_wrapper",
               "name": "override_type",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "inst_path",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_component",
+              "name": "parent",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(uvm_object_wrapper override_type,)",
+          "parameters_raw": "(uvm_object_wrapper override_type, string inst_path, uvm_component parent=null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -50232,9 +52591,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_bitstream_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_radix_enum",
+              "name": "radix",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_action",
+              "name": "action",
+              "default": "(UVM_LOG|UVM_RM_RECORD)"
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, uvm_bitstream_t value, int size, uvm_radix_enum radix, uvm_action action = (UVM_LOG|UVM_RM_RECORD))",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -50280,9 +52663,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_action",
+              "name": "action",
+              "default": "(UVM_LOG|UVM_RM_RECORD)"
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, string value, uvm_action action = (UVM_LOG|UVM_RM_RECORD))",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -50328,9 +52723,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "obj",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_action",
+              "name": "action",
+              "default": "(UVM_LOG|UVM_RM_RECORD)"
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, uvm_object obj, uvm_action action = (UVM_LOG|UVM_RM_RECORD))",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -50556,9 +52963,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "id",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "context_name",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "report_enabled_checked",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string id,)",
+          "parameters_raw": "(string id, string message, int verbosity, string fname = \"\", int line = 0, string context_name = \"\", bit report_enabled_checked = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -50604,9 +53047,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "id",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "context_name",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "report_enabled_checked",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string id,)",
+          "parameters_raw": "(string id, string message, int verbosity, string fname = \"\", int line = 0, string context_name = \"\", bit report_enabled_checked = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -50652,9 +53131,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "id",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "context_name",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "report_enabled_checked",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string id,)",
+          "parameters_raw": "(string id, string message, int verbosity, string fname = \"\", int line = 0, string context_name = \"\", bit report_enabled_checked = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -50700,9 +53215,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "id",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "context_name",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "report_enabled_checked",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string id,)",
+          "parameters_raw": "(string id, string message, int verbosity, string fname = \"\", int line = 0, string context_name = \"\", bit report_enabled_checked = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -50748,9 +53299,51 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_severity",
               "name": "severity",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "context_name",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "report_enabled_checked",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_severity severity,)",
+          "parameters_raw": "(uvm_severity severity, string id, string message, int verbosity, string fname = \"\", int line = 0, string context_name = \"\", bit report_enabled_checked = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -51638,9 +54231,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_severity",
               "name": "severity",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_action",
+              "name": "action",
+              "default": null
             }
           ],
-          "parameters_raw": "(input uvm_severity severity,)",
+          "parameters_raw": "(input uvm_severity severity, input uvm_action action)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -51732,9 +54331,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_severity",
               "name": "severity",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_action",
+              "name": "action",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_severity severity,)",
+          "parameters_raw": "(uvm_severity severity, string id, uvm_action action)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -51822,9 +54433,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_severity",
               "name": "severity",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_severity severity,)",
+          "parameters_raw": "(uvm_severity severity, string id, int verbosity)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -52006,9 +54629,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_severity",
               "name": "severity",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "UVM_FILE",
+              "name": "file",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_severity severity,)",
+          "parameters_raw": "(uvm_severity severity, string id, UVM_FILE file)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -52048,9 +54683,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_severity",
               "name": "cur_severity",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_severity",
+              "name": "new_severity",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_severity cur_severity,)",
+          "parameters_raw": "(uvm_severity cur_severity, uvm_severity new_severity)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -52090,9 +54731,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_severity",
               "name": "cur_severity",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_severity",
+              "name": "new_severity",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_severity cur_severity,)",
+          "parameters_raw": "(uvm_severity cur_severity, string id, uvm_severity new_severity)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -52128,8 +54781,57 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
             "is_inline": true,
             "calls_super": false
           },
-          "parameters": [],
-          "parameters_raw": "()",
+          "parameters": [
+            {
+              "direction": "input",
+              "type": "uvm_severity",
+              "name": "severity",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity_level",
+              "default": "UVM_MEDIUM"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "filename",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_report_object",
+              "name": "client",
+              "default": "null"
+            }
+          ],
+          "parameters_raw": "(uvm_severity severity, string name, string id, string message, int verbosity_level=UVM_MEDIUM, string filename=\"\", int line=0, uvm_report_object client=null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -52175,9 +54877,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_report_object",
               "name": "client",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_severity",
+              "name": "severity",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "filename",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_report_object client,)",
+          "parameters_raw": "(uvm_report_object client, uvm_severity severity, string id, string message, int verbosity, string filename, int line)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -53002,9 +55740,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "int",
               "name": "size",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_radix_enum",
+              "name": "radix",
+              "default": null
             }
           ],
-          "parameters_raw": "(output int size,)",
+          "parameters_raw": "(output int size, output uvm_radix_enum radix)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -53050,9 +55794,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_bitstream_t",
               "name": "value",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_radix_enum",
+              "name": "radix",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_bitstream_t value,)",
+          "parameters_raw": "(uvm_bitstream_t value, int size, uvm_radix_enum radix)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -54195,9 +56951,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_bitstream_t",
               "name": "value",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_radix_enum",
+              "name": "radix",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_action",
+              "name": "action",
+              "default": "(UVM_LOG|UVM_RM_RECORD)"
             }
           ],
-          "parameters_raw": "(string name, uvm_bitstream_t value,)",
+          "parameters_raw": "(string name, uvm_bitstream_t value, int size, uvm_radix_enum radix, uvm_action action = (UVM_LOG|UVM_RM_RECORD))",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -54249,9 +57023,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "value",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_action",
+              "name": "action",
+              "default": "(UVM_LOG|UVM_RM_RECORD)"
             }
           ],
-          "parameters_raw": "(string name, string value,)",
+          "parameters_raw": "(string name, string value, uvm_action action = (UVM_LOG|UVM_RM_RECORD))",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -54303,9 +57083,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "obj",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_action",
+              "name": "action",
+              "default": "(UVM_LOG|UVM_RM_RECORD)"
             }
           ],
-          "parameters_raw": "(string name, uvm_object obj,)",
+          "parameters_raw": "(string name, uvm_object obj, uvm_action action = (UVM_LOG|UVM_RM_RECORD))",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -55850,9 +58636,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_severity",
               "name": "severity",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "filename",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "context_name",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_severity severity,)",
+          "parameters_raw": "(uvm_severity severity, string id, string message, int verbosity, string filename, int line, string context_name)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -56053,9 +58875,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_bitstream_t",
               "name": "value",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_radix_enum",
+              "name": "radix",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_action",
+              "name": "action",
+              "default": "(UVM_LOG|UVM_RM_RECORD)"
             }
           ],
-          "parameters_raw": "(string name, uvm_bitstream_t value,)",
+          "parameters_raw": "(string name, uvm_bitstream_t value, int size, uvm_radix_enum radix, uvm_action action = (UVM_LOG|UVM_RM_RECORD))",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -56107,9 +58947,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "value",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_action",
+              "name": "action",
+              "default": "(UVM_LOG|UVM_RM_RECORD)"
             }
           ],
-          "parameters_raw": "(string name, string value,)",
+          "parameters_raw": "(string name, string value, uvm_action action = (UVM_LOG|UVM_RM_RECORD))",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -56161,9 +59007,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "obj",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_action",
+              "name": "action",
+              "default": "(UVM_LOG|UVM_RM_RECORD)"
             }
           ],
-          "parameters_raw": "(string name, uvm_object obj,)",
+          "parameters_raw": "(string name, uvm_object obj, uvm_action action = (UVM_LOG|UVM_RM_RECORD))",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -56486,9 +59338,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "int",
               "name": "verbosity",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_severity",
+              "name": "severity",
+              "default": "UVM_INFO"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(int verbosity,)",
+          "parameters_raw": "(int verbosity, uvm_severity severity = UVM_INFO, string id = \"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -56534,9 +59398,51 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_severity",
               "name": "severity",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": "(severity == uvm_severity'(UVM_ERROR)) ? UVM_LOW : (severity == uvm_severity'(UVM_FATAL)) ? UVM_NONE : UVM_MEDIUM"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "filename",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "context_name",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "report_enabled_checked",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_severity severity,)",
+          "parameters_raw": "(uvm_severity severity, string id, string message, int verbosity = (severity == uvm_severity'(UVM_ERROR)) ? UVM_LOW : (severity == uvm_severity'(UVM_FATAL)) ? UVM_NONE : UVM_MEDIUM, string filename = \"\", int line = 0, string context_name = \"\", bit report_enabled_checked =0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -56582,9 +59488,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "id",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": "UVM_MEDIUM"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "filename",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "context_name",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "report_enabled_checked",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string id,)",
+          "parameters_raw": "(string id, string message, int verbosity = UVM_MEDIUM, string filename = \"\", int line = 0, string context_name = \"\", bit report_enabled_checked = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -56630,9 +59572,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "id",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": "UVM_MEDIUM"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "filename",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "context_name",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "report_enabled_checked",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string id,)",
+          "parameters_raw": "(string id, string message, int verbosity = UVM_MEDIUM, string filename = \"\", int line = 0, string context_name = \"\", bit report_enabled_checked = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -56678,9 +59656,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "id",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": "UVM_LOW"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "filename",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "context_name",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "report_enabled_checked",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string id,)",
+          "parameters_raw": "(string id, string message, int verbosity = UVM_LOW, string filename = \"\", int line = 0, string context_name = \"\", bit report_enabled_checked = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -56726,9 +59740,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "id",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": "UVM_NONE"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "filename",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "context_name",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "report_enabled_checked",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string id,)",
+          "parameters_raw": "(string id, string message, int verbosity = UVM_NONE, string filename = \"\", int line = 0, string context_name = \"\", bit report_enabled_checked = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -57009,9 +60059,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_severity",
               "name": "severity",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_severity severity,)",
+          "parameters_raw": "(uvm_severity severity, string id, int verbosity)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -57107,9 +60169,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_severity",
               "name": "severity",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_action",
+              "name": "action",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_severity severity,)",
+          "parameters_raw": "(uvm_severity severity, uvm_action action)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -57205,9 +60273,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_severity",
               "name": "severity",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_action",
+              "name": "action",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_severity severity,)",
+          "parameters_raw": "(uvm_severity severity, string id, uvm_action action)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -57459,9 +60539,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "id",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "UVM_FILE",
+              "name": "file",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_severity severity, string id,)",
+          "parameters_raw": "(uvm_severity severity, string id, UVM_FILE file)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -57505,9 +60591,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_severity",
               "name": "cur_severity",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_severity",
+              "name": "new_severity",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_severity cur_severity,)",
+          "parameters_raw": "(uvm_severity cur_severity, uvm_severity new_severity)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -57551,9 +60643,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_severity",
               "name": "cur_severity",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_severity",
+              "name": "new_severity",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_severity cur_severity,)",
+          "parameters_raw": "(uvm_severity cur_severity, string id, uvm_severity new_severity)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -57678,8 +60782,39 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
             "is_inline": true,
             "calls_super": false
           },
-          "parameters": [],
-          "parameters_raw": "()",
+          "parameters": [
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "filename",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": null
+            }
+          ],
+          "parameters_raw": "(string id, string message, int verbosity, string filename, int line)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -57719,8 +60854,39 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
             "is_inline": true,
             "calls_super": false
           },
-          "parameters": [],
-          "parameters_raw": "()",
+          "parameters": [
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "filename",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": null
+            }
+          ],
+          "parameters_raw": "(string id, string message, int verbosity, string filename, int line)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -57760,8 +60926,39 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
             "is_inline": true,
             "calls_super": false
           },
-          "parameters": [],
-          "parameters_raw": "()",
+          "parameters": [
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "filename",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": null
+            }
+          ],
+          "parameters_raw": "(string id, string message, int verbosity, string filename, int line)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -57801,8 +60998,39 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
             "is_inline": true,
             "calls_super": false
           },
-          "parameters": [],
-          "parameters_raw": "()",
+          "parameters": [
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "filename",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": null
+            }
+          ],
+          "parameters_raw": "(string id, string message, int verbosity, string filename, int line)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -57842,8 +61070,39 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
             "is_inline": true,
             "calls_super": false
           },
-          "parameters": [],
-          "parameters_raw": "()",
+          "parameters": [
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "filename",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": null
+            }
+          ],
+          "parameters_raw": "(string id, string message, int verbosity, string filename, int line)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -59043,9 +62302,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_report_message",
               "name": "report_message",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "composed_message",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_report_message report_message,)",
+          "parameters_raw": "(uvm_report_message report_message, string composed_message)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -59093,9 +62358,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_report_message",
               "name": "report_message",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "report_object_name",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(uvm_report_message report_message,)",
+          "parameters_raw": "(uvm_report_message report_message, string report_object_name = \"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -60475,9 +63746,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_report_message",
               "name": "report_message",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "composed_message",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_report_message report_message,)",
+          "parameters_raw": "(uvm_report_message report_message, string composed_message)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -60528,9 +63805,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_report_message",
               "name": "report_message",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "report_object_name",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(uvm_report_message report_message,)",
+          "parameters_raw": "(uvm_report_message report_message, string report_object_name = \"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -60628,8 +63911,75 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
             "is_inline": true,
             "calls_super": false
           },
-          "parameters": [],
-          "parameters_raw": "()",
+          "parameters": [
+            {
+              "direction": "input",
+              "type": "uvm_severity",
+              "name": "severity",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_action",
+              "name": "action",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "UVM_FILE",
+              "name": "file",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "filename",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "composed_message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity_level",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_report_object",
+              "name": "client",
+              "default": null
+            }
+          ],
+          "parameters_raw": "(uvm_severity severity, string name, string id, string message, uvm_action action, UVM_FILE file, string filename, int line, string composed_message, int verbosity_level, uvm_report_object client)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -60669,8 +64019,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
             "is_inline": true,
             "calls_super": false
           },
-          "parameters": [],
-          "parameters_raw": "()",
+          "parameters": [
+            {
+              "direction": "input",
+              "type": "uvm_severity",
+              "name": "severity",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "filename",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": null
+            }
+          ],
+          "parameters_raw": "(uvm_severity severity, string name, string id, string message, string filename, int line)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -61943,9 +65330,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_resource_base",
               "name": "rsrc",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_resource_types::override_t",
+              "name": "override",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_resource_base rsrc,)",
+          "parameters_raw": "(uvm_resource_base rsrc, uvm_resource_types::override_t override = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -62133,9 +65526,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "scope",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_resource_base",
+              "name": "rsrc",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name, string scope,)",
+          "parameters_raw": "(string name, string scope, uvm_resource_base rsrc)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -62218,9 +65617,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "scope",
               "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_resource_base",
+              "name": "type_handle",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "rpterr",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(string scope = \"\",)",
+          "parameters_raw": "(string scope = \"\", string name, uvm_resource_base type_handle, bit rpterr = 1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -62264,9 +65681,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "scope",
               "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "uvm_resource_base",
+              "name": "type_handle",
+              "default": null
             }
           ],
-          "parameters_raw": "(string scope = \"\",)",
+          "parameters_raw": "(string scope = \"\", uvm_resource_base type_handle)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -62312,9 +65735,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_resource_base",
               "name": "rsrc",
               "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_resource_types::rsrc_q_t",
+              "name": "q",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_resource_types::priority_e",
+              "name": "pri",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_resource_base rsrc,)",
+          "parameters_raw": "(uvm_resource_base rsrc, ref uvm_resource_types::rsrc_q_t q, uvm_resource_types::priority_e pri)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -62358,9 +65793,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_resource_base",
               "name": "rsrc",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_resource_types::priority_e",
+              "name": "pri",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_resource_base rsrc,)",
+          "parameters_raw": "(uvm_resource_base rsrc, uvm_resource_types::priority_e pri)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -62404,9 +65845,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_resource_base",
               "name": "rsrc",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_resource_types::priority_e",
+              "name": "pri",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_resource_base rsrc,)",
+          "parameters_raw": "(uvm_resource_base rsrc, uvm_resource_types::priority_e pri)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -62450,9 +65897,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_resource_base",
               "name": "rsrc",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_resource_types::priority_e",
+              "name": "pri",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_resource_base rsrc,)",
+          "parameters_raw": "(uvm_resource_base rsrc, uvm_resource_types::priority_e pri)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -62801,12 +66254,12 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
           "parameters": [
             {
               "direction": "input",
-              "type": "m_uvm_resource_converter#(",
-              "name": "T",
+              "type": "m_uvm_resource_converter#(T)",
+              "name": "r2s",
               "default": null
             }
           ],
-          "parameters_raw": "(m_uvm_resource_converter#(T)",
+          "parameters_raw": "(m_uvm_resource_converter#(T) r2s)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -63130,9 +66583,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "scope",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "rpterr",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(string scope,)",
+          "parameters_raw": "(string scope, string name, bit rpterr = 1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -63178,9 +66643,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "scope",
               "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "uvm_resource_base",
+              "name": "type_handle",
+              "default": null
             }
           ],
-          "parameters_raw": "(string scope = \"\",)",
+          "parameters_raw": "(string scope = \"\", uvm_resource_base type_handle)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -63512,9 +66983,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "scope",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "rpterr",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(string scope,)",
+          "parameters_raw": "(string scope, string name, bit rpterr=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -63609,8 +67092,51 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
             "is_inline": true,
             "calls_super": false
           },
-          "parameters": [],
-          "parameters_raw": "()",
+          "parameters": [
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "rtype",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "action",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "scope",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "accessor",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "rsrc_t",
+              "name": "rsrc",
+              "default": null
+            }
+          ],
+          "parameters_raw": "(input string id, input string rtype, input string action, input string scope, input string name, input uvm_object accessor, input rsrc_t rsrc)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -63662,9 +67188,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "T",
+              "name": "val",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "accessor",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(input string scope, input string name,)",
+          "parameters_raw": "(input string scope, input string name, T val, input uvm_object accessor = null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -63717,9 +67255,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "scope",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "T",
+              "name": "val",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "accessor",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(input string scope,)",
+          "parameters_raw": "(input string scope, T val, input uvm_object accessor = null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -63771,9 +67321,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "T",
+              "name": "val",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "accessor",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(input string scope, input string name,)",
+          "parameters_raw": "(input string scope, input string name, T val, uvm_object accessor = null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -63825,9 +67387,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "T",
+              "name": "val",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "accessor",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(input string scope, input string name,)",
+          "parameters_raw": "(input string scope, input string name, T val, uvm_object accessor = null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -63879,9 +67453,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "T",
+              "name": "val",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "accessor",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(input string scope, input string name,)",
+          "parameters_raw": "(input string scope, input string name, T val, uvm_object accessor = null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -63927,9 +67513,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "scope",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": null
+            },
+            {
+              "direction": "inout",
+              "type": "T",
+              "name": "val",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "accessor",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(input string scope,)",
+          "parameters_raw": "(input string scope, input string name, inout T val, input uvm_object accessor = null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -63975,9 +67579,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "scope",
               "default": null
+            },
+            {
+              "direction": "inout",
+              "type": "T",
+              "name": "val",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "accessor",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(input string scope,)",
+          "parameters_raw": "(input string scope, inout T val, input uvm_object accessor = null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -64029,9 +67645,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "T",
+              "name": "val",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "accessor",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(input string scope, input string name,)",
+          "parameters_raw": "(input string scope, input string name, input T val, input uvm_object accessor = null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -64077,9 +67705,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "scope",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "T",
+              "name": "val",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "accessor",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(input string scope,)",
+          "parameters_raw": "(input string scope, input T val, input uvm_object accessor = null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -65258,9 +68898,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "comp_match",
               "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_component",
+              "name": "comps[$]",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_component",
+              "name": "comp",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(string comp_match,)",
+          "parameters_raw": "(string comp_match, ref uvm_component comps[$], input uvm_component comp=null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -65354,9 +69006,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "comp_match",
               "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_component",
+              "name": "comps[$]",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_component",
+              "name": "comp",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(string comp_match,)",
+          "parameters_raw": "(string comp_match, ref uvm_component comps[$], input uvm_component comp=null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -69612,9 +73276,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_component",
               "name": "comp",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase",
+              "name": "phase",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase_state",
+              "name": "state",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_component comp,)",
+          "parameters_raw": "(uvm_component comp, uvm_phase phase, uvm_phase_state state)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -69663,9 +73339,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_component",
               "name": "comp",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase",
+              "name": "phase",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase_state",
+              "name": "state",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_component comp,)",
+          "parameters_raw": "(uvm_component comp, uvm_phase phase, uvm_phase_state state)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -69707,9 +73395,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_component",
               "name": "comp",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase",
+              "name": "phase",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_component comp,)",
+          "parameters_raw": "(uvm_component comp, uvm_phase phase)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -69860,9 +73554,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_component",
               "name": "comp",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase",
+              "name": "phase",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase_state",
+              "name": "state",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_component comp,)",
+          "parameters_raw": "(uvm_component comp, uvm_phase phase, uvm_phase_state state)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -69913,9 +73619,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_component",
               "name": "comp",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_phase",
+              "name": "phase",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_component comp,)",
+          "parameters_raw": "(uvm_component comp, uvm_phase phase)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -70172,9 +73884,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "scope",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "type_name",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, string scope=\"\", string type_name=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -70442,9 +74166,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "scope",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "type_name",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, string scope, string type_name)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -70741,9 +74477,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "scope",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "type_name",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, string scope, string type_name)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -71245,9 +74993,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_tr_database",
               "name": "db",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "scope",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "stream_type_name",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(uvm_tr_database db,)",
+          "parameters_raw": "(uvm_tr_database db, string scope=\"\", string stream_type_name=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -71369,9 +75129,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "time",
+              "name": "open_time",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "type_name",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, time open_time = 0, string type_name=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -71686,9 +75458,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_tr_database",
               "name": "db",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "scope",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "stream_type_name",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_tr_database db,)",
+          "parameters_raw": "(uvm_tr_database db, string scope, string stream_type_name)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -71840,9 +75624,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "time",
+              "name": "open_time",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "type_name",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, time open_time, string type_name)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -72034,9 +75830,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_tr_database",
               "name": "db",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "scope",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "stream_type_name",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_tr_database db,)",
+          "parameters_raw": "(uvm_tr_database db, string scope, string stream_type_name)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -72182,9 +75990,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "time",
+              "name": "open_time",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "type_name",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, time open_time, string type_name)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -72490,9 +76310,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "time",
               "name": "begin_time",
               "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "integer",
+              "name": "parent_handle",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(time begin_time = 0,)",
+          "parameters_raw": "(time begin_time = 0, integer parent_handle = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -73449,9 +77275,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "time",
               "name": "begin_time",
               "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "integer",
+              "name": "parent_handle",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(time    begin_time=0,)",
+          "parameters_raw": "(time begin_time=0, integer parent_handle=0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -73995,12 +77827,18 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
             },
             {
               "direction": "input",
-              "type": "uvm_structure_proxy#(",
-              "name": "STRUCTURE",
+              "type": "uvm_structure_proxy#(STRUCTURE)",
+              "name": "p",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "invoke_begin_end",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(STRUCTURE s, VISITOR v,uvm_structure_proxy#(STRUCTURE)",
+          "parameters_raw": "(STRUCTURE s, VISITOR v,uvm_structure_proxy#(STRUCTURE) p, bit invoke_begin_end=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -74217,12 +78055,18 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
             },
             {
               "direction": "input",
-              "type": "uvm_structure_proxy#(",
-              "name": "STRUCTURE",
+              "type": "uvm_structure_proxy#(STRUCTURE)",
+              "name": "p",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "invoke_begin_end",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(STRUCTURE s, VISITOR v,uvm_structure_proxy#(STRUCTURE)",
+          "parameters_raw": "(STRUCTURE s, VISITOR v,uvm_structure_proxy#(STRUCTURE) p, bit invoke_begin_end=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -74355,12 +78199,18 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
             },
             {
               "direction": "input",
-              "type": "uvm_structure_proxy#(",
-              "name": "STRUCTURE",
+              "type": "uvm_structure_proxy#(STRUCTURE)",
+              "name": "p",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "invoke_begin_end",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(STRUCTURE s, VISITOR v,uvm_structure_proxy#(STRUCTURE)",
+          "parameters_raw": "(STRUCTURE s, VISITOR v,uvm_structure_proxy#(STRUCTURE) p, bit invoke_begin_end=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -74493,12 +78343,18 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
             },
             {
               "direction": "input",
-              "type": "uvm_structure_proxy#(",
-              "name": "STRUCTURE",
+              "type": "uvm_structure_proxy#(STRUCTURE)",
+              "name": "p",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "invoke_begin_end",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(STRUCTURE s, VISITOR v,uvm_structure_proxy#(STRUCTURE)",
+          "parameters_raw": "(STRUCTURE s, VISITOR v,uvm_structure_proxy#(STRUCTURE) p, bit invoke_begin_end=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -76279,7 +80135,7 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "default": null
             }
           ],
-          "parameters_raw": "(string name  , uvm_component parent)",
+          "parameters_raw": "(string name , uvm_component parent)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -78421,10 +82277,10 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "direction": "input",
               "type": "string",
               "name": "name",
-              "default": "\"unnamed-uvm_get_to_lock_dap#(T"
+              "default": "\"unnamed-uvm_get_to_lock_dap#(T)\""
             }
           ],
-          "parameters_raw": "(string name=\"unnamed-uvm_get_to_lock_dap#(T)",
+          "parameters_raw": "(string name=\"unnamed-uvm_get_to_lock_dap#(T)\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -78974,10 +82830,10 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "direction": "input",
               "type": "string",
               "name": "name",
-              "default": "\"unnamed-uvm_set_before_get_dap#(T"
+              "default": "\"unnamed-uvm_set_before_get_dap#(T)\""
             }
           ],
-          "parameters_raw": "(string name=\"unnamed-uvm_set_before_get_dap#(T)",
+          "parameters_raw": "(string name=\"unnamed-uvm_set_before_get_dap#(T)\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -79534,10 +83390,10 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "direction": "input",
               "type": "string",
               "name": "name",
-              "default": "\"unnamed-uvm_set_get_dap_base#(T"
+              "default": "\"unnamed-uvm_set_get_dap_base#(T)\""
             }
           ],
-          "parameters_raw": "(string name=\"unnamed-uvm_set_get_dap_base#(T)",
+          "parameters_raw": "(string name=\"unnamed-uvm_set_get_dap_base#(T)\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -79875,10 +83731,10 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "direction": "input",
               "type": "string",
               "name": "name",
-              "default": "\"unnamed-uvm_simple_lock_dap#(T"
+              "default": "\"unnamed-uvm_simple_lock_dap#(T)\""
             }
           ],
-          "parameters_raw": "(string name=\"unnamed-uvm_simple_lock_dap#(T)",
+          "parameters_raw": "(string name=\"unnamed-uvm_simple_lock_dap#(T)\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -82594,9 +86450,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg",
               "name": "rg",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "k",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "mode",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "dc_mask",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_reg         rg,)",
+          "parameters_raw": "(uvm_reg rg, int k, string mode, uvm_reg_map map, uvm_reg_data_t dc_mask)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -83392,9 +87272,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_block",
               "name": "blk",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_reg_block blk,)",
+          "parameters_raw": "(uvm_reg_block blk, string kind)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -83437,9 +87323,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg",
               "name": "r",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_reg r,)",
+          "parameters_raw": "(uvm_reg r, string kind)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -83482,9 +87374,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_mem",
               "name": "m",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_mem m,)",
+          "parameters_raw": "(uvm_mem m, string kind)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -84054,9 +87952,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "longint unsigned",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int unsigned",
+              "name": "n_bits",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "access",
+              "default": "\"RW\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "has_coverage",
+              "default": "UVM_NO_COVERAGE"
             }
           ],
-          "parameters_raw": "(string           name,)",
+          "parameters_raw": "(string name, longint unsigned size, int unsigned n_bits, string access = \"RW\", int has_coverage = UVM_NO_COVERAGE)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -84107,9 +88029,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_block",
               "name": "parent",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "hdl_path",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(uvm_reg_block parent,)",
+          "parameters_raw": "(uvm_reg_block parent, string hdl_path = \"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -84156,9 +88084,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_map",
               "name": "map",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "unmapped",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_reg_map    map,)",
+          "parameters_raw": "(uvm_reg_map map, uvm_reg_addr_t offset, bit unmapped = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -84934,9 +88874,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_addr_t",
               "name": "offset",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(uvm_reg_addr_t offset,)",
+          "parameters_raw": "(uvm_reg_addr_t offset, uvm_reg_map map = null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -84983,9 +88929,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_addr_t",
               "name": "offset",
               "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(uvm_reg_addr_t offset = 0,)",
+          "parameters_raw": "(uvm_reg_addr_t offset = 0, uvm_reg_map map = null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -85032,9 +88984,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_addr_t",
               "name": "offset",
               "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(uvm_reg_addr_t  offset = 0,)",
+          "parameters_raw": "(uvm_reg_addr_t offset = 0, uvm_reg_map map = null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -85081,9 +89039,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_addr_t",
               "name": "offset",
               "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_addr_t",
+              "name": "addr[]",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_reg_addr_t     offset = 0,)",
+          "parameters_raw": "(uvm_reg_addr_t offset = 0, uvm_reg_map map=null, ref uvm_reg_addr_t addr[])",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -85130,9 +89100,63 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e       status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_reg_addr_t offset, input uvm_reg_data_t value, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -85179,9 +89203,63 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e        status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_reg_addr_t offset, output uvm_reg_data_t value, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -85228,9 +89306,63 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "value[]",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e      status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_reg_addr_t offset, input uvm_reg_data_t value[], input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -85277,9 +89409,63 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_data_t",
+              "name": "value[]",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e      status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_reg_addr_t offset, ref uvm_reg_data_t value[], input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -85326,9 +89512,51 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e       status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_reg_addr_t offset, input uvm_reg_data_t value, input string kind = \"\", input uvm_sequence_base parent = null, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -85375,9 +89603,51 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e       status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_reg_addr_t offset, output uvm_reg_data_t value, input string kind = \"\", input uvm_sequence_base parent = null, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -85424,9 +89694,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_item",
               "name": "rw",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_map_info",
+              "name": "map_info",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "caller",
+              "default": null
             }
           ],
-          "parameters_raw": "(input uvm_reg_item rw,)",
+          "parameters_raw": "(input uvm_reg_item rw, output uvm_reg_map_info map_info, input string caller)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -85570,9 +89852,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_frontdoor",
               "name": "ftdr",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_reg_frontdoor ftdr,)",
+          "parameters_raw": "(uvm_reg_frontdoor ftdr, uvm_reg_map map = null, string fname = \"\", int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -85666,9 +89966,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_backdoor",
               "name": "bkdr",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_reg_backdoor bkdr,)",
+          "parameters_raw": "(uvm_reg_backdoor bkdr, string fname = \"\", int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -85810,9 +90122,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_hdl_path_slice",
               "name": "slices[]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"RTL\""
             }
           ],
-          "parameters_raw": "(uvm_hdl_path_slice slices[],)",
+          "parameters_raw": "(uvm_hdl_path_slice slices[], string kind = \"RTL\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -85858,9 +90176,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "first",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"RTL\""
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, int offset, int size, bit first = 0, string kind = \"RTL\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -85954,9 +90296,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_hdl_path_concat",
               "name": "paths[$]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(ref uvm_hdl_path_concat paths[$],)",
+          "parameters_raw": "(ref uvm_hdl_path_concat paths[$], input string kind = \"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -86002,9 +90350,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_hdl_path_concat",
               "name": "paths[$]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "separator",
+              "default": "\".\""
             }
           ],
-          "parameters_raw": "(ref uvm_hdl_path_concat paths[$],)",
+          "parameters_raw": "(ref uvm_hdl_path_concat paths[$], input string kind = \"\", input string separator = \".\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -86685,9 +91045,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_addr_t",
               "name": "offset",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "is_read",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_reg_addr_t offset,)",
+          "parameters_raw": "(uvm_reg_addr_t offset, bit is_read, uvm_reg_map map)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -86936,9 +91308,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "rhs",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_comparer",
+              "name": "comparer",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object  rhs,)",
+          "parameters_raw": "(uvm_object rhs, uvm_comparer comparer)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -87527,9 +91905,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_mem_mam_cfg",
+              "name": "cfg",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_mem",
+              "name": "mem",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, uvm_mem_mam_cfg cfg, uvm_mem mem=null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -87623,9 +92013,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "bit [63:0]",
               "name": "start_offset",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int unsigned",
+              "name": "n_bytes",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(bit [63:0]   start_offset,)",
+          "parameters_raw": "(bit [63:0] start_offset, int unsigned n_bytes, string fname = \"\", int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -87671,9 +92079,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "int unsigned",
               "name": "n_bytes",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_mem_mam_policy",
+              "name": "alloc",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(int unsigned   n_bytes,)",
+          "parameters_raw": "(int unsigned n_bytes, uvm_mem_mam_policy alloc = null, string fname = \"\", int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -88308,9 +92734,63 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e       status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_reg_addr_t offset, input uvm_reg_data_t value, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -88356,9 +92836,63 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e       status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_reg_addr_t offset, output uvm_reg_data_t value, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -88404,9 +92938,63 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "value[]",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e       status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_reg_addr_t offset, input uvm_reg_data_t value[], input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -88452,9 +93040,63 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_data_t",
+              "name": "value[]",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e       status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_reg_addr_t offset, output uvm_reg_data_t value[], input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -88500,9 +93142,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e       status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_reg_addr_t offset, input uvm_reg_data_t value, input uvm_sequence_base parent = null, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -88548,9 +93226,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e       status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_reg_addr_t offset, output uvm_reg_data_t value, input uvm_sequence_base parent = null, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -88878,9 +93592,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int unsigned",
+              "name": "n_bits",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "has_coverage",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name=\"\",)",
+          "parameters_raw": "(string name=\"\", int unsigned n_bits, int has_coverage)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -88944,9 +93670,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_block",
               "name": "blk_parent",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_file",
+              "name": "regfile_parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "hdl_path",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(uvm_reg_block blk_parent,)",
+          "parameters_raw": "(uvm_reg_block blk_parent, uvm_reg_file regfile_parent = null, string hdl_path = \"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -89000,9 +93738,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_map",
               "name": "map",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "unmapped",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_reg_map    map,)",
+          "parameters_raw": "(uvm_reg_map map, uvm_reg_addr_t offset, bit unmapped = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -89732,9 +94482,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_map",
               "name": "map",
               "default": "null"
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_addr_t",
+              "name": "addr[]",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_reg_map map = null,)",
+          "parameters_raw": "(uvm_reg_map map = null, ref uvm_reg_addr_t addr[])",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -89781,9 +94537,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_data_t",
               "name": "value",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_reg_data_t  value,)",
+          "parameters_raw": "(uvm_reg_data_t value, string fname = \"\", int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -89843,9 +94611,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "fname",
               "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string  fname = \"\",)",
+          "parameters_raw": "(string fname = \"\", int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -89905,9 +94679,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "fname",
               "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string  fname = \"\",)",
+          "parameters_raw": "(string fname = \"\", int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -90101,9 +94881,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "kind",
               "default": "\"HARD\""
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "delete",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string kind = \"HARD\",)",
+          "parameters_raw": "(string kind = \"HARD\", bit delete = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -90150,9 +94936,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_data_t",
               "name": "value",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"HARD\""
             }
           ],
-          "parameters_raw": "(uvm_reg_data_t value,)",
+          "parameters_raw": "(uvm_reg_data_t value, string kind = \"HARD\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -90199,9 +94991,57 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e      status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_reg_data_t value, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -90255,9 +95095,57 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e      status,)",
+          "parameters_raw": "(output uvm_status_e status, output uvm_reg_data_t value, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -90311,9 +95199,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e      status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_reg_data_t value, input string kind = \"\", input uvm_sequence_base parent = null, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -90367,9 +95291,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e      status,)",
+          "parameters_raw": "(output uvm_status_e status, output uvm_reg_data_t value, input string kind = \"\", input uvm_sequence_base parent = null, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -90423,9 +95383,51 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e      status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -90485,9 +95487,57 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_check_e",
+              "name": "check",
+              "default": "UVM_NO_CHECK"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e      status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_check_e check = UVM_NO_CHECK, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -90541,9 +95591,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_data_t",
               "name": "value",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_byte_en_t",
+              "name": "be",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_predict_e",
+              "name": "kind",
+              "default": "UVM_PREDICT_DIRECT"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_FRONTDOOR"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_reg_data_t    value,)",
+          "parameters_raw": "(uvm_reg_data_t value, uvm_reg_byte_en_t be = -1, uvm_predict_e kind = UVM_PREDICT_DIRECT, uvm_path_e path = UVM_FRONTDOOR, uvm_reg_map map = null, string fname = \"\", int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -90631,9 +95717,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_data_t",
               "name": "expected",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "actual",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_reg_data_t expected,)",
+          "parameters_raw": "(uvm_reg_data_t expected, uvm_reg_data_t actual, uvm_reg_map map)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -90778,9 +95876,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_item",
               "name": "rw",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_predict_e",
+              "name": "kind",
+              "default": "UVM_PREDICT_DIRECT"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_byte_en_t",
+              "name": "be",
+              "default": "-1"
             }
           ],
-          "parameters_raw": "(uvm_reg_item      rw,)",
+          "parameters_raw": "(uvm_reg_item rw, uvm_predict_e kind = UVM_PREDICT_DIRECT, uvm_reg_byte_en_t be = -1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -90839,9 +95949,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_frontdoor",
               "name": "ftdr",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_reg_frontdoor ftdr,)",
+          "parameters_raw": "(uvm_reg_frontdoor ftdr, uvm_reg_map map = null, string fname = \"\", int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -90935,9 +96063,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_backdoor",
               "name": "bkdr",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_reg_backdoor bkdr,)",
+          "parameters_raw": "(uvm_reg_backdoor bkdr, string fname = \"\", int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -91079,9 +96219,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_hdl_path_slice",
               "name": "slices[]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"RTL\""
             }
           ],
-          "parameters_raw": "(uvm_hdl_path_slice slices[],)",
+          "parameters_raw": "(uvm_hdl_path_slice slices[], string kind = \"RTL\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -91127,9 +96273,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "first",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"RTL\""
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, int offset, int size, bit first = 0, string kind = \"RTL\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -91223,9 +96393,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_hdl_path_concat",
               "name": "paths[$]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(ref uvm_hdl_path_concat paths[$],)",
+          "parameters_raw": "(ref uvm_hdl_path_concat paths[$], input string kind = \"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -91319,9 +96495,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_hdl_path_concat",
               "name": "paths[$]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "separator",
+              "default": "\".\""
             }
           ],
-          "parameters_raw": "(ref uvm_hdl_path_concat paths[$],)",
+          "parameters_raw": "(ref uvm_hdl_path_concat paths[$], input string kind = \"\", input string separator = \".\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -91556,9 +96744,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "scope",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_cvr_t",
+              "name": "models",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "accessor",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(string scope,)",
+          "parameters_raw": "(string scope, uvm_reg_cvr_t models, uvm_object accessor = null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -91851,9 +97051,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_data_t",
               "name": "data",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "byte_en",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "is_read",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_reg_data_t  data,)",
+          "parameters_raw": "(uvm_reg_data_t data, uvm_reg_data_t byte_en, bit is_read, uvm_reg_map map)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -92349,9 +97567,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "rhs",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_comparer",
+              "name": "comparer",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object  rhs,)",
+          "parameters_raw": "(uvm_object rhs, uvm_comparer comparer)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -93257,9 +98481,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_sequence_item",
               "name": "bus_item",
               "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_bus_op",
+              "name": "rw",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_sequence_item bus_item,)",
+          "parameters_raw": "(uvm_sequence_item bus_item, ref uvm_reg_bus_op rw)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -93560,9 +98790,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_sequence_item",
               "name": "bus_item",
               "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_bus_op",
+              "name": "rw",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_sequence_item bus_item,)",
+          "parameters_raw": "(uvm_sequence_item bus_item, ref uvm_reg_bus_op rw)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -94547,9 +99783,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_block",
               "name": "parent",
               "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "hdl_path",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(uvm_reg_block parent=null,)",
+          "parameters_raw": "(uvm_reg_block parent=null, string hdl_path=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -94596,9 +99838,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "base_addr",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int unsigned",
+              "name": "n_bytes",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_endianness_e",
+              "name": "endian",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "byte_addressing",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(string name,)",
+          "parameters_raw": "(string name, uvm_reg_addr_t base_addr, int unsigned n_bytes, uvm_endianness_e endian, bit byte_addressing = 1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -95054,9 +100320,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_block",
+              "name": "blks[$]",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_block",
+              "name": "root",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "accessor",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(input string        name,)",
+          "parameters_raw": "(input string name, ref uvm_reg_block blks[$], input uvm_reg_block root = null, input uvm_object accessor = null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -95103,9 +100387,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_block",
+              "name": "root",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "accessor",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(input string        name,)",
+          "parameters_raw": "(input string name, input uvm_reg_block root = null, input uvm_object accessor = null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -95152,9 +100448,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_block",
               "name": "blks[$]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_hier_e",
+              "name": "hier",
+              "default": "UVM_HIER"
             }
           ],
-          "parameters_raw": "(ref uvm_reg_block  blks[$],)",
+          "parameters_raw": "(ref uvm_reg_block blks[$], input uvm_hier_e hier=UVM_HIER)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -95250,9 +100552,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg",
               "name": "regs[$]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_hier_e",
+              "name": "hier",
+              "default": "UVM_HIER"
             }
           ],
-          "parameters_raw": "(ref uvm_reg regs[$],)",
+          "parameters_raw": "(ref uvm_reg regs[$], input uvm_hier_e hier=UVM_HIER)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -95299,9 +100607,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_field",
               "name": "fields[$]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_hier_e",
+              "name": "hier",
+              "default": "UVM_HIER"
             }
           ],
-          "parameters_raw": "(ref uvm_reg_field  fields[$],)",
+          "parameters_raw": "(ref uvm_reg_field fields[$], input uvm_hier_e hier=UVM_HIER)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -95348,9 +100662,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_mem",
               "name": "mems[$]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_hier_e",
+              "name": "hier",
+              "default": "UVM_HIER"
             }
           ],
-          "parameters_raw": "(ref uvm_mem mems[$],)",
+          "parameters_raw": "(ref uvm_mem mems[$], input uvm_hier_e hier=UVM_HIER)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -95397,9 +100717,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_vreg",
               "name": "regs[$]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_hier_e",
+              "name": "hier",
+              "default": "UVM_HIER"
             }
           ],
-          "parameters_raw": "(ref uvm_vreg regs[$],)",
+          "parameters_raw": "(ref uvm_vreg regs[$], input uvm_hier_e hier=UVM_HIER)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -95446,9 +100772,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_vreg_field",
               "name": "fields[$]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_hier_e",
+              "name": "hier",
+              "default": "UVM_HIER"
             }
           ],
-          "parameters_raw": "(ref uvm_vreg_field fields[$],)",
+          "parameters_raw": "(ref uvm_vreg_field fields[$], input uvm_hier_e hier=UVM_HIER)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -96084,9 +101416,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_addr_t",
               "name": "offset",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "is_read",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_reg_addr_t offset,)",
+          "parameters_raw": "(uvm_reg_addr_t offset, bit is_read, uvm_reg_map map)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -96308,9 +101652,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e       status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -96357,9 +101737,51 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_check_e",
+              "name": "check",
+              "default": "UVM_NO_CHECK"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e       status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_check_e check = UVM_NO_CHECK, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -96400,8 +101822,69 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
             "is_inline": false,
             "calls_super": false
           },
-          "parameters": [],
-          "parameters_raw": "()",
+          "parameters": [
+            {
+              "direction": "output",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "data",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
+            }
+          ],
+          "parameters_raw": "(output uvm_status_e status, input string name, input uvm_reg_data_t data, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -96442,8 +101925,69 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
             "is_inline": false,
             "calls_super": false
           },
-          "parameters": [],
-          "parameters_raw": "()",
+          "parameters": [
+            {
+              "direction": "output",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_data_t",
+              "name": "data",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
+            }
+          ],
+          "parameters_raw": "(output uvm_status_e status, input string name, output uvm_reg_data_t data, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -96484,8 +102028,75 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
             "is_inline": false,
             "calls_super": false
           },
-          "parameters": [],
-          "parameters_raw": "()",
+          "parameters": [
+            {
+              "direction": "output",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "data",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
+            }
+          ],
+          "parameters_raw": "(output uvm_status_e status, input string name, input uvm_reg_addr_t offset, input uvm_reg_data_t data, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -96526,8 +102137,75 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
             "is_inline": false,
             "calls_super": false
           },
-          "parameters": [],
-          "parameters_raw": "()",
+          "parameters": [
+            {
+              "direction": "output",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_data_t",
+              "name": "data",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
+            }
+          ],
+          "parameters_raw": "(output uvm_status_e status, input string name, input uvm_reg_addr_t offset, output uvm_reg_data_t data, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -96719,9 +102397,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_backdoor",
               "name": "bkdr",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_reg_backdoor bkdr,)",
+          "parameters_raw": "(uvm_reg_backdoor bkdr, string fname = \"\", int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -96971,9 +102661,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "paths[$]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "separator",
+              "default": "\".\""
             }
           ],
-          "parameters_raw": "(ref string paths[$],)",
+          "parameters_raw": "(ref string paths[$], input string kind = \"\", string separator = \".\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -97319,9 +103021,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "rhs",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_comparer",
+              "name": "comparer",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object  rhs,)",
+          "parameters_raw": "(uvm_object rhs, uvm_comparer comparer)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -98293,9 +104001,39 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_field",
               "name": "fld",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "previous",
+              "default": null
+            },
+            {
+              "direction": "inout",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_predict_e",
+              "name": "kind",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
             }
           ],
-          "parameters_raw": "(input uvm_reg_field  fld,)",
+          "parameters_raw": "(input uvm_reg_field fld, input uvm_reg_data_t previous, inout uvm_reg_data_t value, input uvm_predict_e kind, input uvm_path_e path, input uvm_reg_map map)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -99067,9 +104805,57 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg",
               "name": "parent",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int unsigned",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int unsigned",
+              "name": "lsb_pos",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "access",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "volatile",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "reset",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "has_reset",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "is_rand",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "individually_accessible",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_reg        parent,)",
+          "parameters_raw": "(uvm_reg parent, int unsigned size, int unsigned lsb_pos, string access, bit volatile, uvm_reg_data_t reset, bit has_reset, bit is_rand, bit individually_accessible)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -99703,9 +105489,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_data_t",
               "name": "value",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_reg_data_t  value,)",
+          "parameters_raw": "(uvm_reg_data_t value, string fname = \"\", int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -99752,9 +105550,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "fname",
               "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string fname = \"\",)",
+          "parameters_raw": "(string fname = \"\", int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -99801,9 +105605,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "fname",
               "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string fname = \"\",)",
+          "parameters_raw": "(string fname = \"\", int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -99942,9 +105752,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "kind",
               "default": "\"HARD\""
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "delete",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string kind = \"HARD\",)",
+          "parameters_raw": "(string kind = \"HARD\", bit delete = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -99991,9 +105807,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_data_t",
               "name": "value",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"HARD\""
             }
           ],
-          "parameters_raw": "(uvm_reg_data_t value,)",
+          "parameters_raw": "(uvm_reg_data_t value, string kind = \"HARD\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -100082,9 +105904,57 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e       status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_reg_data_t value, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -100131,9 +106001,57 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e       status,)",
+          "parameters_raw": "(output uvm_status_e status, output uvm_reg_data_t value, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -100180,9 +106098,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e       status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_reg_data_t value, input string kind = \"\", input uvm_sequence_base parent = null, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -100229,9 +106183,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e       status,)",
+          "parameters_raw": "(output uvm_status_e status, output uvm_reg_data_t value, input string kind = \"\", input uvm_sequence_base parent = null, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -100278,9 +106268,57 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_check_e",
+              "name": "check",
+              "default": "UVM_NO_CHECK"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e      status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_check_e check = UVM_NO_CHECK, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -100415,9 +106453,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_path_e",
               "name": "path",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "local_map",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_path_e  path,)",
+          "parameters_raw": "(uvm_path_e path, uvm_reg_map local_map)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -100463,9 +106507,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_data_t",
               "name": "value",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_byte_en_t",
+              "name": "be",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_predict_e",
+              "name": "kind",
+              "default": "UVM_PREDICT_DIRECT"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_FRONTDOOR"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_reg_data_t    value,)",
+          "parameters_raw": "(uvm_reg_data_t value, uvm_reg_byte_en_t be = -1, uvm_predict_e kind = UVM_PREDICT_DIRECT, uvm_path_e path = UVM_FRONTDOOR, uvm_reg_map map = null, string fname = \"\", int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -100512,9 +106592,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_data_t",
               "name": "cur_val",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "wr_val",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_reg_data_t cur_val,)",
+          "parameters_raw": "(uvm_reg_data_t cur_val, uvm_reg_data_t wr_val, uvm_reg_map map)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -100602,9 +106694,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_item",
               "name": "rw",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_map_info",
+              "name": "map_info",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "caller",
+              "default": null
             }
           ],
-          "parameters_raw": "(input uvm_reg_item rw,)",
+          "parameters_raw": "(input uvm_reg_item rw, output uvm_reg_map_info map_info, input string caller)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -100749,9 +106853,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_item",
               "name": "rw",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_predict_e",
+              "name": "kind",
+              "default": "UVM_PREDICT_DIRECT"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_byte_en_t",
+              "name": "be",
+              "default": "-1"
             }
           ],
-          "parameters_raw": "(uvm_reg_item rw,)",
+          "parameters_raw": "(uvm_reg_item rw, uvm_predict_e kind=UVM_PREDICT_DIRECT, uvm_reg_byte_en_t be = -1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -101227,9 +107343,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "rhs",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_comparer",
+              "name": "comparer",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object  rhs,)",
+          "parameters_raw": "(uvm_object rhs, uvm_comparer comparer)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -101619,9 +107741,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": "\"reg_fifo\""
+            },
+            {
+              "direction": "input",
+              "type": "int unsigned",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int unsigned",
+              "name": "n_bits",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "has_cover",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name = \"reg_fifo\",)",
+          "parameters_raw": "(string name = \"reg_fifo\", int unsigned size, int unsigned n_bits, int has_cover)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -101837,9 +107977,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_data_t",
               "name": "value",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_reg_data_t  value,)",
+          "parameters_raw": "(uvm_reg_data_t value, string fname = \"\", int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -101890,9 +108042,51 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e      status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -102002,9 +108196,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_item",
               "name": "rw",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_predict_e",
+              "name": "kind",
+              "default": "UVM_PREDICT_DIRECT"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_byte_en_t",
+              "name": "be",
+              "default": "-1"
             }
           ],
-          "parameters_raw": "(uvm_reg_item      rw,)",
+          "parameters_raw": "(uvm_reg_item rw, uvm_predict_e kind = UVM_PREDICT_DIRECT, uvm_reg_byte_en_t be = -1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -102311,9 +108517,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_block",
               "name": "blk_parent",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_file",
+              "name": "regfile_parent",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "hdl_path",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(uvm_reg_block blk_parent,)",
+          "parameters_raw": "(uvm_reg_block blk_parent, uvm_reg_file regfile_parent, string hdl_path = \"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -102736,9 +108954,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "paths[$]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "separator",
+              "default": "\".\""
             }
           ],
-          "parameters_raw": "(ref string paths[$],)",
+          "parameters_raw": "(ref string paths[$], input string kind = \"\", input string separator = \".\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -103076,9 +109306,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "rhs",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_comparer",
+              "name": "comparer",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object  rhs,)",
+          "parameters_raw": "(uvm_object rhs, uvm_comparer comparer)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -103298,9 +109534,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": "\"uvm_reg_indirect\""
+            },
+            {
+              "direction": "input",
+              "type": "int unsigned",
+              "name": "n_bits",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "has_cover",
+              "default": null
             }
           ],
-          "parameters_raw": "(string name = \"uvm_reg_indirect\",)",
+          "parameters_raw": "(string name = \"uvm_reg_indirect\", int unsigned n_bits, int has_cover)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -103386,9 +109634,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg",
               "name": "idx",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg",
+              "name": "reg_a[]",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_block",
+              "name": "blk_parent",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_file",
+              "name": "regfile_parent",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(uvm_reg idx,)",
+          "parameters_raw": "(uvm_reg idx, uvm_reg reg_a[], uvm_reg_block blk_parent, uvm_reg_file regfile_parent = null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -103483,9 +109749,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_item",
               "name": "rw",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_predict_e",
+              "name": "kind",
+              "default": "UVM_PREDICT_DIRECT"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_byte_en_t",
+              "name": "be",
+              "default": "-1"
             }
           ],
-          "parameters_raw": "(uvm_reg_item      rw,)",
+          "parameters_raw": "(uvm_reg_item rw, uvm_predict_e kind = UVM_PREDICT_DIRECT, uvm_reg_byte_en_t be = -1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -103640,9 +109918,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_data_t",
               "name": "value",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_reg_data_t  value,)",
+          "parameters_raw": "(uvm_reg_data_t value, string fname = \"\", int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -103689,9 +109979,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "fname",
               "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string  fname = \"\",)",
+          "parameters_raw": "(string fname = \"\", int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -103738,9 +110034,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "fname",
               "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string  fname = \"\",)",
+          "parameters_raw": "(string fname = \"\", int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -103824,9 +110126,57 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e      status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_reg_data_t value, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -103873,9 +110223,57 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e      status,)",
+          "parameters_raw": "(output uvm_status_e status, output uvm_reg_data_t value, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -103922,9 +110320,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e      status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_reg_data_t value, input string kind = \"\", input uvm_sequence_base parent = null, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -103971,9 +110405,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e      status,)",
+          "parameters_raw": "(output uvm_status_e status, output uvm_reg_data_t value, input string kind = \"\", input uvm_sequence_base parent = null, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -104020,9 +110490,51 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e      status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -104069,9 +110581,57 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_status_e",
               "name": "status",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_check_e",
+              "name": "check",
+              "default": "UVM_NO_CHECK"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(output uvm_status_e      status,)",
+          "parameters_raw": "(output uvm_status_e status, input uvm_check_e check = UVM_NO_CHECK, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -104159,9 +110719,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg",
               "name": "addr_reg",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "idx",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg",
+              "name": "data_reg",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_reg addr_reg,)",
+          "parameters_raw": "(uvm_reg addr_reg, int idx, uvm_reg data_reg)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -104897,9 +111469,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_block",
               "name": "parent",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "base_addr",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int unsigned",
+              "name": "n_bytes",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_endianness_e",
+              "name": "endian",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "byte_addressing",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(uvm_reg_block     parent,)",
+          "parameters_raw": "(uvm_reg_block parent, uvm_reg_addr_t base_addr, int unsigned n_bytes, uvm_endianness_e endian, bit byte_addressing = 1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -104946,9 +111542,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg",
               "name": "rg",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "rights",
+              "default": "\"RW\""
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "unmapped",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_frontdoor",
+              "name": "frontdoor",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(uvm_reg           rg,)",
+          "parameters_raw": "(uvm_reg rg, uvm_reg_addr_t offset, string rights = \"RW\", bit unmapped=0, uvm_reg_frontdoor frontdoor=null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -104995,9 +111615,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_mem",
               "name": "mem",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "rights",
+              "default": "\"RW\""
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "unmapped",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_frontdoor",
+              "name": "frontdoor",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(uvm_mem        mem,)",
+          "parameters_raw": "(uvm_mem mem, uvm_reg_addr_t offset, string rights = \"RW\", bit unmapped=0, uvm_reg_frontdoor frontdoor=null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -105044,9 +111688,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_map",
               "name": "child_map",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_reg_map    child_map,)",
+          "parameters_raw": "(uvm_reg_map child_map, uvm_reg_addr_t offset)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -105093,9 +111743,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_sequencer_base",
               "name": "sequencer",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_adapter",
+              "name": "adapter",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(uvm_sequencer_base sequencer,)",
+          "parameters_raw": "(uvm_sequencer_base sequencer, uvm_reg_adapter adapter=null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -105142,9 +111798,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_map",
               "name": "submap",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_reg_map submap,)",
+          "parameters_raw": "(uvm_reg_map submap, uvm_reg_addr_t offset)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -105242,7 +111904,7 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "default": null
             }
           ],
-          "parameters_raw": "(uvm_reg_addr_t  offset)",
+          "parameters_raw": "(uvm_reg_addr_t offset)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -105798,9 +112460,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_map",
               "name": "maps[$]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_hier_e",
+              "name": "hier",
+              "default": "UVM_HIER"
             }
           ],
-          "parameters_raw": "(ref uvm_reg_map maps[$],)",
+          "parameters_raw": "(ref uvm_reg_map maps[$], input uvm_hier_e hier=UVM_HIER)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -105847,9 +112515,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg",
               "name": "regs[$]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_hier_e",
+              "name": "hier",
+              "default": "UVM_HIER"
             }
           ],
-          "parameters_raw": "(ref uvm_reg regs[$],)",
+          "parameters_raw": "(ref uvm_reg regs[$], input uvm_hier_e hier=UVM_HIER)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -105896,9 +112570,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_field",
               "name": "fields[$]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_hier_e",
+              "name": "hier",
+              "default": "UVM_HIER"
             }
           ],
-          "parameters_raw": "(ref uvm_reg_field fields[$],)",
+          "parameters_raw": "(ref uvm_reg_field fields[$], input uvm_hier_e hier=UVM_HIER)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -105945,9 +112625,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_mem",
               "name": "mems[$]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_hier_e",
+              "name": "hier",
+              "default": "UVM_HIER"
             }
           ],
-          "parameters_raw": "(ref uvm_mem mems[$],)",
+          "parameters_raw": "(ref uvm_mem mems[$], input uvm_hier_e hier=UVM_HIER)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -105994,9 +112680,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_vreg",
               "name": "regs[$]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_hier_e",
+              "name": "hier",
+              "default": "UVM_HIER"
             }
           ],
-          "parameters_raw": "(ref uvm_vreg regs[$],)",
+          "parameters_raw": "(ref uvm_vreg regs[$], input uvm_hier_e hier=UVM_HIER)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -106043,9 +112735,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_vreg_field",
               "name": "fields[$]",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_hier_e",
+              "name": "hier",
+              "default": "UVM_HIER"
             }
           ],
-          "parameters_raw": "(ref uvm_vreg_field fields[$],)",
+          "parameters_raw": "(ref uvm_vreg_field fields[$], input uvm_hier_e hier=UVM_HIER)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -106100,7 +112798,7 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "default": "1"
             }
           ],
-          "parameters_raw": "(uvm_reg rg,  bit error=1)",
+          "parameters_raw": "(uvm_reg rg, bit error=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -106244,9 +112942,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_addr_t",
               "name": "base_addr",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "mem_offset",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int unsigned",
+              "name": "n_bytes",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_addr_t",
+              "name": "addr[]",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_reg_addr_t        base_addr,)",
+          "parameters_raw": "(uvm_reg_addr_t base_addr, uvm_reg_addr_t mem_offset, int unsigned n_bytes, ref uvm_reg_addr_t addr[])",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -106293,9 +113009,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_addr_t",
               "name": "offset",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "read",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(uvm_reg_addr_t offset,)",
+          "parameters_raw": "(uvm_reg_addr_t offset, bit read = 1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -106561,9 +113283,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_item",
               "name": "rw",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequencer_base",
+              "name": "sequencer",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_adapter",
+              "name": "adapter",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_reg_item rw,)",
+          "parameters_raw": "(uvm_reg_item rw, uvm_sequencer_base sequencer, uvm_reg_adapter adapter)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -106610,9 +113344,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_item",
               "name": "rw",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequencer_base",
+              "name": "sequencer",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_adapter",
+              "name": "adapter",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_reg_item rw,)",
+          "parameters_raw": "(uvm_reg_item rw, uvm_sequencer_base sequencer, uvm_reg_adapter adapter)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -106756,9 +113502,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_item",
               "name": "rw",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_map_info",
+              "name": "map_info",
+              "default": null
+            },
+            {
+              "direction": "output",
+              "type": "int",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "output",
+              "type": "int",
+              "name": "lsb",
+              "default": null
+            },
+            {
+              "direction": "output",
+              "type": "int",
+              "name": "addr_skip",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_reg_item rw,)",
+          "parameters_raw": "(uvm_reg_item rw, output uvm_reg_map_info map_info, output int size, output int lsb, output int addr_skip)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -107565,9 +114335,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "path",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int unsigned",
+              "name": "offset",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "int unsigned",
+              "name": "size",
+              "default": "-1"
             }
           ],
-          "parameters_raw": "(string path,)",
+          "parameters_raw": "(string path, int unsigned offset = -1, int unsigned size = -1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -108384,9 +115166,57 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg",
               "name": "rg",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(input  uvm_reg           rg,)",
+          "parameters_raw": "(input uvm_reg rg, output uvm_status_e status, input uvm_reg_data_t value, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -108432,9 +115262,57 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg",
               "name": "rg",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(input  uvm_reg           rg,)",
+          "parameters_raw": "(input uvm_reg rg, output uvm_status_e status, output uvm_reg_data_t value, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -108480,9 +115358,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg",
               "name": "rg",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(input  uvm_reg           rg,)",
+          "parameters_raw": "(input uvm_reg rg, output uvm_status_e status, input uvm_reg_data_t value, input string kind = \"\", input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -108528,9 +115442,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg",
               "name": "rg",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(input  uvm_reg           rg,)",
+          "parameters_raw": "(input uvm_reg rg, output uvm_status_e status, output uvm_reg_data_t value, input string kind = \"\", input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -108576,9 +115526,51 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg",
               "name": "rg",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(input  uvm_reg           rg,)",
+          "parameters_raw": "(input uvm_reg rg, output uvm_status_e status, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -108624,9 +115616,57 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg",
               "name": "rg",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_check_e",
+              "name": "check",
+              "default": "UVM_NO_CHECK"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(input  uvm_reg       rg,)",
+          "parameters_raw": "(input uvm_reg rg, output uvm_status_e status, input uvm_check_e check = UVM_NO_CHECK, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -108672,9 +115712,63 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_mem",
               "name": "mem",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(input  uvm_mem           mem,)",
+          "parameters_raw": "(input uvm_mem mem, output uvm_status_e status, input uvm_reg_addr_t offset, input uvm_reg_data_t value, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -108720,9 +115814,63 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_mem",
               "name": "mem",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "prior",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(input  uvm_mem           mem,)",
+          "parameters_raw": "(input uvm_mem mem, output uvm_status_e status, input uvm_reg_addr_t offset, output uvm_reg_data_t value, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input int prior = -1, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -108768,9 +115916,51 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_mem",
               "name": "mem",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(input  uvm_mem           mem,)",
+          "parameters_raw": "(input uvm_mem mem, output uvm_status_e status, input uvm_reg_addr_t offset, input uvm_reg_data_t value, input string kind = \"\", input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -108816,9 +116006,51 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_mem",
               "name": "mem",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "kind",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(input  uvm_mem           mem,)",
+          "parameters_raw": "(input uvm_mem mem, output uvm_status_e status, input uvm_reg_addr_t offset, output uvm_reg_data_t value, input string kind = \"\", input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -109106,9 +116338,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int unsigned",
+              "name": "n_bits",
+              "default": null
             }
           ],
-          "parameters_raw": "(string       name,)",
+          "parameters_raw": "(string name, int unsigned n_bits)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -109159,9 +116397,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_reg_block",
               "name": "parent",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_mem",
+              "name": "mem",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "longint unsigned",
+              "name": "size",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "int unsigned",
+              "name": "incr",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_reg_block     parent,)",
+          "parameters_raw": "(uvm_reg_block parent, uvm_mem mem = null, longint unsigned size = 0, uvm_reg_addr_t offset = 0, int unsigned incr = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -109208,9 +116470,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "longint unsigned",
               "name": "n",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_mem",
+              "name": "mem",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_addr_t",
+              "name": "offset",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "int unsigned",
+              "name": "incr",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(longint unsigned  n,)",
+          "parameters_raw": "(longint unsigned n, uvm_mem mem = null, uvm_reg_addr_t offset = 0, int unsigned incr = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -109257,9 +116537,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "longint unsigned",
               "name": "n",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_mem_mam",
+              "name": "mam",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_mem_mam_policy",
+              "name": "alloc",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(longint unsigned   n,)",
+          "parameters_raw": "(longint unsigned n, uvm_mem_mam mam, uvm_mem_mam_policy alloc = null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -110111,9 +117403,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "longint unsigned",
               "name": "idx",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(longint unsigned idx,)",
+          "parameters_raw": "(longint unsigned idx, uvm_reg_map map = null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -110160,9 +117458,57 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "longint unsigned",
               "name": "idx",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(input  longint unsigned   idx,)",
+          "parameters_raw": "(input longint unsigned idx, output uvm_status_e status, input uvm_reg_data_t value, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -110209,9 +117555,57 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "longint unsigned",
               "name": "idx",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(input  longint unsigned    idx,)",
+          "parameters_raw": "(input longint unsigned idx, output uvm_status_e status, output uvm_reg_data_t value, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -110258,9 +117652,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "longint unsigned",
               "name": "idx",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(input  longint unsigned    idx,)",
+          "parameters_raw": "(input longint unsigned idx, output uvm_status_e status, input uvm_reg_data_t value, input uvm_sequence_base parent = null, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -110307,9 +117737,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "longint unsigned",
               "name": "idx",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(input  longint unsigned    idx,)",
+          "parameters_raw": "(input longint unsigned idx, output uvm_status_e status, output uvm_reg_data_t value, input uvm_sequence_base parent = null, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -110403,9 +117869,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "longint unsigned",
               "name": "idx",
               "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_data_t",
+              "name": "wdat",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
             }
           ],
-          "parameters_raw": "(longint unsigned     idx,)",
+          "parameters_raw": "(longint unsigned idx, ref uvm_reg_data_t wdat, ref uvm_path_e path, ref uvm_reg_map map)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -110451,9 +117935,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "longint unsigned",
               "name": "idx",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "wdat",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
             }
           ],
-          "parameters_raw": "(longint unsigned       idx,)",
+          "parameters_raw": "(longint unsigned idx, uvm_reg_data_t wdat, uvm_path_e path, uvm_reg_map map, ref uvm_status_e status)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -110499,9 +118007,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "longint unsigned",
               "name": "idx",
               "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
             }
           ],
-          "parameters_raw": "(longint unsigned     idx,)",
+          "parameters_raw": "(longint unsigned idx, ref uvm_path_e path, ref uvm_reg_map map)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -110547,9 +118067,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "longint unsigned",
               "name": "idx",
               "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_data_t",
+              "name": "rdat",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
             }
           ],
-          "parameters_raw": "(longint unsigned       idx,)",
+          "parameters_raw": "(longint unsigned idx, ref uvm_reg_data_t rdat, input uvm_path_e path, input uvm_reg_map map, ref uvm_status_e status)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -110743,9 +118287,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "rhs",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_comparer",
+              "name": "comparer",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object  rhs,)",
+          "parameters_raw": "(uvm_object rhs, uvm_comparer comparer)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -111268,9 +118818,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_vreg",
               "name": "rg",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "longint unsigned",
+              "name": "idx",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_data_t",
+              "name": "wdat",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_vreg         rg,)",
+          "parameters_raw": "(uvm_vreg rg, longint unsigned idx, ref uvm_reg_data_t wdat, ref uvm_path_e path, ref uvm_reg_map map)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -111316,9 +118890,39 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_vreg",
               "name": "rg",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "longint unsigned",
+              "name": "idx",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "wdat",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_vreg           rg,)",
+          "parameters_raw": "(uvm_vreg rg, longint unsigned idx, uvm_reg_data_t wdat, uvm_path_e path, uvm_reg_map map, ref uvm_status_e status)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -111364,9 +118968,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_vreg",
               "name": "rg",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "longint unsigned",
+              "name": "idx",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_vreg         rg,)",
+          "parameters_raw": "(uvm_vreg rg, longint unsigned idx, ref uvm_path_e path, ref uvm_reg_map map)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -111412,9 +119034,39 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_vreg",
               "name": "rg",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "longint unsigned",
+              "name": "idx",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_data_t",
+              "name": "rdat",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_vreg           rg,)",
+          "parameters_raw": "(uvm_vreg rg, longint unsigned idx, ref uvm_reg_data_t rdat, input uvm_path_e path, input uvm_reg_map map, ref uvm_status_e status)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -111559,9 +119211,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_vreg",
               "name": "parent",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int unsigned",
+              "name": "size",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int unsigned",
+              "name": "lsb_pos",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_vreg parent,)",
+          "parameters_raw": "(uvm_vreg parent, int unsigned size, int unsigned lsb_pos)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -111868,9 +119532,57 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "longint unsigned",
               "name": "idx",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(input  longint unsigned   idx,)",
+          "parameters_raw": "(input longint unsigned idx, output uvm_status_e status, input uvm_reg_data_t value, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -111917,9 +119629,57 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "longint unsigned",
               "name": "idx",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": "UVM_DEFAULT_PATH"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(input  longint unsigned    idx,)",
+          "parameters_raw": "(input longint unsigned idx, output uvm_status_e status, output uvm_reg_data_t value, input uvm_path_e path = UVM_DEFAULT_PATH, input uvm_reg_map map = null, input uvm_sequence_base parent = null, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -111966,9 +119726,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "longint unsigned",
               "name": "idx",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(input  longint unsigned    idx,)",
+          "parameters_raw": "(input longint unsigned idx, output uvm_status_e status, input uvm_reg_data_t value, input uvm_sequence_base parent = null, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -112015,9 +119811,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "longint unsigned",
               "name": "idx",
               "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
+            },
+            {
+              "direction": "output",
+              "type": "uvm_reg_data_t",
+              "name": "value",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_object",
+              "name": "extension",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "fname",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "lineno",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(input  longint unsigned    idx,)",
+          "parameters_raw": "(input longint unsigned idx, output uvm_status_e status, output uvm_reg_data_t value, input uvm_sequence_base parent = null, input uvm_object extension = null, input string fname = \"\", input int lineno = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -112063,9 +119895,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "longint unsigned",
               "name": "idx",
               "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_data_t",
+              "name": "wdat",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
             }
           ],
-          "parameters_raw": "(longint unsigned     idx,)",
+          "parameters_raw": "(longint unsigned idx, ref uvm_reg_data_t wdat, ref uvm_path_e path, ref uvm_reg_map map)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -112111,9 +119961,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "longint unsigned",
               "name": "idx",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "wdat",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
             }
           ],
-          "parameters_raw": "(longint unsigned       idx,)",
+          "parameters_raw": "(longint unsigned idx, uvm_reg_data_t wdat, uvm_path_e path, uvm_reg_map map, ref uvm_status_e status)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -112159,9 +120033,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "longint unsigned",
               "name": "idx",
               "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
             }
           ],
-          "parameters_raw": "(longint unsigned      idx,)",
+          "parameters_raw": "(longint unsigned idx, ref uvm_path_e path, ref uvm_reg_map map)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -112207,9 +120093,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "longint unsigned",
               "name": "idx",
               "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_data_t",
+              "name": "rdat",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
             }
           ],
-          "parameters_raw": "(longint unsigned       idx,)",
+          "parameters_raw": "(longint unsigned idx, ref uvm_reg_data_t rdat, uvm_path_e path, uvm_reg_map map, ref uvm_status_e status)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -112403,9 +120313,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object",
               "name": "rhs",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_comparer",
+              "name": "comparer",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object  rhs,)",
+          "parameters_raw": "(uvm_object rhs, uvm_comparer comparer)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -112724,9 +120640,33 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_vreg_field",
               "name": "field",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "longint unsigned",
+              "name": "idx",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_data_t",
+              "name": "wdat",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_vreg_field       field,)",
+          "parameters_raw": "(uvm_vreg_field field, longint unsigned idx, ref uvm_reg_data_t wdat, ref uvm_path_e path, ref uvm_reg_map map)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -112772,9 +120712,39 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_vreg_field",
               "name": "field",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "longint unsigned",
+              "name": "idx",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_data_t",
+              "name": "wdat",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_vreg_field        field,)",
+          "parameters_raw": "(uvm_vreg_field field, longint unsigned idx, uvm_reg_data_t wdat, uvm_path_e path, uvm_reg_map map, ref uvm_status_e status)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -112820,9 +120790,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_vreg_field",
               "name": "field",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "longint unsigned",
+              "name": "idx",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_vreg_field        field,)",
+          "parameters_raw": "(uvm_vreg_field field, longint unsigned idx, ref uvm_path_e path, ref uvm_reg_map map)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -112868,9 +120856,39 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_vreg_field",
               "name": "field",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "longint unsigned",
+              "name": "idx",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_data_t",
+              "name": "rdat",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_path_e",
+              "name": "path",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_reg_map",
+              "name": "map",
+              "default": null
+            },
+            {
+              "direction": "ref",
+              "type": "uvm_status_e",
+              "name": "status",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_vreg_field         field,)",
+          "parameters_raw": "(uvm_vreg_field field, longint unsigned idx, ref uvm_reg_data_t rdat, uvm_path_e path, uvm_reg_map map, ref uvm_status_e status)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -113814,9 +121832,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_sequencer_base",
               "name": "sequencer",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_base",
+              "name": "parent_sequence",
+              "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "this_priority",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "call_pre_post",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(uvm_sequencer_base sequencer,)",
+          "parameters_raw": "(uvm_sequencer_base sequencer, uvm_sequence_base parent_sequence = null, int this_priority = -1, bit call_pre_post = 1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -114470,9 +122506,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "description",
               "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(string description = \"\",)",
+          "parameters_raw": "(string description = \"\", int count = 1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -114516,9 +122558,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "description",
               "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "count",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(string description = \"\",)",
+          "parameters_raw": "(string description = \"\", int count = 1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -115108,9 +123156,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_object_wrapper",
               "name": "type_var",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequencer_base",
+              "name": "l_sequencer",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "name",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_object_wrapper type_var,)",
+          "parameters_raw": "(uvm_object_wrapper type_var, uvm_sequencer_base l_sequencer, string name)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -115156,9 +123216,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_sequence_item",
               "name": "item",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "set_priority",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequencer_base",
+              "name": "sequencer",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(uvm_sequence_item item,)",
+          "parameters_raw": "(uvm_sequence_item item, int set_priority = -1, uvm_sequencer_base sequencer=null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -115204,9 +123276,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_sequence_item",
               "name": "item",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "set_priority",
+              "default": "-1"
             }
           ],
-          "parameters_raw": "(uvm_sequence_item item,)",
+          "parameters_raw": "(uvm_sequence_item item, int set_priority = -1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -117915,9 +125993,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_sequence_base",
               "name": "parent_seq",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequencer_base",
+              "name": "sequencer",
+              "default": "null"
             }
           ],
-          "parameters_raw": "(uvm_sequence_base  parent_seq,)",
+          "parameters_raw": "(uvm_sequence_base parent_seq, uvm_sequencer_base sequencer = null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -118640,9 +126724,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "int",
               "name": "verbosity",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_severity",
+              "name": "severity",
+              "default": "UVM_INFO"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": "\"\""
             }
           ],
-          "parameters_raw": "(int verbosity,)",
+          "parameters_raw": "(int verbosity, uvm_severity severity=UVM_INFO, string id=\"\")",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -118684,9 +126780,51 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_severity",
               "name": "severity",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "id",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": "(severity == uvm_severity'(UVM_ERROR)) ? UVM_LOW : (severity == uvm_severity'(UVM_FATAL)) ? UVM_NONE : UVM_MEDIUM"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "filename",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "context_name",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "report_enabled_checked",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_severity severity,)",
+          "parameters_raw": "(uvm_severity severity, string id, string message, int verbosity = (severity == uvm_severity'(UVM_ERROR)) ? UVM_LOW : (severity == uvm_severity'(UVM_FATAL)) ? UVM_NONE : UVM_MEDIUM, string filename = \"\", int line = 0, string context_name = \"\", bit report_enabled_checked = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -118732,9 +126870,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "id",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": "UVM_MEDIUM"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "filename",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "context_name",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "report_enabled_checked",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string id,)",
+          "parameters_raw": "(string id, string message, int verbosity = UVM_MEDIUM, string filename = \"\", int line = 0, string context_name = \"\", bit report_enabled_checked = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -118780,9 +126954,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "id",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": "UVM_MEDIUM"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "filename",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "context_name",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "report_enabled_checked",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string id,)",
+          "parameters_raw": "(string id, string message, int verbosity = UVM_MEDIUM, string filename = \"\", int line = 0, string context_name = \"\", bit report_enabled_checked = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -118828,9 +127038,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "id",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": "UVM_LOW"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "filename",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "context_name",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "report_enabled_checked",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string id,)",
+          "parameters_raw": "(string id, string message, int verbosity = UVM_LOW, string filename = \"\", int line = 0, string context_name = \"\", bit report_enabled_checked = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -118876,9 +127122,45 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "id",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "message",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "verbosity",
+              "default": "UVM_NONE"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "filename",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "line",
+              "default": "0"
+            },
+            {
+              "direction": "input",
+              "type": "string",
+              "name": "context_name",
+              "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "report_enabled_checked",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(string id,)",
+          "parameters_raw": "(string id, string message, int verbosity = UVM_NONE, string filename = \"\", int line = 0, string context_name = \"\", bit report_enabled_checked = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -119241,7 +127523,7 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "default": "0"
             }
           ],
-          "parameters_raw": "(int item_priority = -1, bit  lock_request = 0)",
+          "parameters_raw": "(int item_priority = -1, bit lock_request = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -120520,9 +128802,27 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "string",
               "name": "name",
               "default": "\"\""
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_lib_mode",
+              "name": "mode",
+              "default": "UVM_SEQ_LIB_RAND"
+            },
+            {
+              "direction": "input",
+              "type": "int unsigned",
+              "name": "min",
+              "default": "1"
+            },
+            {
+              "direction": "input",
+              "type": "int unsigned",
+              "name": "max",
+              "default": "10"
             }
           ],
-          "parameters_raw": "(string name=\"\",)",
+          "parameters_raw": "(string name=\"\", uvm_sequence_lib_mode mode=UVM_SEQ_LIB_RAND, int unsigned min=1, int unsigned max=10)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -121761,9 +130061,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_sequence_base",
               "name": "sequence_ptr",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "item_priority",
+              "default": "-1"
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "lock_request",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_sequence_base sequence_ptr,)",
+          "parameters_raw": "(uvm_sequence_base sequence_ptr, int item_priority = -1, bit lock_request = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -121810,9 +130122,15 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_sequence_base",
               "name": "sequence_ptr",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "transaction_id",
+              "default": null
             }
           ],
-          "parameters_raw": "(uvm_sequence_base sequence_ptr,)",
+          "parameters_raw": "(uvm_sequence_base sequence_ptr, int transaction_id)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -122457,9 +130775,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_sequence_base",
               "name": "sequence_ptr",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_item",
+              "name": "t",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "rerandomize",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_sequence_base sequence_ptr,)",
+          "parameters_raw": "(uvm_sequence_base sequence_ptr, uvm_sequence_item t, bit rerandomize = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -124605,9 +132935,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_sequence_base",
               "name": "sequence_ptr",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "uvm_sequence_item",
+              "name": "t",
+              "default": null
+            },
+            {
+              "direction": "input",
+              "type": "bit",
+              "name": "rerandomize",
+              "default": "0"
             }
           ],
-          "parameters_raw": "(uvm_sequence_base sequence_ptr,)",
+          "parameters_raw": "(uvm_sequence_base sequence_ptr, uvm_sequence_item t, bit rerandomize = 0)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -129921,7 +138263,7 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "default": "null"
             }
           ],
-          "parameters_raw": "(string name ,  uvm_component parent = null)",
+          "parameters_raw": "(string name , uvm_component parent = null)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -130705,9 +139047,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_component",
               "name": "parent",
               "default": "null"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "request_fifo_size",
+              "default": "1"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "response_fifo_size",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(string name, uvm_component parent=null,)",
+          "parameters_raw": "(string name, uvm_component parent=null, int request_fifo_size=1, int response_fifo_size=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": {
@@ -135642,9 +143996,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_component",
               "name": "parent",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "min_size",
+              "default": "1"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "max_size",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(string name, uvm_component parent,)",
+          "parameters_raw": "(string name, uvm_component parent, int min_size=1, int max_size=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,
@@ -135744,9 +144110,21 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
               "type": "uvm_component",
               "name": "parent",
               "default": null
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "min_size",
+              "default": "1"
+            },
+            {
+              "direction": "input",
+              "type": "int",
+              "name": "max_size",
+              "default": "1"
             }
           ],
-          "parameters_raw": "(string name, uvm_component parent,)",
+          "parameters_raw": "(string name, uvm_component parent, int min_size=1, int max_size=1)",
           "standard_status": null,
           "ieee_clause": null,
           "doc": null,

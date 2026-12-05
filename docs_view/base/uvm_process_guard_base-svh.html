@@ -71,7 +71,7 @@
     <div class="derived-classes-list"><a href="../../docs_view/base/uvm_process_guard-svh.html#doc-nav-main" class="derived-class-pill" data-target-id="doc-nav-main" title="Subclass: uvm_process_guard">uvm_process_guard</a></div>
   </div>
 </div></td></tr>
-<tr class="SPrototype SIndent1"><td colspan="2" class="SEntry SIndent1">Class Declaration</td></tr><tr class="SPrototype SIndent1"><td colspan="2" class="SDescription"><blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-qualifier">virtual</span> <span class="sv-keyword-decl">class</span></span> <span class="sv-uvm-type"><span class="sv-uvm-type">uvm_process_guard_base</span></span> <span class="sv-params"></span> <span class="sv-keyword"><span class="sv-keyword-decl">extends</span></span> <span class="sv-uvm-type"><span class="sv-uvm-type">uvm_object</span></span></td></tr></table></blockquote></td></tr>
+<tr class="SPrototype SIndent1"><td colspan="2" class="SEntry SIndent1">Class Declaration</td></tr><tr class="SPrototype SIndent1"><td colspan="2" class="SDescription"><blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier">virtual</span> <span class="sv-keyword-decl">class</span> <span class="sv-uvm-type">uvm_process_guard_base</span> <span class="sv-keyword-decl">extends</span> <span class="sv-uvm-type">uvm_object</span></td></tr></table></blockquote></td></tr>
 <tr class="SMethod SIndent1" data-uvm-vm="896" data-uvm-since="2020-3.0"><td class="SEntry"><a href="#doc-nav-item-v1800-102" data-target-id="doc-nav-item-v1800-102">new</a></td><td class="SDescription">Constructor.</td></tr>
 <tr class="SMethod SIndent1 SMarked" data-uvm-vm="896" data-uvm-since="2020-3.0"><td class="SEntry"><a href="#doc-nav-item-v1800-103" data-target-id="doc-nav-item-v1800-103">clear</a></td><td class="SDescription">Clears the currently guarded process if it has not yet terminated.</td></tr>
 <tr class="SMethod SIndent1" data-uvm-vm="896" data-uvm-since="2020-3.0"><td class="SEntry"><a href="#doc-nav-item-v1800-104" data-target-id="doc-nav-item-v1800-104">get_process</a></td><td class="SDescription">Returns the currently guarded process, or <i>null</i> if the guard has been cleared.</td></tr>
@@ -84,7 +84,7 @@
 <div class="CTopic">
   <h3 class="CTitle"><a name="uvm_process_guard_base.new" id="uvm_process_guard_base.new" href="../../versions/2020-3.2/src_view/base/uvm_process_guard_base.svh.html#L92" class="src-code-link" data-src-file="base/uvm_process_guard_base.svh" data-src-line="92" data-uvm-src-map="{&quot;2020-3.0&quot;:&quot;base/uvm_process_guard_base.svh.html#L92&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_process_guard_base.svh.html#L92&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_process_guard_base.svh.html#L92&quot;}">new</a></h3>
   <div class="method-meta-bar"></div>
-  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">new</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-type">string</span> <span class="sv-ident">name</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword-decl">function</span> <span class="sv-type">void</span> <span class="sv-proto-name">new</span> <span class="sv-op">(</span><span class="sv-type">string</span> <span class="sv-ident">name</span><span class="sv-op">)</span></td></tr></table></blockquote>
   <div class="CBody"><p>Constructor.</p><p>The constructor initializes a new process guard with <i>name</i> and sets the guarded process to <code>process::self()</code>.</p></div>
 </div>
 </div>
@@ -92,7 +92,7 @@
 <div class="CTopic">
   <h3 class="CTitle"><a name="uvm_process_guard_base.clear" id="uvm_process_guard_base.clear" href="../../versions/2020-3.2/src_view/base/uvm_process_guard_base.svh.html#L108" class="src-code-link" data-src-file="base/uvm_process_guard_base.svh" data-src-line="108" data-uvm-src-map="{&quot;2020-3.0&quot;:&quot;base/uvm_process_guard_base.svh.html#L108&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_process_guard_base.svh.html#L108&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_process_guard_base.svh.html#L108&quot;}">clear</a></h3>
   <div class="method-meta-bar"></div>
-  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-ident">process</span></span> <span class="sv-proto-name"><span class="sv-ident">clear</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword-decl">function</span> <span class="sv-ident">process</span> <span class="sv-proto-name">clear</span> <span class="sv-op">(</span><span class="sv-op">)</span></td></tr></table></blockquote>
   <div class="CBody"><p>Clears the currently guarded process if it has not yet terminated.</p><p>If the guarded process has not been terminated, then clear shall return it; otherwise returns <code>null</code>.</p></div>
 </div>
 </div>
@@ -100,7 +100,7 @@
 <div class="CTopic">
   <h3 class="CTitle"><a name="uvm_process_guard_base.get_process" id="uvm_process_guard_base.get_process" href="../../versions/2020-3.2/src_view/base/uvm_process_guard_base.svh.html#L97" class="src-code-link" data-src-file="base/uvm_process_guard_base.svh" data-src-line="97" data-uvm-src-map="{&quot;2020-3.0&quot;:&quot;base/uvm_process_guard_base.svh.html#L97&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_process_guard_base.svh.html#L97&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_process_guard_base.svh.html#L97&quot;}">get_process</a></h3>
   <div class="method-meta-bar"></div>
-  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-ident">process</span></span> <span class="sv-proto-name"><span class="sv-ident">get_process</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword-decl">function</span> <span class="sv-ident">process</span> <span class="sv-proto-name">get_process</span> <span class="sv-op">(</span><span class="sv-op">)</span></td></tr></table></blockquote>
   <div class="CBody"><p>Returns the currently guarded process, or <i>null</i> if the guard has been cleared.</p></div>
 </div>
 </div>
@@ -108,7 +108,7 @@
 <div class="CTopic">
   <h3 class="CTitle"><a name="uvm_process_guard_base.is_terminated" id="uvm_process_guard_base.is_terminated" href="../../versions/2020-3.2/src_view/base/uvm_process_guard_base.svh.html#L101" class="src-code-link" data-src-file="base/uvm_process_guard_base.svh" data-src-line="101" data-uvm-src-map="{&quot;2020-3.0&quot;:&quot;base/uvm_process_guard_base.svh.html#L101&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_process_guard_base.svh.html#L101&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_process_guard_base.svh.html#L101&quot;}">is_terminated</a></h3>
   <div class="method-meta-bar"></div>
-  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">bit</span></span> <span class="sv-proto-name"><span class="sv-ident">is_terminated</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword-decl">function</span> <span class="sv-type">bit</span> <span class="sv-proto-name">is_terminated</span> <span class="sv-op">(</span><span class="sv-op">)</span></td></tr></table></blockquote>
   <div class="CBody"><p>Returns true if the guarded process terminated prior to being cleared; otherwise, returns false.</p></div>
 </div>
 </div>
@@ -116,7 +116,7 @@
 <div class="CTopic">
   <h3 class="CTitle"><a name="uvm_process_guard_base.do_trigger" id="uvm_process_guard_base.do_trigger" href="../../versions/2020-3.2/src_view/base/uvm_process_guard_base.svh.html#L76" class="src-code-link" data-src-file="base/uvm_process_guard_base.svh" data-src-line="76" data-uvm-src-map="{&quot;2020-3.0&quot;:&quot;base/uvm_process_guard_base.svh.html#L76&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_process_guard_base.svh.html#L76&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_process_guard_base.svh.html#L76&quot;}">do_trigger</a></h3>
   <div class="method-meta-bar"></div>
-  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">pure</span> <span class="sv-qualifier">virtual</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">do_trigger</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier">pure</span> <span class="sv-qualifier">virtual</span> <span class="sv-keyword-decl">function</span> <span class="sv-type">void</span> <span class="sv-proto-name">do_trigger</span> <span class="sv-op">(</span><span class="sv-op">)</span></td></tr></table></blockquote>
   <div class="CBody"><p>Hook called when the guarded process transitions to either the <code>FINISHED</code> or <code>KILLED</code> state.</p></div>
 </div>
 </div>
@@ -134,7 +134,7 @@
 <div class="CTopic">
   <h3 class="CTitle"><a name="uvm_process_guard_base.m_init_process_guards" id="uvm_process_guard_base.m_init_process_guards" href="../../versions/2020-3.2/src_view/base/uvm_process_guard_base.svh.html#L126" class="src-code-link" data-src-file="base/uvm_process_guard_base.svh" data-src-line="126" data-uvm-src-map="{&quot;2020-3.0&quot;:&quot;base/uvm_process_guard_base.svh.html#L126&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_process_guard_base.svh.html#L126&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_process_guard_base.svh.html#L126&quot;}">m_init_process_guards</a></h3>
   <div class="method-meta-bar"><span class="badge-internal" title="Internal UVM implementation member">Internal</span></div>
-  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">static</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">m_init_process_guards</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier">static</span> <span class="sv-keyword-decl">function</span> <span class="sv-type">void</span> <span class="sv-proto-name">m_init_process_guards</span> <span class="sv-op">(</span><span class="sv-op">)</span></td></tr></table></blockquote>
   <div class="CBody"><p>/ Implementation</p></div>
 </div>
 </div>
@@ -142,7 +142,7 @@
 <div class="CTopic">
   <h3 class="CTitle"><a name="uvm_process_guard_base.m_process_guard" id="uvm_process_guard_base.m_process_guard" href="../../versions/2020-3.2/src_view/base/uvm_process_guard_base.svh.html#L143" class="src-code-link" data-src-file="base/uvm_process_guard_base.svh" data-src-line="143" data-uvm-src-map="{&quot;2020-3.0&quot;:&quot;base/uvm_process_guard_base.svh.html#L143&quot;,&quot;2020-3.1&quot;:&quot;base/uvm_process_guard_base.svh.html#L143&quot;,&quot;2020-3.2&quot;:&quot;base/uvm_process_guard_base.svh.html#L143&quot;}">m_process_guard</a></h3>
   <div class="method-meta-bar"><span class="badge-internal" title="Internal UVM implementation member">Internal</span></div>
-  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier"><span class="sv-qualifier">static</span></span> <span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">m_process_guard</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-uvm-type">uvm_process_guard_base</span> <span class="sv-ident">guard</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier">static</span> <span class="sv-keyword-decl">function</span> <span class="sv-type">void</span> <span class="sv-proto-name">m_process_guard</span> <span class="sv-op">(</span><span class="sv-uvm-type">uvm_process_guard_base</span> <span class="sv-ident">guard</span><span class="sv-op">)</span></td></tr></table></blockquote>
   <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/base/uvm_process_guard_base.svh.html#L143" class="src-code-link undoc-src-link" data-src-file="base/uvm_process_guard_base.svh" data-src-line="143">inspect source code</a></span></span></p></div>
 </div>
 </div>

@@ -453,7 +453,7 @@
 <div class="CTopic">
   <h3 class="CTitle"><a name="uvm_sequence_library.get_sequence" id="uvm_sequence_library.get_sequence" href="../../versions/2020-3.2/src_view/seq/uvm_sequence_library.svh.html#L522" class="src-code-link" data-src-file="seq/uvm_sequence_library.svh" data-src-line="522" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;seq/uvm_sequence_library.svh.html#L449&quot;,&quot;2017-1.0&quot;:&quot;seq/uvm_sequence_library.svh.html#L449&quot;,&quot;2017-1.1&quot;:&quot;seq/uvm_sequence_library.svh.html#L449&quot;,&quot;2020-1.0&quot;:&quot;seq/uvm_sequence_library.svh.html#L455&quot;,&quot;2020-1.1&quot;:&quot;seq/uvm_sequence_library.svh.html#L455&quot;,&quot;2020-2.0&quot;:&quot;seq/uvm_sequence_library.svh.html#L455&quot;,&quot;2020-3.0&quot;:&quot;seq/uvm_sequence_library.svh.html#L483&quot;,&quot;2020-3.1&quot;:&quot;seq/uvm_sequence_library.svh.html#L483&quot;,&quot;2020-3.2&quot;:&quot;seq/uvm_sequence_library.svh.html#L522&quot;}">get_sequence</a></h3>
   <div class="method-meta-bar"></div>
-  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier">virtual</span> <span class="sv-keyword">function</span> <span class="sv-type">uvm_object_wrapper</span> <span class="sv-proto-name">get_sequence</span> <span class="sv-params">(int unsigned idx)</span></td></tr></table></blockquote>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier">virtual</span> <span class="sv-keyword-decl">function</span> <span class="sv-uvm-type">uvm_object_wrapper</span> <span class="sv-proto-name">get_sequence</span> <span class="sv-op">(</span><span class="sv-type">int</span> <span class="sv-type">unsigned</span> <span class="sv-ident">idx</span><span class="sv-op">)</span></td></tr></table></blockquote>
   <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Refer to IEEE 1800.2 LRM or <a href="../../versions/2020-3.2/src_view/seq/uvm_sequence_library.svh.html#L522" class="src-code-link undoc-src-link" data-src-file="seq/uvm_sequence_library.svh" data-src-line="522">inspect source code</a></span></span></p></div>
 </div>
 </div><div class="CClass" id="doc-nav-item-21" data-doc-topic="doc-nav-item-21" data-anchor="uvm_sequence_library_cfg" data-uvm-vm="1023" data-uvm-src-map="{&quot;1.2&quot;:&quot;seq/uvm_sequence_library.svh.html#L368&quot;,&quot;2017-0.9&quot;:&quot;seq/uvm_sequence_library.svh.html#L348&quot;,&quot;2017-1.0&quot;:&quot;seq/uvm_sequence_library.svh.html#L348&quot;,&quot;2017-1.1&quot;:&quot;seq/uvm_sequence_library.svh.html#L348&quot;,&quot;2020-1.0&quot;:&quot;seq/uvm_sequence_library.svh.html#L354&quot;,&quot;2020-1.1&quot;:&quot;seq/uvm_sequence_library.svh.html#L354&quot;,&quot;2020-2.0&quot;:&quot;seq/uvm_sequence_library.svh.html#L354&quot;,&quot;2020-3.0&quot;:&quot;seq/uvm_sequence_library.svh.html#L364&quot;,&quot;2020-3.1&quot;:&quot;seq/uvm_sequence_library.svh.html#L364&quot;,&quot;2020-3.2&quot;:&quot;seq/uvm_sequence_library.svh.html#L403&quot;}"><div class="CTopic"><h2 class=CTitle><a name="uvm_sequence_library_cfg" id="uvm_sequence_library_cfg" href="../../src_view/seq/uvm_sequence_library.svh.html#L368" class="src-code-link" data-src-file="seq/uvm_sequence_library.svh" data-src-line="368">uvm_sequence_library_cfg</a></h2><div class=CBody><p>A convenient container class for configuring all the sequence library parameters using a single <i>set</i> command.</p><div class="code-block-container" data-lang="SystemVerilog">
@@ -507,7 +507,7 @@
   </td></tr></table></blockquote></td></tr>
 
 <tr class="SGroup SIndent1"><td class=SEntry><a href="#doc-nav-group-ast-1001" data-target-id="doc-nav-group-ast-1001">Additional APIs</a></td><td class=SDescription></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1002" data-target-id="doc-nav-item-ast-1002">new</a></td><td class=SDescription><code>void new(string name=&quot;&quot;,)</code></td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1002" data-target-id="doc-nav-item-ast-1002">new</a></td><td class=SDescription><code>void new(string name=&quot;&quot;, uvm_sequence_lib_mode mode=UVM_SEQ_LIB_RAND, int unsigned min=1, int unsigned max=10)</code></td></tr>
 </table></div></div><!--END_ND_SUMMARY-->
 </div></div></div>
 
@@ -517,7 +517,7 @@
 <div class="CTopic">
   <h3 class="CTitle"><a name="uvm_sequence_library_cfg.new" id="uvm_sequence_library_cfg.new" href="../../src_view/seq/uvm_sequence_library.svh.html#L373" class="src-code-link" data-src-file="seq/uvm_sequence_library.svh" data-src-line="373">new</a></h3>
   <div class="method-meta-bar"><span class="badge-override" title="Overrides base method from uvm_object">Overrides uvm_object</span></div>
-  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">new</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-type">string</span> <span class="sv-ident">name</span><span class="sv-op">=</span>&quot;&quot;<span class="sv-op">,</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword"><span class="sv-keyword-decl">function</span></span> <span class="sv-type"><span class="sv-type">void</span></span> <span class="sv-proto-name"><span class="sv-ident">new</span></span> <span class="sv-params"><span class="sv-op">(</span><span class="sv-type">string</span> <span class="sv-ident">name</span><span class="sv-op">=</span>&quot;&quot;<span class="sv-op">,</span> <span class="sv-uvm-type">uvm_sequence_lib_mode</span> <span class="sv-ident">mode</span><span class="sv-op">=</span><span class="sv-uvm-type">UVM_SEQ_LIB_RAND</span><span class="sv-op">,</span> <span class="sv-type">int</span> <span class="sv-type">unsigned</span> <span class="sv-ident">min</span><span class="sv-op">=</span><span class="sv-ident">1</span><span class="sv-op">,</span> <span class="sv-type">int</span> <span class="sv-type">unsigned</span> <span class="sv-ident">max</span><span class="sv-op">=</span><span class="sv-ident">10</span><span class="sv-op">)</span></span></td></tr></table></blockquote>
   <div class="CBody"><p><span class="undocumented-notice"><svg class="undoc-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Not officially documented &mdash; <a href="../../src_view/seq/uvm_sequence_library.svh.html#L373" class="src-code-link undoc-src-link" data-src-file="seq/uvm_sequence_library.svh" data-src-line="373">see source code</a></span></span></p></div>
 </div>
 </div>
@@ -553,7 +553,7 @@
     <div class="derived-classes-list"><a href="../../src_view/seq/uvm_sequence_library.svh.html#L367" class="derived-class-pill src-code-link" data-src-file="seq/uvm_sequence_library.svh" data-src-line="367" title="Source for uvm_sequence_library_adder">uvm_sequence_library_adder</a></div>
   </div>
 </div></td></tr>
-<tr class="SPrototype SIndent1"><td colspan="2" class="SEntry SIndent1">Class Declaration</td></tr><tr class="SPrototype SIndent1"><td colspan="2" class="SDescription"><blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword">virtual class</span> <span class="sv-uvm-type">uvm_sequence_library_adder_base</span> <span class="sv-params"></span></td></tr></table></blockquote></td></tr>
+<tr class="SPrototype SIndent1"><td colspan="2" class="SEntry SIndent1">Class Declaration</td></tr><tr class="SPrototype SIndent1"><td colspan="2" class="SDescription"><blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier">virtual</span> <span class="sv-keyword-decl">class</span> <span class="sv-uvm-type">uvm_sequence_library_adder_base</span></td></tr></table></blockquote></td></tr>
 <tr class="SMethod SIndent1" data-uvm-vm="512" data-uvm-since="2020-3.2"><td class="SEntry"><a href="#doc-nav-item-v1800-5004" data-target-id="doc-nav-item-v1800-5004">initialize</a></td><td class="SDescription">The uvm_init method calls initialize after initializing the factory</td></tr>
 <tr class="SMethod SIndent1 SMarked" data-uvm-vm="512" data-uvm-since="2020-3.2"><td class="SEntry"><a href="#doc-nav-item-v1800-5005" data-target-id="doc-nav-item-v1800-5005">add</a></td><td class="SDescription">Specializations must implement the add() method, since they know the types involved.</td></tr>
 </table></div></div>
@@ -563,7 +563,7 @@
 <div class="CTopic">
   <h3 class="CTitle"><a name="uvm_sequence_library_adder_base.initialize" id="uvm_sequence_library_adder_base.initialize" href="../../versions/2020-3.2/src_view/seq/uvm_sequence_library.svh.html#L353" class="src-code-link" data-src-file="seq/uvm_sequence_library.svh" data-src-line="353">initialize</a></h3>
   <div class="method-meta-bar"></div>
-  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier">static</span> <span class="sv-keyword">function</span> <span class="sv-type">void</span> <span class="sv-proto-name">initialize</span> <span class="sv-params">()</span></td></tr></table></blockquote>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier">static</span> <span class="sv-keyword-decl">function</span> <span class="sv-type">void</span> <span class="sv-proto-name">initialize</span> <span class="sv-op">(</span><span class="sv-op">)</span></td></tr></table></blockquote>
   <div class="CBody"><p>The uvm_init method calls initialize after initializing the factory</p></div>
 </div>
 </div>
@@ -571,7 +571,7 @@
 <div class="CTopic">
   <h3 class="CTitle"><a name="uvm_sequence_library_adder_base.add" id="uvm_sequence_library_adder_base.add" href="../../versions/2020-3.2/src_view/seq/uvm_sequence_library.svh.html#L363" class="src-code-link" data-src-file="seq/uvm_sequence_library.svh" data-src-line="363">add</a></h3>
   <div class="method-meta-bar"></div>
-  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier">pure virtual</span> <span class="sv-keyword">function</span> <span class="sv-type">void</span> <span class="sv-proto-name">add</span> <span class="sv-params">()</span></td></tr></table></blockquote>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier">pure</span> <span class="sv-qualifier">virtual</span> <span class="sv-keyword-decl">function</span> <span class="sv-type">void</span> <span class="sv-proto-name">add</span> <span class="sv-op">(</span><span class="sv-op">)</span></td></tr></table></blockquote>
   <div class="CBody"><p>Specializations must implement the add() method, since they know the types involved.</p></div>
 </div>
 </div>
@@ -599,7 +599,7 @@
   </div>
   
 </div></td></tr>
-<tr class="SPrototype SIndent1"><td colspan="2" class="SEntry SIndent1">Class Declaration</td></tr><tr class="SPrototype SIndent1"><td colspan="2" class="SDescription"><blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword">class</span> <span class="sv-uvm-type">uvm_sequence_library_adder</span> <span class="sv-params">#(type SEQTYPE=int, type LIBTYPE=int) </span> <span class="sv-keyword">extends</span> <span class="sv-uvm-type">uvm_sequence_library_adder_base</span></td></tr></table></blockquote></td></tr>
+<tr class="SPrototype SIndent1"><td colspan="2" class="SEntry SIndent1">Class Declaration</td></tr><tr class="SPrototype SIndent1"><td colspan="2" class="SDescription"><blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword-decl">class</span> <span class="sv-uvm-type">uvm_sequence_library_adder</span><span class="sv-proto-name"> #</span><span class="sv-op">(</span><span class="sv-type">type</span> <span class="sv-ident">SEQTYPE</span><span class="sv-op">=</span><span class="sv-type">int</span><span class="sv-op">,</span> <span class="sv-type">type</span> <span class="sv-ident">LIBTYPE</span><span class="sv-op">=</span><span class="sv-type">int</span><span class="sv-op">)</span> <span class="sv-keyword-decl">extends</span> <span class="sv-uvm-type">uvm_sequence_library_adder_base</span></td></tr></table></blockquote></td></tr>
 <tr class="SMethod SIndent1" data-uvm-vm="512" data-uvm-since="2020-3.2"><td class="SEntry"><a href="#doc-nav-item-v1800-5007" data-target-id="doc-nav-item-v1800-5007">new</a></td><td class="SDescription">Registers self during construction</td></tr>
 <tr class="SMethod SIndent1 SMarked" data-uvm-vm="512" data-uvm-since="2020-3.2"><td class="SEntry"><a href="#doc-nav-item-v1800-5008" data-target-id="doc-nav-item-v1800-5008">add</a></td><td class="SDescription">Adds the typewide sequence</td></tr>
 </table></div></div>
@@ -609,7 +609,7 @@
 <div class="CTopic">
   <h3 class="CTitle"><a name="uvm_sequence_library_adder.new" id="uvm_sequence_library_adder.new" href="../../versions/2020-3.2/src_view/seq/uvm_sequence_library.svh.html#L373" class="src-code-link" data-src-file="seq/uvm_sequence_library.svh" data-src-line="373">new</a></h3>
   <div class="method-meta-bar"></div>
-  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword">function</span> <span class="sv-type">void</span> <span class="sv-proto-name">new</span> <span class="sv-params">()</span></td></tr></table></blockquote>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword-decl">function</span> <span class="sv-type">void</span> <span class="sv-proto-name">new</span> <span class="sv-op">(</span><span class="sv-op">)</span></td></tr></table></blockquote>
   <div class="CBody"><p>Registers self during construction</p></div>
 </div>
 </div>
@@ -617,7 +617,7 @@
 <div class="CTopic">
   <h3 class="CTitle"><a name="uvm_sequence_library_adder.add" id="uvm_sequence_library_adder.add" href="../../versions/2020-3.2/src_view/seq/uvm_sequence_library.svh.html#L381" class="src-code-link" data-src-file="seq/uvm_sequence_library.svh" data-src-line="381">add</a></h3>
   <div class="method-meta-bar"></div>
-  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier">virtual</span> <span class="sv-keyword">function</span> <span class="sv-type">void</span> <span class="sv-proto-name">add</span> <span class="sv-params">()</span></td></tr></table></blockquote>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-qualifier">virtual</span> <span class="sv-keyword-decl">function</span> <span class="sv-type">void</span> <span class="sv-proto-name">add</span> <span class="sv-op">(</span><span class="sv-op">)</span></td></tr></table></blockquote>
   <div class="CBody"><p>Adds the typewide sequence</p></div>
 </div>
 </div>
@@ -626,7 +626,7 @@
 <div class="CTopic">
   <h3 class="CTitle"><a name="get_sequence" id="get_sequence" href="../../versions/2020-3.2/src_view/seq/uvm_sequence_library.svh.html#L522" class="src-code-link" data-src-file="seq/uvm_sequence_library.svh" data-src-line="522" data-uvm-src-map="{&quot;2017-0.9&quot;:&quot;seq/uvm_sequence_library.svh.html#L449&quot;,&quot;2017-1.0&quot;:&quot;seq/uvm_sequence_library.svh.html#L449&quot;,&quot;2017-1.1&quot;:&quot;seq/uvm_sequence_library.svh.html#L449&quot;,&quot;2020-1.0&quot;:&quot;seq/uvm_sequence_library.svh.html#L455&quot;,&quot;2020-1.1&quot;:&quot;seq/uvm_sequence_library.svh.html#L455&quot;,&quot;2020-2.0&quot;:&quot;seq/uvm_sequence_library.svh.html#L455&quot;,&quot;2020-3.0&quot;:&quot;seq/uvm_sequence_library.svh.html#L483&quot;,&quot;2020-3.1&quot;:&quot;seq/uvm_sequence_library.svh.html#L483&quot;,&quot;2020-3.2&quot;:&quot;seq/uvm_sequence_library.svh.html#L522&quot;}">get_sequence</a></h3>
   <div class="method-meta-bar"></div>
-  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword">function</span> <span class="sv-type">uvm_object_wrapper uvm_sequence_library::</span> <span class="sv-proto-name">get_sequence</span> <span class="sv-params">(int unsigned idx)</span></td></tr></table></blockquote>
+  <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword-decl">function</span> <span class="sv-uvm-type">uvm_object_wrapper</span> <span class="sv-uvm-type">uvm_sequence_library</span><span class="sv-ident">:: </span><span class="sv-proto-name">get_sequence</span> <span class="sv-op">(</span><span class="sv-type">int</span> <span class="sv-type">unsigned</span> <span class="sv-ident">idx</span><span class="sv-op">)</span></td></tr></table></blockquote>
   <div class="CBody"><p>get_sequence</p></div>
 </div>
 </div>
