@@ -1274,6 +1274,11 @@ def stamp_existing_page_versions(
         extra_attrs: Dict[str, str] = {}
         if tid == "doc-nav-main":
             extra_attrs["data-page-vm"] = str(page_vm)
+            if file_meta:
+                if file_meta.get("since"):
+                    extra_attrs["data-uvm-since"] = file_meta["since"]
+                if file_meta.get("removedIn"):
+                    extra_attrs["data-uvm-removed"] = file_meta["removedIn"]
 
         if resolved:
             kind, meta = resolved
