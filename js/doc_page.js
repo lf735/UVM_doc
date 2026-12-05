@@ -285,6 +285,23 @@
           } catch (e) { }
         }
 
+        const rawDev = topicEl.getAttribute('data-uvm-dev-map');
+        if (rawDev) {
+          try {
+            const devObj = JSON.parse(rawDev);
+            const devs = devObj && devObj[verId];
+            if (Array.isArray(devs) && devs.length) {
+              const mantisList = devs.map(function (d) { return d.m ? ('Mantis #' + d.m) : ''; }).filter(Boolean);
+              const label = mantisList.length === 1 ? ('IEEE Deviation (' + mantisList[0] + ')') : 'IEEE Deviation';
+              const tipParts = devs.map(function (d) {
+                const head = (d.c ? ('IEEE §' + d.c + ': ') : '') + (d.m ? ('[Mantis #' + d.m + '] ') : '');
+                return head + (d.s || '');
+              });
+              badges.push('<span class="badge-deviation" data-badge-tip="' + escapeHtml(tipParts.join(' | ')) + '">' + escapeHtml(label) + '</span>');
+            }
+          } catch (e) { }
+        }
+
         const bq = ctopic.querySelector(':scope > blockquote[data-uvm-sig-map]');
         if (bq) {
           try {

@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en" class="doc-page" data-uvm-version="1.2" data-version-root="./" data-site-root="./">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var p = window.parent && window.parent.document && window.parent.document.documentElement.getAttribute('data-theme');
+        var t = p || localStorage.getItem('theme');
+        if (t) {
+          document.documentElement.setAttribute('data-theme', t);
+          document.documentElement.style.colorScheme = t;
+        }
+      } catch (e) { }
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UVM Release Notes &amp; IEEE 1800.2 Deviations</title>
+  
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+
+<body class="doc-body">
+    <div class="doc-page-container">
+    <nav class="doc-breadcrumbs" aria-label="Breadcrumb navigation"><a href="index.html#/doc/overviews/intro-txt.html" class="doc-breadcrumb-item doc-breadcrumb-link doc-breadcrumb-home" data-doc-href="docs_view/overviews/intro-txt.html">Home</a><span class="doc-breadcrumb-sep">/</span><span class="doc-breadcrumb-item active">Release Notes &amp; Deviations</span></nav>
+    <div class="doc-source-banner"><div class="banner-info"><svg class="banner-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span class="file-label">Release Docs</span><span class="banner-desc">Accellera <code>README.md</code> &amp; <code>DEVIATIONS.md</code> (2017-0.9 &ndash; 2020-3.2)</span></div><a href="migration_guide.html" class="btn-view-source" data-doc-href="migration_guide.html">Migration Guide &rarr;</a></div>
+    <div class="doc-layout-wrapper">
+      <div class="doc-main-content">
+        <div id="Content">
+  <div class="CSection" id="doc-nav-main" data-doc-topic="doc-nav-main" data-anchor="Release_Notes_and_Deviations">
+    <div class="CTopic" id="MainTopic">
+      <h1 class="CTitle"><a name="Release_Notes_and_Deviations" id="Release_Notes_and_Deviations">UVM Release Notes &amp; IEEE 1800.2 Deviations</a></h1>
+      <div class="CBody">
+        <p>
+          Consolidated release notes, Mantis errata tables (<strong>63</strong> fixes), and official
+          Accellera implementation deviations from the IEEE 1800.2 standard (<strong>36</strong> entries)
+          extracted directly from <code>uvm-versions/*/README.md</code> and <code>DEVIATIONS.md</code>.
+        </p>
+        <div class="rn-toolbar">
+          <div class="rn-ver-pills"><button type="button" class="rn-ver-pill active" data-ver="all">All Versions</button><button type="button" class="rn-ver-pill" data-ver="2020-3.2">2020-3.2</button><button type="button" class="rn-ver-pill" data-ver="2020-3.1">2020-3.1</button><button type="button" class="rn-ver-pill" data-ver="2020-3.0">2020-3.0</button><button type="button" class="rn-ver-pill" data-ver="2020-2.0">2020-2.0</button><button type="button" class="rn-ver-pill" data-ver="2020-1.1">2020-1.1</button><button type="button" class="rn-ver-pill" data-ver="2020-1.0">2020-1.0</button><button type="button" class="rn-ver-pill" data-ver="2017-1.1">2017-1.1</button><button type="button" class="rn-ver-pill" data-ver="2017-1.0">2017-1.0</button><button type="button" class="rn-ver-pill" data-ver="2017-0.9">2017-0.9</button></div>
+          <div class="mig-filter-input-wrap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="rn-filter-input" class="mig-filter-input" placeholder="Filter by Mantis ID, IEEE section, symbol (e.g. uvm_packer, 4009)..." aria-label="Filter release notes">
+          </div>
+          <span class="mig-filter-count" id="rn-filter-count">Showing all 9 releases</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="CGroup rn-ver-section" id="doc-nav-ver-2020-3-2" data-doc-topic="doc-nav-ver-2020-3-2" data-anchor="ver-2020-3-2" data-ver="2020-3.2">
+  <div class="CTopic">
+    <h2 class="CTitle"><a name="ver-2020-3-2" id="ver-2020-3-2">UVM 2020-3.2</a></h2>
+    <div class="method-meta-bar">
+      <span class="uvm-ver-badge-inline is-added">Kit 1800.2 2020.3.2</span>
+      <span class="badge-subclass">21 fixes</span>
+      <span class="badge-deviation">3 IEEE deviations</span>
+      <span class="badge-compat" title="Includes uvm_compat_pkg compatibility layer">uvm_compat_pkg</span>
+    </div>
+    <div class="CBody">
+      <p>This kit provides a Systemverilog library matching the requirements of <a href="https://ieeexplore.ieee.org/document/9195920" target="_blank" rel="noopener noreferrer">IEEE 1800.2-2020</a>.
+See details in the Library Release Description below.</p>
+<p><strong>Note:</strong> The implementation provided deviates from the 1800.2-2020 standard, see [DEVIATIONS.md](./DEVIATIONS.md) for additional details.</p>
+      <div class="rn-subsection">
+  <h3 class="rn-subtitle">Deviations from IEEE 1800.2 (3)</h3>
+  <div class="rn-dev-card" data-search="2020-3.2 mantis 4009 18.2.3.4 uvm_reg_map::add_submap uvm_reg_map section 18.2.3.4 says that an address map may be added to multiple address maps if it is accessible from multiple pysical interfaces. this map structure was not supported in uvm1.2 and an attempt to add to multiple ad...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #1</span>
+    <span class="badge-ieee">IEEE §18.2.3.4</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=4009" target="_blank" rel="noopener noreferrer">Mantis #4009</a>
+  </div>
+  <div class="rn-dev-body"><p>Section 18.2.3.4 says that an address map may be added to multiple address maps if it is accessible from multiple pysical interfaces.  This map structure was not supported in UVM1.2 and an attempt to add to multiple address maps would result in an error.  Adding such support will require extensive rework and likely API enhancements, which was not in the scope of the 1.0 implementation effort.  This implementation will still produce an error if an address map is added to multiple address maps.</p></div>
+  <div class="rn-sym-list"><a href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map.add_submap" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map.add_submap"><code>uvm_reg_map::add_submap</code></a><a href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map"><code>uvm_reg_map</code></a></div>
+</div><div class="rn-dev-card" data-search="2020-3.2 mantis 7091 18.4.3.6 uvm_reg_block::get_local_map uvm_reg_map::get_default_map section 18.4.3.6 says that if the map argument passed to get_local_map() is null, then the default map of the parent block is returned. the actual behaviour is to return the result of the get_default_map() call.">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #2</span>
+    <span class="badge-ieee">IEEE §18.4.3.6</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=7091" target="_blank" rel="noopener noreferrer">Mantis #7091</a>
+  </div>
+  <div class="rn-dev-body"><p>Section 18.4.3.6 says that if the map argument passed to get_local_map() is null, then the default map of the parent block is returned. The actual behaviour is to return the result of the get_default_map() call.</p></div>
+  <div class="rn-sym-list"><a href="docs_view/reg/uvm_reg_block-svh.html#uvm_reg_block" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_block-svh.html#uvm_reg_block"><code>uvm_reg_block::get_local_map</code></a><a href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map"><code>uvm_reg_map::get_default_map</code></a></div>
+</div><div class="rn-dev-card" data-search="2020-3.2 mantis  13.1.5.1 uvm_component::apply_config_settings_mode uvm_component::apply_config_settings section 13.1.5.1 says that apply_config_settings shall search all fields that match for the component&#x27;s scope. this operation is very expensive, as it implies a regex check against all resources in the database. the a...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #3</span>
+    <span class="badge-ieee">IEEE §13.1.5.1</span>
+    
+  </div>
+  <div class="rn-dev-body"><p>Section 13.1.5.1 says that <code>apply_config_settings</code> shall search all fields that match for the component's scope.  This operation is very expensive, as it implies a regex check against all resources in the database.  The actual behavior is to only check for fields that have been defined in `<code> </code>uvm_field_* <code>macros.  See the documentation of</code> uvm_component::apply_config_settings_mode `` for more information.</p></div>
+  <div class="rn-sym-list"><a href="docs_view/base/uvm_component-svh.html#doc-nav-item-v1800-5014" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_component-svh.html#doc-nav-item-v1800-5014"><code>uvm_component::apply_config_settings_mode</code></a><a href="docs_view/base/uvm_component-svh.html#uvm_component.apply_config_settings" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_component-svh.html#uvm_component.apply_config_settings"><code>uvm_component::apply_config_settings</code></a></div>
+</div>
+</div>
+      <div class="rn-subsection">
+  <h3 class="rn-subtitle">Release-Specific Notes</h3>
+  <ul class="rn-notes-list"><li><a href="https://accellera.mantishub.io/view.php?id=8514" target="_blank" rel="noopener noreferrer">Mantis 8514</a>: This release corrects the version ladder by adding the missing <code>UVM_VERSION_POST_2020_3_0</code> define.</li><li><a href="https://accellera.mantishub.io/view.php?id=8698" target="_blank" rel="noopener noreferrer">Mantis 8698</a>: Several compatibility fields were re-added to <code>m_uvm_printer_knobs</code>. These fields are restored for compatibility with older code, but they do not reintroduce the pre-1800.2 formatting behavior associated with those fields.</li></ul>
+</div>
+      <div class="rn-subsection">
+  <h3 class="rn-subtitle">Bug Fixes &amp; Errata (21)</h3>
+  <div class="SBorder"><table class="STable rn-fix-table" border="0" cellspacing="0" cellpadding="0">
+    <thead><tr><th>Identifier</th><th>Description</th></tr></thead>
+    <tbody><tr class="rn-fix-row" data-search="2020-3.2 mantis 7439 back-compat: move &lt;code&gt;get_radix_str()&lt;/code&gt; to &lt;code&gt;uvm_printer_knobs&lt;/code&gt;"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=7439" target="_blank" rel="noopener noreferrer">Mantis 7439</a></td><td class="rn-fix-desc">Back-compat: move <code>get_radix_str()</code> to <code>uvm_printer_knobs</code></td></tr><tr class="rn-fix-row" data-search="2020-3.2 mantis 8511 backward compatibility &lt;code&gt;begin_event&lt;/code&gt; and &lt;code&gt;end_event&lt;/code&gt; in &lt;code&gt;uvm_transaction&lt;/code&gt; initialize later than pre-1800.2"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8511" target="_blank" rel="noopener noreferrer">Mantis 8511</a></td><td class="rn-fix-desc">Backward compatibility <code>begin_event</code> and <code>end_event</code> in <code>uvm_transaction</code> initialize later than pre-1800.2</td></tr><tr class="rn-fix-row" data-search="2020-3.2 mantis 8514 missing &lt;code&gt;uvm_version_post_2020_3_0&lt;/code&gt; version ladder bump"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8514" target="_blank" rel="noopener noreferrer">Mantis 8514</a></td><td class="rn-fix-desc">Missing <code>UVM_VERSION_POST_2020_3_0</code> version ladder bump</td></tr><tr class="rn-fix-row" data-search="2020-3.2 mantis 8517 &lt;code&gt;uvm_report_begin&lt;/code&gt; macro has unsupported function chaining"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8517" target="_blank" rel="noopener noreferrer">Mantis 8517</a></td><td class="rn-fix-desc"><code>uvm_report_begin</code> macro has unsupported function chaining</td></tr><tr class="rn-fix-row" data-search="2020-3.2 mantis 8519 compat package lacks a default report server typedef"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8519" target="_blank" rel="noopener noreferrer">Mantis 8519</a></td><td class="rn-fix-desc">Compat package lacks a default report server typedef</td></tr><tr class="rn-fix-row" data-search="2020-3.2 mantis 8520 compatibility issues with `&lt;code&gt; &lt;/code&gt;uvm_print_* `` macros"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8520" target="_blank" rel="noopener noreferrer">Mantis 8520</a></td><td class="rn-fix-desc">Compatibility issues with `<code> </code>uvm_print_* `` macros</td></tr><tr class="rn-fix-row" data-search="2020-3.2 mantis 8522 &lt;code&gt;uvm_printer&lt;/code&gt; can infinite loop on &lt;code&gt;print_object(...)&lt;/code&gt; cycles"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8522" target="_blank" rel="noopener noreferrer">Mantis 8522</a></td><td class="rn-fix-desc"><code>uvm_printer</code> can infinite loop on <code>print_object(...)</code> cycles</td></tr><tr class="rn-fix-row" data-search="2020-3.2 mantis 8550 carry &lt;code&gt;uvm_tr_handle_t&lt;/code&gt; through &lt;code&gt;uvm_component&lt;/code&gt; transaction apis"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8550" target="_blank" rel="noopener noreferrer">Mantis 8550</a></td><td class="rn-fix-desc">Carry <code>uvm_tr_handle_t</code> through <code>uvm_component</code> transaction APIs</td></tr><tr class="rn-fix-row" data-search="2020-3.2 mantis 8551 compat package should include &lt;code&gt;uvm_compat_tr_handle_t&lt;/code&gt;"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8551" target="_blank" rel="noopener noreferrer">Mantis 8551</a></td><td class="rn-fix-desc">Compat package should include <code>uvm_compat_tr_handle_t</code></td></tr><tr class="rn-fix-row" data-search="2020-3.2 mantis 8562 &lt;code&gt;uvm_sequence_library_utils&lt;/code&gt; causes static initialization"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8562" target="_blank" rel="noopener noreferrer">Mantis 8562</a></td><td class="rn-fix-desc"><code>uvm_sequence_library_utils</code> causes static initialization</td></tr><tr class="rn-fix-row" data-search="2020-3.2 mantis 8572 &lt;code&gt;uvm_reg_block::get_block_by_name()&lt;/code&gt; can miss subblocks"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8572" target="_blank" rel="noopener noreferrer">Mantis 8572</a></td><td class="rn-fix-desc"><code>uvm_reg_block::get_block_by_name()</code> can miss subblocks</td></tr><tr class="rn-fix-row" data-search="2020-3.2 mantis 8573 &lt;code&gt;uvm_reg_block::get_reg_by_name()&lt;/code&gt; can miss registers in child &lt;code&gt;uvm_reg_file&lt;/code&gt;"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8573" target="_blank" rel="noopener noreferrer">Mantis 8573</a></td><td class="rn-fix-desc"><code>uvm_reg_block::get_reg_by_name()</code> can miss registers in child <code>uvm_reg_file</code></td></tr><tr class="rn-fix-row" data-search="2020-3.2 mantis 8577 refactor &lt;code&gt;run_test&lt;/code&gt; control and callbacks into the core service"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8577" target="_blank" rel="noopener noreferrer">Mantis 8577</a></td><td class="rn-fix-desc">Refactor <code>run_test</code> control and callbacks into the core service</td></tr><tr class="rn-fix-row" data-search="2020-3.2 mantis 8582 generalize &lt;code&gt;run_test&lt;/code&gt; callbacks into core state callbacks"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8582" target="_blank" rel="noopener noreferrer">Mantis 8582</a></td><td class="rn-fix-desc">Generalize <code>run_test</code> callbacks into core state callbacks</td></tr><tr class="rn-fix-row" data-search="2020-3.2 mantis 8583 move post-coreservice &lt;code&gt;uvm_init&lt;/code&gt; activities into core service initialization"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8583" target="_blank" rel="noopener noreferrer">Mantis 8583</a></td><td class="rn-fix-desc">Move post-coreservice <code>uvm_init</code> activities into core service initialization</td></tr><tr class="rn-fix-row" data-search="2020-3.2 mantis 8590 compat: re-add &lt;code&gt;uvm_cmdline_processor::m_convert_verb&lt;/code&gt;"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8590" target="_blank" rel="noopener noreferrer">Mantis 8590</a></td><td class="rn-fix-desc">Compat: re-add <code>uvm_cmdline_processor::m_convert_verb</code></td></tr><tr class="rn-fix-row" data-search="2020-3.2 mantis 8599 &lt;code&gt;get_*_by_name()&lt;/code&gt; only works after &lt;code&gt;lock_model()&lt;/code&gt;"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8599" target="_blank" rel="noopener noreferrer">Mantis 8599</a></td><td class="rn-fix-desc"><code>get_*_by_name()</code> only works after <code>lock_model()</code></td></tr><tr class="rn-fix-row" data-search="2020-3.2 mantis 8698 compatibility issues for printer knobs"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8698" target="_blank" rel="noopener noreferrer">Mantis 8698</a></td><td class="rn-fix-desc">Compatibility issues for printer knobs</td></tr><tr class="rn-fix-row" data-search="2020-3.2 mantis 8715 &lt;code&gt;uvm_report_begin&lt;/code&gt; macro does not work with sequences"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8715" target="_blank" rel="noopener noreferrer">Mantis 8715</a></td><td class="rn-fix-desc"><code>uvm_report_begin</code> macro does not work with sequences</td></tr><tr class="rn-fix-row" data-search="2020-3.2 mantis 8716 suppress &lt;code&gt;seqprtzmb&lt;/code&gt; warning at end of test for forever-running sequences"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8716" target="_blank" rel="noopener noreferrer">Mantis 8716</a></td><td class="rn-fix-desc">Suppress <code>SEQPRTZMB</code> warning at end of test for forever-running sequences</td></tr><tr class="rn-fix-row" data-search="2020-3.2 mantis 8723 &lt;code&gt;uvm_post_init_decl&lt;/code&gt; can corrupt core state callback iteration"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8723" target="_blank" rel="noopener noreferrer">Mantis 8723</a></td><td class="rn-fix-desc"><code>uvm_post_init_decl</code> can corrupt core state callback iteration</td></tr></tbody>
+  </table></div>
+</div>
+    </div>
+  </div>
+</div><div class="CGroup rn-ver-section" id="doc-nav-ver-2020-3-1" data-doc-topic="doc-nav-ver-2020-3-1" data-anchor="ver-2020-3-1" data-ver="2020-3.1">
+  <div class="CTopic">
+    <h2 class="CTitle"><a name="ver-2020-3-1" id="ver-2020-3-1">UVM 2020-3.1</a></h2>
+    <div class="method-meta-bar">
+      <span class="uvm-ver-badge-inline is-added">Kit 1800.2 2020.3.1</span>
+      <span class="badge-subclass">11 fixes</span>
+      <span class="badge-deviation">3 IEEE deviations</span>
+      <span class="badge-compat" title="Includes uvm_compat_pkg compatibility layer">uvm_compat_pkg</span>
+    </div>
+    <div class="CBody">
+      <p>This kit provides a Systemverilog library matching the requirements of <a href="https://ieeexplore.ieee.org/document/9195920" target="_blank" rel="noopener noreferrer">IEEE 1800.2-2020</a>. 
+See details in the Library Release Description below.</p>
+<p><strong>Note:</strong> The implementation provided deviates from the 1800.2-2020 standard, see [DEVIATIONS.md](./DEVIATIONS.md) for additional details.</p>
+      <div class="rn-subsection">
+  <h3 class="rn-subtitle">Deviations from IEEE 1800.2 (3)</h3>
+  <div class="rn-dev-card" data-search="2020-3.1 mantis 4009 18.2.3.4 uvm_reg_map::add_submap uvm_reg_map section 18.2.3.4 says that an address map may be added to multiple address maps if it is accessible from multiple pysical interfaces. this map structure was not supported in uvm1.2 and an attempt to add to multiple ad...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #1</span>
+    <span class="badge-ieee">IEEE §18.2.3.4</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=4009" target="_blank" rel="noopener noreferrer">Mantis #4009</a>
+  </div>
+  <div class="rn-dev-body"><p>Section 18.2.3.4 says that an address map may be added to multiple address maps if it is accessible from multiple pysical interfaces.  This map structure was not supported in UVM1.2 and an attempt to add to multiple address maps would result in an error.  Adding such support will require extensive rework and likely API enhancements, which was not in the scope of the 1.0 implementation effort.  This implementation will still produce an error if an address map is added to multiple address maps.</p></div>
+  <div class="rn-sym-list"><a href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map.add_submap" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map.add_submap"><code>uvm_reg_map::add_submap</code></a><a href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map"><code>uvm_reg_map</code></a></div>
+</div><div class="rn-dev-card" data-search="2020-3.1 mantis 7091 18.4.3.6 uvm_reg_block::get_local_map uvm_reg_map::get_default_map section 18.4.3.6 says that if the map argument passed to get_local_map() is null, then the default map of the parent block is returned. the actual behaviour is to return the result of the get_default_map() call.">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #2</span>
+    <span class="badge-ieee">IEEE §18.4.3.6</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=7091" target="_blank" rel="noopener noreferrer">Mantis #7091</a>
+  </div>
+  <div class="rn-dev-body"><p>Section 18.4.3.6 says that if the map argument passed to get_local_map() is null, then the default map of the parent block is returned. The actual behaviour is to return the result of the get_default_map() call.</p></div>
+  <div class="rn-sym-list"><a href="docs_view/reg/uvm_reg_block-svh.html#uvm_reg_block" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_block-svh.html#uvm_reg_block"><code>uvm_reg_block::get_local_map</code></a><a href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map"><code>uvm_reg_map::get_default_map</code></a></div>
+</div><div class="rn-dev-card" data-search="2020-3.1 mantis  13.1.5.1 uvm_component::apply_config_settings_mode uvm_component::apply_config_settings section 13.1.5.1 says that apply_config_settings shall search all fields that match for the component&#x27;s scope. this operation is very expensive, as it implies a regex check against all resources in the database. the a...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #3</span>
+    <span class="badge-ieee">IEEE §13.1.5.1</span>
+    
+  </div>
+  <div class="rn-dev-body"><p>Section 13.1.5.1 says that <code>apply_config_settings</code> shall search all fields that match for the component's scope.  This operation is very expensive, as it implies a regex check against all resources in the database.  The actual behavior is to only check for fields that have been defined in `<code> </code>uvm_field_* <code>macros.  See the documentation of</code> uvm_component::apply_config_settings_mode `` for more information.</p></div>
+  <div class="rn-sym-list"><a href="docs_view/base/uvm_component-svh.html#doc-nav-item-v1800-5014" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_component-svh.html#doc-nav-item-v1800-5014"><code>uvm_component::apply_config_settings_mode</code></a><a href="docs_view/base/uvm_component-svh.html#uvm_component.apply_config_settings" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_component-svh.html#uvm_component.apply_config_settings"><code>uvm_component::apply_config_settings</code></a></div>
+</div>
+</div>
+      
+      <div class="rn-subsection">
+  <h3 class="rn-subtitle">Bug Fixes &amp; Errata (11)</h3>
+  <div class="SBorder"><table class="STable rn-fix-table" border="0" cellspacing="0" cellpadding="0">
+    <thead><tr><th>Identifier</th><th>Description</th></tr></thead>
+    <tbody><tr class="rn-fix-row" data-search="2020-3.1 mantis 8419 compatibility: &lt;code&gt;uvm_event#(t)::add_callback/delete_callback&lt;/code&gt; missing"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8419" target="_blank" rel="noopener noreferrer">Mantis 8419</a></td><td class="rn-fix-desc">Compatibility: <code>uvm_event#(T)::add_callback/delete_callback</code> missing</td></tr><tr class="rn-fix-row" data-search="2020-3.1 mantis 8406 compatibility: add &lt;code&gt;begin/end_event&lt;/code&gt; to &lt;code&gt;uvm_transaction&lt;/code&gt;"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8406" target="_blank" rel="noopener noreferrer">Mantis 8406</a></td><td class="rn-fix-desc">Compatibility: add <code>begin/end_event</code> to <code>uvm_transaction</code></td></tr><tr class="rn-fix-row" data-search="2020-3.1 mantis 8407 compatibility: `&lt;code&gt; &lt;/code&gt;uvm_print_* `` macros removed"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8407" target="_blank" rel="noopener noreferrer">Mantis 8407</a></td><td class="rn-fix-desc">Compatibility: `<code> </code>uvm_print_* `` macros removed</td></tr><tr class="rn-fix-row" data-search="2020-3.1 mantis 8405 compatibility: &lt;code&gt;uvm_deprecated_defines.svh&lt;/code&gt; is missing"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8405" target="_blank" rel="noopener noreferrer">Mantis 8405</a></td><td class="rn-fix-desc">Compatibility: <code>uvm_deprecated_defines.svh</code> is missing</td></tr><tr class="rn-fix-row" data-search="2020-3.1 mantis 8404 compatibility: &lt;code&gt;uvm_report_object::get_report_server&lt;/code&gt;"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8404" target="_blank" rel="noopener noreferrer">Mantis 8404</a></td><td class="rn-fix-desc">Compatibility: <code>uvm_report_object::get_report_server</code></td></tr><tr class="rn-fix-row" data-search="2020-3.1 mantis 7365 &lt;code&gt;+uvm_set_verbosity&lt;/code&gt; does not work when a non-zero time is given"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=7365" target="_blank" rel="noopener noreferrer">Mantis 7365</a></td><td class="rn-fix-desc"><code>+uvm_set_verbosity</code> does not work when a non-zero time is given</td></tr><tr class="rn-fix-row" data-search="2020-3.1 mantis 5000 `uvm_[bitstream\"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=5000" target="_blank" rel="noopener noreferrer">Mantis 5000</a></td><td class="rn-fix-desc">`uvm_[bitstream\</td></tr><tr class="rn-fix-row" data-search="2020-3.1 mantis 7340 request for explicit transaction_id type"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=7340" target="_blank" rel="noopener noreferrer">Mantis 7340</a></td><td class="rn-fix-desc">Request for explicit transaction_id type</td></tr><tr class="rn-fix-row" data-search="2020-3.1 mantis 8446 add policy extension for packers to indicate array operations"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8446" target="_blank" rel="noopener noreferrer">Mantis 8446</a></td><td class="rn-fix-desc">Add policy extension for packers to indicate array operations</td></tr><tr class="rn-fix-row" data-search="2020-3.1 mantis 8376 &lt;code&gt;static const xx&lt;/code&gt; class members with initialization"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8376" target="_blank" rel="noopener noreferrer">Mantis 8376</a></td><td class="rn-fix-desc"><code>static const xx</code> class members with initialization</td></tr><tr class="rn-fix-row" data-search="2020-3.1 mantis  static races in &lt;code&gt;static const&lt;/code&gt; declarations"><td class="rn-fix-id"><a href="https://github.com/accellera-official/uvm-core/issues/6" target="_blank" rel="noopener noreferrer">Github Issue #6</a></td><td class="rn-fix-desc">Static races in <code>static const</code> declarations</td></tr></tbody>
+  </table></div>
+</div>
+    </div>
+  </div>
+</div><div class="CGroup rn-ver-section" id="doc-nav-ver-2020-3-0" data-doc-topic="doc-nav-ver-2020-3-0" data-anchor="ver-2020-3-0" data-ver="2020-3.0">
+  <div class="CTopic">
+    <h2 class="CTitle"><a name="ver-2020-3-0" id="ver-2020-3-0">UVM 2020-3.0</a></h2>
+    <div class="method-meta-bar">
+      <span class="uvm-ver-badge-inline is-added">Kit 1800.2 2020.3.0</span>
+      <span class="badge-subclass">13 fixes</span>
+      <span class="badge-deviation">3 IEEE deviations</span>
+      <span class="badge-compat" title="Includes uvm_compat_pkg compatibility layer">uvm_compat_pkg</span>
+    </div>
+    <div class="CBody">
+      <p>This kit provides a Systemverilog library matching the requirements of <a href="https://ieeexplore.ieee.org/document/9195920" target="_blank" rel="noopener noreferrer">IEEE 1800.2-2020</a>. 
+See details in the Library Release Description below.</p>
+<p><strong>Note:</strong> The implementation provided deviates from the 1800.2-2020 standard, see [DEVIATIONS.md](./DEVIATIONS.md) for additional details.</p>
+      <div class="rn-subsection">
+  <h3 class="rn-subtitle">Deviations from IEEE 1800.2 (3)</h3>
+  <div class="rn-dev-card" data-search="2020-3.0 mantis 4009 18.2.3.4 uvm_reg_map::add_submap uvm_reg_map section 18.2.3.4 says that an address map may be added to multiple address maps if it is accessible from multiple pysical interfaces. this map structure was not supported in uvm1.2 and an attempt to add to multiple ad...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #1</span>
+    <span class="badge-ieee">IEEE §18.2.3.4</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=4009" target="_blank" rel="noopener noreferrer">Mantis #4009</a>
+  </div>
+  <div class="rn-dev-body"><p>Section 18.2.3.4 says that an address map may be added to multiple address maps if it is accessible from multiple pysical interfaces.  This map structure was not supported in UVM1.2 and an attempt to add to multiple address maps would result in an error.  Adding such support will require extensive rework and likely API enhancements, which was not in the scope of the 1.0 implementation effort.  This implementation will still produce an error if an address map is added to multiple address maps.</p></div>
+  <div class="rn-sym-list"><a href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map.add_submap" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map.add_submap"><code>uvm_reg_map::add_submap</code></a><a href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map"><code>uvm_reg_map</code></a></div>
+</div><div class="rn-dev-card" data-search="2020-3.0 mantis 7091 18.4.3.6 uvm_reg_block::get_local_map uvm_reg_map::get_default_map section 18.4.3.6 says that if the map argument passed to get_local_map() is null, then the default map of the parent block is returned. the actual behaviour is to return the result of the get_default_map() call.">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #2</span>
+    <span class="badge-ieee">IEEE §18.4.3.6</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=7091" target="_blank" rel="noopener noreferrer">Mantis #7091</a>
+  </div>
+  <div class="rn-dev-body"><p>Section 18.4.3.6 says that if the map argument passed to get_local_map() is null, then the default map of the parent block is returned. The actual behaviour is to return the result of the get_default_map() call.</p></div>
+  <div class="rn-sym-list"><a href="docs_view/reg/uvm_reg_block-svh.html#uvm_reg_block" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_block-svh.html#uvm_reg_block"><code>uvm_reg_block::get_local_map</code></a><a href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map"><code>uvm_reg_map::get_default_map</code></a></div>
+</div><div class="rn-dev-card" data-search="2020-3.0 mantis  13.1.5.1 uvm_component::apply_config_settings_mode uvm_component::apply_config_settings section 13.1.5.1 says that apply_config_settings shall search all fields that match for the component&#x27;s scope. this operation is very expensive, as it implies a regex check against all resources in the database. the a...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #3</span>
+    <span class="badge-ieee">IEEE §13.1.5.1</span>
+    
+  </div>
+  <div class="rn-dev-body"><p>Section 13.1.5.1 says that <code>apply_config_settings</code> shall search all fields that match for the component's scope.  This operation is very expensive, as it implies a regex check against all resources in the database.  The actual behavior is to only check for fields that have been defined in `<code> </code>uvm_field_* <code>macros.  See the documentation of</code> uvm_component::apply_config_settings_mode `` for more information.</p></div>
+  <div class="rn-sym-list"><a href="docs_view/base/uvm_component-svh.html#doc-nav-item-v1800-5014" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_component-svh.html#doc-nav-item-v1800-5014"><code>uvm_component::apply_config_settings_mode</code></a><a href="docs_view/base/uvm_component-svh.html#uvm_component.apply_config_settings" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_component-svh.html#uvm_component.apply_config_settings"><code>uvm_component::apply_config_settings</code></a></div>
+</div>
+</div>
+      
+      <div class="rn-subsection">
+  <h3 class="rn-subtitle">Bug Fixes &amp; Errata (13)</h3>
+  <div class="SBorder"><table class="STable rn-fix-table" border="0" cellspacing="0" cellpadding="0">
+    <thead><tr><th>Identifier</th><th>Description</th></tr></thead>
+    <tbody><tr class="rn-fix-row" data-search="2020-3.0 mantis  description"><td class="rn-fix-id">Mantis Number</td><td class="rn-fix-desc">Description</td></tr><tr class="rn-fix-row" data-search="2020-3.0 mantis  &lt;code&gt;uvm_compat_packer&lt;/code&gt; works wrong for &lt;code&gt;unpack_object&lt;/code&gt; method"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=7944" target="_blank" rel="noopener noreferrer">Mantis_7944</a></td><td class="rn-fix-desc"><code>uvm_compat_packer</code> works wrong for <code>unpack_object</code> method</td></tr><tr class="rn-fix-row" data-search="2020-3.0 mantis  compatibility: &lt;code&gt;uvm_resource#(t)::get_by_name&lt;/code&gt; and &lt;code&gt;get_by_type&lt;/code&gt; missing in 2020-2.0"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=7915" target="_blank" rel="noopener noreferrer">Mantis_7915</a></td><td class="rn-fix-desc">Compatibility: <code>uvm_resource#(T)::get_by_name</code> and <code>get_by_type</code> missing in 2020-2.0</td></tr><tr class="rn-fix-row" data-search="2020-3.0 mantis  tlm gp buffer overflow during unpack operation"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=8224" target="_blank" rel="noopener noreferrer">Mantis_8224</a></td><td class="rn-fix-desc">TLM GP Buffer overflow during unpack operation</td></tr><tr class="rn-fix-row" data-search="2020-3.0 mantis  all classes should derive from &lt;code&gt;uvm_void&lt;/code&gt;"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=7879" target="_blank" rel="noopener noreferrer">Mantis_7879</a></td><td class="rn-fix-desc">All classes should derive from <code>uvm_void</code></td></tr><tr class="rn-fix-row" data-search="2020-3.0 mantis  &lt;code&gt;uvm_enable_deprecated&lt;/code&gt; in 1800.2-2020 2.0 library"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=7932" target="_blank" rel="noopener noreferrer">Mantis_7932</a></td><td class="rn-fix-desc"><code>UVM_ENABLE_DEPRECATED</code> in 1800.2-2020 2.0 library</td></tr><tr class="rn-fix-row" data-search="2020-3.0 mantis  compat: uvm messaging macros introduce unnecessary dependency on &lt;code&gt;uvm_report_object&lt;/code&gt;"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=7916" target="_blank" rel="noopener noreferrer">Mantis_7916</a></td><td class="rn-fix-desc">Compat: UVM Messaging macros introduce unnecessary dependency on <code>uvm_report_object</code></td></tr><tr class="rn-fix-row" data-search="2020-3.0 mantis  poll api using simulator callback"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=7696" target="_blank" rel="noopener noreferrer">Mantis_7696</a></td><td class="rn-fix-desc">Poll API using Simulator callback</td></tr><tr class="rn-fix-row" data-search="2020-3.0 mantis  &lt;code&gt;uvm_tlm_fifo::flush&lt;/code&gt; uses bit instead of int for &lt;code&gt;mailbox::try_get&lt;/code&gt; return value"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=7933" target="_blank" rel="noopener noreferrer">Mantis_7933</a></td><td class="rn-fix-desc"><code>uvm_tlm_fifo::flush</code> uses bit instead of int for <code>mailbox::try_get</code> return value</td></tr><tr class="rn-fix-row" data-search="2020-3.0 mantis  lint: one-line if/else statements should use &lt;code&gt;begin...end&lt;/code&gt;"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=7919" target="_blank" rel="noopener noreferrer">Mantis_7919</a></td><td class="rn-fix-desc">LINT: one-line if/else statements should use <code>begin...end</code></td></tr><tr class="rn-fix-row" data-search="2020-3.0 mantis  add a process guard class"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=7935" target="_blank" rel="noopener noreferrer">Mantis_7935</a></td><td class="rn-fix-desc">Add a process guard class</td></tr><tr class="rn-fix-row" data-search="2020-3.0 mantis  jumping to extract phase results in extract executing twice"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=6475" target="_blank" rel="noopener noreferrer">Mantis_6745</a></td><td class="rn-fix-desc">Jumping to extract phase results in extract executing twice</td></tr><tr class="rn-fix-row" data-search="2020-3.0 mantis  no arbitration to protect the &lt;code&gt;rw_info&lt;/code&gt; of front door sequence from being accessed by multiple threads simultaneously"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=5315" target="_blank" rel="noopener noreferrer">Mantis_5315</a></td><td class="rn-fix-desc">No arbitration to protect the <code>rw_info</code> of front door sequence from being accessed by multiple threads simultaneously</td></tr></tbody>
+  </table></div>
+</div>
+    </div>
+  </div>
+</div><div class="CGroup rn-ver-section" id="doc-nav-ver-2020-2-0" data-doc-topic="doc-nav-ver-2020-2-0" data-anchor="ver-2020-2-0" data-ver="2020-2.0">
+  <div class="CTopic">
+    <h2 class="CTitle"><a name="ver-2020-2-0" id="ver-2020-2-0">UVM 2020-2.0</a></h2>
+    <div class="method-meta-bar">
+      <span class="uvm-ver-badge-inline is-added">Kit 1800.2-2020 2.0</span>
+      <span class="badge-subclass">18 fixes</span>
+      <span class="badge-deviation">3 IEEE deviations</span>
+      
+    </div>
+    <div class="CBody">
+      <p>This kit provides a Systemverilog library matching the requirements of <a href="https://ieeexplore.ieee.org/document/9195920" target="_blank" rel="noopener noreferrer">IEEE 1800.2-2020</a>. 
+See details in the Library Release Description below.</p>
+<p><strong>Note:</strong> The implementation provided deviates from the 1800.2-2020 standard, see [DEVIATIONS.md](./DEVIATIONS.md) for additional details.</p>
+      <div class="rn-subsection">
+  <h3 class="rn-subtitle">Deviations from IEEE 1800.2 (3)</h3>
+  <div class="rn-dev-card" data-search="2020-2.0 mantis 4009 18.2.3.4 uvm_reg_map::add_submap uvm_reg_map section 18.2.3.4 says that an address map may be added to multiple address maps if it is accessible from multiple pysical interfaces. this map structure was not supported in uvm1.2 and an attempt to add to multiple ad...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #1</span>
+    <span class="badge-ieee">IEEE §18.2.3.4</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=4009" target="_blank" rel="noopener noreferrer">Mantis #4009</a>
+  </div>
+  <div class="rn-dev-body"><p>Section 18.2.3.4 says that an address map may be added to multiple address maps if it is accessible from multiple pysical interfaces.  This map structure was not supported in UVM1.2 and an attempt to add to multiple address maps would result in an error.  Adding such support will require extensive rework and likely API enhancements, which was not in the scope of the 1.0 implementation effort.  This implementation will still produce an error if an address map is added to multiple address maps.</p></div>
+  <div class="rn-sym-list"><a href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map.add_submap" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map.add_submap"><code>uvm_reg_map::add_submap</code></a><a href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map"><code>uvm_reg_map</code></a></div>
+</div><div class="rn-dev-card" data-search="2020-2.0 mantis 7091 18.4.3.6 uvm_reg_block::get_local_map uvm_reg_map::get_default_map section 18.4.3.6 says that if the map argument passed to get_local_map() is null, then the default map of the parent block is returned. the actual behaviour is to return the result of the get_default_map() call.">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #2</span>
+    <span class="badge-ieee">IEEE §18.4.3.6</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=7091" target="_blank" rel="noopener noreferrer">Mantis #7091</a>
+  </div>
+  <div class="rn-dev-body"><p>Section 18.4.3.6 says that if the map argument passed to get_local_map() is null, then the default map of the parent block is returned. The actual behaviour is to return the result of the get_default_map() call.</p></div>
+  <div class="rn-sym-list"><a href="docs_view/reg/uvm_reg_block-svh.html#uvm_reg_block" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_block-svh.html#uvm_reg_block"><code>uvm_reg_block::get_local_map</code></a><a href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map"><code>uvm_reg_map::get_default_map</code></a></div>
+</div><div class="rn-dev-card" data-search="2020-2.0 mantis  13.1.5.1 uvm_component::apply_config_settings_mode uvm_component::apply_config_settings section 13.1.5.1 says that apply_config_settings shall search all fields that match for the component&#x27;s scope. this operation is very expensive, as it implies a regex check against all resources in the database. the a...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #3</span>
+    <span class="badge-ieee">IEEE §13.1.5.1</span>
+    
+  </div>
+  <div class="rn-dev-body"><p>Section 13.1.5.1 says that <code>apply_config_settings</code> shall search all fields that match for the component's scope.  This operation is very expensive, as it implies a regex check against all resources in the database.  The actual behavior is to only check for fields that have been defined in `<code> </code>uvm_field_* <code>macros.  See the documentation of</code> uvm_component::apply_config_settings_mode `` for more information.</p></div>
+  <div class="rn-sym-list"><a href="docs_view/base/uvm_component-svh.html#doc-nav-item-v1800-5014" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_component-svh.html#doc-nav-item-v1800-5014"><code>uvm_component::apply_config_settings_mode</code></a><a href="docs_view/base/uvm_component-svh.html#uvm_component.apply_config_settings" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_component-svh.html#uvm_component.apply_config_settings"><code>uvm_component::apply_config_settings</code></a></div>
+</div>
+</div>
+      
+      <div class="rn-subsection">
+  <h3 class="rn-subtitle">Bug Fixes &amp; Errata (18)</h3>
+  <div class="SBorder"><table class="STable rn-fix-table" border="0" cellspacing="0" cellpadding="0">
+    <thead><tr><th>Identifier</th><th>Description</th></tr></thead>
+    <tbody><tr class="rn-fix-row" data-search="2020-2.0 mantis  description"><td class="rn-fix-id">Mantis Number</td><td class="rn-fix-desc">Description</td></tr><tr class="rn-fix-row" data-search="2020-2.0 mantis 4675 &lt;code&gt;uvm_reg_field::is_indv_accessible&lt;/code&gt; looks bogus."><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=4675" target="_blank" rel="noopener noreferrer">Mantis 4675</a></td><td class="rn-fix-desc"><code>uvm_reg_field::is_indv_accessible</code> looks bogus.</td></tr><tr class="rn-fix-row" data-search="2020-2.0 mantis 5449 the &lt;code&gt;uvm_reg_predictor&lt;/code&gt; ignored status of bus_op."><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=5449" target="_blank" rel="noopener noreferrer">Mantis 5449</a></td><td class="rn-fix-desc">The <code>uvm_reg_predictor</code> ignored status of bus_op.</td></tr><tr class="rn-fix-row" data-search="2020-2.0 mantis 5648 &lt;code&gt;define_domain&lt;/code&gt; always adds &lt;code&gt;uvm_sched&lt;/code&gt;, even when it shouldn&#x27;t"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=5648" target="_blank" rel="noopener noreferrer">Mantis 5648</a></td><td class="rn-fix-desc"><code>define_domain</code> always adds <code>uvm_sched</code>, even when it shouldn't</td></tr><tr class="rn-fix-row" data-search="2020-2.0 mantis 5707 &lt;code&gt;find_override_by_type&lt;/code&gt; causes false errors when called by the user"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=5707" target="_blank" rel="noopener noreferrer">Mantis 5707</a></td><td class="rn-fix-desc"><code>find_override_by_type</code> causes false errors when called by the user</td></tr><tr class="rn-fix-row" data-search="2020-2.0 mantis 6273 &lt;code&gt;uvm_reg::mirror&lt;/code&gt; task has not released lock when map is null"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=6273" target="_blank" rel="noopener noreferrer">Mantis 6273</a></td><td class="rn-fix-desc"><code>uvm_reg::mirror</code> task has not released lock when map is NULL</td></tr><tr class="rn-fix-row" data-search="2020-2.0 mantis 6556 &lt;code&gt;uvm_config_db::set&lt;/code&gt; ignores regex in &lt;code&gt;inst_name&lt;/code&gt; when context is supplied"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=6556" target="_blank" rel="noopener noreferrer">Mantis 6556</a></td><td class="rn-fix-desc"><code>uvm_config_db::set</code> ignores regex in <code>inst_name</code> when context is supplied</td></tr><tr class="rn-fix-row" data-search="2020-2.0 mantis 6966 access synchronization issue in &lt;code&gt;uvm_reg&lt;/code&gt; class"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=6966" target="_blank" rel="noopener noreferrer">Mantis 6966</a></td><td class="rn-fix-desc">Access synchronization issue in <code>uvm_reg</code> class</td></tr><tr class="rn-fix-row" data-search="2020-2.0 mantis 7011 &lt;code&gt;uvm_*_context&lt;/code&gt; macros can result in method chaining"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=7011" target="_blank" rel="noopener noreferrer">Mantis 7011</a></td><td class="rn-fix-desc"><code>uvm_*_context</code> macros can result in method chaining</td></tr><tr class="rn-fix-row" data-search="2020-2.0 mantis 7212 null object access while frontdoor reading/writing fields with no adapter"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=7212" target="_blank" rel="noopener noreferrer">Mantis 7212</a></td><td class="rn-fix-desc">Null Object Access while frontdoor reading/writing fields with no adapter</td></tr><tr class="rn-fix-row" data-search="2020-2.0 mantis 7240 &lt;code&gt;uvm_reg_field::write()&lt;/code&gt; does not call &lt;code&gt;set()&lt;/code&gt; method to update the desired value of the field"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=7240" target="_blank" rel="noopener noreferrer">Mantis 7240</a></td><td class="rn-fix-desc"><code>uvm_reg_field::write()</code> does not call <code>set()</code> method to update the desired value of the field</td></tr><tr class="rn-fix-row" data-search="2020-2.0 mantis 7276 killing a sequence can cause a hang (&lt;code&gt;get&lt;/code&gt;/&lt;code&gt;get_next_item&lt;/code&gt;/&lt;code&gt;peek&lt;/code&gt;) or &lt;code&gt;try_next_blocked&lt;/code&gt; error (&lt;code&gt;try_next_item&lt;/code&gt;)"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=7276" target="_blank" rel="noopener noreferrer">Mantis 7276</a></td><td class="rn-fix-desc">Killing a sequence can cause a hang (<code>get</code>/<code>get_next_item</code>/<code>peek</code>) or <code>TRY_NEXT_BLOCKED</code> error (<code>try_next_item</code>)</td></tr><tr class="rn-fix-row" data-search="2020-2.0 mantis 7279 &lt;code&gt;uvm_recorder&lt;/code&gt; loops indefinitely when recorder encounters an object it has already recorded"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=7279" target="_blank" rel="noopener noreferrer">Mantis 7279</a></td><td class="rn-fix-desc"><code>uvm_recorder</code> loops indefinitely when recorder encounters an object it has already recorded</td></tr><tr class="rn-fix-row" data-search="2020-2.0 mantis 7280 zero-time race in sequence start status check"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=7280" target="_blank" rel="noopener noreferrer">Mantis 7280</a></td><td class="rn-fix-desc">Zero-time race in sequence start status check</td></tr><tr class="rn-fix-row" data-search="2020-2.0 mantis 7472 lock not released in &lt;code&gt;uvm_reg_field::do_write()&lt;/code&gt;/&lt;code&gt;do_read()&lt;/code&gt; if &lt;code&gt;xcheck_accessx()&lt;/code&gt; call fails."><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=7472" target="_blank" rel="noopener noreferrer">Mantis 7472</a></td><td class="rn-fix-desc">lock not released in <code>uvm_reg_field::do_write()</code>/<code>do_read()</code> if <code>Xcheck_accessX()</code> call fails.</td></tr><tr class="rn-fix-row" data-search="2020-2.0 mantis 7542 improve &lt;code&gt;uvm_field_op&lt;/code&gt; flag compatiblity solution"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=7542" target="_blank" rel="noopener noreferrer">Mantis 7542</a></td><td class="rn-fix-desc">Improve <code>uvm_field_op</code> flag compatiblity solution</td></tr><tr class="rn-fix-row" data-search="2020-2.0 mantis 7704 &lt;code&gt;uvm_field_object&lt;/code&gt; macro fails when variable name is &lt;code&gt;state&lt;/code&gt;"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=7704" target="_blank" rel="noopener noreferrer">Mantis 7704</a></td><td class="rn-fix-desc"><code>uvm_field_object</code> macro fails when variable name is <code>state</code></td></tr><tr class="rn-fix-row" data-search="2020-2.0 mantis 7715 uvm report macros don&#x27;t check action"><td class="rn-fix-id"><a href="https://accellera.mantishub.io/view.php?id=7715" target="_blank" rel="noopener noreferrer">Mantis 7715</a></td><td class="rn-fix-desc">UVM Report Macros don't check action</td></tr></tbody>
+  </table></div>
+</div>
+    </div>
+  </div>
+</div><div class="CGroup rn-ver-section" id="doc-nav-ver-2020-1-1" data-doc-topic="doc-nav-ver-2020-1-1" data-anchor="ver-2020-1-1" data-ver="2020-1.1">
+  <div class="CTopic">
+    <h2 class="CTitle"><a name="ver-2020-1-1" id="ver-2020-1-1">UVM 2020-1.1</a></h2>
+    <div class="method-meta-bar">
+      <span class="uvm-ver-badge-inline is-added">Kit 1800.2-2020 1.1</span>
+      <span class="badge-subclass">0 fixes</span>
+      <span class="badge-deviation">2 IEEE deviations</span>
+      
+    </div>
+    <div class="CBody">
+      <p>This kit provides a Systemverilog library matching the requirements of <a href="https://ieeexplore.ieee.org/document/9195920" target="_blank" rel="noopener noreferrer">IEEE 1800.2-2020</a>. 
+See details in the Library Release Description below.</p>
+<p><strong>Note:</strong> The implementation provided deviates from the 1800.2-2020 standard, see [DEVIATIONS.md](./DEVIATIONS.md) for additional details.</p>
+      <div class="rn-subsection">
+  <h3 class="rn-subtitle">Deviations from IEEE 1800.2 (2)</h3>
+  <div class="rn-dev-card" data-search="2020-1.1 mantis 4009 18.2.3.4 uvm_reg_map::add_submap uvm_reg_map section 18.2.3.4 says that an address map may be added to multiple address maps if it is accessible from multiple pysical interfaces. this map structure was not supported in uvm1.2 and an attempt to add to multiple ad...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #1</span>
+    <span class="badge-ieee">IEEE §18.2.3.4</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=4009" target="_blank" rel="noopener noreferrer">Mantis #4009</a>
+  </div>
+  <div class="rn-dev-body"><p>Section 18.2.3.4 says that an address map may be added to multiple address maps if it is accessible from multiple pysical interfaces.  This map structure was not supported in UVM1.2 and an attempt to add to multiple address maps would result in an error.  Adding such support will require extensive rework and likely API enhancements, which was not in the scope of the 1.0 implementation effort.  This implementation will still produce an error if an address map is added to multiple address maps.</p></div>
+  <div class="rn-sym-list"><a href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map.add_submap" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map.add_submap"><code>uvm_reg_map::add_submap</code></a><a href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map"><code>uvm_reg_map</code></a></div>
+</div><div class="rn-dev-card" data-search="2020-1.1 mantis 7091 18.4.3.6 uvm_reg_block::get_local_map uvm_reg_map::get_default_map section 18.4.3.6 says that if the map argument passed to get_local_map() is null, then the default map of the parent block is returned. the actual behaviour is to return the result of the get_default_map() call.">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #2</span>
+    <span class="badge-ieee">IEEE §18.4.3.6</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=7091" target="_blank" rel="noopener noreferrer">Mantis #7091</a>
+  </div>
+  <div class="rn-dev-body"><p>Section 18.4.3.6 says that if the map argument passed to get_local_map() is null, then the default map of the parent block is returned. The actual behaviour is to return the result of the get_default_map() call.</p></div>
+  <div class="rn-sym-list"><a href="docs_view/reg/uvm_reg_block-svh.html#uvm_reg_block" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_block-svh.html#uvm_reg_block"><code>uvm_reg_block::get_local_map</code></a><a href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map"><code>uvm_reg_map::get_default_map</code></a></div>
+</div>
+</div>
+      
+      
+    </div>
+  </div>
+</div><div class="CGroup rn-ver-section" id="doc-nav-ver-2020-1-0" data-doc-topic="doc-nav-ver-2020-1-0" data-anchor="ver-2020-1-0" data-ver="2020-1.0">
+  <div class="CTopic">
+    <h2 class="CTitle"><a name="ver-2020-1-0" id="ver-2020-1-0">UVM 2020-1.0</a></h2>
+    <div class="method-meta-bar">
+      <span class="uvm-ver-badge-inline is-added">Kit 1800.2-2020 1.0</span>
+      <span class="badge-subclass">0 fixes</span>
+      <span class="badge-deviation">2 IEEE deviations</span>
+      
+    </div>
+    <div class="CBody">
+      <p>This kit provides a Systemverilog library matching the requirements of <a href="https://ieeexplore.ieee.org/document/9195920" target="_blank" rel="noopener noreferrer">IEEE 1800.2-2020</a>. 
+See details in the Library Release Description below.</p>
+<p><strong>Note:</strong> The implementation provided deviates from the 1800.2-2020 standard, see [DEVIATIONS.md](./DEVIATIONS.md) for additional details.</p>
+      <div class="rn-subsection">
+  <h3 class="rn-subtitle">Deviations from IEEE 1800.2 (2)</h3>
+  <div class="rn-dev-card" data-search="2020-1.0 mantis 4009 18.2.3.4 uvm_reg_map::add_submap uvm_reg_map section 18.2.3.4 says that an address map may be added to multiple address maps if it is accessible from multiple pysical interfaces. this map structure was not supported in uvm1.2 and an attempt to add to multiple ad...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #1</span>
+    <span class="badge-ieee">IEEE §18.2.3.4</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=4009" target="_blank" rel="noopener noreferrer">Mantis #4009</a>
+  </div>
+  <div class="rn-dev-body"><p>Section 18.2.3.4 says that an address map may be added to multiple address maps if it is accessible from multiple pysical interfaces.  This map structure was not supported in UVM1.2 and an attempt to add to multiple address maps would result in an error.  Adding such support will require extensive rework and likely API enhancements, which was not in the scope of the 1.0 implementation effort.  This implementation will still produce an error if an address map is added to multiple address maps.</p></div>
+  <div class="rn-sym-list"><a href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map.add_submap" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map.add_submap"><code>uvm_reg_map::add_submap</code></a><a href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map"><code>uvm_reg_map</code></a></div>
+</div><div class="rn-dev-card" data-search="2020-1.0 mantis 7091 18.4.3.6 uvm_reg_block::get_local_map uvm_reg_map::get_default_map section 18.4.3.6 says that if the map argument passed to get_local_map() is null, then the default map of the parent block is returned. the actual behaviour is to return the result of the get_default_map() call.">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #2</span>
+    <span class="badge-ieee">IEEE §18.4.3.6</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=7091" target="_blank" rel="noopener noreferrer">Mantis #7091</a>
+  </div>
+  <div class="rn-dev-body"><p>Section 18.4.3.6 says that if the map argument passed to get_local_map() is null, then the default map of the parent block is returned. The actual behaviour is to return the result of the get_default_map() call.</p></div>
+  <div class="rn-sym-list"><a href="docs_view/reg/uvm_reg_block-svh.html#uvm_reg_block" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_block-svh.html#uvm_reg_block"><code>uvm_reg_block::get_local_map</code></a><a href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map"><code>uvm_reg_map::get_default_map</code></a></div>
+</div>
+</div>
+      
+      
+    </div>
+  </div>
+</div><div class="CGroup rn-ver-section" id="doc-nav-ver-2017-1-1" data-doc-topic="doc-nav-ver-2017-1-1" data-anchor="ver-2017-1-1" data-ver="2017-1.1">
+  <div class="CTopic">
+    <h2 class="CTitle"><a name="ver-2017-1-1" id="ver-2017-1-1">UVM 2017-1.1</a></h2>
+    <div class="method-meta-bar">
+      <span class="uvm-ver-badge-inline is-added">Kit 1800.2-2017 1.1</span>
+      <span class="badge-subclass">0 fixes</span>
+      <span class="badge-deviation">10 IEEE deviations</span>
+      
+    </div>
+    <div class="CBody">
+      <p>This kit provides a Systemverilog library matching the requirements of <a href="https://ieeexplore.ieee.org/document/7932212/" target="_blank" rel="noopener noreferrer">IEEE 1800.2-2017</a>. 
+See details in the Library Release Description below.</p>
+<p><strong>Note:</strong> The implementation provided deviates from the 1800.2-2017 standard, see [DEVIATIONS.md](./DEVIATIONS.md) for additional details.</p>
+      <div class="rn-subsection">
+  <h3 class="rn-subtitle">Deviations from IEEE 1800.2 (10)</h3>
+  <div class="rn-dev-card" data-search="2017-1.1 mantis 6377 10.7.2.5 uvm_callbacks::get_all the uvm_callbacks::get_all method as defined in section 10.7.2.5 is insufficient to retrieve all callbacks registered on a given instance of an object, as there is no way to filter based on an object instance. the imp...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #1</span>
+    <span class="badge-ieee">IEEE §10.7.2.5</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=6377" target="_blank" rel="noopener noreferrer">Mantis #6377</a>
+  </div>
+  <div class="rn-dev-body"><p>The <code>uvm_callbacks::get_all</code> method as defined in section 10.7.2.5 is insufficient to retrieve all callbacks registered on a given <em>instance</em> of an object, as there is no way to filter based on an object instance.  The implementation adds an additional argument to the method to overcome the issue of resolving the instance specific callbacks.</p>
+<p>The implemented signature is:</p>
+<pre class="dev-code-snippet"><code>  static function void get_all ( ref CB all_callbacks[$] <b>, input T obj=null</b> ); </code></pre></div>
+  <div class="rn-sym-list"><a href="docs_view/base/uvm_callback-svh.html#doc-nav-item-v1800-5002" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_callback-svh.html#doc-nav-item-v1800-5002"><code>uvm_callbacks::get_all</code></a></div>
+</div><div class="rn-dev-card" data-search="2017-1.1 mantis 6423 16.5.3.1 uvm_packer::set_packed_bits uvm_packer::set_packed_bytes uvm_packer::set_packed_ints uvm_packer::set_packed_longints uvm_packer::get_packed_bits uvm_packer::get_packed_bytes uvm_packer::get_packed_ints uvm_packer::get_packed_longints uvm_object::pack uvm_object::unpack the uvm_packer::set_packed_* and uvm_packer::get_packed_* methods as defined in sections 16.5.3.1 and 16.5.3.2 use signed arguments while the uvm_object::pack and uvm_object::unpack methods are specified in sections 5...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #2</span>
+    <span class="badge-ieee">IEEE §16.5.3.1</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=6423" target="_blank" rel="noopener noreferrer">Mantis #6423</a>
+  </div>
+  <div class="rn-dev-body"><p>The <code>uvm_packer::set_packed_*</code> and <code>uvm_packer::get_packed_*</code> methods as defined in sections 16.5.3.1 and 16.5.3.2 use <code>signed</code> arguments while the <code>uvm_object::pack</code> and <code>uvm_object::unpack</code> methods are specified in sections 5.3.10 and 5.3.11 as <code>unsigned</code>. The implementation keeps the arguments <code>unsigned</code>, so as to remain consistent with the other packing APIs.</p>
+<p>The implemented sigatures are:</p>
+<pre class="dev-code-snippet"><code>virtual function void uvm_packer::set_packed_bits( ref bit <b>unsigned</b> stream[] );
+virtual function void uvm_packer::set_packed_bytes( ref byte <b>unsigned</b> stream[] );
+virtual function void uvm_packer::set_packed_ints( ref int <b>unsigned</b> stream[] );
+virtual function void uvm_packer::set_packed_longints( ref longint <b>unsigned</b> stream[] );
+
+virtual function void uvm_packer::get_packed_bits( ref bit <b>unsigned</b> stream[] );
+virtual function void uvm_packer::get_packed_bytes( ref byte <b>unsigned</b> stream[] );
+virtual function void uvm_packer::get_packed_ints( ref int <b>unsigned</b> stream[] );
+virtual function void uvm_packer::get_packed_longints( ref longint <b>unsigned</b> stream[] );</code></pre></div>
+  <div class="rn-sym-list"><a href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5002" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5002"><code>uvm_packer::set_packed_bits</code></a><a href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5003" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5003"><code>uvm_packer::set_packed_bytes</code></a><a href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5004" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5004"><code>uvm_packer::set_packed_ints</code></a><a href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5005" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5005"><code>uvm_packer::set_packed_longints</code></a><a href="docs_view/base/uvm_packer-svh.html#doc-nav-item-ast-1003" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_packer-svh.html#doc-nav-item-ast-1003"><code>uvm_packer::get_packed_bits</code></a><a href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5006" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5006"><code>uvm_packer::get_packed_bytes</code></a><a href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5007" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5007"><code>uvm_packer::get_packed_ints</code></a><a href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5008" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5008"><code>uvm_packer::get_packed_longints</code></a><a href="docs_view/base/uvm_object-svh.html#uvm_object.pack" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_object-svh.html#uvm_object.pack"><code>uvm_object::pack</code></a><a href="docs_view/base/uvm_object-svh.html#uvm_object.unpack" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_object-svh.html#uvm_object.unpack"><code>uvm_object::unpack</code></a></div>
+</div><div class="rn-dev-card" data-search="2017-1.1 mantis 6260 9.3.1.7.1 uvm_phase::get_objection uvm_phase::get_objection_count the uvm_phase::get_objection method is defined in section 9.3.1.7.1 as being non-virtual. the implementation has made the function virtual to ensure uniformity with the other phase done objections methods defined in s...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #3</span>
+    <span class="badge-ieee">IEEE §9.3.1.7.1</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=6260" target="_blank" rel="noopener noreferrer">Mantis #6260</a>
+  </div>
+  <div class="rn-dev-body"><p>The <code>uvm_phase::get_objection</code> method is defined in section 9.3.1.7.1 as being non-<code>virtual</code>.  The implementation has made the function virtual to ensure uniformity with the other <strong>Phase done objections</strong> methods defined in section 9.3.1.7.</p>
+<pre class="dev-code-snippet"><code>  <b>virtual</b> function int uvm_phase::get_objection_count( uvm_object obj=null );</code></pre></div>
+  <div class="rn-sym-list"><a href="docs_view/base/uvm_phase-svh.html#uvm_phase.get_objection" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_phase-svh.html#uvm_phase.get_objection"><code>uvm_phase::get_objection</code></a><a href="docs_view/base/uvm_phase-svh.html#uvm_phase.get_objection_count" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_phase-svh.html#uvm_phase.get_objection_count"><code>uvm_phase::get_objection_count</code></a></div>
+</div><div class="rn-dev-card" data-search="2017-1.1 mantis 6482 16.2.5 uvm_printer::flush uvm_comparer::flush the uvm_printer and uvm_comparer classes have methods defined for configuration in sections 16.2.5 and 16.3.4. each of these configuration values is specified as being cleared via a call to flush; however since uvm_ob...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #4</span>
+    <span class="badge-ieee">IEEE §16.2.5</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=6482" target="_blank" rel="noopener noreferrer">Mantis #6482</a>
+  </div>
+  <div class="rn-dev-body"><p>The <code>uvm_printer</code> and <code>uvm_comparer</code> classes have methods defined for configuration in sections 16.2.5 and 16.3.4.  Each of these configuration values is specified as being cleared via a call to <code>flush</code>; however since <code>uvm_object</code> always calls <code>flush</code> on these policies when they're invoked with an active object depth of 0 (see 16.1.3.4), only the default values could ever be used.  The implementation does <em>NOT</em> clear these values on a flush.</p></div>
+  <div class="rn-sym-list"><a href="docs_view/base/uvm_printer-svh.html#doc-nav-item-v1800-5030" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_printer-svh.html#doc-nav-item-v1800-5030"><code>uvm_printer::flush</code></a><a href="docs_view/base/uvm_comparer-svh.html#doc-nav-item-v1800-5002" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_comparer-svh.html#doc-nav-item-v1800-5002"><code>uvm_comparer::flush</code></a></div>
+</div><div class="rn-dev-card" data-search="2017-1.1 mantis 6308 16.2.2.2 uvm_printer::set_default uvm_table_printer::set_default uvm_tree_printer::set_default uvm_line_printer::set_default uvm_printer uvm_table_printer uvm_tree_printer uvm_line_printer the uvm_printer::set_default, uvm_table_printer::set_default, uvm_tree_printer::set_default, and uvm_line_printer::set_default methods defined in sections 16.2.2.2, 16.2.10.2.3, 16.2.11.2.3, and 16.2.12.2.3 allow the...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #5</span>
+    <span class="badge-ieee">IEEE §16.2.2.2</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=6308" target="_blank" rel="noopener noreferrer">Mantis #6308</a>
+  </div>
+  <div class="rn-dev-body"><p>The <code>uvm_printer::set_default</code>, <code>uvm_table_printer::set_default</code>, <code>uvm_tree_printer::set_default</code>, and <code>uvm_line_printer::set_default</code> methods defined in sections 16.2.2.2, 16.2.10.2.3, 16.2.11.2.3, and 16.2.12.2.3 allow the user to set the associated default printer instances.  The standard does not explicitly call out what happens when these default values are set to <code>null</code>, indicating that all of the associated <code>get_default</code> calls should be guarded with <code>null</code> checks on the return value.  Instead of forcing these checks on the user, the implementation ensures that the return value will never be <code>null</code>.  When <code>get_default</code> is called after a corresponding <code>set_default(null)</code>, the implementation returns the printer instance that would have been returned if <code>get_default</code> had been called without <em>any</em> previous calls to <code>set_default</code>.</p></div>
+  <div class="rn-sym-list"><a href="docs_view/base/uvm_printer-svh.html#doc-nav-item-v1800-5027" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_printer-svh.html#doc-nav-item-v1800-5027"><code>uvm_printer::set_default</code></a><a href="docs_view/base/uvm_printer-svh.html#doc-nav-item-v1800-5017" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_printer-svh.html#doc-nav-item-v1800-5017"><code>uvm_table_printer::set_default</code></a><a href="docs_view/base/uvm_printer-svh.html#doc-nav-item-v1800-5008" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_printer-svh.html#doc-nav-item-v1800-5008"><code>uvm_tree_printer::set_default</code></a><a href="docs_view/base/uvm_printer-svh.html#doc-nav-item-v1800-5002" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_printer-svh.html#doc-nav-item-v1800-5002"><code>uvm_line_printer::set_default</code></a><a href="docs_view/base/uvm_printer-svh.html#uvm_printer" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_printer-svh.html#uvm_printer"><code>uvm_printer</code></a><a href="docs_view/base/uvm_printer-svh.html#uvm_table_printer" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_printer-svh.html#uvm_table_printer"><code>uvm_table_printer</code></a><a href="docs_view/base/uvm_printer-svh.html#uvm_tree_printer" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_printer-svh.html#uvm_tree_printer"><code>uvm_tree_printer</code></a><a href="docs_view/base/uvm_printer-svh.html#uvm_line_printer" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_printer-svh.html#uvm_line_printer"><code>uvm_line_printer</code></a></div>
+</div><div class="rn-dev-card" data-search="2017-1.1 mantis 6591 16.4.7.7 uvm_recorder::do_record_object section 16.4.7.7 states that the uvm_recorder::do_record_object method is pure virtual, while also stating that it has a default implementation. as it is impossible to provide a default implemntation to a pure virtual...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #6</span>
+    <span class="badge-ieee">IEEE §16.4.7.7</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=6591" target="_blank" rel="noopener noreferrer">Mantis #6591</a>
+  </div>
+  <div class="rn-dev-body"><p>Section 16.4.7.7 states that the <code>uvm_recorder::do_record_object</code> method is <code>pure virtual</code>, while also stating that it has a default implementation.  As it is impossible to provide a default implemntation to a <code>pure virtual</code> method in SystemVerilog, the implementation declares the function as <code>virtual</code>.</p>
+<pre class="dev-code-snippet"><code>  <del>pure</del> virtual protected function void do_record_object(string name, uvm_object value);</code></pre></div>
+  <div class="rn-sym-list"><a href="docs_view/base/uvm_recorder-svh.html#uvm_recorder.do_record_object" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_recorder-svh.html#uvm_recorder.do_record_object"><code>uvm_recorder::do_record_object</code></a></div>
+</div><div class="rn-dev-card" data-search="2017-1.1 mantis 6807 c.3.2.2.6 uvm_resource_db::read_by_name uvm_resource_db::read_by_type the uvm_resource_db::read_by_name and uvm_resource_db::read_by_type methods are defined in sections c.3.2.2.6 and c.3.2.2.7 as having an output argument val of type t. this is backwards incompatible with previous uvm...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #7</span>
+    <span class="badge-ieee">IEEE §C.3.2.2.6</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=6807" target="_blank" rel="noopener noreferrer">Mantis #6807</a>
+  </div>
+  <div class="rn-dev-body"><p>The <code>uvm_resource_db::read_by_name</code> and <code>uvm_resource_db::read_by_type</code> methods are defined in sections C.3.2.2.6 and C.3.2.2.7 as having an <em>output</em> argument <em>val</em> of type <em>T</em>.  This is backwards incompatible with previous UVM versions, and would result in the user needing to keep additional copies values in order to avoid a failed read overwriting a previous value.  As such, the implementation keeps the arguments as <em>inouts</em> to avoid these problems.</p>
+<pre class="dev-code-snippet"><code>  static function bit uvm_resource_db::read_by_type(input string scope, <b>inout</b> T val, input uvm_object accessor = null);
+  static function bit uvm_resource_db::read_by_name(input string scope, input string name, <b>inout</b> T val, input uvm_object accessor = null);</code></pre></div>
+  <div class="rn-sym-list"><a href="docs_view/base/uvm_resource_db-svh.html#uvm_resource_db.read_by_name" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_resource_db-svh.html#uvm_resource_db.read_by_name"><code>uvm_resource_db::read_by_name</code></a><a href="docs_view/base/uvm_resource_db-svh.html#uvm_resource_db.read_by_type" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_resource_db-svh.html#uvm_resource_db.read_by_type"><code>uvm_resource_db::read_by_type</code></a></div>
+</div><div class="rn-dev-card" data-search="2017-1.1 mantis 6768  uvm_sequence_base::do_kill the uvm_sequence_base::do_kill method is defined in 14.2.5.12 as being non-virtual. this runs in contradiction to the fact that the method is defined as being a user hook. as such, the implementation declares the meth...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #8</span>
+    
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=6768" target="_blank" rel="noopener noreferrer">Mantis #6768</a>
+  </div>
+  <div class="rn-dev-body"><p>The <code>uvm_sequence_base::do_kill</code> method is defined in 14.2.5.12 as being non-<code>virtual</code>.  This runs in contradiction to the fact that the method is defined as being a user hook.  As such, the implementation declares the method as <code>virtual</code> to allow extension.</p>
+<pre class="dev-code-snippet"><code>  virtual function void do_kill();</code></pre></div>
+  <div class="rn-sym-list"><a href="docs_view/seq/uvm_sequence_base-svh.html#uvm_sequence_base.do_kill" class="rn-sym-pill" data-doc-href="docs_view/seq/uvm_sequence_base-svh.html#uvm_sequence_base.do_kill"><code>uvm_sequence_base::do_kill</code></a></div>
+</div><div class="rn-dev-card" data-search="2017-1.1 mantis 6769 15.3.2.12 uvm_sequencer_base::ungrab uvm_sequencer_base::unlock the uvm_sequencer_base::ungrab and uvm_sequencer_base::unlock() methods are specified in sections 15.3.2.12 and 15.3.2.13 as being tasks. this is backwards incompatible with prior uvm releases, and produces a problem...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #9</span>
+    <span class="badge-ieee">IEEE §15.3.2.12</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=6769" target="_blank" rel="noopener noreferrer">Mantis #6769</a>
+  </div>
+  <div class="rn-dev-body"><p>The <code>uvm_sequencer_base::ungrab</code> and <code>uvm_sequencer_base::unlock()</code> methods are specified in sections 15.3.2.12 and 15.3.2.13 as being tasks.  This is backwards incompatible with prior UVM releases, and produces a problem for any user code which needs to unlock in zero time.  As such, the implementation declares the methods as <code>function void</code>.</p>
+<pre class="dev-code-snippet"><code>  virtual function void unlock( uvm_sequence_base sequence_ptr )
+  virtual function void ungrab( uvm_sequence_base sequence_ptr )</code></pre></div>
+  <div class="rn-sym-list"><a href="docs_view/seq/uvm_sequencer_base-svh.html#uvm_sequencer_base.ungrab" class="rn-sym-pill" data-doc-href="docs_view/seq/uvm_sequencer_base-svh.html#uvm_sequencer_base.ungrab"><code>uvm_sequencer_base::ungrab</code></a><a href="docs_view/seq/uvm_sequencer_base-svh.html#uvm_sequencer_base.unlock" class="rn-sym-pill" data-doc-href="docs_view/seq/uvm_sequencer_base-svh.html#uvm_sequencer_base.unlock"><code>uvm_sequencer_base::unlock</code></a></div>
+</div><div class="rn-dev-card" data-search="2017-1.1 mantis 4009 18.2.3.5 uvm_reg_map::add_submap uvm_reg_map section 18.2.3.5 says that an address map may be added to multiple address maps if it is accessible from multiple pysical interfaces. this map structure was not supported in uvm1.2 and an attempt to add to multiple ad...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #10</span>
+    <span class="badge-ieee">IEEE §18.2.3.5</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=4009" target="_blank" rel="noopener noreferrer">Mantis #4009</a>
+  </div>
+  <div class="rn-dev-body"><p>Section 18.2.3.5 says that an address map may be added to multiple address maps if it is accessible from multiple pysical interfaces.  This map structure was not supported in UVM1.2 and an attempt to add to multiple address maps would result in an error.  Adding such support will require extensive rework and likely API enhancements, which was not in the scope of the 1.0 implementation effort.  This implementation will still produce an error if an address map is added to multiple address maps.</p></div>
+  <div class="rn-sym-list"><a href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map.add_submap" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map.add_submap"><code>uvm_reg_map::add_submap</code></a><a href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map"><code>uvm_reg_map</code></a></div>
+</div>
+</div>
+      
+      
+    </div>
+  </div>
+</div><div class="CGroup rn-ver-section" id="doc-nav-ver-2017-1-0" data-doc-topic="doc-nav-ver-2017-1-0" data-anchor="ver-2017-1-0" data-ver="2017-1.0">
+  <div class="CTopic">
+    <h2 class="CTitle"><a name="ver-2017-1-0" id="ver-2017-1-0">UVM 2017-1.0</a></h2>
+    <div class="method-meta-bar">
+      <span class="uvm-ver-badge-inline is-added">Kit 1800.2-2017 1.0</span>
+      <span class="badge-subclass">0 fixes</span>
+      <span class="badge-deviation">10 IEEE deviations</span>
+      
+    </div>
+    <div class="CBody">
+      <p>This kit provides a Systemverilog library matching the requirements of <a href="https://ieeexplore.ieee.org/document/7932212/" target="_blank" rel="noopener noreferrer">IEEE 1800.2-2017</a>. 
+See details in the Library Release Description below.</p>
+<p><strong>Note:</strong> The implementation provided deviates from the 1800.2-2017 standard, see [DEVIATIONS.md] for additional details.</p>
+      <div class="rn-subsection">
+  <h3 class="rn-subtitle">Deviations from IEEE 1800.2 (10)</h3>
+  <div class="rn-dev-card" data-search="2017-1.0 mantis 6377 10.7.2.5 uvm_callbacks::get_all the uvm_callbacks::get_all method as defined in section 10.7.2.5 is insufficient to retrieve all callbacks registered on a given instance of an object, as there is no way to filter based on an object instance. the imp...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #1</span>
+    <span class="badge-ieee">IEEE §10.7.2.5</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=6377" target="_blank" rel="noopener noreferrer">Mantis #6377</a>
+  </div>
+  <div class="rn-dev-body"><p>The <code>uvm_callbacks::get_all</code> method as defined in section 10.7.2.5 is insufficient to retrieve all callbacks registered on a given <em>instance</em> of an object, as there is no way to filter based on an object instance.  The implementation adds an additional argument to the method to overcome the issue of resolving the instance specific callbacks.</p>
+<p>The implemented signature is:</p>
+<pre class="dev-code-snippet"><code>  static function void get_all ( ref CB all_callbacks[$] <b>, input T obj=null</b> ); </code></pre></div>
+  <div class="rn-sym-list"><a href="docs_view/base/uvm_callback-svh.html#doc-nav-item-v1800-5002" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_callback-svh.html#doc-nav-item-v1800-5002"><code>uvm_callbacks::get_all</code></a></div>
+</div><div class="rn-dev-card" data-search="2017-1.0 mantis 6423 16.5.3.1 uvm_packer::set_packed_bits uvm_packer::set_packed_bytes uvm_packer::set_packed_ints uvm_packer::set_packed_longints uvm_packer::get_packed_bits uvm_packer::get_packed_bytes uvm_packer::get_packed_ints uvm_packer::get_packed_longints uvm_object::pack uvm_object::unpack the uvm_packer::set_packed_* and uvm_packer::get_packed_* methods as defined in sections 16.5.3.1 and 16.5.3.2 use signed arguments while the uvm_object::pack and uvm_object::unpack methods are specified in sections 5...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #2</span>
+    <span class="badge-ieee">IEEE §16.5.3.1</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=6423" target="_blank" rel="noopener noreferrer">Mantis #6423</a>
+  </div>
+  <div class="rn-dev-body"><p>The <code>uvm_packer::set_packed_*</code> and <code>uvm_packer::get_packed_*</code> methods as defined in sections 16.5.3.1 and 16.5.3.2 use <code>signed</code> arguments while the <code>uvm_object::pack</code> and <code>uvm_object::unpack</code> methods are specified in sections 5.3.10 and 5.3.11 as <code>unsigned</code>. The implementation keeps the arguments <code>unsigned</code>, so as to remain consistent with the other packing APIs.</p>
+<p>The implemented sigatures are:</p>
+<pre class="dev-code-snippet"><code>virtual function void uvm_packer::set_packed_bits( ref bit <b>unsigned</b> stream[] );
+virtual function void uvm_packer::set_packed_bytes( ref byte <b>unsigned</b> stream[] );
+virtual function void uvm_packer::set_packed_ints( ref int <b>unsigned</b> stream[] );
+virtual function void uvm_packer::set_packed_longints( ref longint <b>unsigned</b> stream[] );
+
+virtual function void uvm_packer::get_packed_bits( ref bit <b>unsigned</b> stream[] );
+virtual function void uvm_packer::get_packed_bytes( ref byte <b>unsigned</b> stream[] );
+virtual function void uvm_packer::get_packed_ints( ref int <b>unsigned</b> stream[] );
+virtual function void uvm_packer::get_packed_longints( ref longint <b>unsigned</b> stream[] );</code></pre></div>
+  <div class="rn-sym-list"><a href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5002" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5002"><code>uvm_packer::set_packed_bits</code></a><a href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5003" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5003"><code>uvm_packer::set_packed_bytes</code></a><a href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5004" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5004"><code>uvm_packer::set_packed_ints</code></a><a href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5005" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5005"><code>uvm_packer::set_packed_longints</code></a><a href="docs_view/base/uvm_packer-svh.html#doc-nav-item-ast-1003" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_packer-svh.html#doc-nav-item-ast-1003"><code>uvm_packer::get_packed_bits</code></a><a href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5006" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5006"><code>uvm_packer::get_packed_bytes</code></a><a href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5007" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5007"><code>uvm_packer::get_packed_ints</code></a><a href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5008" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_packer-svh.html#doc-nav-item-v1800-5008"><code>uvm_packer::get_packed_longints</code></a><a href="docs_view/base/uvm_object-svh.html#uvm_object.pack" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_object-svh.html#uvm_object.pack"><code>uvm_object::pack</code></a><a href="docs_view/base/uvm_object-svh.html#uvm_object.unpack" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_object-svh.html#uvm_object.unpack"><code>uvm_object::unpack</code></a></div>
+</div><div class="rn-dev-card" data-search="2017-1.0 mantis 6260 9.3.1.7.1 uvm_phase::get_objection uvm_phase::get_objection_count the uvm_phase::get_objection method is defined in section 9.3.1.7.1 as being non-virtual. the implementation has made the function virtual to ensure uniformity with the other phase done objections methods defined in s...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #3</span>
+    <span class="badge-ieee">IEEE §9.3.1.7.1</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=6260" target="_blank" rel="noopener noreferrer">Mantis #6260</a>
+  </div>
+  <div class="rn-dev-body"><p>The <code>uvm_phase::get_objection</code> method is defined in section 9.3.1.7.1 as being non-<code>virtual</code>.  The implementation has made the function virtual to ensure uniformity with the other <strong>Phase done objections</strong> methods defined in section 9.3.1.7.</p>
+<pre class="dev-code-snippet"><code>  <b>virtual</b> function int uvm_phase::get_objection_count( uvm_object obj=null );</code></pre></div>
+  <div class="rn-sym-list"><a href="docs_view/base/uvm_phase-svh.html#uvm_phase.get_objection" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_phase-svh.html#uvm_phase.get_objection"><code>uvm_phase::get_objection</code></a><a href="docs_view/base/uvm_phase-svh.html#uvm_phase.get_objection_count" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_phase-svh.html#uvm_phase.get_objection_count"><code>uvm_phase::get_objection_count</code></a></div>
+</div><div class="rn-dev-card" data-search="2017-1.0 mantis 6482 16.2.5 uvm_printer::flush uvm_comparer::flush the uvm_printer and uvm_comparer classes have methods defined for configuration in sections 16.2.5 and 16.3.4. each of these configuration values is specified as being cleared via a call to flush; however since uvm_ob...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #4</span>
+    <span class="badge-ieee">IEEE §16.2.5</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=6482" target="_blank" rel="noopener noreferrer">Mantis #6482</a>
+  </div>
+  <div class="rn-dev-body"><p>The <code>uvm_printer</code> and <code>uvm_comparer</code> classes have methods defined for configuration in sections 16.2.5 and 16.3.4.  Each of these configuration values is specified as being cleared via a call to <code>flush</code>; however since <code>uvm_object</code> always calls <code>flush</code> on these policies when they're invoked with an active object depth of 0 (see 16.1.3.4), only the default values could ever be used.  The implementation does <em>NOT</em> clear these values on a flush.</p></div>
+  <div class="rn-sym-list"><a href="docs_view/base/uvm_printer-svh.html#doc-nav-item-v1800-5030" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_printer-svh.html#doc-nav-item-v1800-5030"><code>uvm_printer::flush</code></a><a href="docs_view/base/uvm_comparer-svh.html#doc-nav-item-v1800-5002" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_comparer-svh.html#doc-nav-item-v1800-5002"><code>uvm_comparer::flush</code></a></div>
+</div><div class="rn-dev-card" data-search="2017-1.0 mantis 6308 16.2.2.2 uvm_printer::set_default uvm_table_printer::set_default uvm_tree_printer::set_default uvm_line_printer::set_default uvm_printer uvm_table_printer uvm_tree_printer uvm_line_printer the uvm_printer::set_default, uvm_table_printer::set_default, uvm_tree_printer::set_default, and uvm_line_printer::set_default methods defined in sections 16.2.2.2, 16.2.10.2.3, 16.2.11.2.3, and 16.2.12.2.3 allow the...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #5</span>
+    <span class="badge-ieee">IEEE §16.2.2.2</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=6308" target="_blank" rel="noopener noreferrer">Mantis #6308</a>
+  </div>
+  <div class="rn-dev-body"><p>The <code>uvm_printer::set_default</code>, <code>uvm_table_printer::set_default</code>, <code>uvm_tree_printer::set_default</code>, and <code>uvm_line_printer::set_default</code> methods defined in sections 16.2.2.2, 16.2.10.2.3, 16.2.11.2.3, and 16.2.12.2.3 allow the user to set the associated default printer instances.  The standard does not explicitly call out what happens when these default values are set to <code>null</code>, indicating that all of the associated <code>get_default</code> calls should be guarded with <code>null</code> checks on the return value.  Instead of forcing these checks on the user, the implementation ensures that the return value will never be <code>null</code>.  When <code>get_default</code> is called after a corresponding <code>set_default(null)</code>, the implementation returns the printer instance that would have been returned if <code>get_default</code> had been called without <em>any</em> previous calls to <code>set_default</code>.</p></div>
+  <div class="rn-sym-list"><a href="docs_view/base/uvm_printer-svh.html#doc-nav-item-v1800-5027" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_printer-svh.html#doc-nav-item-v1800-5027"><code>uvm_printer::set_default</code></a><a href="docs_view/base/uvm_printer-svh.html#doc-nav-item-v1800-5017" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_printer-svh.html#doc-nav-item-v1800-5017"><code>uvm_table_printer::set_default</code></a><a href="docs_view/base/uvm_printer-svh.html#doc-nav-item-v1800-5008" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_printer-svh.html#doc-nav-item-v1800-5008"><code>uvm_tree_printer::set_default</code></a><a href="docs_view/base/uvm_printer-svh.html#doc-nav-item-v1800-5002" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_printer-svh.html#doc-nav-item-v1800-5002"><code>uvm_line_printer::set_default</code></a><a href="docs_view/base/uvm_printer-svh.html#uvm_printer" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_printer-svh.html#uvm_printer"><code>uvm_printer</code></a><a href="docs_view/base/uvm_printer-svh.html#uvm_table_printer" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_printer-svh.html#uvm_table_printer"><code>uvm_table_printer</code></a><a href="docs_view/base/uvm_printer-svh.html#uvm_tree_printer" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_printer-svh.html#uvm_tree_printer"><code>uvm_tree_printer</code></a><a href="docs_view/base/uvm_printer-svh.html#uvm_line_printer" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_printer-svh.html#uvm_line_printer"><code>uvm_line_printer</code></a></div>
+</div><div class="rn-dev-card" data-search="2017-1.0 mantis 6591 16.4.7.7 uvm_recorder::do_record_object section 16.4.7.7 states that the uvm_recorder::do_record_object method is pure virtual, while also stating that it has a default implementation. as it is impossible to provide a default implemntation to a pure virtual...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #6</span>
+    <span class="badge-ieee">IEEE §16.4.7.7</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=6591" target="_blank" rel="noopener noreferrer">Mantis #6591</a>
+  </div>
+  <div class="rn-dev-body"><p>Section 16.4.7.7 states that the <code>uvm_recorder::do_record_object</code> method is <code>pure virtual</code>, while also stating that it has a default implementation.  As it is impossible to provide a default implemntation to a <code>pure virtual</code> method in SystemVerilog, the implementation declares the function as <code>virtual</code>.</p>
+<pre class="dev-code-snippet"><code>  <del>pure</del> virtual protected function void do_record_object(string name, uvm_object value);</code></pre></div>
+  <div class="rn-sym-list"><a href="docs_view/base/uvm_recorder-svh.html#uvm_recorder.do_record_object" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_recorder-svh.html#uvm_recorder.do_record_object"><code>uvm_recorder::do_record_object</code></a></div>
+</div><div class="rn-dev-card" data-search="2017-1.0 mantis 6807 c.3.2.2.6 uvm_resource_db::read_by_name uvm_resource_db::read_by_type the uvm_resource_db::read_by_name and uvm_resource_db::read_by_type methods are defined in sections c.3.2.2.6 and c.3.2.2.7 as having an output argument val of type t. this is backwards incompatible with previous uvm...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #7</span>
+    <span class="badge-ieee">IEEE §C.3.2.2.6</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=6807" target="_blank" rel="noopener noreferrer">Mantis #6807</a>
+  </div>
+  <div class="rn-dev-body"><p>The <code>uvm_resource_db::read_by_name</code> and <code>uvm_resource_db::read_by_type</code> methods are defined in sections C.3.2.2.6 and C.3.2.2.7 as having an <em>output</em> argument <em>val</em> of type <em>T</em>.  This is backwards incompatible with previous UVM versions, and would result in the user needing to keep additional copies values in order to avoid a failed read overwriting a previous value.  As such, the implementation keeps the arguments as <em>inouts</em> to avoid these problems.</p>
+<pre class="dev-code-snippet"><code>  static function bit uvm_resource_db::read_by_type(input string scope, <b>inout</b> T val, input uvm_object accessor = null);
+  static function bit uvm_resource_db::read_by_name(input string scope, input string name, <b>inout</b> T val, input uvm_object accessor = null);</code></pre></div>
+  <div class="rn-sym-list"><a href="docs_view/base/uvm_resource_db-svh.html#uvm_resource_db.read_by_name" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_resource_db-svh.html#uvm_resource_db.read_by_name"><code>uvm_resource_db::read_by_name</code></a><a href="docs_view/base/uvm_resource_db-svh.html#uvm_resource_db.read_by_type" class="rn-sym-pill" data-doc-href="docs_view/base/uvm_resource_db-svh.html#uvm_resource_db.read_by_type"><code>uvm_resource_db::read_by_type</code></a></div>
+</div><div class="rn-dev-card" data-search="2017-1.0 mantis 6768  uvm_sequence_base::do_kill the uvm_sequence_base::do_kill method is defined in 14.2.5.12 as being non-virtual. this runs in contradiction to the fact that the method is defined as being a user hook. as such, the implementation declares the meth...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #8</span>
+    
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=6768" target="_blank" rel="noopener noreferrer">Mantis #6768</a>
+  </div>
+  <div class="rn-dev-body"><p>The <code>uvm_sequence_base::do_kill</code> method is defined in 14.2.5.12 as being non-<code>virtual</code>.  This runs in contradiction to the fact that the method is defined as being a user hook.  As such, the implementation declares the method as <code>virtual</code> to allow extension.</p>
+<pre class="dev-code-snippet"><code>  virtual function void do_kill();</code></pre></div>
+  <div class="rn-sym-list"><a href="docs_view/seq/uvm_sequence_base-svh.html#uvm_sequence_base.do_kill" class="rn-sym-pill" data-doc-href="docs_view/seq/uvm_sequence_base-svh.html#uvm_sequence_base.do_kill"><code>uvm_sequence_base::do_kill</code></a></div>
+</div><div class="rn-dev-card" data-search="2017-1.0 mantis 6769 15.3.2.12 uvm_sequencer_base::ungrab uvm_sequencer_base::unlock the uvm_sequencer_base::ungrab and uvm_sequencer_base::unlock() methods are specified in sections 15.3.2.12 and 15.3.2.13 as being tasks. this is backwards incompatible with prior uvm releases, and produces a problem...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #9</span>
+    <span class="badge-ieee">IEEE §15.3.2.12</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=6769" target="_blank" rel="noopener noreferrer">Mantis #6769</a>
+  </div>
+  <div class="rn-dev-body"><p>The <code>uvm_sequencer_base::ungrab</code> and <code>uvm_sequencer_base::unlock()</code> methods are specified in sections 15.3.2.12 and 15.3.2.13 as being tasks.  This is backwards incompatible with prior UVM releases, and produces a problem for any user code which needs to unlock in zero time.  As such, the implementation declares the methods as <code>function void</code>.</p>
+<pre class="dev-code-snippet"><code>  virtual function void unlock( uvm_sequence_base sequence_ptr )
+  virtual function void ungrab( uvm_sequence_base sequence_ptr )</code></pre></div>
+  <div class="rn-sym-list"><a href="docs_view/seq/uvm_sequencer_base-svh.html#uvm_sequencer_base.ungrab" class="rn-sym-pill" data-doc-href="docs_view/seq/uvm_sequencer_base-svh.html#uvm_sequencer_base.ungrab"><code>uvm_sequencer_base::ungrab</code></a><a href="docs_view/seq/uvm_sequencer_base-svh.html#uvm_sequencer_base.unlock" class="rn-sym-pill" data-doc-href="docs_view/seq/uvm_sequencer_base-svh.html#uvm_sequencer_base.unlock"><code>uvm_sequencer_base::unlock</code></a></div>
+</div><div class="rn-dev-card" data-search="2017-1.0 mantis 4009 18.2.3.5 uvm_reg_map::add_submap uvm_reg_map section 18.2.3.5 says that an address map may be added to multiple address maps if it is accessible from multiple pysical interfaces. this map structure was not supported in uvm1.2 and an attempt to add to multiple ad...">
+  <div class="rn-dev-head">
+    <span class="badge-deviation">Deviation #10</span>
+    <span class="badge-ieee">IEEE §18.2.3.5</span>
+    <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=4009" target="_blank" rel="noopener noreferrer">Mantis #4009</a>
+  </div>
+  <div class="rn-dev-body"><p>Section 18.2.3.5 says that an address map may be added to multiple address maps if it is accessible from multiple pysical interfaces.  This map structure was not supported in UVM1.2 and an attempt to add to multiple address maps would result in an error.  Adding such support will require extensive rework and likely API enhancements, which was not in the scope of the 1.0 implementation effort.  This implementation will still produce an error if an address map is added to multiple address maps.</p></div>
+  <div class="rn-sym-list"><a href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map.add_submap" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map.add_submap"><code>uvm_reg_map::add_submap</code></a><a href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map" class="rn-sym-pill" data-doc-href="docs_view/reg/uvm_reg_map-svh.html#uvm_reg_map"><code>uvm_reg_map</code></a></div>
+</div>
+</div>
+      
+      
+    </div>
+  </div>
+</div><div class="CGroup rn-ver-section" id="doc-nav-ver-2017-0-9" data-doc-topic="doc-nav-ver-2017-0-9" data-anchor="ver-2017-0-9" data-ver="2017-0.9">
+  <div class="CTopic">
+    <h2 class="CTitle"><a name="ver-2017-0-9" id="ver-2017-0-9">UVM 2017-0.9</a></h2>
+    <div class="method-meta-bar">
+      <span class="uvm-ver-badge-inline is-added">Kit 1800.2-2017 0.9</span>
+      <span class="badge-subclass">0 fixes</span>
+      <span class="badge-deviation">0 IEEE deviations</span>
+      
+    </div>
+    <div class="CBody">
+      <p>This kit provides a Systemverilog library matching the requirements of <a href="https://ieeexplore.ieee.org/document/7932212/" target="_blank" rel="noopener noreferrer">IEEE 1800.2-2017</a>. 
+See details in the Library Release Description below.</p>
+      
+      
+      
+    </div>
+  </div>
+</div>
+  <div class="CGroup" id="doc-nav-upstream" data-doc-topic="doc-nav-upstream" data-anchor="Upstream_Resources">
+    <div class="CTopic">
+      <h2 class="CTitle"><a name="Upstream_Resources" id="Upstream_Resources">Upstream Bug Reporting &amp; Accellera Resources</a></h2>
+      <div class="CBody">
+        <p>
+          From Accellera's <code>CONTRIBUTING.md</code> and <code>DEVELOPMENT.md</code>: functional bugs (behavior
+          deviating from IEEE 1800.2 not already listed in <code>DEVIATIONS.md</code>) and efficiency bugs can be
+          reported to the Accellera UVM Working Group by specifying: <strong>UVM Version</strong>,
+          <strong>Platform / Compiler / Simulator / Flags</strong>, <strong>Description</strong>,
+          <strong>Minimal Reproducer</strong>, and <strong>Compile/Runtime Messages</strong>.
+        </p>
+        <ul>
+          <li><a href="https://forums.accellera.org/forum/43-uvm-ieee-18002-methodology-and-bcl-forum/" target="_blank" rel="noopener noreferrer">Accellera UVM (IEEE 1800.2) Community Forum</a></li>
+          <li><a href="https://github.com/accellera-official/uvm-core/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">CONTRIBUTING.md (accellera-official/uvm-core)</a></li>
+          <li><a href="https://github.com/accellera-official/uvm-core/blob/main/DEVELOPMENT.md" target="_blank" rel="noopener noreferrer">DEVELOPMENT.md (accellera-official/uvm-core)</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  const pills = document.querySelectorAll('.rn-ver-pill');
+  const input = document.getElementById('rn-filter-input');
+  const countEl = document.getElementById('rn-filter-count');
+  const sections = document.querySelectorAll('.rn-ver-section');
+  let activeVer = 'all';
+
+  function applyFilter() {
+    const q = (input && input.value ? input.value : '').trim().toLowerCase();
+    let visSections = 0;
+    sections.forEach(function (sec) {
+      const sVer = sec.getAttribute('data-ver') || '';
+      const verMatch = (activeVer === 'all' || sVer === activeVer);
+      if (!verMatch) {
+        sec.style.display = 'none';
+        return;
+      }
+      let anyChildMatch = !q;
+      sec.querySelectorAll('.rn-dev-card, .rn-fix-row').forEach(function (item) {
+        const hay = item.getAttribute('data-search') || item.textContent.toLowerCase();
+        const ok = !q || hay.indexOf(q) !== -1;
+        item.style.display = ok ? '' : 'none';
+        if (ok) anyChildMatch = true;
+      });
+      sec.style.display = anyChildMatch ? '' : 'none';
+      if (anyChildMatch) visSections++;
+    });
+    if (countEl) {
+      countEl.textContent = q
+        ? ('Matching releases: ' + visSections + ' / ' + sections.length)
+        : (activeVer === 'all' ? ('Showing all ' + sections.length + ' releases') : ('Showing UVM ' + activeVer));
+    }
+  }
+
+  pills.forEach(function (p) {
+    p.addEventListener('click', function () {
+      pills.forEach(function (x) { x.classList.remove('active'); });
+      p.classList.add('active');
+      activeVer = p.getAttribute('data-ver') || 'all';
+      applyFilter();
+    });
+  });
+
+  if (input) input.addEventListener('input', applyFilter);
+
+  function selectFromHash() {
+    const h = (window.location.hash || '').replace(/^#/, '');
+    if (h.startsWith('ver-')) {
+      const v = h.slice(4);
+      const match = Array.from(pills).find(function (p) { return (p.getAttribute('data-ver') || '').replace(/[^a-zA-Z0-9_-]/g, '-') === v; });
+      if (match) match.click();
+    }
+  }
+  selectFromHash();
+  window.addEventListener('hashchange', selectFromHash);
+})();
+</script>
+      </div>
+      <aside class="doc-toc-sidebar" id="doc-toc-sidebar" aria-label="On this page">
+  <button class="doc-toc-mobile-trigger" id="doc-toc-mobile-trigger" type="button" aria-expanded="false" aria-controls="doc-toc-inner" title="Toggle table of contents">
+    <span class="doc-toc-mobile-left">
+      <svg class="doc-toc-mobile-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+        <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+      </svg>
+      <span class="doc-toc-mobile-label">On this page</span>
+      <span class="doc-toc-mobile-sep" aria-hidden="true">&rsaquo;</span>
+      <span class="doc-toc-mobile-current" id="doc-toc-mobile-current">Overview</span>
+    </span>
+    <svg class="doc-toc-mobile-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="6 9 12 15 18 9"/>
+    </svg>
+  </button>
+  <div class="doc-toc-inner" id="doc-toc-inner">
+    <div class="doc-toc-header">
+      <span class="doc-toc-title">On this page</span>
+      <button class="doc-toc-toggle-all-btn" id="doc-toc-toggle-all" type="button" title="Collapse or expand all sections">
+        <svg class="toc-toggle-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="4 14 12 6 20 14"/>
+        </svg>
+        <span class="toc-toggle-text">Collapse all</span>
+      </button>
+    </div>
+    <nav class="doc-toc-nav" id="doc-toc-nav"></nav>
+  </div>
+</aside>
+    </div>
+  </div>
+  <script src="./js/page_common.js"></script>
+</body>
+
+</html>

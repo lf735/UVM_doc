@@ -20,6 +20,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import page_builder_common as pbc
 import uvm_prose_bridge as prose_bridge
+import uvm_release_docs
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 REGISTRY_PATH = BASE_DIR / "config" / "uvm_versions.json"
@@ -251,6 +252,7 @@ class OverlayIndex:
         self.new_doc_files: List[Dict[str, Any]] = []
         self.native_nd_latest: Dict[str, Any] = {"classes": {}, "members": {}, "globals": {}}
         self.uvm12_nd: Dict[str, Any] = {"classes": {}, "members": {}, "globals": {}}
+        self.symbol_deviations: Dict[str, Any] = uvm_release_docs.load_all_release_docs(self.version_order).get("symbol_deviations", {})
 
     def compute_lifecycle(self, vm: int) -> Tuple[str, str]:
         since = ""
@@ -904,6 +906,21 @@ def _compact_ieee_map(ieee_by_ver: Dict[str, str], status_by_ver: Dict[str, str]
     return out or None
 
 
+def _compact_deviations_map(sym_key: str, symbol_deviations: Dict[str, Any]) -> Optional[Dict[str, List[Dict[str, str]]]]:
+    """Build `{verId: [{m, c, s}]}` for DEVIATIONS.md entries matching `sym_key`."""
+    if not sym_key or not symbol_deviations:
+        return None
+    clean_key = re.sub(r'#\([^)]*\)', '', sym_key).replace(' ', '').strip()
+    by_ver = symbol_deviations.get(clean_key)
+    if not by_ver:
+        return None
+    out: Dict[str, List[Dict[str, str]]] = {}
+    for vid, lst in by_ver.items():
+        if lst:
+            out[vid] = [{"m": d.get("mantis", ""), "c": d.get("clause", ""), "s": d.get("summary", "")} for d in lst]
+    return out or None
+
+
 def render_method_block(
     cname: str,
     mname: str,
@@ -1025,6 +1042,10 @@ def _render_added_method_block(
         attrs["data-uvm-ieee-map"] = json.dumps(ieee_map, separators=(",", ":"))
     if src_map:
         attrs["data-uvm-src-map"] = json.dumps(src_map, separators=(",", ":"))
+    dev_key = f"{cname}::{mname}" if cname else mname
+    dev_map = _compact_deviations_map(dev_key, overlay_idx.symbol_deviations)
+    if dev_map:
+        attrs["data-uvm-dev-map"] = json.dumps(dev_map, separators=(",", ":"))
 
     desc_html, _ = prose_bridge.resolve_hybrid_description(
         "method" if cname else "function",
@@ -1176,6 +1197,9 @@ def _render_class_block_unified(
         attrs["data-uvm-ieee-map"] = json.dumps(ieee_map, separators=(",", ":"))
     if src_map:
         attrs["data-uvm-src-map"] = json.dumps(src_map, separators=(",", ":"))
+    dev_map = _compact_deviations_map(cname, overlay_idx.symbol_deviations)
+    if dev_map:
+        attrs["data-uvm-dev-map"] = json.dumps(dev_map, separators=(",", ":"))
 
     badges = []
     if cinfo.get("is_virtual"):
@@ -1418,6 +1442,14 @@ def stamp_existing_page_versions(
             src_map = _compact_src_map(meta.get("srcByVer", {}), overlay_idx.version_order)
             if src_map:
                 extra_attrs["data-uvm-src-map"] = json.dumps(src_map, separators=(",", ":"))
+            dev_key = ""
+            if kind == "class":
+                dev_key = meta.get("name") or _normalize_class_name(anchor)
+            elif kind == "method":
+                dev_key = f"{meta.get('class')}::{meta.get('name')}" if meta.get("class") else meta.get("name", "")
+            dev_map = _compact_deviations_map(dev_key, overlay_idx.symbol_deviations)
+            if dev_map:
+                extra_attrs["data-uvm-dev-map"] = json.dumps(dev_map, separators=(",", ":"))
             if tid:
                 topic_meta_by_id[tid] = {
                     "kind": kind,

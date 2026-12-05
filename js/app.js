@@ -338,6 +338,14 @@ document.addEventListener('DOMContentLoaded', () => {
         openMigrationPage();
       });
     }
+    const btnOpenReleaseNotes = document.getElementById('btn-open-release-notes');
+    if (btnOpenReleaseNotes) {
+      btnOpenReleaseNotes.addEventListener('click', () => {
+        closeVersionMenu();
+        const verAnchor = (activeVersionId && activeVersionId !== '1.2') ? ('ver-' + activeVersionId.replace(/[^a-zA-Z0-9_-]/g, '-')) : '';
+        openReleaseNotesPage(verAnchor);
+      });
+    }
     const toggleShowOther = document.getElementById('toggle-show-other-versions');
     if (toggleShowOther) {
       toggleShowOther.checked = showOtherVersions;
@@ -386,6 +394,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function openMigrationPage(anchor) {
     const targetUrl = 'migration_guide.html' + (anchor ? '#' + anchor.replace(/^#/, '') : '');
+    currentDocUrl = targetUrl;
+    if (currentMode === 'source' || currentMode === 'split') {
+      setViewMode('docs', false);
+    }
+    setFrameSrc(docFrame, targetUrl);
+    updateDocTitle(targetUrl);
+    updateHash();
+  }
+
+  function openReleaseNotesPage(anchor) {
+    const targetUrl = 'release_notes.html' + (anchor ? '#' + anchor.replace(/^#/, '') : '');
     currentDocUrl = targetUrl;
     if (currentMode === 'source' || currentMode === 'split') {
       setViewMode('docs', false);
@@ -1168,7 +1187,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function recordRecentVisit(type, url) {
     if (!url || isHomeUrl(url)) return;
     const cleanUrl = stripVersionPrefix(String(url).split('#')[0]);
-    if (cleanUrl === 'compare_versions.html' || cleanUrl === 'migration_guide.html') return;
+    if (cleanUrl === 'compare_versions.html' || cleanUrl === 'migration_guide.html' || cleanUrl === 'release_notes.html') return;
     const ver = (type === 'example' || type === 'tutorial') ? '1.2' : activeVersionId;
     const title = formatWorkspaceTitle(type, cleanUrl);
     const list = readWorkspaceList(UVM_RECENT_KEY).filter(item => !(item && item.url === cleanUrl && (item.versionId || '1.2') === ver));
@@ -1180,7 +1199,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateBookmarkButtonState() {
     if (!docBookmarkBtn) return;
     const bareDoc = String(currentDocUrl || '').split('#')[0].split('?')[0];
-    if (isHomeUrl(currentDocUrl) || currentMode === 'source' || bareDoc === 'compare_versions.html' || bareDoc === 'migration_guide.html') {
+    if (isHomeUrl(currentDocUrl) || currentMode === 'source' || bareDoc === 'compare_versions.html' || bareDoc === 'migration_guide.html' || bareDoc === 'release_notes.html') {
       docBookmarkBtn.style.display = 'none';
       return;
     }
@@ -1335,6 +1354,8 @@ document.addEventListener('DOMContentLoaded', () => {
       openComparePage(e.data.from || '1.2', e.data.to || (activeVersionId === '1.2' ? '2020-3.2' : activeVersionId), e.data.query || '');
     } else if (e.data.type === 'openMigrationGuide') {
       openMigrationPage(e.data.anchor || '');
+    } else if (e.data.type === 'openReleaseNotes') {
+      openReleaseNotesPage(e.data.anchor || '');
     } else if (e.data.type === 'toggleShowOtherVersions') {
       setShowOtherVersions(typeof e.data.showOtherVersions === 'boolean' ? e.data.showOtherVersions : !showOtherVersions);
     } else if (e.data.type === 'switchVersion' && e.data.versionId) {
@@ -1392,6 +1413,15 @@ document.addEventListener('DOMContentLoaded', () => {
       updateDocTitle(targetUrl);
       return;
     }
+    if (hash.startsWith('#/release-notes')) {
+      const anc = hash.split('#')[2] || '';
+      const targetUrl = 'release_notes.html' + (anc ? '#' + anc : '');
+      currentDocUrl = targetUrl;
+      setViewMode('docs', false);
+      setFrameSrc(docFrame, targetUrl);
+      updateDocTitle(targetUrl);
+      return;
+    }
 
     // Handle versioned routes: #/v/<versionId>/...
     const verMatch = hash.match(/^#\/v\/([^/]+)(\/.*)?$/);
@@ -1402,7 +1432,7 @@ document.addEventListener('DOMContentLoaded', () => {
         await switchVersion(targetVer, { preservePage: false, updateUrl: false });
       }
       hash = '#' + rest;
-    } else if (activeVersionId !== '1.2' && !hash.startsWith('#/compare') && !hash.startsWith('#/migration')) {
+    } else if (activeVersionId !== '1.2' && !hash.startsWith('#/compare') && !hash.startsWith('#/migration') && !hash.startsWith('#/release-notes')) {
       await switchVersion('1.2', { preservePage: false, updateUrl: false });
     }
 
@@ -1529,6 +1559,9 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (currentDocUrl && currentDocUrl.startsWith('migration_guide.html')) {
       const anc = currentDocUrl.split('#')[1] || '';
       nextHash = '#/migration' + (anc ? '#' + anc : '');
+    } else if (currentDocUrl && currentDocUrl.startsWith('release_notes.html')) {
+      const anc = currentDocUrl.split('#')[1] || '';
+      nextHash = '#/release-notes' + (anc ? '#' + anc : '');
     } else if (currentMode === 'split') {
       const isExample = currentDocUrl.includes('examples_view/');
       const isTutorial = currentDocUrl.includes('tutorial_view/');
@@ -1634,6 +1667,8 @@ document.addEventListener('DOMContentLoaded', () => {
       docPaneTitle.textContent = 'Compare UVM Versions (API Diff)';
     } else if (url && url.startsWith('migration_guide.html')) {
       docPaneTitle.textContent = 'UVM 1.2 → IEEE 1800.2 Migration Guide';
+    } else if (url && url.startsWith('release_notes.html')) {
+      docPaneTitle.textContent = 'UVM Release Notes & IEEE 1800.2 Deviations';
     } else if (url.includes('examples_view/')) {
       const clean = url.replace('examples_view/', '').replace('.html', '').split('#')[0];
       docPaneTitle.textContent = `Example: ${clean}`;

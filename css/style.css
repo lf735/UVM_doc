@@ -11644,10 +11644,32 @@ html[data-theme="dark"] .version-tag-pill.is-latest {
 .badge-override[data-badge-tip],
 .badge-subclass[title],
 .badge-subclass[data-badge-tip],
+.badge-deviation[title],
+.badge-deviation[data-badge-tip],
 .mig-badge-removed[title],
 .mig-badge-removed[data-badge-tip] {
   cursor: pointer;
   transition: filter 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease;
+}
+
+.badge-deviation {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  background: rgba(234, 88, 12, 0.12);
+  color: #c2410c;
+  border: 1px solid rgba(234, 88, 12, 0.32);
+}
+
+html[data-theme="dark"] .badge-deviation {
+  color: #fdba74;
+  background: rgba(249, 115, 22, 0.16);
+  border-color: rgba(251, 146, 60, 0.35);
 }
 
 .badge-ieee[data-badge-tip]:hover,
@@ -11707,6 +11729,159 @@ html[data-theme="dark"] .version-tag-pill.is-latest {
 
 html[data-theme="dark"] .uvm-badge-popover {
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+
+/* Release Notes & IEEE Deviations Page */
+.rn-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--surface-alt);
+}
+
+.rn-ver-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.rn-ver-pill {
+  appearance: none;
+  border: 1px solid var(--border-color);
+  background: var(--surface-color);
+  color: var(--text-main);
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.rn-ver-pill:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.rn-ver-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.rn-subsection {
+  margin-top: 1.25rem;
+}
+
+.rn-subtitle {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0 0 0.6rem;
+}
+
+.rn-dev-card {
+  border: 1px solid var(--border-color);
+  border-left: 3px solid #ea580c;
+  border-radius: 8px;
+  padding: 0.75rem 0.95rem;
+  margin-bottom: 0.65rem;
+  background: var(--surface-color);
+}
+
+.rn-dev-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.45rem;
+}
+
+.rn-mantis-link {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.rn-mantis-link:hover {
+  text-decoration: underline;
+}
+
+.rn-dev-body p {
+  margin: 0.3rem 0;
+  font-size: 0.87rem;
+  line-height: 1.55;
+}
+
+.dev-code-snippet,
+.compat-code-block {
+  margin: 0.5rem 0;
+  padding: 0.6rem 0.85rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-alt);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  overflow-x: auto;
+}
+
+.rn-sym-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.rn-sym-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.45rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--surface-alt);
+  color: var(--primary);
+  text-decoration: none;
+  font-size: 0.75rem;
+}
+
+.rn-sym-pill:hover:not(.is-static) {
+  border-color: var(--primary);
+}
+
+.rn-sym-pill.is-static {
+  color: var(--text-muted);
+}
+
+.rn-fix-table th {
+  text-align: left;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.rn-fix-id {
+  width: 120px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.rn-notes-list {
+  margin: 0.25rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.rn-notes-list li {
+  margin: 0.25rem 0;
+  font-size: 0.88rem;
 }
 
 .badge-ieee {

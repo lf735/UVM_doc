@@ -5653,6 +5653,8 @@ window.PageCommon = (function () {
       '.badge-override[data-badge-tip]',
       '.badge-subclass[title]',
       '.badge-subclass[data-badge-tip]',
+      '.badge-deviation[title]',
+      '.badge-deviation[data-badge-tip]',
       '.mig-badge-removed[title]',
       '.mig-badge-removed[data-badge-tip]'
     ].join(', ');
