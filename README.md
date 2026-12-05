@@ -12,7 +12,8 @@ Ready for local browsing (including `file:///`) and automated continuous deploym
   - **Unified Single-Doc Overlay (`docs_view/`)** across all **10 official Accellera UVM releases** (`1.2` default, `2017-0.9/1.0/1.1`, `2020-1.0/1.1/2.0/3.0/3.1/3.2`) using a 10-bit version bitmask (`vm`) for instant live in-place switching, dynamic signature/parent swapping, optional **"Show other versions"** ghost mode, and **10 dedicated `src_view/` trees** (`src_view/` + `versions/<id>/src_view/`).
   - Hybrid IEEE 1800.2 documentation combining SystemVerilog/C AST extraction (including package-level functions & added macros), NaturalDocs/Markdown prose formatting (`uvm_prose_bridge.py`), Accellera annotations (`@uvm-ieee`, `@uvm-accellera`, `@uvm-contrib`, `@uvm-compat`), and clearly badged UVM 1.2 inherited prose (Apache 2.0).
   - Interactive **Compare Versions (API Diff)** explorer (`compare_versions.html` / `#/compare`) with signature diffs, regex/subsystem/tag filters, and direct source deep links.
-  - Enriched **UVM 1.2 → IEEE 1800.2 Migration Guide** (`migration_guide.html` / `#/migration`) featuring a 4-step migration roadmap, `localStorage`-persisted interactive checklist, before/after SystemVerilog patterns (`uvm_policy`, `uvm_init()`, `uvm_config_db`, `compat/`), and live-searchable AST diff tables (classes, 19 inheritance changes, 71 signature diffs, removed/added methods & macros).
+  - Enriched **UVM 1.2 → IEEE 1800.2 Migration Guide** (`migration_guide.html` / `#/migration`) featuring a 4-step migration roadmap, `localStorage`-persisted interactive checklist, before/after SystemVerilog patterns (`uvm_policy`, `uvm_init()`, `uvm_config_db`, `uvm_compat_pkg` from `compat/README.md`), known IEEE deviations summary, and live-searchable AST diff tables (classes, 19 inheritance changes, 71 signature diffs, removed/added methods & macros).
+  - Dedicated **Release Notes & IEEE 1800.2 Deviations** explorer (`release_notes.html` / `#/release-notes`) extracting all 9 Accellera `README.md` Mantis errata tables, `DEVIATIONS.md` entries, and upstream reporting guidelines, plus clickable **`IEEE Deviation`** badges (and ephemeral explanatory popovers on all `@uvm-*` / lifecycle badges) directly on affected APIs.
   - Unified **Search / Index A-Z (`6,116` items)**, **Quick Symbols (`uvm_symbol_quick.js`)**, and **RAG V2 (`data/rag_*`, `4,753` chunks)** strictly filtered client-side to the active version (`vm` bitmask, including top-level functions and inherited RAG resolutions), plus shared **Interactive Tutorial** & **39 Example Studios**.
 - **Dynamic Interactive Web Portal**: Fast, responsive layout with single-page navigation and deep-linking.
 - **Interactive UVM 1.2 Step-by-Step Tutorial Course (13 Chapters)**:
@@ -69,11 +70,13 @@ UVM_doc/
 │   └── search_data.js        # Generated index (untracked, built at deployment & locally)
 ├── scripts/
 │   ├── build_docs.py         # Python build script generating unified docs_view, 10 src_view trees, and nav data
-│   ├── uvm_version_overlay.py # 10-bit vm overlay compiler, signature/parent maps, and package-level function injector
+│   ├── uvm_version_overlay.py # 10-bit vm overlay compiler, unified class/method renderers, and deviation/src maps
+│   ├── uvm_release_docs.py   # Parses uvm-versions/*/ README.md, DEVIATIONS.md & compat/README.md
 │   ├── uvm_prose_bridge.py   # Hybrid NaturalDocs/Markdown prose parser (lists, alpha lists, | code blocks, tables)
 │   ├── build_1800_2_docs.py  # Generates per-version src_view/ trees under versions/<id>/src_view/
 │   ├── build_version_diffs.py # Computes cross-version AST diff snapshots (data/version_diffs.json & js/version_diffs.js)
-│   ├── build_migration_guide.py # Generates interactive migration_guide.html with checklist & live AST diff tables
+│   ├── build_migration_guide.py # Generates interactive migration_guide.html with checklist, compat guide & AST diff tables
+│   ├── build_release_notes.py # Generates filterable release_notes.html from Accellera README.md & DEVIATIONS.md
 │   ├── doc_diagrams.py       # Modern vector SVG UML/architecture diagrams replacing legacy uvm_ref_*.gif assets
 │   ├── build_examples.py     # Python generator for all 39 interactive example studios
 │   ├── build_tutorial.py     # Jinja2 + markdown-it-py + PyYAML modular generator for tutorial chapters
