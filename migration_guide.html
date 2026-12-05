@@ -258,6 +258,50 @@
     </div>
   </div>
 
+  
+  <div class="CGroup" id="doc-nav-compat-pkg" data-doc-topic="doc-nav-compat-pkg" data-anchor="Compat_Package">
+    <div class="CTopic">
+      <h2 class="CTitle"><a name="Compat_Package" id="Compat_Package">5a. Using the <code>uvm_compat_pkg</code> Compatibility Layer</a></h2>
+      <div class="CBody">
+        <p>The uvm_compat_pkg is one part of the solution for how user code can be compatible with different versions of the UVM library that have somewhat different API.  If the modified API can co-exist with the original API, then the uvm_pkg can supply both of them, making user code that uses the original API fully compatible with a later version of the library.  However, when the modification is incompatible with the original, a different solution is required.  The uvm_compat_pkg provides the original version of API in a separate package, which allows it to co-exist with the modified version in uvm_pkg.   To use the API in the uvm_compat_pkg, the user code does need to be slightly modified, but once that modification is done, the user code is compatible with the old or new versions.  The uvm_compat_pkg may be used in conjunction with any version of the uvm_pkg as it uses version defines to decide whether to show the uvm_pkg API as-is or to provide a layer on top of new API.</p>
+<p>Note that the uvm_compat_pkg provides compatibility by enabling code based on different library versions to use the older API, not the newer API.  For example, uvm_compat_pkg may enable use of a UVM1.2 API in the context of the UVM-1800.2-2020 library, but it will not enable use of a (updated) UVM-1800.2-2020 API in the context of the UVM1.2 library.</p>
+        <h3>Compiling with <code>uvm_compat_pkg</code></h3>
+        <p>To use the <code>uvm_compat_pkg</code> in simulation, it should be presented to the compiler the same way that <code>uvm_pkg</code> is.  For example, if your current compile command has</p>
+<pre class="compat-code-block"><code>   +incdir+uvm_path/src
+   uvm_path/src/uvm_pkg.sv</code></pre>
+<p>then these lines should be added</p>
+<pre class="compat-code-block"><code>    +incdir+uvm_compat_path/compat
+    uvm_compat_path/compat/uvm_compat_pkg.sv</code></pre>
+<p>(Note that <code>uvm_compat_path</code> will be identical to <code>uvm_path</code> if you are using them from the same release, but it works fine to have it be different from <code>uvm_path</code> if you want to use the <code>uvm_compat_pkg</code> with a <code>uvm_pkg</code> from an earlier release.)</p>
+        <h3>Packer Compatibility (<code>uvm_compat_packer</code>)</h3>
+        <p>The <code>uvm_packer</code> was re-worked after UVM1.2.  If data is packed and the resulting bit- or byte-stream is subsequently unpacked, the unpack output will match the original data in both old and new versions, however the stream itself can be different between versions.  If the value of the stream is important, the way to get user code compatible with multiple versions is to move to the <code>uvm_compat_packer</code>.  As mentioned above, based on version defines, the <code>uvm_compat_packer</code> is either a typedef for the library version of <code>uvm_packer</code> or a new class that inherits from the library version and modifies functions as required.</p>
+<p>How the user code is modified to use <code>uvm_compat_packer</code> depends on how the user code currently refers to <code>uvm_packer</code>.  If, for example, the user code uses the default packer, then adding these lines to execute before the first usage of the packer will work:</p>
+<pre class="compat-code-block"><code>   begin
+      uvm_compat_pkg::uvm_compat_packer compat_packer = new();
+      uvm_packer::set_default(compat_packer);
+   end</code></pre>
+<p>If the user code creates and uses an extension of <code>uvm_packer</code>, it should use an extension of uvm_compat_packer instead.  For example, replace</p>
+<pre class="compat-code-block"><code>   class my_packer extends uvm_packer; </code></pre>
+<p>with</p>
+<pre class="compat-code-block"><code>   class my_packer extends uvm_compat_pkg::uvm_compat_packer; </code></pre>
+        <h3>Sequence Base Compatibility (<code>uvm_compat_proxy_sequence</code>)</h3>
+        <p>The <code>uvm_sequence_base</code> and <code>uvm_sequence#()</code> classes were changed to abstract classes after UVM1.2.  This change means that it is no longer allowed to create an instance of these classes.  Any user code that created an instance of these base classes can be changed to instance the <code>uvm_compat_proxy_sequence#()</code> class, which extends from <code>uvm_sequence#()</code> with no additional functionality.</p>
+      </div>
+    </div>
+  </div>
+  <div class="CGroup" id="doc-nav-deviations" data-doc-topic="doc-nav-deviations" data-anchor="IEEE_Deviations">
+    <div class="CTopic">
+      <h2 class="CTitle"><a name="IEEE_Deviations" id="IEEE_Deviations">5b. Known IEEE 1800.2-2020 Deviations (UVM 2020-3.2)</a></h2>
+      <div class="CBody">
+        <p>
+          Official deviations documented in <code>DEVIATIONS.md</code> for UVM 2020-3.2.
+          <a href="release_notes.html" data-doc-href="release_notes.html">View all versions &amp; Mantis errata in Release Notes &rarr;</a>
+        </p>
+        <div class="rn-dev-card"><div class="rn-dev-head"><span class="badge-deviation">Deviation #1</span><span class="badge-ieee">IEEE §18.2.3.4</span> <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=4009" target="_blank" rel="noopener noreferrer">Mantis #4009</a></div><div class="rn-dev-body"><p>Section 18.2.3.4 says that an address map may be added to multiple address maps if it is accessible from multiple pysical interfaces.  This map structure was not supported in UVM1.2 and an attempt to add to multiple address maps would result in an error.  Adding such support will require extensive rework and likely API enhancements, which was not in the scope of the 1.0 implementation effort.  This implementation will still produce an error if an address map is added to multiple address maps.</p></div></div><div class="rn-dev-card"><div class="rn-dev-head"><span class="badge-deviation">Deviation #2</span><span class="badge-ieee">IEEE §18.4.3.6</span> <a class="rn-mantis-link" href="https://accellera.mantishub.io/view.php?id=7091" target="_blank" rel="noopener noreferrer">Mantis #7091</a></div><div class="rn-dev-body"><p>Section 18.4.3.6 says that if the map argument passed to get_local_map() is null, then the default map of the parent block is returned. The actual behaviour is to return the result of the get_default_map() call.</p></div></div><div class="rn-dev-card"><div class="rn-dev-head"><span class="badge-deviation">Deviation #3</span><span class="badge-ieee">IEEE §13.1.5.1</span> </div><div class="rn-dev-body"><p>Section 13.1.5.1 says that <code>apply_config_settings</code> shall search all fields that match for the component's scope.  This operation is very expensive, as it implies a regex check against all resources in the database.  The actual behavior is to only check for fields that have been defined in `<code> </code>uvm_field_* <code>macros.  See the documentation of</code> uvm_component::apply_config_settings_mode `` for more information.</p></div></div>
+      </div>
+    </div>
+  </div>
+
   <div class="mig-filter-bar" id="mig-filter-bar">
     <div class="mig-filter-input-wrap">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>

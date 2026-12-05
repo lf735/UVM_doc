@@ -24,6 +24,7 @@ sys.path.insert(0, str(BASE_DIR / "scripts"))
 import build_1800_2_docs
 import build_examples
 import build_migration_guide
+import build_release_notes
 import build_tutorial
 import doc_diagrams
 import generate_quick_symbols
@@ -3609,6 +3610,7 @@ def main():
     generate_versions_manifest(stats_by_ver)
     if DIFFS_JSON_PATH.is_file():
         build_migration_guide.generate_migration_guide()
+    build_release_notes.generate_release_notes(CLASS_TO_DOC_MAP, GLOBAL_DOC_ANCHOR_MAPS)
 
     print("=" * 60)
     print("  Documentation build complete successfully!")

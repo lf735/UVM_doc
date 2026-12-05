@@ -17,6 +17,7 @@ sys.path.insert(0, str(BASE_DIR / "scripts"))
 
 import page_builder_common as pbc
 import syntax_highlighter as sh
+import uvm_release_docs
 
 DIFFS_JSON = BASE_DIR / "data" / "version_diffs.json"
 VERSIONS_JSON = BASE_DIR / "config" / "uvm_versions.json"
@@ -83,6 +84,59 @@ def _format_status_badge(status: str, clause: str) -> str:
         return '<span class="badge-compat" title="Backward-compatibility adapter for migrating from earlier UVM versions">@uvm-compat</span>'
     label = clause or "IEEE 1800.2"
     return f'<span class="badge-ieee" title="Normative API defined in {html.escape(label)}">{html.escape(label)}</span>'
+
+
+def _render_compat_and_deviations_sections() -> str:
+    """Render the `uvm_compat_pkg` guide (compat/README.md) and IEEE Deviations summary."""
+    rdocs = uvm_release_docs.load_all_release_docs()
+    compat = rdocs.get("compat") or {}
+    versions = rdocs.get("versions") or []
+    latest_devs = []
+    for v in versions:
+        if v["version"] == "2020-3.2" and v.get("deviations"):
+            latest_devs = v["deviations"]
+            break
+
+    compat_html = ""
+    if compat:
+        compat_html = f'''
+  <div class="CGroup" id="doc-nav-compat-pkg" data-doc-topic="doc-nav-compat-pkg" data-anchor="Compat_Package">
+    <div class="CTopic">
+      <h2 class="CTitle"><a name="Compat_Package" id="Compat_Package">5a. Using the <code>uvm_compat_pkg</code> Compatibility Layer</a></h2>
+      <div class="CBody">
+        {compat.get("purpose_html", "")}
+        <h3>Compiling with <code>uvm_compat_pkg</code></h3>
+        {compat.get("compiling_html", "")}
+        <h3>Packer Compatibility (<code>uvm_compat_packer</code>)</h3>
+        {compat.get("packer_html", "")}
+        <h3>Sequence Base Compatibility (<code>uvm_compat_proxy_sequence</code>)</h3>
+        {compat.get("sequence_base_html", "")}
+      </div>
+    </div>
+  </div>'''
+
+    dev_cards = []
+    for d in latest_devs:
+        cl = f'<span class="badge-ieee">IEEE §{html.escape(d["clause"])}</span> ' if d.get("clause") else ""
+        mt = f'<a class="rn-mantis-link" href="{html.escape(d["mantis_url"], quote=True)}" target="_blank" rel="noopener noreferrer">Mantis #{html.escape(d["mantis_id"])}</a>' if d.get("mantis_id") else ""
+        dev_cards.append(f'<div class="rn-dev-card"><div class="rn-dev-head"><span class="badge-deviation">Deviation #{d["num"]}</span>{cl}{mt}</div><div class="rn-dev-body">{d["body_html"]}</div></div>')
+
+    devs_html = ""
+    if dev_cards:
+        devs_html = f'''
+  <div class="CGroup" id="doc-nav-deviations" data-doc-topic="doc-nav-deviations" data-anchor="IEEE_Deviations">
+    <div class="CTopic">
+      <h2 class="CTitle"><a name="IEEE_Deviations" id="IEEE_Deviations">5b. Known IEEE 1800.2-2020 Deviations (UVM 2020-3.2)</a></h2>
+      <div class="CBody">
+        <p>
+          Official deviations documented in <code>DEVIATIONS.md</code> for UVM 2020-3.2.
+          <a href="release_notes.html" data-doc-href="release_notes.html">View all versions &amp; Mantis errata in Release Notes &rarr;</a>
+        </p>
+        {"".join(dev_cards)}
+      </div>
+    </div>
+  </div>'''
+    return compat_html + devs_html
 
 
 def _render_class_table(rows: List[Dict[str, Any]], empty_msg: str) -> str:
@@ -590,6 +644,8 @@ vlog +incdir+$UVM_2020_HOME/src +incdir+$UVM_2020_HOME/compat $UVM_2020_HOME/src
       </div>
     </div>
   </div>
+
+  {_render_compat_and_deviations_sections()}
 
   <div class="mig-filter-bar" id="mig-filter-bar">
     <div class="mig-filter-input-wrap">
