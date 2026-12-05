@@ -107,28 +107,64 @@ def _render_internal_collapsible(title_label: str, inner_html: str, vm: int = 10
 
 
 def format_method_prototype_html(mname: str, minfo: Dict[str, Any]) -> str:
-    """Render an AST method prototype table matching UVM 1.2 styling."""
+    """Render an AST method prototype table matching UVM 1.2 NaturalDocs structure."""
     mods = []
     if minfo.get("visibility") in ("local", "protected"):
-        mods.append(f'<span class="sv-qualifier">{html.escape(minfo["visibility"])}</span>')
+        mods.append(minfo["visibility"])
     if minfo.get("is_static"):
-        mods.append('<span class="sv-qualifier">static</span>')
+        mods.append("static")
     if minfo.get("is_pure_virtual"):
-        mods.append('<span class="sv-qualifier">pure virtual</span>')
+        mods.append("pure virtual")
     elif minfo.get("is_virtual"):
-        mods.append('<span class="sv-qualifier">virtual</span>')
+        mods.append("virtual")
     mod_prefix = (" ".join(mods) + " ") if mods else ""
     m_kind = minfo.get("kind") or "function"
     m_ret = (minfo.get("return_type") or "").strip()
     if not m_ret and m_kind == "function" and mname != "new":
         m_ret = "void"
     m_params = minfo.get("parameters_raw") or "()"
-    ret_part = f'<span class="sv-type">{html.escape(m_ret)}</span> ' if m_ret else ""
+    ret_part = f"{html.escape(m_ret)} " if m_ret else ""
+    inner_p = m_params[1:-1].strip() if (m_params.startswith("(") and m_params.endswith(")")) else m_params.strip()
+    params_struct = minfo.get("parameters") or []
+    if inner_p and (len(m_params) > 72 or inner_p.count(",") >= 2) and len(params_struct) >= 2:
+        has_defaults = any(p.get("default") is not None for p in params_struct)
+        col_span = 5 if has_defaults else 3
+        rows = [
+            f'<tr><td class="PBeforeParameters" colspan="{col_span}">{html.escape(mod_prefix)}{html.escape(m_kind)} {ret_part}'
+            f'{html.escape(mname)}(</td></tr>'
+        ]
+        for pi, p in enumerate(params_struct):
+            comma = "," if pi < len(params_struct) - 1 else ""
+            p_dir = (p.get("direction") or "").strip()
+            p_type = (p.get("type") or "").strip()
+            p_name = (p.get("name") or "").strip()
+            p_def = p.get("default")
+            dir_prefix = f"{html.escape(p_dir)} " if p_dir and p_dir != "input" else ""
+            type_html = f'{dir_prefix}{html.escape(p_type)}&nbsp;' if (dir_prefix or p_type) else ""
+            if has_defaults:
+                def_prefix = "&nbsp;=&nbsp;" if p_def is not None else ""
+                def_val = html.escape(str(p_def) + comma) if p_def is not None else ""
+                name_val = html.escape(p_name) if p_def is not None else html.escape(p_name + comma)
+                rows.append(
+                    f'<tr><td>&nbsp;&nbsp;&nbsp;</td>'
+                    f'<td class="PType" nowrap>{type_html}</td>'
+                    f'<td class="PParameter" nowrap>{name_val}</td>'
+                    f'<td class="PDefaultValuePrefix">{def_prefix}</td>'
+                    f'<td class="PDefaultValue">{def_val}</td></tr>'
+                )
+            else:
+                rows.append(
+                    f'<tr><td>&nbsp;&nbsp;&nbsp;</td>'
+                    f'<td class="PType" nowrap>{type_html}</td>'
+                    f'<td class="PParameter" nowrap>{html.escape(p_name + comma)}</td></tr>'
+                )
+        rows.append(f'<tr><td class="PAfterParameters" colspan="{col_span}">)</td></tr>')
+        return f'<table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><table border="0" cellspacing="0" cellpadding="0">{"".join(rows)}</table></td></tr></table>'
+
     return (
         f'<table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td>'
-        f'{mod_prefix}<span class="sv-keyword">{html.escape(m_kind)}</span> {ret_part}'
-        f'<span class="sv-proto-name">{html.escape(mname)}</span> '
-        f'<span class="sv-params">{html.escape(m_params)}</span>'
+        f'{html.escape(mod_prefix)}{html.escape(m_kind)} {ret_part}'
+        f'{html.escape(mname)} {html.escape(m_params)}'
         f'</td></tr></table>'
     )
 
@@ -139,9 +175,7 @@ def format_macro_prototype_html(mname: str, minfo: Dict[str, Any]) -> str:
     p_str = f"({html.escape(params)})" if params else ""
     return (
         f'<table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td>'
-        f'<span class="sv-keyword">`define</span> '
-        f'<span class="sv-proto-name">{html.escape(mname)}</span>'
-        f'<span class="sv-params">{p_str}</span>'
+        f'`define {html.escape(mname)}{p_str}'
         f'</td></tr></table>'
     )
 
@@ -150,15 +184,12 @@ def format_class_prototype_html(cname: str, cinfo: Dict[str, Any]) -> str:
     """Render a class declaration prototype table."""
     virt_kw = "virtual " if cinfo.get("is_virtual") else ""
     c_params = cinfo.get("parameters_raw")
-    param_txt = f"#({c_params}) " if c_params else ""
+    param_txt = f" #({html.escape(c_params)})" if c_params else ""
     ext_raw = cinfo.get("extends_raw") or ""
-    ext_part = f' <span class="sv-keyword">extends</span> <span class="sv-uvm-type">{html.escape(ext_raw)}</span>' if ext_raw else ""
+    ext_part = f" extends {html.escape(ext_raw)}" if ext_raw else ""
     return (
         f'<table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td>'
-        f'<span class="sv-keyword">{html.escape(virt_kw)}class</span> '
-        f'<span class="sv-uvm-type">{html.escape(cname)}</span> '
-        f'<span class="sv-params">{html.escape(param_txt)}</span>'
-        f'{ext_part}'
+        f'{html.escape(virt_kw)}class {html.escape(cname)}{param_txt}{ext_part}'
         f'</td></tr></table>'
     )
 
@@ -1187,6 +1218,8 @@ def stamp_existing_page_versions(
     class_to_doc: Dict[str, str],
     global_anchor_maps: Dict[str, Dict[str, str]],
     inject_summary_fn,
+    highlight_code_fn=None,
+    highlight_proto_fn=None,
 ) -> str:
     """
     Stamp UVM 1.2 page DOM nodes with multi-version bitmasks, signature swap maps,
@@ -1195,6 +1228,15 @@ def stamp_existing_page_versions(
     if not overlay_idx:
         return body_content
     overlay_idx.ensure_xref_tables(class_to_doc, doc_anchor_maps=global_anchor_maps)
+
+    def _hl_fragment(frag: str) -> str:
+        if not frag:
+            return frag
+        if highlight_code_fn:
+            frag = highlight_code_fn(frag)
+        if highlight_proto_fn:
+            frag = highlight_proto_fn(frag)
+        return frag
 
     file_meta = overlay_idx.files.get(associated_src) if associated_src else None
     page_vm = file_meta["vm"] if file_meta else overlay_idx.all_mask
@@ -1531,7 +1573,7 @@ def stamp_existing_page_versions(
                 vm=int_vm,
             )
 
-        appended = "\n".join(detail_blocks) + ("\n" + int_block_html if int_block_html else "")
+        appended = _hl_fragment("\n".join(detail_blocks) + ("\n" + int_block_html if int_block_html else ""))
         if appended.strip():
             end_marker = "</div><!--Content-->"
             if idx_pos == len(documented_classes) - 1 and end_marker in slice_html:
@@ -1650,7 +1692,7 @@ def stamp_existing_page_versions(
                 ))
 
         if extra_tail:
-            tail_html = "\n".join(extra_tail)
+            tail_html = _hl_fragment("\n".join(extra_tail))
             if "</div><!--Content-->" in body_content:
                 body_content = body_content.replace("</div><!--Content-->", "\n" + tail_html + "\n</div><!--Content-->", 1)
             else:

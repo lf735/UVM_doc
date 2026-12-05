@@ -3465,7 +3465,7 @@
   .Prototype>tbody {
     display: block;
     width: max-content;
-    min-width: 100%;
+    min-width: 0;
   }
 
   .Prototype>tbody>tr,
@@ -3496,6 +3496,61 @@
     font-family: var(--font-mono);
     font-size: inherit;
     line-height: inherit;
+  }
+
+  .Prototype table td[width] {
+    width: auto !important;
+  }
+
+  .Summary .STable .SPrototype .Prototype {
+    display: block;
+    width: 100%;
+    padding: 0.65rem 1rem;
+    margin: 0.25rem 0;
+  }
+
+  .Summary .STable .SPrototype .Prototype > tbody {
+    display: block;
+    width: max-content;
+    min-width: 0;
+  }
+
+  .Summary .STable .SPrototype .Prototype > tbody > tr,
+  .Summary .STable .SPrototype .Prototype > tbody > tr > td {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: none;
+    background: transparent !important;
+  }
+
+  .Summary .STable .SPrototype .Prototype table {
+    display: table;
+    width: auto;
+  }
+
+  .Summary .STable .SPrototype .Prototype table tbody {
+    display: table-row-group;
+    width: auto;
+  }
+
+  .Summary .STable .SPrototype .Prototype table tr {
+    display: table-row;
+    width: auto;
+  }
+
+  .Summary .STable .SPrototype .Prototype table td {
+    display: table-cell;
+    width: auto !important;
+    min-width: 0;
+    padding: 0.05rem 0;
+    border: none;
+    background: transparent !important;
+  }
+
+  .Summary .STable .SPrototype .Prototype table td:first-child:not([colspan]) {
+    width: 1.5rem !important;
+    min-width: 1.5rem;
   }
 
   .Prototype table td:first-child:not([colspan]) {
