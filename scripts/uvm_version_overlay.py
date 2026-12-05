@@ -1081,10 +1081,7 @@ def _render_class_block_unified(
 <div class="CTopic"{main_id_attr}>
   <{title_tag} class="CTitle"><a name="{html.escape(cname)}" id="{html.escape(cname)}" href="{src_href}" class="src-code-link" data-src-file="{html.escape(c_file)}" data-src-line="{c_line}"{_build_attr_str({"data-uvm-src-map": attrs.get("data-uvm-src-map", "")})}>{html.escape(cname)}</a></{title_tag}>
   {meta_bar}
-  {decl_proto}
-  {hierarchy_widget}
-  <div class="CBody">{desc_html}</div>
-</div>''']
+  <div class="CBody">{desc_html}</div>''']
 
     # Collect union of all non-local methods belonging to this class across versions
     cls_methods = []
@@ -1097,40 +1094,67 @@ def _render_class_block_unified(
     pub_methods = [(mn, mm) for mn, mm in cls_methods if not _is_internal_symbol(mn)]
     int_methods = [(mn, mm) for mn, mm in cls_methods if _is_internal_symbol(mn)]
 
-    if pub_methods:
-        sum_id = f"doc-nav-summary-{cname}"
+    cls_summary_desc = prose_bridge.extract_first_sentence_html(desc_html)
+    sum_id = f"doc-nav-summary-{cname}"
+    parts.append(
+        f'<div class="Summary ClassSummary" id="{sum_id}" data-anchor="{html.escape(cname)}.Summary">'
+        f'<div class="STitle">Summary</div>'
+        f'<div class="SBorder"><table border="0" cellspacing="0" cellpadding="0" class="STable">'
+        f'<tr class="SClass"><td colspan="2" class="SEntry"><a href="#{html.escape(cname)}" data-target-id="{html.escape(cname)}">{html.escape(cname)}</a></td></tr>'
+    )
+    if cls_summary_desc:
+        parts.append(f'<tr class="SMain"><td colspan="2" class="SWideDescription">{cls_summary_desc}</td></tr>')
+    if hierarchy_widget:
         parts.append(
-            f'<div class="Summary ClassSummary" id="{sum_id}" data-anchor="{html.escape(cname)}.Summary">'
-            f'<div class="STitle">Methods Summary: {html.escape(cname)}</div>'
-            f'<div class="SBorder"><table border="0" cellspacing="0" cellpadding="0" class="STable">'
+            '<tr class="SHierarchy SIndent1"><td colspan="2" class="SEntry SIndent1">Class Hierarchy</td></tr>'
+            f'<tr class="SPrototype SIndent1"><td colspan="2" class="SDescription">{hierarchy_widget}</td></tr>'
         )
-        m_ids = {}
-        for mname, mmeta in pub_methods:
-            seq_counter[0] += 1
-            mid = f"doc-nav-item-v1800-{seq_counter[0]}"
-            m_ids[mname] = mid
-            a_map[f"{cname}.{mname}"] = mid
-            minfo = mmeta["latestInfo"]
-            m_ret = minfo.get("return_type") or ""
-            m_params = minfo.get("parameters_raw") or "()"
-            row_attrs = _build_attr_str({
-                "data-uvm-vm": str(mmeta["vm"]),
-                "data-uvm-since": mmeta["since"],
-                "data-uvm-removed": mmeta["removedIn"],
-            })
-            parts.append(
-                f'<tr class="SMethod SIndent1"{row_attrs}>'
-                f'<td class="SEntry"><a href="#{mid}" data-target-id="{mid}">{html.escape(mname)}</a></td>'
-                f'<td class="SDescription"><code>{html.escape((m_ret + " ").lstrip())}{html.escape(mname)}{html.escape(m_params)}</code></td>'
-                f'</tr>'
-            )
-        parts.append("</table></div></div>")
-        parts.append("</div>")
+    if decl_proto:
+        parts.append(
+            '<tr class="SPrototype SIndent1"><td colspan="2" class="SEntry SIndent1">Class Declaration</td></tr>'
+            f'<tr class="SPrototype SIndent1"><td colspan="2" class="SDescription">{decl_proto}</td></tr>'
+        )
+    m_ids = {}
+    for m_idx, (mname, mmeta) in enumerate(pub_methods):
+        seq_counter[0] += 1
+        mid = f"doc-nav-item-v1800-{seq_counter[0]}"
+        m_ids[mname] = mid
+        a_map[f"{cname}.{mname}"] = mid
+        minfo = mmeta["latestInfo"]
+        m_ret = minfo.get("return_type") or ""
+        m_params = minfo.get("parameters_raw") or "()"
+        fallback_sig = f'<code>{html.escape((m_ret + " ").lstrip())}{html.escape(mname)}{html.escape(m_params)}</code>'
+        m_desc_html, _ = prose_bridge.resolve_hybrid_description(
+            "method",
+            mname,
+            cname,
+            minfo.get("doc"),
+            overlay_idx.native_nd_latest,
+            overlay_idx.uvm12_nd,
+            ieee_clause=minfo.get("ieee_clause"),
+            std_status=minfo.get("standard_status"),
+            xref_resolver=overlay_idx.resolve_doc_xref,
+            root_rel=root_rel,
+        )
+        m_sum_desc = prose_bridge.extract_first_sentence_html(m_desc_html, fallback_sig)
+        row_attrs = _build_attr_str({
+            "data-uvm-vm": str(mmeta["vm"]),
+            "data-uvm-since": mmeta["since"],
+            "data-uvm-removed": mmeta["removedIn"],
+        })
+        marked_cls = " SMarked" if (m_idx % 2 == 1) else ""
+        parts.append(
+            f'<tr class="SMethod SIndent1{marked_cls}"{row_attrs}>'
+            f'<td class="SEntry"><a href="#{mid}" data-target-id="{mid}">{html.escape(mname)}</a></td>'
+            f'<td class="SDescription">{m_sum_desc}</td>'
+            f'</tr>'
+        )
+    parts.append("</table></div></div>")
+    parts.append("</div>\n</div>")
 
+    if pub_methods:
         for mname, mmeta in pub_methods:
             parts.append(_render_added_method_block(cname, mname, mmeta, overlay_idx, m_ids[mname], root_rel, is_internal=False))
-    else:
-        parts.append("</div>")
 
     if int_methods:
         int_union_vm = 0
@@ -1455,6 +1479,20 @@ def stamp_existing_page_versions(
                 minfo = mmeta["latestInfo"]
                 m_ret = minfo.get("return_type") or ""
                 m_params = minfo.get("parameters_raw") or "()"
+                fallback_sig = f'<code>{html.escape((m_ret + " ").lstrip())}{html.escape(mname)}{html.escape(m_params)}</code>'
+                m_desc_html, _ = prose_bridge.resolve_hybrid_description(
+                    "method",
+                    mname,
+                    cname,
+                    minfo.get("doc"),
+                    overlay_idx.native_nd_latest,
+                    overlay_idx.uvm12_nd,
+                    ieee_clause=minfo.get("ieee_clause"),
+                    std_status=minfo.get("standard_status"),
+                    xref_resolver=overlay_idx.resolve_doc_xref,
+                    root_rel=root_rel,
+                )
+                m_sum_desc = prose_bridge.extract_first_sentence_html(m_desc_html, fallback_sig)
                 row_attrs = _build_attr_str({
                     "data-uvm-vm": str(mmeta["vm"]),
                     "data-uvm-since": mmeta["since"],
@@ -1463,7 +1501,7 @@ def stamp_existing_page_versions(
                 sum_rows.append(
                     f'<tr class="SMethod SIndent2"{row_attrs}>'
                     f'<td class="SEntry"><a href="#{mid}" data-target-id="{mid}">{html.escape(mname)}</a></td>'
-                    f'<td class="SDescription"><code>{html.escape((m_ret + " ").lstrip())}{html.escape(mname)}{html.escape(m_params)}</code></td>'
+                    f'<td class="SDescription">{m_sum_desc}</td>'
                     f'</tr>'
                 )
                 detail_blocks.append(_render_added_method_block(cname, mname, mmeta, overlay_idx, mid, root_rel, is_internal=False))

@@ -33,8 +33,8 @@ _ND_TILDE_APOS_RE = re.compile(r'~([A-Za-z0-9_$.:#()*,/-]+)(&#x27;s|\'s)~')
 _ND_TILDE_RE = re.compile(r'~([^\s~][^~]{0,120}?[^\s~]|[^\s~])~')
 _ND_HEADER_PREFIX_RE = re.compile(
     r'^(?:Class|Function|Task|Method|Macro|Variable|Var|Property|Properties|Port|Type|Typedef|'
-    r'Enum|Enumeration|Constant|Constants|Group|Topic|Section|Title|Interface|Package|File)\s+--?\s+'
-    r'(?:NODOCS\s+--?\s+)?'
+    r'Enum|Enumeration|Constant|Constants|Group|Topic|Section|Title|Interface|Package|File)\s*(?::|--?)\s*'
+    r'(?:NODOCS\s*(?::|--?)\s*)?'
     r'(?:[A-Za-z_][A-Za-z0-9_:]*\s*(?:#\s*\([^)]*\))?|[A-Za-z0-9_ ./-]+(?=\n|$))',
     re.IGNORECASE,
 )
@@ -699,7 +699,19 @@ def resolve_hybrid_description(
     else:
         native_html = native_nd["globals"].get(name, "")
 
+    ast_html = _format_ast_doc_html(
+        ast_doc,
+        xref_resolver=xref_resolver,
+        owner_cls=owner_cls or (name if kind == "class" else None),
+        root_rel=root_rel,
+    )
+
     if native_html:
+        # Prefer AST NODOCS prose when Accellera's native NaturalDocs only contains a short section stub
+        nat_plain = re.sub(r'<[^>]+>', '', native_html).strip()
+        ast_plain = re.sub(r'<[^>]+>', '', ast_html).strip() if ast_html else ""
+        if ast_html and len(ast_plain) > len(nat_plain) + 30:
+            return ast_html, "ast"
         return _linkify_nd_code_xrefs(
             native_html,
             xref_resolver=xref_resolver,
@@ -708,12 +720,6 @@ def resolve_hybrid_description(
         ), "native"
 
     # 2. Meaningful docstring extracted directly from this release's source code
-    ast_html = _format_ast_doc_html(
-        ast_doc,
-        xref_resolver=xref_resolver,
-        owner_cls=owner_cls or (name if kind == "class" else None),
-        root_rel=root_rel,
-    )
     if ast_html:
         return ast_html, "ast"
 
@@ -747,3 +753,52 @@ def resolve_hybrid_description(
         return wrapped, "uvm12"
 
     return "", "none"
+
+
+def extract_first_sentence_html(desc_html: str, fallback_html: str = "") -> str:
+    """Extract the first sentence (preserving inline links/code) for NaturalDocs Summary rows."""
+    if not desc_html or "undocumented-notice" in desc_html:
+        return fallback_html
+
+    body = desc_html
+    m_uvm12 = re.search(r'<div\s+class=["\']uvm12-prose-body["\'][^>]*>([\s\S]*?)</div>\s*</div>\s*$', body)
+    if m_uvm12:
+        body = m_uvm12.group(1)
+
+    p_m = re.search(r'<p\b[^>]*>([\s\S]*?)</p>', body, re.IGNORECASE)
+    if not p_m:
+        plain = re.sub(r'<[^>]+>', ' ', body).strip()
+        plain = re.sub(r'\s+', ' ', plain)
+        if not plain:
+            return fallback_html
+        sm = re.match(r'^(.+?[.!?])(?:\s|$)', plain)
+        return html.escape(sm.group(1) if sm else plain)
+
+    inner = p_m.group(1).strip()
+    if not inner:
+        return fallback_html
+
+    # Walk tokens so we never split inside <a>...</a>, <code>...</code>, or HTML tags
+    tokens = re.split(r'(<a\b[^>]*>[\s\S]*?</a>|<code\b[^>]*>[\s\S]*?</code>|<[^>]+>)', inner, flags=re.IGNORECASE)
+    out = []
+    for idx, tok in enumerate(tokens):
+        if idx % 2 == 1:
+            out.append(tok)
+            continue
+        # Find sentence end in plain text segment (avoid e.g. / i.e. / etc. / vs. / 1800.2)
+        pos = 0
+        found_end = None
+        for m in re.finditer(r'([.!?])(?=\s|$)', tok):
+            end_i = m.end(1)
+            prefix = tok[:end_i].lower()
+            if prefix.endswith(('e.g.', 'i.e.', 'etc.', 'vs.', 'fig.', 'sec.')):
+                continue
+            found_end = end_i
+            break
+        if found_end is not None:
+            out.append(tok[:found_end])
+            return "".join(out).strip()
+        out.append(tok)
+
+    res = "".join(out).strip()
+    return res or fallback_html
