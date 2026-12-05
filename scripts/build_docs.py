@@ -1797,6 +1797,7 @@ def modernize_doc_files():
                     inject_summary_fn=_inject_rows_into_class_summary,
                     highlight_code_fn=process_doc_code_blocks,
                     highlight_proto_fn=process_doc_prototypes,
+                    page_title=page_title,
                 )
 
             # Wrap diagrams in clean framing card with enlarge/zoom button
@@ -2163,6 +2164,7 @@ def generate_orphan_doc_pages():
                 inject_summary_fn=_inject_rows_into_class_summary,
                 highlight_code_fn=process_doc_code_blocks,
                 highlight_proto_fn=process_doc_prototypes,
+                page_title=page_title,
             )
 
         # Update global maps

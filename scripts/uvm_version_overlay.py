@@ -1220,6 +1220,7 @@ def stamp_existing_page_versions(
     inject_summary_fn,
     highlight_code_fn=None,
     highlight_proto_fn=None,
+    page_title: str = "",
 ) -> str:
     """
     Stamp UVM 1.2 page DOM nodes with multi-version bitmasks, signature swap maps,
@@ -1698,7 +1699,183 @@ def stamp_existing_page_versions(
             else:
                 body_content = body_content + "\n" + tail_html
 
+    body_content = ensure_multi_class_contents_summary(body_content, page_title=page_title)
     return body_content
+
+
+def _norm_contents_key(s: str) -> str:
+    return re.sub(r'\s+', '', html.unescape(s or '')).strip().lower()
+
+
+def ensure_multi_class_contents_summary(body_html: str, page_title: str = "") -> str:
+    """
+    Ensure every page with >= 2 classes has an up-to-date .Summary.ContentsSummary
+    listing all classes on the page with their version masks and first-sentence descriptions.
+    """
+    if not body_html:
+        return body_html
+
+    cclass_matches = list(re.finditer(r'<div\s+class=["\']CClass["\']([^>]*)>', body_html))
+    if not cclass_matches:
+        return body_html
+
+    classes_info: List[Dict[str, str]] = []
+    for idx_m, m in enumerate(cclass_matches):
+        attrs = m.group(1) or ""
+        id_m = re.search(r'\bid=["\']([^"\']+)["\']', attrs)
+        anc_m = re.search(r'\bdata-anchor=["\']([^"\']+)["\']', attrs)
+        vm_m = re.search(r'\bdata-uvm-vm=["\'](\d+)["\']', attrs)
+        since_m = re.search(r'\bdata-uvm-since=["\']([^"\']+)["\']', attrs)
+        rem_m = re.search(r'\bdata-uvm-removed=["\']([^"\']+)["\']', attrs)
+
+        cid = id_m.group(1) if id_m else ""
+        cname = anc_m.group(1) if anc_m else cid
+        if not cname:
+            continue
+
+        next_start = cclass_matches[idx_m + 1].start() if (idx_m + 1 < len(cclass_matches)) else len(body_html)
+        slice_cls = body_html[m.end():min(next_start, m.end() + 4000)]
+        sum_pos = slice_cls.find('<div class="Summary')
+        if sum_pos != -1:
+            slice_cls = slice_cls[:sum_pos]
+        cb_m = re.search(r'<div\s+class=["\']?CBody["\']?[^>]*>([\s\S]*?)</div>', slice_cls)
+        first_sent = ""
+        if cb_m:
+            first_sent = prose_bridge.extract_first_sentence_html(cb_m.group(1))
+
+        classes_info.append({
+            "id": cid or cname,
+            "name": cname,
+            "vm": vm_m.group(1) if vm_m else "",
+            "since": since_m.group(1) if since_m else "",
+            "removed": rem_m.group(1) if rem_m else "",
+            "desc": first_sent,
+        })
+
+    has_contents = 'ContentsSummary' in body_html
+    if not has_contents and len(classes_info) < 2:
+        return body_html
+
+    info_by_key: Dict[str, Dict[str, str]] = {}
+    for ci in classes_info:
+        info_by_key[ci["id"]] = ci
+        info_by_key[ci["name"]] = ci
+
+    main_anchor = "doc-nav-main"
+    main_desc = ""
+    main_wrap_m = re.search(r'<div\s+class=["\'][^"\']+["\']\s+id=["\']doc-nav-main["\']([^>]*)>', body_html)
+    if main_wrap_m:
+        anc_m = re.search(r'\bdata-anchor=["\']([^"\']+)["\']', main_wrap_m.group(1) or "")
+        if anc_m:
+            main_anchor = anc_m.group(1)
+        slice_main = body_html[main_wrap_m.end():main_wrap_m.end() + 6000]
+        sum_pos = slice_main.find('<div class="Summary')
+        if sum_pos != -1:
+            slice_main = slice_main[:sum_pos]
+        cb_main = re.search(r'<div\s+class=["\']?CBody["\']?[^>]*>([\s\S]*?)</div>', slice_main)
+        if cb_main:
+            main_desc = prose_bridge.extract_first_sentence_html(cb_main.group(1))
+
+    if has_contents:
+        cs_m = re.search(r'(<div\s+class=["\']Summary ContentsSummary["\'][^>]*>[\s\S]*?<table[^>]*class=["\']?STable["\']?[^>]*>)([\s\S]*?)(</table>\s*</div>\s*</div>)', body_html)
+        if not cs_m:
+            return body_html
+        head, rows_html, tail = cs_m.group(1), cs_m.group(2), cs_m.group(3)
+        existing_targets = set(re.findall(r'(?:data-target-id|href)=["\']#?([^"\']+)["\']', rows_html))
+        existing_labels = {
+            _norm_contents_key(lbl)
+            for lbl in re.findall(r'<td[^>]*class=["\']?SEntry["\']?[^>]*><a[^>]*>([^<]+)</a>', rows_html)
+        }
+
+        def _stamp_existing_tr(trm):
+            tr_txt = trm.group(0)
+            if 'data-uvm-vm=' in tr_txt:
+                return tr_txt
+            tm = re.search(r'(?:data-target-id|href)=["\']#?([^"\']+)["\']', tr_txt)
+            if not tm:
+                return tr_txt
+            ci = info_by_key.get(tm.group(1))
+            if not ci or not ci["vm"]:
+                return tr_txt
+            extra = _build_attr_str({
+                "data-uvm-vm": ci["vm"],
+                "data-uvm-since": ci["since"],
+                "data-uvm-removed": ci["removed"],
+            })
+            return tr_txt.replace("<tr ", f"<tr{extra} ", 1)
+
+        rows_html = re.sub(r'<tr\b[^>]*>[\s\S]*?</tr>', _stamp_existing_tr, rows_html)
+
+        added_rows = []
+        row_count = len(re.findall(r'<tr\b', rows_html))
+        for ci in classes_info:
+            if ci["id"] in existing_targets or ci["name"] in existing_targets:
+                continue
+            row_attrs = _build_attr_str({
+                "data-uvm-vm": ci["vm"],
+                "data-uvm-since": ci["since"],
+                "data-uvm-removed": ci["removed"],
+            })
+            marked = " SMarked" if (row_count % 2 == 1) else ""
+            row_count += 1
+            added_rows.append(
+                f'<tr class="SSMethod{marked}"{row_attrs}>'
+                f'<td class="SEntry"><a href="#{html.escape(ci["id"])}" data-target-id="{html.escape(ci["id"])}">{html.escape(ci["name"])}</a></td>'
+                f'<td class="SDescription">{ci["desc"]}</td></tr>'
+            )
+        if added_rows:
+            rows_html = rows_html + "\n" + "\n".join(added_rows)
+        if page_title and _norm_contents_key(page_title) not in existing_labels:
+            smain_row = (
+                f'<tr class="SMain">'
+                f'<td class="SEntry"><a href="#{html.escape(main_anchor)}" data-target-id="{html.escape(main_anchor)}">{html.escape(page_title)}</a></td>'
+                f'<td class="SDescription">{main_desc}</td></tr>'
+            )
+            rows_html = "\n" + smain_row + "\n" + rows_html.lstrip("\n")
+        return body_html[:cs_m.start()] + head + rows_html + tail + body_html[cs_m.end():]
+
+    rows = []
+    need_smain = bool(
+        page_title and _norm_contents_key(page_title) not in {_norm_contents_key(ci["name"]) for ci in classes_info}
+    )
+    if need_smain:
+        rows.append(
+            f'<tr class="SMain">'
+            f'<td class="SEntry"><a href="#{html.escape(main_anchor)}" data-target-id="{html.escape(main_anchor)}">{html.escape(page_title)}</a></td>'
+            f'<td class="SDescription">{main_desc}</td></tr>'
+        )
+    for r_idx, ci in enumerate(classes_info):
+        row_attrs = _build_attr_str({
+            "data-uvm-vm": ci["vm"],
+            "data-uvm-since": ci["since"],
+            "data-uvm-removed": ci["removed"],
+        })
+        eff_idx = r_idx + (1 if need_smain else 0)
+        marked = " SMarked" if (eff_idx % 2 == 1) else ""
+        rows.append(
+            f'<tr class="SSMethod{marked}"{row_attrs}>'
+            f'<td class="SEntry"><a href="#{html.escape(ci["id"])}" data-target-id="{html.escape(ci["id"])}">{html.escape(ci["name"])}</a></td>'
+            f'<td class="SDescription">{ci["desc"]}</td></tr>'
+        )
+    contents_box = (
+        '<div class="Summary ContentsSummary" id="doc-nav-contents" data-anchor="Contents" data-uvm-min-classes="2">'
+        '<div class="STitle">Contents</div>'
+        '<div class="SBorder"><table border="0" cellspacing="0" cellpadding="0" class="STable">'
+        + "\n".join(rows)
+        + '</table></div></div>'
+    )
+    # Place ContentsSummary right after the main topic's title & description (.CBody)
+    main_pos = body_html.find('id="MainTopic"')
+    if main_pos == -1:
+        main_pos = body_html.find("id='MainTopic'")
+    search_start = main_pos if main_pos != -1 else cclass_matches[0].start()
+    cbody_m = re.search(r'<div\s+class=["\']?CBody["\']?[^>]*>[\s\S]*?</div>', body_html[search_start:search_start + 6000])
+    if cbody_m:
+        insert_pos = search_start + cbody_m.end()
+        return body_html[:insert_pos] + "\n" + contents_box + body_html[insert_pos:]
+
+    first_cclass_pos = cclass_matches[0].start()
+    return body_html[:first_cclass_pos] + contents_box + "\n" + body_html[first_cclass_pos:]
 
 
 def generate_new_1800_2_doc_pages(
@@ -1732,7 +1909,10 @@ def generate_new_1800_2_doc_pages(
         classes_in_file = [c for c in fmeta.get("classes", []) if c in overlay_idx.classes]
         macros_in_file = [m for m in fmeta.get("macros", []) if m in overlay_idx.macros]
 
-        primary_title = classes_in_file[0] if classes_in_file else Path(src_rel).stem
+        pub_cls = [c for c in classes_in_file if not _is_internal_symbol(c)]
+        int_cls = [c for c in classes_in_file if _is_internal_symbol(c)]
+        ordered_cls = pub_cls + int_cls
+        primary_title = ordered_cls[0] if ordered_cls else Path(src_rel).stem
         out_file = output_docs_view / doc_rel
         out_file.parent.mkdir(parents=True, exist_ok=True)
         depth = len(doc_rel.split("/"))
@@ -1747,8 +1927,8 @@ def generate_new_1800_2_doc_pages(
         file_src_by_ver: Dict[str, Tuple[str, int]] = {}
         latest_ver = "2020-3.2"
         first_line = 1
-        if classes_in_file:
-            c0 = overlay_idx.classes[classes_in_file[0]]
+        if ordered_cls:
+            c0 = overlay_idx.classes[ordered_cls[0]]
             file_src_by_ver = c0["srcByVer"]
             latest_ver = c0["latestVer"]
             _, first_line = file_src_by_ver.get(latest_ver, (src_rel, 1))
@@ -1767,10 +1947,7 @@ def generate_new_1800_2_doc_pages(
         a_map: Dict[str, str] = {}
         body_parts = ['<div id="Content">']
 
-        if classes_in_file:
-            pub_cls = [c for c in classes_in_file if not _is_internal_symbol(c)]
-            int_cls = [c for c in classes_in_file if _is_internal_symbol(c)]
-            ordered_cls = pub_cls + int_cls
+        if ordered_cls:
             for idx_c, cname in enumerate(ordered_cls):
                 body_parts.append(
                     _render_class_block_unified(
@@ -1855,6 +2032,7 @@ def generate_new_1800_2_doc_pages(
         body_html = "\n".join(body_parts)
         body_html = highlight_code_fn(body_html)
         body_html = highlight_proto_fn(body_html)
+        body_html = ensure_multi_class_contents_summary(body_html, page_title=primary_title)
 
         global_doc_anchor_maps[doc_rel] = a_map
         doc_key = f"docs_view/{doc_rel}"
