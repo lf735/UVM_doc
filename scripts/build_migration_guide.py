@@ -74,14 +74,15 @@ def _find_lifecycle(key: str, bucket: str, snaps: Dict[str, Any], ver_order: Lis
 def _format_status_badge(status: str, clause: str) -> str:
     st = (status or "").lower()
     if st == "removed":
-        return f'<span class="mig-badge-removed">{html.escape(clause or "Removed")}</span>'
+        return f'<span class="mig-badge-removed" title="Removed in this UVM version">{html.escape(clause or "Removed")}</span>'
     if st == "accellera":
-        return '<span class="badge-accellera">@uvm-accellera</span>'
+        return '<span class="badge-accellera" title="Accellera extension: reference-implementation helper or debug utility (not part of the normative IEEE 1800.2 LRM)">@uvm-accellera</span>'
     if st == "contrib":
-        return '<span class="badge-contrib">@uvm-contrib</span>'
+        return '<span class="badge-contrib" title="Contributed extension proposed for a future IEEE 1800.2 revision (not yet normative)">@uvm-contrib</span>'
     if st == "compat":
-        return '<span class="badge-compat">@uvm-compat</span>'
-    return f'<span class="badge-ieee">{html.escape(clause or "IEEE 1800.2")}</span>'
+        return '<span class="badge-compat" title="Backward-compatibility adapter for migrating from earlier UVM versions">@uvm-compat</span>'
+    label = clause or "IEEE 1800.2"
+    return f'<span class="badge-ieee" title="Normative API defined in {html.escape(label)}">{html.escape(label)}</span>'
 
 
 def _render_class_table(rows: List[Dict[str, Any]], empty_msg: str) -> str:
@@ -581,10 +582,10 @@ vlog +incdir+$UVM_2020_HOME/src +incdir+$UVM_2020_HOME/compat $UVM_2020_HOME/src
           in the IEEE LRM versus what is an Accellera extension:
         </p>
         <ul>
-          <li><span class="badge-ieee">IEEE 1800.2 §X.Y</span> — Normative API defined in the specified IEEE 1800.2 clause.</li>
-          <li><span class="badge-contrib">Contrib</span> — Extension proposed for a future IEEE 1800.2 revision (<code>@uvm-contrib</code>).</li>
-          <li><span class="badge-accellera">Accellera Ext</span> — Accellera reference-implementation helper/debug utility (<code>@uvm-accellera</code>, e.g. <code>+UVM_PHASE_TRACE</code>, <code>uvm_spell_chkr</code>).</li>
-          <li><span class="badge-compat">Compat</span> — Backward-compatibility adapter in <code>compat/</code> (<code>@uvm-compat</code>).</li>
+          <li><span class="badge-ieee" title="Normative API defined in IEEE 1800.2">IEEE 1800.2 §X.Y</span> — Normative API defined in the specified IEEE 1800.2 clause.</li>
+          <li><span class="badge-contrib" title="Contributed extension proposed for a future IEEE 1800.2 revision (not yet normative)">Contrib</span> — Extension proposed for a future IEEE 1800.2 revision (<code>@uvm-contrib</code>).</li>
+          <li><span class="badge-accellera" title="Accellera extension: reference-implementation helper or debug utility (not part of the normative IEEE 1800.2 LRM)">Accellera Ext</span> — Accellera reference-implementation helper/debug utility (<code>@uvm-accellera</code>, e.g. <code>+UVM_PHASE_TRACE</code>, <code>uvm_spell_chkr</code>).</li>
+          <li><span class="badge-compat" title="Backward-compatibility adapter for migrating from earlier UVM versions">Compat</span> — Backward-compatibility adapter in <code>compat/</code> (<code>@uvm-compat</code>).</li>
         </ul>
       </div>
     </div>
