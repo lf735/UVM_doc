@@ -1613,3 +1613,22 @@ Le reset CSS global `* { box-sizing: border-box; margin: 0; padding: 0; }` met �
 6. **Filtrage Strict des Recherches par Version Active (`build_docs.py`, `rag_engine.js`, `app.js`)** :
    - *Piège* : les fonctions globales/top-level ajoutées en IEEE 1800.2 (ex. `uvm_init`, `get_core_state`, `uvm_string_to_verbosity` dans `uvm_globals.svh`) et extraites via `DOC_HEADINGS_MAP` ne figuraient pas dans `OVERLAY_IDX.methods` (indexé par `Classe::méthode`) et recevaient par défaut `vm = 1023` (`all_mask`), polluant la recherche UVM 1.2 ; côté RAG, `resolveInheritedMatches()` ne vérifiait pas `isChunkAllowedInVersion()` sur les chunks ancêtres/cibles.
    - *Solution* : conservation de `data-uvm-vm` (`_doc_vm`) sur les entrées issues de `DOC_HEADINGS_MAP`, résolution des fonctions top-level via `OVERLAY_IDX.collect_toplevel_funcs_for_file(...)` dans `build_docs.py`, garde `isChunkAllowedInVersion()` dans `resolveInheritedMatches()` et `formatConsolidatedResults()` (`js/rag_engine.js`), et filtrage `isItemInActiveVersion()` sur `cachedAllowedAugmentedSymbols` dans `js/app.js`.
+
+---
+
+## 53. Unification des Renderers 1.2 / 1800.2, Infobulles Éphémères & Exploitation des Markdown `uvm-versions/*/` (`uvm_version_overlay.py`, `build_docs.py`, `uvm_release_docs.py`, `build_release_notes.py`, `page_common.js`)
+
+### Les Symptômes Observés
+1. **Divergence visuelle entre pages générées 1.2 (AST/orphelines) et 1800.2** : des implémentations parallèles dans `build_docs.py` (`_render_ast_method_entry`, `_render_ast_class_block`, boucle de `generate_orphan_doc_pages`) et `uvm_version_overlay.py` (`_render_added_method_block`, `_render_class_block_unified`) provoquaient des écarts sur les prototypes, l'ordre et la structure de `ContentsSummary` (placement avant/après `.CBody`, absence du titre de page `<tr class="SMain">` sur les pages synthétisées).
+2. **Tooltips natifs lents et peu lisibles sur les badges `@uvm-*` et de cycle de vie** : l'attribut `title` seul imposait un délai navigateur d'~1 seconde et ne fonctionnait pas au clic/clavier.
+3. **Données riches ignorées dans `uvm-versions/*/`** : les fichiers `DEVIATIONS.md` (écarts officiels IEEE 1800.2), `README.md` (tableaux d'errata Mantis et notes de release) et `compat/README.md` (`uvm_compat_pkg`) n'étaient ni indexés ni exposés dans le portail.
+
+### Les Solutions Appliquées
+1. **Single Source of Truth de rendu (`uvm_version_overlay.py` + `build_docs.py`)** :
+   - Extraction de `_is_internal_symbol`, `_render_undocumented_notice`, `_render_internal_collapsible`, `render_method_block` et `render_class_summary_box` dans `uvm_version_overlay.py`, réutilisés directement par `build_docs.py` (y compris `generate_orphan_doc_pages` qui délègue à `_render_ast_class_block`).
+   - `ensure_multi_class_contents_summary()` place `.Summary.ContentsSummary` juste après le `.CBody` de `#MainTopic` et injecte `<tr class="SMain">` pour le titre de la page lorsqu'il diffère du premier nom de classe.
+2. **Badges cliquables à infobulle éphémère (`js/page_common.js`, `css/style.css`)** :
+   - `initBadgeTooltips()` intercepte par délégation tous les badges explicatifs (`.badge-ieee`, `.badge-accellera`, `.badge-contrib`, `.badge-compat`, `.badge-deviation`, `.uvm-ver-badge-inline`, `.uvm-ver-ghost-pill`, `.badge-internal`, `.badge-override`, `.badge-subclass`, `.mig-badge-removed`), bascule `title` vers `data-badge-tip` + `aria-label` pour supprimer le double tooltip natif, et affiche `.uvm-badge-popover` pendant 4,5 s (avec pause au survol et fermeture sur `Échap`/clic extérieur/scroll).
+3. **Pipeline Markdown `uvm_release_docs.py` & `build_release_notes.py`** :
+   - Extraction des **63 correctifs Mantis**, **36 déviations IEEE** (indexées sur **35 symboles canoniques** via `data-uvm-dev-map` et badge cliquable `IEEE Deviation`), et du guide `uvm_compat_pkg` (`compat/README.md`) dans `migration_guide.html`, avec page dédiée `release_notes.html` (`#/release-notes`) incluant les ressources `CONTRIBUTING.md` / `DEVELOPMENT.md`.
+
