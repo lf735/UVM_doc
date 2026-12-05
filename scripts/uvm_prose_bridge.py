@@ -11,7 +11,7 @@ import html
 import re
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Callable, Dict, Optional, Tuple
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 UVM12_DOCS_FILES = BASE_DIR / "uvm-1.2" / "docs" / "html" / "files"
@@ -27,13 +27,14 @@ CBODY_RE = re.compile(
 
 
 _ND_XREF_RE = re.compile(r'&lt;(`?[A-Za-z_][A-Za-z0-9_:#(). ,*]*)&gt;')
+_ND_UNCLOSED_MACRO_XREF_RE = re.compile(r'&lt;(`uvm_[A-Za-z0-9_]+)(?=\s+macro\b)')
 _SV_MACRO_RE = re.compile(r'(?<!`)`(uvm_[A-Za-z0-9_*]+)(?!`)')
 _ND_TILDE_APOS_RE = re.compile(r'~([A-Za-z0-9_$.:#()*,/-]+)(&#x27;s|\'s)~')
 _ND_TILDE_RE = re.compile(r'~([^\s~][^~]{0,120}?[^\s~]|[^\s~])~')
 _ND_HEADER_PREFIX_RE = re.compile(
     r'^(?:Class|Function|Task|Method|Macro|Variable|Var|Property|Properties|Port|Type|Typedef|'
-    r'Enum|Enumeration|Constant|Constants|Group|Topic|Section|Title|Interface|Package|File)\s+--\s+'
-    r'(?:NODOCS\s+--\s+)?'
+    r'Enum|Enumeration|Constant|Constants|Group|Topic|Section|Title|Interface|Package|File)\s+--?\s+'
+    r'(?:NODOCS\s+--?\s+)?'
     r'(?:[A-Za-z_][A-Za-z0-9_:]*\s*(?:#\s*\([^)]*\))?|[A-Za-z0-9_ ./-]+(?=\n|$))',
     re.IGNORECASE,
 )
@@ -256,14 +257,32 @@ def get_native_nd_prose_index(source_root: Path) -> Dict[str, Dict[Any, str]]:
     return _parse_nd_files_dir(source_root / "docs" / "html" / "files")
 
 
-def _format_inline_nd_markdown(raw_text: str) -> str:
-    """Format inline Markdown and NaturalDocs tokens (backticks, ~mono~, **bold**, *em*, <xref>)."""
+def _format_inline_nd_markdown(
+    raw_text: str,
+    xref_resolver: Optional[Callable[[str, Optional[str]], Optional[Tuple[str, str]]]] = None,
+    owner_cls: Optional[str] = None,
+    root_rel: str = "../../",
+) -> str:
+    """Format inline Markdown and NaturalDocs tokens (backticks, ~mono~, *bold*, _u_, <xref>)."""
     escaped = html.escape(raw_text)
     code_tokens: list[str] = []
 
     def _stash_xref(match: re.Match) -> str:
         idx = len(code_tokens)
-        code_tokens.append(f"<code>{match.group(1)}</code>")
+        sym_escaped = match.group(1)
+        if xref_resolver is not None:
+            resolved = xref_resolver(html.unescape(sym_escaped), owner_cls)
+            if resolved:
+                doc_rel, anchor = resolved
+                anchor_part = f"#{anchor}" if anchor else ""
+                doc_href = f"docs_view/{doc_rel}{anchor_part}"
+                href = f"{root_rel}{doc_href}"
+                code_tokens.append(
+                    f'<a href="{html.escape(href, quote=True)}" class="nd-xref-link" '
+                    f'data-doc-href="{html.escape(doc_href, quote=True)}">{sym_escaped}</a>'
+                )
+                return f"\x00CODE{idx}\x00"
+        code_tokens.append(f"<code>{sym_escaped}</code>")
         return f"\x00CODE{idx}\x00"
 
     def _stash_sv_macro(match: re.Match) -> str:
@@ -278,6 +297,7 @@ def _format_inline_nd_markdown(raw_text: str) -> str:
 
     # 1. NaturalDocs <symbol> / <`macro> cross-references first
     escaped = _ND_XREF_RE.sub(_stash_xref, escaped)
+    escaped = _ND_UNCLOSED_MACRO_XREF_RE.sub(_stash_xref, escaped)
     # 2. Unclosed SystemVerilog macro calls like `uvm_field_* before backtick pairing
     escaped = _SV_MACRO_RE.sub(_stash_sv_macro, escaped)
     # 3. Inline Markdown backtick spans
@@ -297,9 +317,17 @@ def _format_inline_nd_markdown(raw_text: str) -> str:
     escaped = _ND_TILDE_APOS_RE.sub(_stash_tilde_apos, escaped)
     escaped = _ND_TILDE_RE.sub(_stash_tilde, escaped)
 
-    # Bold & Italic Markdown
+    # Bold & Underline (NaturalDocs: *text* is bold, _text_ is underline; **text** also bold)
     escaped = re.sub(r'\*\*([^*\n]+)\*\*', r'<strong>\1</strong>', escaped)
-    escaped = re.sub(r'(^|[\s(\[])\*([^*\s\n](?:[^*\n]*?[^*\s\n])?)\*(?=[\s.,;:!?)\]]|$)', r'\1<em>\2</em>', escaped)
+    escaped = re.sub(r'(^|[\s(\[])\*([^*\s\n](?:[^*\n]*?[^*\s\n])?)\*(?=[\s.,;:!?)\]]|$)', r'\1<strong>\2</strong>', escaped)
+    escaped = re.sub(r'(^|[\s(\[])_([^_\s\n](?:[^_\n]*?[^_\s\n])?)_(?=[\s.,;:!?)\]]|$)', r'\1<u>\2</u>', escaped)
+
+    # Auto-link bare http(s) URLs outside code tokens
+    escaped = re.sub(
+        r'(https?://[^\s<>"\'\x00]+[^\s<>"\'\x00.,;:!?)])',
+        r'<a href="\1" target="_blank" rel="noopener">\1</a>',
+        escaped,
+    )
 
     for idx, val in enumerate(code_tokens):
         escaped = escaped.replace(f"\x00CODE{idx}\x00", val)
@@ -323,8 +351,25 @@ def _strip_nd_headers(txt: str) -> str:
     return "\n".join(cleaned_lines).strip()
 
 
-def _format_ast_doc_html(ast_doc: Optional[Dict[str, Any]]) -> str:
-    """Render raw AST docstring comments into clean HTML (code blocks, lists, headings, ND/MD inline)."""
+_ND_HEADING_LINE_RE = re.compile(r'^[A-Z][A-Za-z0-9 /()_-]{1,44}:\s*$')
+_ND_BULLET_LINE_RE = re.compile(r'^(?:[-*o+])\s+(\S.*)$')
+_ND_DEFLIST_LINE_RE = re.compile(r'^([A-Za-z0-9_`~<>.()\[\]#]+(?:\s+[A-Za-z0-9_`~<>.()\[\]#]+){0,2})\s+-\s+(\S.*)$')
+
+
+def _format_ast_doc_html(
+    ast_doc: Optional[Dict[str, Any]],
+    xref_resolver: Optional[Callable[[str, Optional[str]], Optional[Tuple[str, str]]]] = None,
+    owner_cls: Optional[str] = None,
+    root_rel: str = "../../",
+) -> str:
+    """Render raw AST docstring comments into NaturalDocs-compliant HTML."""
+    def _fmt_inline(text: str) -> str:
+        return _format_inline_nd_markdown(
+            text,
+            xref_resolver=xref_resolver,
+            owner_cls=owner_cls,
+            root_rel=root_rel,
+        )
     if not ast_doc:
         return ""
     txt = (ast_doc.get("full_text") or ast_doc.get("summary") or "").strip()
@@ -397,9 +442,9 @@ def _format_ast_doc_html(ast_doc: Optional[Dict[str, Any]]) -> str:
                         break
                     body_rows.append(_split_pipe_row(rs))
                     i += 1
-                thead = "<thead><tr>" + "".join(f"<th>{_format_inline_nd_markdown(h)}</th>" for h in headers) + "</tr></thead>"
+                thead = "<thead><tr>" + "".join(f"<th>{_fmt_inline(h)}</th>" for h in headers) + "</tr></thead>"
                 tbody = "<tbody>" + "".join(
-                    "<tr>" + "".join(f"<td>{_format_inline_nd_markdown(c)}</td>" for c in row) + "</tr>"
+                    "<tr>" + "".join(f"<td>{_fmt_inline(c)}</td>" for c in row) + "</tr>"
                     for row in body_rows
                 ) + "</tbody>"
                 blocks.append(f'<div class="mig-table-wrap"><table class="mig-table">{thead}{tbody}</table></div>')
@@ -416,19 +461,31 @@ def _format_ast_doc_html(ast_doc: Optional[Dict[str, Any]]) -> str:
                 blocks.append(f"<pre>{code_txt}</pre>")
             continue
 
+        # 1c. NaturalDocs `>` code-line prefix block
+        if stripped.startswith(">"):
+            nd_gt_lines = []
+            while i < n and lines[i].strip().startswith(">"):
+                cleaned_l = re.sub(r'^\s*> ?', '', lines[i])
+                nd_gt_lines.append(cleaned_l)
+                i += 1
+            code_txt = html.escape("\n".join(nd_gt_lines).strip("\n"))
+            if code_txt:
+                blocks.append(f"<pre>{code_txt}</pre>")
+            continue
+
         # 2. Markdown heading (# Title)
         hm = re.match(r'^#{1,6}\s+(.+)$', stripped)
         if hm:
-            blocks.append(f'<p><strong>{_format_inline_nd_markdown(hm.group(1).strip())}</strong></p>')
+            blocks.append(f'<h4 class="CHeading">{_fmt_inline(hm.group(1).strip())}</h4>')
             i += 1
             continue
 
-        # 3. Unordered list (- item / * item)
-        if re.match(r'^[-*]\s+\S', stripped):
+        # 3. Unordered / bullet list (- item, * item, o item, + item)
+        if _ND_BULLET_LINE_RE.match(stripped):
             items_html = []
             while i < n:
                 cur_s = lines[i].strip()
-                lm = re.match(r'^[-*]\s+(.+)$', cur_s)
+                lm = _ND_BULLET_LINE_RE.match(cur_s)
                 if lm:
                     item_parts = [lm.group(1).strip()]
                     i += 1
@@ -436,15 +493,18 @@ def _format_ast_doc_html(ast_doc: Optional[Dict[str, Any]]) -> str:
                         nxt_s = lines[i].strip()
                         if (
                             not nxt_s
-                            or re.match(r'^[-*]\s+\S', nxt_s)
+                            or _ND_BULLET_LINE_RE.match(nxt_s)
                             or re.match(r'^\d+[.)]\s+\S', nxt_s)
                             or nxt_s.startswith("```")
+                            or nxt_s.startswith("|")
+                            or nxt_s.startswith(">")
                             or re.match(r'^#{1,6}\s+', nxt_s)
+                            or _ND_HEADING_LINE_RE.match(nxt_s)
                         ):
                             break
                         item_parts.append(nxt_s)
                         i += 1
-                    items_html.append(f"<li>{_format_inline_nd_markdown(' '.join(item_parts))}</li>")
+                    items_html.append(f"<li>{_fmt_inline(' '.join(item_parts))}</li>")
                 else:
                     break
             blocks.append(f"<ul>{''.join(items_html)}</ul>")
@@ -465,14 +525,17 @@ def _format_ast_doc_html(ast_doc: Optional[Dict[str, Any]]) -> str:
                             not nxt_s
                             or re.match(r'^\d+[.)]\s+\S', nxt_s)
                             or re.match(r'^[a-zA-Z]\)\s+\S', nxt_s)
-                            or re.match(r'^[-*]\s+\S', nxt_s)
+                            or _ND_BULLET_LINE_RE.match(nxt_s)
                             or nxt_s.startswith("```")
+                            or nxt_s.startswith("|")
+                            or nxt_s.startswith(">")
                             or re.match(r'^#{1,6}\s+', nxt_s)
+                            or _ND_HEADING_LINE_RE.match(nxt_s)
                         ):
                             break
                         item_parts.append(nxt_s)
                         i += 1
-                    items_html.append(f"<li>{_format_inline_nd_markdown(' '.join(item_parts))}</li>")
+                    items_html.append(f"<li>{_fmt_inline(' '.join(item_parts))}</li>")
                 else:
                     break
             blocks.append(f"<ol>{''.join(items_html)}</ol>")
@@ -495,22 +558,61 @@ def _format_ast_doc_html(ast_doc: Optional[Dict[str, Any]]) -> str:
                             not nxt_s
                             or re.match(r'^[a-zA-Z]\)\s+\S', nxt_s)
                             or re.match(r'^\d+[.)]\s+\S', nxt_s)
-                            or re.match(r'^[-*]\s+\S', nxt_s)
+                            or _ND_BULLET_LINE_RE.match(nxt_s)
                             or nxt_s.startswith("```")
+                            or nxt_s.startswith("|")
+                            or nxt_s.startswith(">")
                             or re.match(r'^#{1,6}\s+', nxt_s)
+                            or _ND_HEADING_LINE_RE.match(nxt_s)
                         ):
                             break
                         item_parts.append(nxt_s)
                         i += 1
-                    items_html.append(f"<li>{_format_inline_nd_markdown(' '.join(item_parts))}</li>")
+                    items_html.append(f"<li>{_fmt_inline(' '.join(item_parts))}</li>")
                 else:
                     break
             blocks.append(f'<ol type="{list_type}">{"".join(items_html)}</ol>')
             continue
 
-        # 5. Standalone section label (Parameters:, Returns:, Note:, See Also:)
-        if re.match(r'^(?:Parameters|Arguments|Returns|Return Value|Note|Notes|See Also|Example|Usage|Deprecated):\s*$', stripped, re.IGNORECASE):
-            blocks.append(f"<p><strong>{html.escape(stripped)}</strong></p>")
+        # 4c. NaturalDocs Definition List (term - description)
+        if _ND_DEFLIST_LINE_RE.match(stripped):
+            dl_rows = []
+            while i < n:
+                cur_s = lines[i].strip()
+                dm = _ND_DEFLIST_LINE_RE.match(cur_s)
+                if dm:
+                    term = dm.group(1).strip()
+                    desc_parts = [dm.group(2).strip()]
+                    i += 1
+                    while i < n:
+                        nxt_s = lines[i].strip()
+                        if (
+                            not nxt_s
+                            or _ND_DEFLIST_LINE_RE.match(nxt_s)
+                            or _ND_BULLET_LINE_RE.match(nxt_s)
+                            or re.match(r'^\d+[.)]\s+\S', nxt_s)
+                            or nxt_s.startswith("```")
+                            or nxt_s.startswith("|")
+                            or nxt_s.startswith(">")
+                            or re.match(r'^#{1,6}\s+', nxt_s)
+                            or _ND_HEADING_LINE_RE.match(nxt_s)
+                        ):
+                            break
+                        desc_parts.append(nxt_s)
+                        i += 1
+                    dl_rows.append(
+                        f'<tr><td class="CDLEntry">{_fmt_inline(term)}</td>'
+                        f'<td class="CDLDescription">{_fmt_inline(" ".join(desc_parts))}</td></tr>'
+                    )
+                else:
+                    break
+            blocks.append(f'<table border="0" cellspacing="0" cellpadding="0" class="CDescriptionList">{"".join(dl_rows)}</table>')
+            continue
+
+        # 5. NaturalDocs section heading (Heading:)
+        if _ND_HEADING_LINE_RE.match(stripped):
+            heading_txt = stripped[:-1].strip()
+            blocks.append(f'<h4 class="CHeading">{_fmt_inline(heading_txt)}</h4>')
             i += 1
             continue
 
@@ -523,19 +625,53 @@ def _format_ast_doc_html(ast_doc: Optional[Dict[str, Any]]) -> str:
                 not nxt_s
                 or nxt_s.startswith("```")
                 or nxt_s.startswith("|")
+                or nxt_s.startswith(">")
                 or re.match(r'^\((?:start\s+)?code\)$', nxt_s, re.IGNORECASE)
                 or re.match(r'^#{1,6}\s+', nxt_s)
-                or re.match(r'^[-*]\s+\S', nxt_s)
+                or _ND_BULLET_LINE_RE.match(nxt_s)
                 or re.match(r'^\d+[.)]\s+\S', nxt_s)
                 or re.match(r'^[aA]\)\s+\S', nxt_s)
-                or re.match(r'^(?:Parameters|Arguments|Returns|Return Value|Note|Notes|See Also|Example|Usage|Deprecated):\s*$', nxt_s, re.IGNORECASE)
+                or _ND_DEFLIST_LINE_RE.match(nxt_s)
+                or _ND_HEADING_LINE_RE.match(nxt_s)
             ):
                 break
             para_lines.append(nxt_s)
             i += 1
-        blocks.append(_convert_inline_alpha_paragraphs(f"<p>{_format_inline_nd_markdown(' '.join(para_lines))}</p>"))
+        blocks.append(_convert_inline_alpha_paragraphs(f"<p>{_fmt_inline(' '.join(para_lines))}</p>"))
 
     return "".join(blocks)
+
+
+def _linkify_nd_code_xrefs(
+    html_str: str,
+    xref_resolver: Optional[Callable[[str, Optional[str]], Optional[Tuple[str, str]]]] = None,
+    owner_cls: Optional[str] = None,
+    root_rel: str = "../../",
+) -> str:
+    """Restore clickable doc links for resolved `<code>symbol</code>` spans outside `<pre>` blocks."""
+    if not html_str or xref_resolver is None:
+        return html_str
+
+    parts = re.split(r'(<pre\b[^>]*>[\s\S]*?</pre>|<a\b[^>]*>[\s\S]*?</a>)', html_str, flags=re.IGNORECASE)
+    for idx in range(0, len(parts), 2):
+        def _repl(m: re.Match) -> str:
+            inner = m.group(1)
+            if "<" in inner or ">" in inner or len(inner) > 90:
+                return m.group(0)
+            resolved = xref_resolver(html.unescape(inner), owner_cls)
+            if not resolved:
+                return m.group(0)
+            doc_rel, anchor = resolved
+            anchor_part = f"#{anchor}" if anchor else ""
+            doc_href = f"docs_view/{doc_rel}{anchor_part}"
+            href = f"{root_rel}{doc_href}"
+            return (
+                f'<a href="{html.escape(href, quote=True)}" class="nd-xref-link" '
+                f'data-doc-href="{html.escape(doc_href, quote=True)}">{inner}</a>'
+            )
+
+        parts[idx] = re.sub(r'<code>([^<]+)</code>', _repl, parts[idx])
+    return "".join(parts)
 
 
 def resolve_hybrid_description(
@@ -547,6 +683,8 @@ def resolve_hybrid_description(
     uvm12_nd: Dict[str, Dict[Any, str]],
     ieee_clause: Optional[str] = None,
     std_status: Optional[str] = None,
+    xref_resolver: Optional[Callable[[str, Optional[str]], Optional[Tuple[str, str]]]] = None,
+    root_rel: str = "../../",
 ) -> Tuple[str, str]:
     """
     Resolve the best documentation HTML for an IEEE 1800.2 symbol.
@@ -562,10 +700,20 @@ def resolve_hybrid_description(
         native_html = native_nd["globals"].get(name, "")
 
     if native_html:
-        return native_html, "native"
+        return _linkify_nd_code_xrefs(
+            native_html,
+            xref_resolver=xref_resolver,
+            owner_cls=owner_cls or (name if kind == "class" else None),
+            root_rel=root_rel,
+        ), "native"
 
     # 2. Meaningful docstring extracted directly from this release's source code
-    ast_html = _format_ast_doc_html(ast_doc)
+    ast_html = _format_ast_doc_html(
+        ast_doc,
+        xref_resolver=xref_resolver,
+        owner_cls=owner_cls or (name if kind == "class" else None),
+        root_rel=root_rel,
+    )
     if ast_html:
         return ast_html, "ast"
 
@@ -579,6 +727,12 @@ def resolve_hybrid_description(
         uvm12_html = uvm12_nd["globals"].get(name, "")
 
     if uvm12_html:
+        uvm12_linked = _linkify_nd_code_xrefs(
+            uvm12_html,
+            xref_resolver=xref_resolver,
+            owner_cls=owner_cls or (name if kind == "class" else None),
+            root_rel=root_rel,
+        )
         clause_note = (
             f" &middot; See <strong>{html.escape(ieee_clause)}</strong> for normative IEEE text"
             if ieee_clause
@@ -587,7 +741,7 @@ def resolve_hybrid_description(
         wrapped = (
             f'<div class="uvm12-inherited-prose">'
             f'<div class="uvm12-prose-badge">Inherited description from UVM 1.2 (Apache 2.0){clause_note}</div>'
-            f'<div class="uvm12-prose-body">{uvm12_html}</div>'
+            f'<div class="uvm12-prose-body">{uvm12_linked}</div>'
             f'</div>'
         )
         return wrapped, "uvm12"

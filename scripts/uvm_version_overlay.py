@@ -441,6 +441,179 @@ class OverlayIndex:
         self._toplevel_func_cache[rel_file] = funcs
         return funcs
 
+    def ensure_xref_tables(
+        self,
+        class_to_doc: Dict[str, str],
+        src_to_doc: Optional[Dict[str, str]] = None,
+        doc_anchor_maps: Optional[Dict[str, Dict[str, str]]] = None,
+    ) -> None:
+        """Build fast cross-reference lookup tables for NaturalDocs <symbol> links."""
+        if getattr(self, "_xref_tables", None) is not None:
+            return
+        src_to_doc = src_to_doc or {}
+        doc_anchor_maps = doc_anchor_maps or {}
+
+        cls_map: Dict[str, Tuple[str, str]] = {}
+        for cname, cmeta in self.classes.items():
+            doc_rel = class_to_doc.get(cname)
+            if not doc_rel:
+                cfile = cmeta["srcByVer"].get(cmeta["latestVer"], ("", 1))[0]
+                doc_rel = src_to_doc.get(cfile) or (_src_rel_to_doc_rel(cfile) if cfile else "")
+            if doc_rel:
+                anchor = doc_anchor_maps.get(doc_rel, {}).get(cname, cname)
+                cls_map[cname] = (doc_rel, anchor)
+        for cname, doc_rel in class_to_doc.items():
+            if cname not in cls_map and doc_rel:
+                anchor = doc_anchor_maps.get(doc_rel, {}).get(cname, cname)
+                cls_map[cname] = (doc_rel, anchor)
+
+        macro_map: Dict[str, Tuple[str, str]] = {}
+        for mname, mmeta in self.macros.items():
+            mf = mmeta["srcByVer"].get(mmeta["latestVer"], ("", 1))[0]
+            doc_rel = src_to_doc.get(mf) or (_src_rel_to_doc_rel(mf) if mf else "")
+            if doc_rel:
+                anchor = doc_anchor_maps.get(doc_rel, {}).get(mname, mname)
+                macro_map[mname] = (doc_rel, anchor)
+
+        method_map: Dict[str, Tuple[str, str]] = {}
+        unique_methods: Dict[str, Optional[Tuple[str, str]]] = {}
+        for mkey, mmeta in self.methods.items():
+            cname = mmeta["class"]
+            mname = mmeta["name"]
+            c_target = cls_map.get(cname)
+            if c_target:
+                doc_rel = c_target[0]
+            else:
+                mf = mmeta["srcByVer"].get(mmeta["latestVer"], ("", 1))[0]
+                doc_rel = src_to_doc.get(mf) or (_src_rel_to_doc_rel(mf) if mf else "")
+            if not doc_rel:
+                continue
+            raw_anchor = f"{cname}.{mname}"
+            anchor = doc_anchor_maps.get(doc_rel, {}).get(raw_anchor, raw_anchor)
+            target = (doc_rel, anchor)
+            method_map[mkey] = target
+            method_map[raw_anchor] = target
+            if mname not in unique_methods:
+                unique_methods[mname] = target
+            elif unique_methods[mname] != target:
+                unique_methods[mname] = None
+
+        toplevel_map: Dict[str, Tuple[str, str]] = {}
+        file_map: Dict[str, Tuple[str, str]] = {}
+        for rel_file in self.files:
+            doc_rel = src_to_doc.get(rel_file) or _src_rel_to_doc_rel(rel_file)
+            if not doc_rel:
+                continue
+            file_map[rel_file] = (doc_rel, "")
+            file_map[Path(rel_file).name] = (doc_rel, "")
+            for fname in self.collect_toplevel_funcs_for_file(rel_file):
+                anchor = doc_anchor_maps.get(doc_rel, {}).get(fname, fname)
+                toplevel_map.setdefault(fname, (doc_rel, anchor))
+
+        # Index non-method AST symbols (type, enum, constant, variable, port, macro) across all releases
+        extra_sym_map: Dict[str, Tuple[str, str]] = {}
+        for vid in self.version_order:
+            db = self.dbs.get(vid)
+            if not db:
+                continue
+            for sym in db.get("symbols_index", []):
+                stype = sym.get("type")
+                if stype not in ("constant", "variable", "type", "port", "enum", "macro"):
+                    continue
+                sname = (sym.get("short_name") or sym.get("name") or "").strip()
+                if not sname or sname in extra_sym_map:
+                    continue
+                cname = (sym.get("class") or "").strip()
+                sfile = sym.get("file") or ""
+                doc_rel = (cls_map[cname][0] if cname in cls_map else "") or src_to_doc.get(sfile) or (_src_rel_to_doc_rel(sfile) if sfile else "")
+                if not doc_rel:
+                    continue
+                anchor_key = f"{cname}.{sname}" if cname else sname
+                anchor = doc_anchor_maps.get(doc_rel, {}).get(anchor_key) or doc_anchor_maps.get(doc_rel, {}).get(sname) or sname
+                extra_sym_map[sname] = (doc_rel, anchor)
+                if cname:
+                    method_map.setdefault(f"{cname}::{sname}", (doc_rel, anchor))
+                    method_map.setdefault(f"{cname}.{sname}", (doc_rel, anchor))
+
+        # Index all NaturalDocs / overlay anchor keys (e.g. "Field Macros", "UVM_FATAL", "uvm_phase_state")
+        anchor_map: Dict[str, Tuple[str, str]] = {}
+        for doc_rel, amap in doc_anchor_maps.items():
+            for raw_k, target_id in amap.items():
+                if not raw_k or raw_k.startswith("doc-nav-"):
+                    continue
+                anchor_map.setdefault(raw_k, (doc_rel, target_id or raw_k))
+                if "." in raw_k:
+                    short_k = raw_k.split(".", 1)[1]
+                    anchor_map.setdefault(short_k, (doc_rel, target_id or raw_k))
+                if "_" in raw_k:
+                    anchor_map.setdefault(raw_k.replace("_", " "), (doc_rel, target_id or raw_k))
+
+        self._xref_tables = {
+            "classes": cls_map,
+            "macros": macro_map,
+            "methods": method_map,
+            "unique_methods": {k: v for k, v in unique_methods.items() if v is not None},
+            "toplevel": toplevel_map,
+            "files": file_map,
+            "extra": extra_sym_map,
+            "anchors": anchor_map,
+        }
+
+    def resolve_doc_xref(
+        self,
+        sym_str: str,
+        owner_cls: Optional[str] = None,
+    ) -> Optional[Tuple[str, str]]:
+        """Resolve a NaturalDocs `<symbol>` cross-reference into `(doc_rel, anchor)`."""
+        tables = getattr(self, "_xref_tables", None)
+        if not tables or not sym_str:
+            return None
+        s = re.sub(r'#\([^)]*\)', '', sym_str.strip())
+        s = re.sub(r'\(\s*\)$', '', s).strip()
+        if not s:
+            return None
+
+        if s.startswith("`"):
+            m_clean = s.lstrip("`").strip()
+            return tables["macros"].get(m_clean) or tables["extra"].get(m_clean) or tables["anchors"].get(m_clean)
+
+        if "::" in s or "." in s:
+            sep = "::" if "::" in s else "."
+            cpart, mpart = s.split(sep, 1)
+            cpart = cpart.strip()
+            mpart = mpart.strip()
+            res = tables["methods"].get(f"{cpart}::{mpart}")
+            if res:
+                return res
+            if cpart in tables["classes"]:
+                doc_rel, _ = tables["classes"][cpart]
+                return (doc_rel, f"{cpart}.{mpart}" if mpart else "")
+
+        if owner_cls:
+            res = tables["methods"].get(f"{owner_cls}::{s}")
+            if res:
+                return res
+
+        res = (
+            tables["classes"].get(s)
+            or tables["macros"].get(s)
+            or tables["toplevel"].get(s)
+            or tables["unique_methods"].get(s)
+            or tables["extra"].get(s)
+            or tables["files"].get(s)
+            or tables["anchors"].get(s)
+        )
+        if res:
+            return res
+
+        # Plural class/macro references (e.g. <uvm_components>, <uvm_objects>)
+        if s.endswith("s") and len(s) > 4:
+            sing = s[:-1]
+            if sing in tables["classes"]:
+                return tables["classes"][sing]
+
+        return None
+
 
 def load_overlay_index() -> OverlayIndex:
     """Load all 10 AST databases and build the unified OverlayIndex."""
@@ -729,6 +902,8 @@ def _render_added_method_block(
         overlay_idx.uvm12_nd,
         ieee_clause=minfo.get("ieee_clause"),
         std_status=minfo.get("standard_status"),
+        xref_resolver=overlay_idx.resolve_doc_xref,
+        root_rel=root_rel,
     )
     ver_prefix = "" if latest_ver == "1.2" else f"versions/{latest_ver}/"
     if not desc_html:
@@ -796,6 +971,8 @@ def _render_added_macro_block(
         overlay_idx.uvm12_nd,
         ieee_clause=minfo.get("ieee_clause"),
         std_status=minfo.get("standard_status"),
+        xref_resolver=overlay_idx.resolve_doc_xref,
+        root_rel=root_rel,
     )
     ver_prefix = "" if latest_ver == "1.2" else f"versions/{latest_ver}/"
     if not desc_html:
@@ -886,6 +1063,8 @@ def _render_class_block_unified(
         overlay_idx.uvm12_nd,
         ieee_clause=cinfo.get("ieee_clause"),
         std_status=cinfo.get("standard_status"),
+        xref_resolver=overlay_idx.resolve_doc_xref,
+        root_rel=root_rel,
     )
     ver_prefix = "" if latest_ver == "1.2" else f"versions/{latest_ver}/"
     if not desc_html:
@@ -991,6 +1170,7 @@ def stamp_existing_page_versions(
     """
     if not overlay_idx:
         return body_content
+    overlay_idx.ensure_xref_tables(class_to_doc, doc_anchor_maps=global_anchor_maps)
 
     file_meta = overlay_idx.files.get(associated_src) if associated_src else None
     page_vm = file_meta["vm"] if file_meta else overlay_idx.all_mask
@@ -1455,6 +1635,7 @@ def generate_new_1800_2_doc_pages(
     Generate documentation pages directly into unified `docs_view/` for all brand-new
     IEEE 1800.2 `.svh` files (~33 files not present in UVM 1.2).
     """
+    overlay_idx.ensure_xref_tables(class_to_doc_map, src_to_doc=src_to_doc_map, doc_anchor_maps=global_doc_anchor_maps)
     count = 0
     for item in overlay_idx.new_doc_files:
         src_rel = item["src_rel"]
