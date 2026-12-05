@@ -11626,6 +11626,89 @@ html[data-theme="dark"] .version-tag-pill.is-latest {
   white-space: nowrap;
 }
 
+.badge-ieee[title],
+.badge-ieee[data-badge-tip],
+.badge-accellera[title],
+.badge-accellera[data-badge-tip],
+.badge-contrib[title],
+.badge-contrib[data-badge-tip],
+.badge-compat[title],
+.badge-compat[data-badge-tip],
+.uvm-ver-badge-inline[title],
+.uvm-ver-badge-inline[data-badge-tip],
+.uvm-ver-ghost-pill[title],
+.uvm-ver-ghost-pill[data-badge-tip],
+.badge-internal[title],
+.badge-internal[data-badge-tip],
+.badge-override[title],
+.badge-override[data-badge-tip],
+.badge-subclass[title],
+.badge-subclass[data-badge-tip],
+.mig-badge-removed[title],
+.mig-badge-removed[data-badge-tip] {
+  cursor: pointer;
+  transition: filter 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease;
+}
+
+.badge-ieee[data-badge-tip]:hover,
+.badge-accellera[data-badge-tip]:hover,
+.badge-contrib[data-badge-tip]:hover,
+.badge-compat[data-badge-tip]:hover,
+.uvm-ver-badge-inline[data-badge-tip]:hover,
+.uvm-ver-ghost-pill[data-badge-tip]:hover,
+.badge-internal[data-badge-tip]:hover,
+.badge-override[data-badge-tip]:hover,
+.badge-subclass[data-badge-tip]:hover,
+.mig-badge-removed[data-badge-tip]:hover {
+  filter: brightness(0.95);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+.uvm-badge-popover {
+  position: fixed;
+  z-index: 9999;
+  max-width: 300px;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--surface-color);
+  color: var(--text-main);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(4px);
+  visibility: hidden;
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+}
+
+.uvm-badge-popover.is-below {
+  transform: translateY(-4px);
+}
+
+.uvm-badge-popover.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+}
+
+.uvm-badge-popover-title {
+  font-weight: 700;
+  font-size: 0.76rem;
+  color: var(--primary);
+  margin-bottom: 0.2rem;
+}
+
+.uvm-badge-popover-body {
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .uvm-badge-popover {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+
 .badge-ieee {
   background: rgba(26, 115, 232, 0.12);
   color: #1557b0;

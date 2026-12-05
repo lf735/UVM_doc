@@ -244,11 +244,11 @@
       const rem = topicEl.getAttribute('data-uvm-removed');
       const since = topicEl.getAttribute('data-uvm-since');
       if (rem && (getVersionBit(rem) <= activeBit || verId !== '1.2')) {
-        badges.push('<span class="uvm-ver-ghost-pill">' + DEPRECATED_ICON_SVG + 'Removed in ' + escapeHtml(rem) + '</span>');
+        badges.push('<span class="uvm-ver-ghost-pill" title="Not present in UVM ' + escapeHtml(verId) + ': removed in UVM ' + escapeHtml(rem) + '">' + DEPRECATED_ICON_SVG + 'Removed in ' + escapeHtml(rem) + '</span>');
       } else if (since) {
-        badges.push('<span class="uvm-ver-ghost-pill">Added in ' + escapeHtml(since) + '</span>');
+        badges.push('<span class="uvm-ver-ghost-pill" title="Not present in UVM ' + escapeHtml(verId) + ': introduced in UVM ' + escapeHtml(since) + '">Added in ' + escapeHtml(since) + '</span>');
       } else {
-        badges.push('<span class="uvm-ver-ghost-pill">Not in ' + escapeHtml(verId) + '</span>');
+        badges.push('<span class="uvm-ver-ghost-pill" title="Not present in UVM ' + escapeHtml(verId) + '">Not in ' + escapeHtml(verId) + '</span>');
       }
     } else {
       const rem = topicEl.getAttribute('data-uvm-removed');
@@ -258,9 +258,9 @@
       if (verId !== '1.2') {
         const since = topicEl.getAttribute('data-uvm-since');
         if (since === verId) {
-          badges.push('<span class="uvm-ver-badge-inline is-added">Added in ' + escapeHtml(verId) + '</span>');
+          badges.push('<span class="uvm-ver-badge-inline is-added" title="Newly introduced in UVM ' + escapeHtml(verId) + '">Added in ' + escapeHtml(verId) + '</span>');
         } else if (since) {
-          badges.push('<span class="uvm-ver-badge-inline is-added">Since ' + escapeHtml(since) + '</span>');
+          badges.push('<span class="uvm-ver-badge-inline is-added" title="Available since UVM ' + escapeHtml(since) + '">Since ' + escapeHtml(since) + '</span>');
         }
 
         const rawIeee = topicEl.getAttribute('data-uvm-ieee-map');
@@ -272,13 +272,14 @@
               const st = pair[0];
               const cl = pair[1];
               if (st === 'ieee' || cl) {
-                badges.push('<span class="badge-ieee">' + escapeHtml(cl || 'IEEE 1800.2') + '</span>');
+                const ieeeLabel = cl || 'IEEE 1800.2';
+                badges.push('<span class="badge-ieee" title="Normative API defined in ' + escapeHtml(ieeeLabel) + '">' + escapeHtml(ieeeLabel) + '</span>');
               } else if (st === 'accellera') {
-                badges.push('<span class="badge-accellera">@uvm-accellera</span>');
+                badges.push('<span class="badge-accellera" title="Accellera extension: reference-implementation helper or debug utility (not part of the normative IEEE 1800.2 LRM)">@uvm-accellera</span>');
               } else if (st === 'contrib') {
-                badges.push('<span class="badge-contrib">@uvm-contrib</span>');
+                badges.push('<span class="badge-contrib" title="Contributed extension proposed for a future IEEE 1800.2 revision (not yet normative)">@uvm-contrib</span>');
               } else if (st === 'compat') {
-                badges.push('<span class="badge-compat">@uvm-compat</span>');
+                badges.push('<span class="badge-compat" title="Backward-compatibility adapter for migrating from earlier UVM versions">@uvm-compat</span>');
               }
             }
           } catch (e) { }
@@ -289,7 +290,7 @@
           try {
             const sm = JSON.parse(bq.getAttribute('data-uvm-sig-map'));
             if (sm && sm[verId] && sm[verId] !== '__ORIG__') {
-              badges.push('<span class="uvm-ver-badge-inline is-changed">Changed in ' + escapeHtml(verId) + '</span>');
+              badges.push('<span class="uvm-ver-badge-inline is-changed" title="Signature or prototype modified in UVM ' + escapeHtml(verId) + '">Changed in ' + escapeHtml(verId) + '</span>');
             }
           } catch (e) { }
         }

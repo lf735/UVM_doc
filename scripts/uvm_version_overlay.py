@@ -1179,9 +1179,9 @@ def _render_class_block_unified(
 
     badges = []
     if cinfo.get("is_virtual"):
-        badges.append('<span class="badge-subclass">virtual class</span>')
+        badges.append('<span class="badge-subclass" title="Abstract / virtual SystemVerilog class (cannot be instantiated directly)">virtual class</span>')
     if is_internal:
-        badges.append('<span class="badge-internal">Internal</span>')
+        badges.append('<span class="badge-internal" title="Internal UVM implementation class (not part of the public API)">Internal</span>')
     meta_bar = f'<div class="method-meta-bar">{"".join(badges)}</div>'
 
     desc_html, _ = prose_bridge.resolve_hybrid_description(
