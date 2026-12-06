@@ -1,0 +1,44 @@
+---
+name: uvm-doc-build-and-overlay
+description: >-
+  Builds, updates, and verifies the multi-version UVM documentation pipeline
+  (10 UVM releases, AST DBs, version diffs, NaturalDocs overlay, migration guide,
+  and release notes). Use when modifying Python generators in scripts/, adding UVM
+  versions, fixing AST/overlay/release-notes parsing, or running the deploy pipeline.
+---
+
+# UVM Documentation Build & Multi-Version Overlay
+
+## Pipeline Order
+
+Run steps in dependency order (or use `scripts/run_deploy_pipeline.py`):
+
+1. **AST Databases** (`scripts/build_uvm_source_db.py --all`):
+   - Parses `uvm-1.2/src/` and `uvm-versions/*/src/` (+ `compat/`).
+   - Skips `` `define ... \ `` macro bodies inside classes and prevents `typedef class` from overwriting full class definitions.
+   - Strips Apache 2.0 license headers from docstrings.
+2. **Cross-Version API Diffs** (`scripts/build_version_diffs.py`):
+   - Always re-run after `build_uvm_source_db.py` so `data/version_diffs.json` and `js/version_diffs.js` stay in sync with AST DBs.
+   - `normalize_ws()` must preserve a space after `)` when followed by an identifier (e.g. `uvm_queue#(uvm_callback) q`).
+3. **Unified Docs & Versioned Source Views** (`scripts/build_docs.py --all`):
+   - Uses two-pass NaturalDocs anchor normalization (`#doc-nav-item-*`, `#doc-nav-contents` for `.ContentsSummary`, `#doc-nav-summary-*` for `.ClassSummary`).
+   - Stamps 10-bit `data-uvm-vm` masks onto unified `docs_view/` via `scripts/uvm_version_overlay.py`.
+   - Uses `ProcessPoolExecutor` across the 9 IEEE 1800.2 versions (`versions/*/src_view/`).
+   - Emits `js/search_data.js`, `js/uvm_symbol_quick.js`, `js/doc_topics/*.js`, `js/uvm_versions_manifest.js`, `migration_guide.html`, and `release_notes.html`.
+   - Undocumented methods in `Summary` tables (`SDescription`) must stay empty (`""`) — never fall back to the prototype.
+   - Use `scripts/uvm_release_docs.py` for `DEVIATIONS.md` / `README.md`: stash inline `` ``...`` `` / `` `...` `` before Markdown formatting, escape `<pre>` blocks, skip `Mantis Number` header rows, and ignore `|` inside backticks when splitting tables.
+4. **Examples, Tutorial & RAG**:
+   - `scripts/build_examples.py` -> `examples_view/` & `src_view/examples/`
+   - `scripts/build_tutorial.py` -> `tutorial_view/` & `src_view/tutorial/`
+   - `scripts/build_rag_embeddings.py` -> `data/rag_chunks.json`, `data/rag_graph.json`, `data/rag_embeddings*.bin`
+
+## Validation
+
+Run the full 14-suite test runner:
+```powershell
+python scripts/run_tests.py
+```
+Verify `14/14 suites passed` (including `verify_multiversion.py` and `verify_example_logs.py`) and ensure `.github/workflows/deploy.yml` keeps `_site` well below 600 MB.
+
+## Reference Post-Mortems
+For detailed case studies and historical root-cause analyses (NaturalDocs anchors, Windows/PowerShell traps, CI/LF, multi-version overlay, release notes), see [references/lessons.md](./references/lessons.md).
