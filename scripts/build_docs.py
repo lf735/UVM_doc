@@ -1145,11 +1145,8 @@ def _render_ast_class_block(cname, src_rel, root_rel, seq_counter, a_map, is_mai
         minfo['_ast_nav_id'] = m_item_id
         a_map[f"{cname}.{mname}"] = m_item_id
         a_map[mname] = m_item_id
-        m_ret = minfo.get('return_type') or ''
-        m_params = minfo.get('parameters_raw', '()')
-        fallback_sig = f'<code>{html.escape(m_ret)} {html.escape(mname)}{html.escape(m_params)}</code>'
         m_raw_doc = _clean_ast_doc(minfo.get('doc'), '')
-        m_sum_desc = uvm_prose_bridge.extract_first_sentence_html(f'<p>{m_raw_doc}</p>', fallback_sig) if m_raw_doc else fallback_sig
+        m_sum_desc = uvm_prose_bridge.extract_first_sentence_html(f'<p>{m_raw_doc}</p>') if m_raw_doc else ''
         summary_rows.append((m_item_id, mname, m_sum_desc, None))
 
     parts.append(uvm_version_overlay.render_class_summary_box(cname, c_sum_desc, hierarchy_widget, c_proto_html, summary_rows))
@@ -1392,9 +1389,9 @@ def inject_missing_ast_content(body_content, rel_path, associated_src, root_rel,
                 m_id = f"doc-nav-item-ast-{seq_counter[0]}"
                 local_map[f"{cname}.{mname}"] = m_id
                 existing_anchors.add(f"{cname}.{mname}")
-                m_ret = minfo.get('return_type') or ''
-                m_params = minfo.get('parameters_raw', '()')
-                sum_rows.append(f'<tr class="SMethod SIndent2"><td class=SEntry><a href="#{m_id}" data-target-id="{m_id}">{html.escape(mname)}</a></td><td class=SDescription><code>{html.escape(m_ret)} {html.escape(mname)}{html.escape(m_params)}</code></td></tr>')
+                m_raw_doc = _clean_ast_doc(minfo.get('doc'), '')
+                m_sum_desc = uvm_prose_bridge.extract_first_sentence_html(f'<p>{m_raw_doc}</p>') if m_raw_doc else ''
+                sum_rows.append(f'<tr class="SMethod SIndent2"><td class=SEntry><a href="#{m_id}" data-target-id="{m_id}">{html.escape(mname)}</a></td><td class=SDescription>{m_sum_desc}</td></tr>')
                 pub_detail_blocks.append(_render_ast_method_entry(cname, mname, minfo, c_file, root_rel, m_id, is_internal=False))
 
             for sname, sym in pub_missing_syms:
@@ -1896,9 +1893,9 @@ def generate_orphan_doc_pages():
                     bid = f"doc-nav-item-dpi-{seq}"
                     sv['_nav_id'] = bid
                     a_map[bname] = bid
-                    ret = sv.get('return_type') or 'void'
-                    params = sv.get('parameters_raw') or ''
-                    body_parts.append(f'<tr class="SMethod SIndent1"><td class="SEntry"><a href="#{bid}" data-target-id="{bid}">{html.escape(bname)}</a></td><td class="SDescription"><code>{html.escape(ret)} {html.escape(bname)}({html.escape(params)})</code></td></tr>')
+                    b_raw_doc = _clean_ast_doc(sv.get('doc'), '')
+                    b_sum_desc = uvm_prose_bridge.extract_first_sentence_html(f'<p>{b_raw_doc}</p>') if b_raw_doc else ''
+                    body_parts.append(f'<tr class="SMethod SIndent1"><td class="SEntry"><a href="#{bid}" data-target-id="{bid}">{html.escape(bname)}</a></td><td class="SDescription">{b_sum_desc}</td></tr>')
                 body_parts.append('</table></div></div>')
                 body_parts.append('<div class="CGroup"><div class="CTopic"><h2 class="CTitle">DPI-C Bindings (SystemVerilog &harr; C)</h2></div></div>')
                 for b in bindings:

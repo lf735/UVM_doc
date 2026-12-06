@@ -163,20 +163,20 @@
 
 <tr class="SMethod SIndent2 SMarked"><td class=SEntry><a href="#uvm_sequence_item.uvm_report_fatal" data-target-id="uvm_sequence_item.uvm_report_fatal" id=link25  >uvm_report_fatal</a></td><td class=SDescription>These are the primary reporting methods in the UVM. </td></tr>
 <tr class="SGroup SIndent1"><td class=SEntry><a href="#doc-nav-group-ast-1001" data-target-id="doc-nav-group-ast-1001">Additional APIs</a></td><td class=SDescription></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1002" data-target-id="doc-nav-item-ast-1002">get_type_name</a></td><td class=SDescription><code>string get_type_name()</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1003" data-target-id="doc-nav-item-ast-1003">set_sequence_id</a></td><td class=SDescription><code>void set_sequence_id(int id)</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1004" data-target-id="doc-nav-item-ast-1004">get_full_name</a></td><td class=SDescription><code>string get_full_name()</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1005" data-target-id="doc-nav-item-ast-1005">uvm_get_report_object</a></td><td class=SDescription><code>uvm_report_object uvm_get_report_object()</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1006" data-target-id="doc-nav-item-ast-1006">uvm_report_enabled</a></td><td class=SDescription><code>int uvm_report_enabled(int verbosity, uvm_severity severity=UVM_INFO, string id=&quot;&quot;)</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1007" data-target-id="doc-nav-item-ast-1007">uvm_process_report_message</a></td><td class=SDescription><code>void uvm_process_report_message(uvm_report_message report_message)</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1008" data-target-id="doc-nav-item-ast-1008">do_print</a></td><td class=SDescription><code>void do_print(uvm_printer printer)</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1009" data-target-id="doc-nav-item-ast-1009">pre_do</a></td><td class=SDescription><code> pre_do(bit is_item)</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1010" data-target-id="doc-nav-item-ast-1010">body</a></td><td class=SDescription><code> body()</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1011" data-target-id="doc-nav-item-ast-1011">mid_do</a></td><td class=SDescription><code>void mid_do(uvm_sequence_item this_item)</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1012" data-target-id="doc-nav-item-ast-1012">post_do</a></td><td class=SDescription><code>void post_do(uvm_sequence_item this_item)</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1013" data-target-id="doc-nav-item-ast-1013">wait_for_grant</a></td><td class=SDescription><code> wait_for_grant(int item_priority = -1, bit lock_request = 0)</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1014" data-target-id="doc-nav-item-ast-1014">send_request</a></td><td class=SDescription><code>void send_request(uvm_sequence_item request, bit rerandomize = 0)</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1015" data-target-id="doc-nav-item-ast-1015">wait_for_item_done</a></td><td class=SDescription><code> wait_for_item_done(int transaction_id = -1)</code></td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1002" data-target-id="doc-nav-item-ast-1002">get_type_name</a></td><td class=SDescription></td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1003" data-target-id="doc-nav-item-ast-1003">set_sequence_id</a></td><td class=SDescription></td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1004" data-target-id="doc-nav-item-ast-1004">get_full_name</a></td><td class=SDescription>Internal method; overrides must follow same naming convention</td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1005" data-target-id="doc-nav-item-ast-1005">uvm_get_report_object</a></td><td class=SDescription>Sequence items and sequences will use the sequencer which they are associated with for reporting messages.</td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1006" data-target-id="doc-nav-item-ast-1006">uvm_report_enabled</a></td><td class=SDescription></td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1007" data-target-id="doc-nav-item-ast-1007">uvm_process_report_message</a></td><td class=SDescription></td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1008" data-target-id="doc-nav-item-ast-1008">do_print</a></td><td class=SDescription>Internal method</td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1009" data-target-id="doc-nav-item-ast-1009">pre_do</a></td><td class=SDescription></td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1010" data-target-id="doc-nav-item-ast-1010">body</a></td><td class=SDescription></td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1011" data-target-id="doc-nav-item-ast-1011">mid_do</a></td><td class=SDescription></td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1012" data-target-id="doc-nav-item-ast-1012">post_do</a></td><td class=SDescription></td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1013" data-target-id="doc-nav-item-ast-1013">wait_for_grant</a></td><td class=SDescription></td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1014" data-target-id="doc-nav-item-ast-1014">send_request</a></td><td class=SDescription></td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1015" data-target-id="doc-nav-item-ast-1015">wait_for_item_done</a></td><td class=SDescription></td></tr>
 </table></div></div><!--END_ND_SUMMARY-->
 </div></div></div>
 

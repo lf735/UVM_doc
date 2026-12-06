@@ -75,7 +75,7 @@
 <tr class="SSMethod SMarked" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5007" data-target-id="doc-nav-item-v1800-5007">uvm_reg_seq_base</a></td><td class="SDescription">Extends virtual class uvm_sequence_base so that it can be constructed:</td></tr></table></div></div><!--END_ND_SUMMARY-->
 <div class="Summary ClassSummary" id="doc-nav-summary-ast-1018" data-anchor="uvm_reg_transaction_order_policy.Summary"><div class="STitle">Summary</div><div class="SBorder"><table border="0" cellspacing="0" cellpadding="0" class="STable">
 <tr class="SGroup SIndent1"><td class=SEntry><a href="#doc-nav-group-ast-1016" data-target-id="doc-nav-group-ast-1016">Additional APIs</a></td><td class=SDescription></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1017" data-target-id="doc-nav-item-ast-1017">new</a></td><td class=SDescription><code>void new(string name = &quot;policy&quot;)</code></td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1017" data-target-id="doc-nav-item-ast-1017">new</a></td><td class=SDescription></td></tr>
 </table></div></div>
 </div></div></div>
 
@@ -292,25 +292,25 @@
 
 <tr class="SMethod SIndent2 SMarked"><td class=SEntry><a href="#uvm_reg_map.get_transaction_order_policy" data-target-id="uvm_reg_map.get_transaction_order_policy" id=link46  >get_transaction_order_policy</a></td><td class=SDescription>set the transaction order policy</td></tr>
 <tr class="SGroup SIndent1"><td class=SEntry><a href="#doc-nav-group-ast-1001" data-target-id="doc-nav-group-ast-1001">Additional APIs</a></td><td class=SDescription></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1002" data-target-id="doc-nav-item-ast-1002">get_endian</a></td><td class=SDescription><code>uvm_endianness_e get_endian(uvm_hier_e hier=UVM_HIER)</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1003" data-target-id="doc-nav-item-ast-1003">get_reg_map_info</a></td><td class=SDescription><code>uvm_reg_map_info get_reg_map_info(uvm_reg rg, bit error=1)</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1004" data-target-id="doc-nav-item-ast-1004">get_mem_map_info</a></td><td class=SDescription><code>uvm_reg_map_info get_mem_map_info(uvm_mem mem, bit error=1)</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1005" data-target-id="doc-nav-item-ast-1005">get_size</a></td><td class=SDescription><code>int unsigned get_size()</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1006" data-target-id="doc-nav-item-ast-1006">Xget_bus_infoX</a></td><td class=SDescription><code>void Xget_bus_infoX(uvm_reg_item rw, output uvm_reg_map_info map_info, output int size, output int lsb, output int addr_skip)</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1007" data-target-id="doc-nav-item-ast-1007">convert2string</a></td><td class=SDescription><code>string convert2string()</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1008" data-target-id="doc-nav-item-ast-1008">clone</a></td><td class=SDescription><code>uvm_object clone()</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1009" data-target-id="doc-nav-item-ast-1009">do_print</a></td><td class=SDescription><code>void do_print(uvm_printer printer)</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1010" data-target-id="doc-nav-item-ast-1010">do_copy</a></td><td class=SDescription><code>void do_copy(uvm_object rhs)</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1011" data-target-id="doc-nav-item-ast-1011">add_parent_map</a></td><td class=SDescription><code>void add_parent_map</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1012" data-target-id="doc-nav-item-ast-1012">Xverify_map_configX</a></td><td class=SDescription><code>void Xverify_map_configX</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1013" data-target-id="doc-nav-item-ast-1013">Xinit_address_mapX</a></td><td class=SDescription><code>void Xinit_address_mapX</code></td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1002" data-target-id="doc-nav-item-ast-1002">get_endian</a></td><td class=SDescription>Gets the endianness of the bus associated with this map.</td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1003" data-target-id="doc-nav-item-ast-1003">get_reg_map_info</a></td><td class=SDescription>get_reg_map_info</td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1004" data-target-id="doc-nav-item-ast-1004">get_mem_map_info</a></td><td class=SDescription>get_mem_map_info</td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1005" data-target-id="doc-nav-item-ast-1005">get_size</a></td><td class=SDescription>get_size</td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1006" data-target-id="doc-nav-item-ast-1006">Xget_bus_infoX</a></td><td class=SDescription>Bus Access</td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1007" data-target-id="doc-nav-item-ast-1007">convert2string</a></td><td class=SDescription>convert2string</td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1008" data-target-id="doc-nav-item-ast-1008">clone</a></td><td class=SDescription>clone</td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1009" data-target-id="doc-nav-item-ast-1009">do_print</a></td><td class=SDescription>Standard Ops</td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1010" data-target-id="doc-nav-item-ast-1010">do_copy</a></td><td class=SDescription>do_copy</td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1011" data-target-id="doc-nav-item-ast-1011">add_parent_map</a></td><td class=SDescription>add_parent_map</td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1012" data-target-id="doc-nav-item-ast-1012">Xverify_map_configX</a></td><td class=SDescription></td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1013" data-target-id="doc-nav-item-ast-1013">Xinit_address_mapX</a></td><td class=SDescription>Xinit_address_mapX</td></tr>
 
 <tr class="SGroup SIndent1" data-uvm-vm="1022"><td class="SEntry"><a href="#doc-nav-group-v1800-5001" data-target-id="doc-nav-group-v1800-5001">IEEE 1800.2 Additions</a></td><td class="SDescription"></td></tr>
 <tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5002" data-target-id="doc-nav-item-v1800-5002">get_physical_addresses_to_map</a></td><td class="SDescription">translates an access from the current map <code>this</code> to an address <code>base_addr</code> (within the current map) with a length of <code>n_bytes</code> into an access from map <code>parent_map</code>.</td></tr>
 <tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5003" data-target-id="doc-nav-item-v1800-5003">perform_accesses</a></td><td class="SDescription">performs all bus operations <code>accesses</code> generated from <code>rw</code> via adapter <code>adapter</code> on sequencer <code>sequencer</code></td></tr>
 <tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5004" data-target-id="doc-nav-item-v1800-5004">do_bus_access</a></td><td class="SDescription">performs all necessary bus accesses defined by <code>rw</code> on the sequencer <code>sequencer</code> utilizing the adapter <code>adapter</code></td></tr>
 <tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5005" data-target-id="doc-nav-item-v1800-5005">unregister</a></td><td class="SDescription">unregisters all content from this map recursively it is NOT expected that this leads to a fresh new map it rather removes all knowledge of this map from other objects so that they can be reused with a fresh map instance</td></tr>
-<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5006" data-target-id="doc-nav-item-v1800-5006">clone_and_update</a></td><td class="SDescription"><code>uvm_reg_map clone_and_update(string rights)</code></td></tr>
+<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5006" data-target-id="doc-nav-item-v1800-5006">clone_and_update</a></td><td class="SDescription"></td></tr>
 </table></div></div><!--END_ND_SUMMARY-->
 </div></div></div>
 
@@ -1278,7 +1278,7 @@
   
 </div></td></tr>
 <tr class="SPrototype SIndent1"><td colspan="2" class="SEntry SIndent1">Class Declaration</td></tr><tr class="SPrototype SIndent1"><td colspan="2" class="SDescription"><blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword-decl">class</span> <span class="sv-uvm-type">uvm_reg_seq_base</span> <span class="sv-keyword-decl">extends</span> <span class="sv-uvm-type">uvm_sequence_base</span></td></tr></table></blockquote></td></tr>
-<tr class="SMethod SIndent1" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5008" data-target-id="doc-nav-item-v1800-5008">new</a></td><td class="SDescription"><code>void new(string name = &quot;uvm_reg_seq_base&quot;)</code></td></tr>
+<tr class="SMethod SIndent1" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5008" data-target-id="doc-nav-item-v1800-5008">new</a></td><td class="SDescription"></td></tr>
 </table></div></div>
 </div>
 </div>
