@@ -200,6 +200,10 @@ document.addEventListener('DOMContentLoaded', () => {
     return isItemInVersion(item, activeVersionBit);
   }
 
+  function isSidebarItemVisible(item) {
+    return showOtherVersions || isItemInActiveVersion(item);
+  }
+
   function getActiveDocToSrc(data) {
     if (!data) return {};
     return (data.docToSrcByVer && data.docToSrcByVer[activeVersionId]) || data.docToSrc || {};
@@ -221,6 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const cb = document.getElementById('toggle-show-other-versions');
     if (cb) cb.checked = showOtherVersions;
     broadcastVersionToFrames();
+    renderSidebar();
   }
 
   window.__UVM_ACTIVE_VERSION__ = getVersionMeta('1.2');
@@ -2307,6 +2312,29 @@ document.addEventListener('DOMContentLoaded', () => {
     attachSidebarListeners();
   }
 
+  function renderDocNavLinkHtml(item, matcher) {
+    const isActive = urlsMatch(item.href, currentDocUrl);
+    const inActiveVer = isItemInActiveVersion(item);
+    let badgeHtml = '';
+    if (!inActiveVer) {
+      if (item.removedIn && (getVersionBit(item.removedIn) <= activeVersionBit || activeVersionId !== '1.2')) {
+        badgeHtml = `<span class="nav-ver-badge is-absent" title="Not in UVM ${escapeHtml(activeVersionId)}: removed in UVM ${escapeHtml(item.removedIn)}">Removed in ${escapeHtml(item.removedIn)}</span>`;
+      } else if (item.since) {
+        badgeHtml = `<span class="nav-ver-badge is-absent" title="Not in UVM ${escapeHtml(activeVersionId)}: added in UVM ${escapeHtml(item.since)}">Added in ${escapeHtml(item.since)}</span>`;
+      } else {
+        badgeHtml = `<span class="nav-ver-badge is-absent" title="Not present in UVM ${escapeHtml(activeVersionId)}">Not in ${escapeHtml(activeVersionId)}</span>`;
+      }
+    } else if (item.removedIn && getVersionBit(item.removedIn) > activeVersionBit) {
+      badgeHtml = `<span class="nav-ver-badge is-deprecated" title="Removed in UVM ${escapeHtml(item.removedIn)}">Removed in ${escapeHtml(item.removedIn)}</span>`;
+    } else if (activeVersionId !== '1.2' && item.since) {
+      badgeHtml = `<span class="nav-ver-badge">${escapeHtml(item.since === activeVersionId ? 'New' : item.since)}</span>`;
+    }
+    const ghostCls = inActiveVer ? '' : ' uvm-nav-absent-ghost';
+    return `<a href="#" data-doc-href="${item.href}" class="nav-item-link ${isActive ? 'active' : ''}${ghostCls}">
+      <span class="nav-item-title-text">${highlightMatch(item.title, matcher)}</span>${badgeHtml}
+    </a>`;
+  }
+
   function renderDocsMenu(rawQuery) {
     const activeData = getActiveData();
     const categories = (activeData && activeData.categories) || [];
@@ -2314,19 +2342,11 @@ document.addEventListener('DOMContentLoaded', () => {
     let html = '';
 
     categories.forEach(cat => {
-      if (!isItemInActiveVersion(cat)) return;
+      if (!isSidebarItemVisible(cat)) return;
       if (cat.type === 'file' || cat.type === 'index') {
         const matches = docItemMatchesMatcher(cat, matcher);
         if (matches) {
-          const isActive = urlsMatch(cat.href, currentDocUrl);
-          const badgeHtml = (activeVersionId !== '1.2' && cat.since)
-            ? `<span class="nav-ver-badge">${escapeHtml(cat.since === activeVersionId ? 'New' : cat.since)}</span>`
-            : '';
-          html += `<div class="nav-single-item">
-            <a href="#" data-doc-href="${cat.href}" class="nav-item-link ${isActive ? 'active' : ''}">
-              ${highlightMatch(cat.title, matcher)}${badgeHtml}
-            </a>
-          </div>`;
+          html += `<div class="nav-single-item">${renderDocNavLinkHtml(cat, matcher)}</div>`;
         }
       } else if (cat.type === 'group') {
         const subItems = filterGroupItems(cat.children || [], matcher);
@@ -2342,7 +2362,7 @@ document.addEventListener('DOMContentLoaded', () => {
           if (sidebarFilterTypes.has('macro') && cTitleLower.includes('macro')) catPillMatch = true;
           if (sidebarFilterTypes.has('overview') && (cTitleLower.includes('overview') || cat.overviewHref)) catPillMatch = true;
         }
-        const activeChildren = (cat.children || []).filter(isItemInActiveVersion);
+        const activeChildren = (cat.children || []).filter(isSidebarItemVisible);
         if (subItems.length > 0 || (groupTitleMatches && activeChildren.length > 0) || (catPillMatch && activeChildren.length > 0) || (cat.overviewHref && (!matcher || groupTitleMatches))) {
           const hasOverview = !!cat.overviewHref;
           const isOverviewActive = hasOverview && urlsMatch(cat.overviewHref, currentDocUrl);
@@ -2370,7 +2390,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function filterGroupItems(items, matcher) {
-    const versionItems = (items || []).filter(isItemInActiveVersion);
+    const versionItems = (items || []).filter(isSidebarItemVisible);
     if (!matcher) {
       if (sidebarFilterTypes.has('all') || sidebarFilterTypes.size === 0) return versionItems;
     }
@@ -2381,7 +2401,7 @@ document.addEventListener('DOMContentLoaded', () => {
           res.push(item);
         }
       } else if (item.type === 'group') {
-        const activeSubPool = (item.children || []).filter(isItemInActiveVersion);
+        const activeSubPool = (item.children || []).filter(isSidebarItemVisible);
         const subs = filterGroupItems(activeSubPool, matcher);
         const titleMatches = matcher && matcher.type === 'words' && matcher.words.every(w => item.title.toLowerCase().includes(w));
         let groupPillMatch = false;
@@ -2406,20 +2426,9 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderGroupItemsHtml(items, matcher) {
     let out = '';
     items.forEach(item => {
-      if (!isItemInActiveVersion(item)) return;
+      if (!isSidebarItemVisible(item)) return;
       if (item.type === 'file' || item.type === 'index') {
-        const isActive = urlsMatch(item.href, currentDocUrl);
-        let badgeHtml = '';
-        if (item.removedIn && getVersionBit(item.removedIn) > activeVersionBit) {
-          badgeHtml = `<span class="nav-ver-badge is-deprecated" title="Removed in UVM ${escapeHtml(item.removedIn)}">Removed in ${escapeHtml(item.removedIn)}</span>`;
-        } else if (activeVersionId !== '1.2' && item.since) {
-          badgeHtml = `<span class="nav-ver-badge">${escapeHtml(item.since === activeVersionId ? 'New' : item.since)}</span>`;
-        }
-        out += `<li>
-          <a href="#" data-doc-href="${item.href}" class="nav-item-link ${isActive ? 'active' : ''}">
-            ${highlightMatch(item.title, matcher)}${badgeHtml}
-          </a>
-        </li>`;
+        out += `<li>${renderDocNavLinkHtml(item, matcher)}</li>`;
       } else if (item.type === 'group') {
         const hasOverview = !!item.overviewHref;
         const isOverviewActive = hasOverview && urlsMatch(item.overviewHref, currentDocUrl);
