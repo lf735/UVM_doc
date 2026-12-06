@@ -297,7 +297,27 @@
                 const head = (d.c ? ('IEEE §' + d.c + ': ') : '') + (d.m ? ('[Mantis #' + d.m + '] ') : '');
                 return head + (d.s || '');
               });
-              badges.push('<span class="badge-deviation" data-badge-tip="' + escapeHtml(tipParts.join(' | ')) + '">' + escapeHtml(label) + '</span>');
+              const fullHtmlParts = devs.map(function (d) {
+                const meta = [];
+                if (d.c) meta.push('<span class="badge-ieee">IEEE §' + escapeHtml(d.c) + '</span>');
+                if (d.m && d.u) {
+                  meta.push('<a class="rn-mantis-link" href="' + escapeHtml(d.u) + '" target="_blank" rel="noopener noreferrer">Mantis #' + escapeHtml(d.m) + '</a>');
+                } else if (d.m) {
+                  meta.push('<span class="rn-mantis-link">Mantis #' + escapeHtml(d.m) + '</span>');
+                }
+                const metaRow = meta.length ? ('<div class="uvm-badge-popover-meta">' + meta.join(' ') + '</div>') : '';
+                return metaRow + (d.h || ('<p>' + escapeHtml(d.s || '') + '</p>'));
+              });
+              const verSlug = verId.replace(/[^a-zA-Z0-9_-]/g, '-');
+              const devNum = devs[0] && devs[0].n ? devs[0].n : 1;
+              const rnAnchor = 'ver-' + verSlug + '-dev-' + devNum;
+              badges.push(
+                '<span class="badge-deviation" data-badge-tip="' + escapeHtml(tipParts.join(' | ')) + '"' +
+                ' data-badge-full-html="' + escapeHtml(fullHtmlParts.join('<hr class="uvm-badge-popover-sep">')) + '"' +
+                ' data-badge-rn-ver="' + escapeHtml(verId) + '"' +
+                ' data-badge-rn-anchor="' + escapeHtml(rnAnchor) + '">' +
+                escapeHtml(label) + '</span>'
+              );
             }
           } catch (e) { }
         }

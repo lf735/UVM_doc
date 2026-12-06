@@ -1214,7 +1214,7 @@ window.PageCommon = (function () {
 
     function resolveScrollContainer(el) {
       if (!el || !el.closest) return el;
-      if (el.classList && (el.classList.contains('inherited-methods-section') || el.classList.contains('Summary'))) return el;
+      if (el.classList && (el.classList.contains('inherited-methods-section') || el.classList.contains('Summary') || el.classList.contains('rn-dev-card'))) return el;
       const inhEntry = el.closest('.inherited-topic-entry');
       if (inhEntry) return inhEntry;
       const inhSec = el.closest('.inherited-methods-section');
@@ -5026,6 +5026,14 @@ window.PageCommon = (function () {
         return;
       }
 
+      const rnLinkBtn = e.target.closest('.uvm-badge-rn-link[data-rn-anchor]');
+      if (rnLinkBtn && window.parent && window.parent !== window) {
+        e.preventDefault();
+        const rnAnc = rnLinkBtn.getAttribute('data-rn-anchor') || '';
+        window.parent.postMessage({ type: 'openReleaseNotes', anchor: rnAnc }, '*');
+        return;
+      }
+
       const compareBtn = e.target.closest('[data-compare-from]');
       if (compareBtn) {
         e.preventDefault();
@@ -5699,7 +5707,30 @@ window.PageCommon = (function () {
 
     function scheduleDismiss() {
       if (dismissTimer) clearTimeout(dismissTimer);
+      if (popoverEl && popoverEl.classList.contains('is-expanded')) return;
       dismissTimer = setTimeout(hidePopover, 4500);
+    }
+
+    function positionPopover(badge) {
+      if (!popoverEl || !badge) return;
+      popoverEl.classList.remove('is-below');
+      popoverEl.style.left = '0px';
+      popoverEl.style.top = '0px';
+
+      const rect = badge.getBoundingClientRect();
+      const popRect = popoverEl.getBoundingClientRect();
+      const margin = 8;
+      let left = rect.left + (rect.width / 2) - (popRect.width / 2);
+      left = Math.max(margin, Math.min(left, window.innerWidth - popRect.width - margin));
+
+      let top = rect.top - popRect.height - 8;
+      if (top < margin) {
+        top = rect.bottom + 8;
+        popoverEl.classList.add('is-below');
+      }
+
+      popoverEl.style.left = Math.round(left) + 'px';
+      popoverEl.style.top = Math.round(top) + 'px';
     }
 
     function showPopover(badge) {
@@ -5729,29 +5760,75 @@ window.PageCommon = (function () {
       }
 
       const label = (badge.textContent || '').trim();
-      popoverEl.innerHTML =
-        '<div class="uvm-badge-popover-title">' + escapeHtml(label) + '</div>' +
-        '<div class="uvm-badge-popover-body">' + escapeHtml(tip) + '</div>';
+      const fullHtml = badge.getAttribute('data-badge-full-html') || '';
+      const rnAnchor = badge.getAttribute('data-badge-rn-anchor') || '';
+      const rnVer = badge.getAttribute('data-badge-rn-ver') || document.documentElement.getAttribute('data-active-version') || '';
+      const siteRoot = document.documentElement.getAttribute('data-site-root') || document.documentElement.getAttribute('data-version-root') || '../../';
 
-      popoverEl.classList.remove('is-below');
-      popoverEl.classList.add('is-visible');
-      popoverEl.style.left = '0px';
-      popoverEl.style.top = '0px';
-
-      const rect = badge.getBoundingClientRect();
-      const popRect = popoverEl.getBoundingClientRect();
-      const margin = 8;
-      let left = rect.left + (rect.width / 2) - (popRect.width / 2);
-      left = Math.max(margin, Math.min(left, window.innerWidth - popRect.width - margin));
-
-      let top = rect.top - popRect.height - 8;
-      if (top < margin) {
-        top = rect.bottom + 8;
-        popoverEl.classList.add('is-below');
+      let actionsHtml = '';
+      if (fullHtml || rnAnchor) {
+        actionsHtml += '<div class="uvm-badge-popover-actions">';
+        if (fullHtml) {
+          actionsHtml += '<button type="button" class="uvm-badge-expand-btn">Read more</button>';
+        }
+        if (rnAnchor) {
+          const inSpa = (window.parent && window.parent !== window);
+          const isHttp = (window.location.protocol === 'http:' || window.location.protocol === 'https:');
+          const spaBase = isHttp ? siteRoot : (siteRoot + 'index.html');
+          const rnHref = (inSpa && rnVer && rnVer !== '1.2')
+            ? (spaBase + '#/v/' + encodeURIComponent(rnVer) + '/release-notes#' + rnAnchor)
+            : (inSpa ? (spaBase + '#/release-notes#' + rnAnchor) : (siteRoot + 'release_notes.html#' + rnAnchor));
+          actionsHtml += '<a href="' + escapeHtml(rnHref) + '" class="uvm-badge-rn-link" data-rn-anchor="' + escapeHtml(rnAnchor) + '">View in Release Notes &rarr;</a>';
+        }
+        actionsHtml += '</div>';
       }
 
-      popoverEl.style.left = Math.round(left) + 'px';
-      popoverEl.style.top = Math.round(top) + 'px';
+      popoverEl.classList.remove('is-expanded');
+      popoverEl.innerHTML =
+        '<div class="uvm-badge-popover-title">' + escapeHtml(label) + '</div>' +
+        '<div class="uvm-badge-popover-body">' + escapeHtml(tip) + '</div>' +
+        actionsHtml;
+
+      const expandBtn = popoverEl.querySelector('.uvm-badge-expand-btn');
+      const bodyEl = popoverEl.querySelector('.uvm-badge-popover-body');
+      if (expandBtn && bodyEl && fullHtml) {
+        expandBtn.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const nowExpanded = !popoverEl.classList.contains('is-expanded');
+          popoverEl.classList.toggle('is-expanded', nowExpanded);
+          if (nowExpanded) {
+            if (dismissTimer) {
+              clearTimeout(dismissTimer);
+              dismissTimer = null;
+            }
+            bodyEl.innerHTML = fullHtml;
+            expandBtn.textContent = 'Show less';
+          } else {
+            bodyEl.textContent = tip;
+            expandBtn.textContent = 'Read more';
+            scheduleDismiss();
+          }
+          positionPopover(badge);
+        });
+      }
+
+      const rnLink = popoverEl.querySelector('.uvm-badge-rn-link');
+      if (rnLink && rnAnchor) {
+        rnLink.addEventListener('click', function (ev) {
+          if (window.parent && window.parent !== window) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            hidePopover();
+            try {
+              window.parent.postMessage({ type: 'openReleaseNotes', anchor: rnAnchor }, '*');
+            } catch (e) { }
+          }
+        });
+      }
+
+      popoverEl.classList.add('is-visible');
+      positionPopover(badge);
 
       if (activeBadge && activeBadge !== badge) {
         activeBadge.removeAttribute('aria-expanded');
@@ -5796,8 +5873,10 @@ window.PageCommon = (function () {
       }
     });
 
-    window.addEventListener('scroll', function () {
-      if (activeBadge) hidePopover();
+    window.addEventListener('scroll', function (ev) {
+      if (activeBadge && !(popoverEl && popoverEl.contains(ev.target))) {
+        hidePopover();
+      }
     }, { passive: true, capture: true });
   }
 

@@ -1472,16 +1472,6 @@ document.addEventListener('DOMContentLoaded', () => {
       updateDocTitle(targetUrl);
       return;
     }
-    if (hash.startsWith('#/release-notes')) {
-      const anc = hash.split('#')[2] || '';
-      const targetUrl = 'release_notes.html' + (anc ? '#' + anc : '');
-      currentDocUrl = targetUrl;
-      setViewMode('docs', false);
-      setFrameSrc(docFrame, targetUrl);
-      updateDocTitle(targetUrl);
-      return;
-    }
-
     // Handle versioned routes: #/v/<versionId>/...
     const verMatch = hash.match(/^#\/v\/([^/]+)(\/.*)?$/);
     if (verMatch) {
@@ -1493,6 +1483,16 @@ document.addEventListener('DOMContentLoaded', () => {
       hash = '#' + rest;
     } else if (activeVersionId !== '1.2' && !hash.startsWith('#/compare') && !hash.startsWith('#/migration') && !hash.startsWith('#/release-notes')) {
       await switchVersion('1.2', { preservePage: false, updateUrl: false });
+    }
+
+    if (hash.startsWith('#/release-notes')) {
+      const anc = hash.split('#')[2] || ((activeVersionId && activeVersionId !== '1.2') ? ('ver-' + activeVersionId.replace(/[^a-zA-Z0-9_-]/g, '-')) : '');
+      const targetUrl = 'release_notes.html' + (anc ? '#' + anc : '');
+      currentDocUrl = targetUrl;
+      setViewMode('docs', false);
+      setFrameSrc(docFrame, targetUrl);
+      updateDocTitle(targetUrl);
+      return;
     }
 
     if (!hash || hash === '#/' || hash === '#/home') {
@@ -1620,7 +1620,7 @@ document.addEventListener('DOMContentLoaded', () => {
       nextHash = '#/migration' + (anc ? '#' + anc : '');
     } else if (currentDocUrl && currentDocUrl.startsWith('release_notes.html')) {
       const anc = currentDocUrl.split('#')[1] || '';
-      nextHash = '#/release-notes' + (anc ? '#' + anc : '');
+      nextHash = `#${verPrefix}/release-notes` + (anc ? '#' + anc : '');
     } else if (currentMode === 'split') {
       const isExample = currentDocUrl.includes('examples_view/');
       const isTutorial = currentDocUrl.includes('tutorial_view/');

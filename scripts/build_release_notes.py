@@ -78,7 +78,8 @@ def generate_release_notes(
             )
             sym_pills = _symbol_link_pills(dev["symbols"], class_to_doc, anchor_maps)
             search_blob = html.escape(f'{vid} mantis {dev["mantis_id"]} {dev["clause"]} {" ".join(dev["symbols"])} {dev["summary"]}'.lower(), quote=True)
-            dev_items_html.append(f'''<div class="rn-dev-card" data-search="{search_blob}">
+            dev_anchor = f'{anchor_id}-dev-{dev["num"]}'
+            dev_items_html.append(f'''<div class="rn-dev-card" id="{dev_anchor}" data-search="{search_blob}">
   <div class="rn-dev-head">
     <span class="badge-deviation">Deviation #{dev["num"]}</span>
     {clause_badge}
@@ -235,12 +236,27 @@ def generate_release_notes(
   function selectFromHash() {{
     const h = (window.location.hash || '').replace(/^#/, '');
     if (h.startsWith('ver-')) {{
-      const v = h.slice(4);
-      const match = Array.from(pills).find(function (p) {{ return (p.getAttribute('data-ver') || '').replace(/[^a-zA-Z0-9_-]/g, '-') === v; }});
+      const verPart = h.split('-dev-')[0].slice(4);
+      const match = Array.from(pills).find(function (p) {{ return (p.getAttribute('data-ver') || '').replace(/[^a-zA-Z0-9_-]/g, '-') === verPart; }});
+      if (input && input.value) input.value = '';
       if (match) match.click();
+      const targetEl = document.getElementById(h);
+      if (targetEl) {{
+        const scrollTarget = function () {{
+          targetEl.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
+          targetEl.classList.add('doc-target-highlight');
+          setTimeout(function () {{ targetEl.classList.remove('doc-target-highlight'); }}, 2400);
+        }};
+        requestAnimationFrame(function () {{ setTimeout(scrollTarget, 80); }});
+      }}
     }}
   }}
-  selectFromHash();
+  if (document.readyState === 'loading') {{
+    document.addEventListener('DOMContentLoaded', selectFromHash);
+  }} else {{
+    selectFromHash();
+  }}
+  window.addEventListener('load', selectFromHash);
   window.addEventListener('hashchange', selectFromHash);
 }})();
 </script>'''

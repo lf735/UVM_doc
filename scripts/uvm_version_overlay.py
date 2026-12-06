@@ -906,18 +906,28 @@ def _compact_ieee_map(ieee_by_ver: Dict[str, str], status_by_ver: Dict[str, str]
     return out or None
 
 
-def _compact_deviations_map(sym_key: str, symbol_deviations: Dict[str, Any]) -> Optional[Dict[str, List[Dict[str, str]]]]:
-    """Build `{verId: [{m, c, s}]}` for DEVIATIONS.md entries matching `sym_key`."""
+def _compact_deviations_map(sym_key: str, symbol_deviations: Dict[str, Any]) -> Optional[Dict[str, List[Dict[str, Any]]]]:
+    """Build `{verId: [{n, m, u, c, s, h}]}` for DEVIATIONS.md entries matching `sym_key`."""
     if not sym_key or not symbol_deviations:
         return None
     clean_key = re.sub(r'#\([^)]*\)', '', sym_key).replace(' ', '').strip()
     by_ver = symbol_deviations.get(clean_key)
     if not by_ver:
         return None
-    out: Dict[str, List[Dict[str, str]]] = {}
+    out: Dict[str, List[Dict[str, Any]]] = {}
     for vid, lst in by_ver.items():
         if lst:
-            out[vid] = [{"m": d.get("mantis", ""), "c": d.get("clause", ""), "s": d.get("summary", "")} for d in lst]
+            out[vid] = [
+                {
+                    "n": d.get("num", 1),
+                    "m": d.get("mantis", ""),
+                    "u": d.get("url", ""),
+                    "c": d.get("clause", ""),
+                    "s": d.get("summary", ""),
+                    "h": d.get("body_html", ""),
+                }
+                for d in lst
+            ]
     return out or None
 
 

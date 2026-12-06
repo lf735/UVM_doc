@@ -78,8 +78,9 @@ def _extract_deviation_symbols(raw_item: str) -> List[str]:
 
     low = raw_item.lower()
     if "get_local_map()" in low:
-        _add("uvm_reg_block::get_local_map")
-        _add("uvm_reg_map::get_default_map")
+        _add("uvm_reg::get_local_map")
+        _add("uvm_mem::get_local_map")
+        _add("uvm_reg_block::get_default_map")
     if "multiple address maps" in low or "add_submap" in low:
         _add("uvm_reg_map::add_submap")
         _add("uvm_reg_map")
@@ -305,10 +306,12 @@ def load_all_release_docs(version_order: Optional[List[str]] = None) -> Dict[str
 
         for dev in deviations:
             entry = {
+                "num": dev["num"],
                 "mantis": dev["mantis_id"],
                 "url": dev["mantis_url"],
                 "clause": dev["clause"],
                 "summary": dev["summary"],
+                "body_html": dev["body_html"],
             }
             for sym in dev["symbols"]:
                 by_ver = symbol_deviations.setdefault(sym, {})
