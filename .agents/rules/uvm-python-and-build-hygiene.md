@@ -10,6 +10,8 @@ description: Python build pipeline, AST/NaturalDocs parsing, Windows PowerShell,
    - Call `html.unescape()` on HTML-extracted titles/summaries before writing JSON/JS (`search_data.js`) to prevent double-escaping (`&amp;amp;`).
    - Distinguish `.ContentsSummary` (`#doc-nav-contents`) from per-class `.ClassSummary` (`#doc-nav-summary-*`).
    - Never let `typedef class` forward declarations overwrite full `class` definitions, and skip `` `define ... \ `` macro bodies when scanning class members in `build_uvm_source_db.py`.
+   - Skip lines containing macro token-pasting (`` `` ``) in out-of-body (`Class::method`) scanners, and strip comment separator lines ending in `//` or `*/` (`^[=\-_~#*|/\s]{3,}$`).
+   - Format AST docstrings with `uvm_prose_bridge._format_inline_nd_markdown()` (never raw `html.escape()`) so NaturalDocs `~mono~` and `<xref>` tokens render properly.
    - In `Summary` tables, leave undocumented method descriptions empty (`""`) — never fall back to displaying the prototype signature.
    - Strip Apache 2.0 license headers from AST docstrings and example Source Notes.
 4. **Verification & CI Packaging**:

@@ -15,7 +15,7 @@ Run steps in dependency order (or use `scripts/run_deploy_pipeline.py`):
 
 1. **AST Databases** (`scripts/build_uvm_source_db.py --all`):
    - Parses `uvm-1.2/src/` and `uvm-versions/*/src/` (+ `compat/`).
-   - Skips `` `define ... \ `` macro bodies inside classes and prevents `typedef class` from overwriting full class definitions.
+   - Skips `` `define ... \ `` macro bodies inside classes, ignores `` `` `` token-pasting in out-of-body implementations, strips `^[=\-_~#*|/\s]{3,}$` separator lines, and prevents `typedef class` from overwriting full class definitions.
    - Strips Apache 2.0 license headers from docstrings.
 2. **Cross-Version API Diffs** (`scripts/build_version_diffs.py`):
    - Always re-run after `build_uvm_source_db.py` so `data/version_diffs.json` and `js/version_diffs.js` stay in sync with AST DBs.
@@ -23,6 +23,8 @@ Run steps in dependency order (or use `scripts/run_deploy_pipeline.py`):
 3. **Unified Docs & Versioned Source Views** (`scripts/build_docs.py --all`):
    - Uses two-pass NaturalDocs anchor normalization (`#doc-nav-item-*`, `#doc-nav-contents` for `.ContentsSummary`, `#doc-nav-summary-*` for `.ClassSummary`).
    - Stamps 10-bit `data-uvm-vm` masks onto unified `docs_view/` via `scripts/uvm_version_overlay.py`.
+   - Merges native 1800.2 NaturalDocs prose chronologically across all non-1.2 releases and retains each symbol's latest non-empty 1800.2 AST `bestDoc` before falling back to UVM 1.2 (Apache 2.0).
+   - Formats AST summaries in `build_docs.py` via `uvm_prose_bridge._format_inline_nd_markdown()` and strips bare `<p>Topic: ...</p>` / `<p>Group: ...</p>` stubs in `_sanitize_nd_cbody()`.
    - Uses `ProcessPoolExecutor` across the 9 IEEE 1800.2 versions (`versions/*/src_view/`).
    - Emits `js/search_data.js`, `js/uvm_symbol_quick.js`, `js/doc_topics/*.js`, `js/uvm_versions_manifest.js`, `migration_guide.html`, and `release_notes.html`.
    - Undocumented methods in `Summary` tables (`SDescription`) must stay empty (`""`) — never fall back to the prototype.
