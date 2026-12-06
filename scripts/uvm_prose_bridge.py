@@ -161,8 +161,10 @@ def _sanitize_nd_cbody(raw_cbody: str) -> str:
     # Remove ND hover tooltip attributes and synthetic ids
     body = re.sub(r'\s+id="?link\d+"?', '', body)
     body = re.sub(r'\s+onMouse(?:Over|Out)="[^"]*"', '', body, flags=re.IGNORECASE)
-    # Strip @uvm-* boilerplate lines if repeated inside CBody
+    # Strip @uvm-* boilerplate, bare Topic/Group headers, and separator lines inside CBody
     body = re.sub(r'<p>@uvm-(?:ieee|accellera|contrib|compat)\b[^<]*</p>', '', body, flags=re.IGNORECASE)
+    body = re.sub(r'<p>\s*(?:Topic|Group)\s*:\s*[^<]*</p>', '', body, flags=re.IGNORECASE)
+    body = re.sub(r'<p>\s*[=\-_~#*|/\s]{3,}\s*</p>', '', body)
     # Neutralize NaturalDocs cross-file links into clean inline code spans so no dead/wrong-version hrefs leak
     body = re.sub(r'<a\b[^>]*class="?L[A-Za-z]+"?[^>]*>([\s\S]*?)</a>', r'<code>\1</code>', body, flags=re.IGNORECASE)
     body = re.sub(r'<a\b[^>]*href="[^"]*-(?:svh|sv|txt)\.html[^"]*"[^>]*>([\s\S]*?)</a>', r'<code>\1</code>', body, flags=re.IGNORECASE)
@@ -339,6 +341,8 @@ def _strip_nd_headers(txt: str) -> str:
     cleaned_lines = []
     for line in txt.splitlines():
         s = line.strip()
+        if re.match(r'^[=\-_~#*|/\s]{3,}$', s):
+            continue
         if re.match(r'^@uvm-(?:ieee|accellera|contrib|compat)\b', s, re.IGNORECASE):
             continue
         m = _ND_HEADER_PREFIX_RE.match(s)
