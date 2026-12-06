@@ -965,6 +965,7 @@
   }
 
   window.addEventListener('message', function (e) {
+    if (e.source !== window && e.source !== window.parent) return;
     if (!e.data || typeof e.data !== 'object') return;
     if (e.data.type === 'versionChanged') {
       const nextVer = e.data.versionId || '1.2';

@@ -142,75 +142,8 @@
 <tr id="L65"><td class="ln" data-line="65"><a href="#L65">65</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L66"><td class="ln" data-line="66"><a href="#L66">66</a></td><td class="code"><span class="sv-keyword-decl">endprogram</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// 
-// -------------------------------------------------------------
-//    Copyright 2011 Synopsys, Inc.
-//    All Rights Reserved Worldwide
-// 
-//    Licensed under the Apache License, Version 2.0 (the
-//    &quot;License&quot;); you may not use this file except in
-//    compliance with the License.  You may obtain a copy of
-//    the License at
-// 
-//        http://www.apache.org/licenses/LICENSE-2.0
-// 
-//    Unless required by applicable law or agreed to in
-//    writing, software distributed under the License is
-//    distributed on an &quot;AS IS&quot; BASIS, WITHOUT WARRANTIES OR
-//    CONDITIONS OF ANY KIND, either express or implied.  See
-//    the License for the specific language governing
-//    permissions and limitations under the License.
-// -------------------------------------------------------------
-//
-
-
-program test;
-
-import uvm_pkg::*;
-`include &quot;uvm_macros.svh&quot;
-`include &quot;tb_timer.svh&quot;
-`include &quot;tb_env.svh&quot;
-
-tb_env env;
-
-
-class test extends uvm_test;
-   `uvm_component_utils(test)
-
-   function new(string name, uvm_component parent = null);
-      super.new(name, parent);
-   endfunction
-
-   task pre_main_phase(uvm_phase phase);
-      phase.raise_objection(this);
-      #100;
-      phase.drop_objection(this);
-   endtask
-   
-   task main_phase(uvm_phase phase);
-      phase.raise_objection(this);
-      // Will cause a time-out
-      // because we forgot to drop the objection
-   endtask
-   
-   task shutdown_phase(uvm_phase phase);
-      phase.raise_objection(this);
-      #100;
-      phase.drop_objection(this);
-   endtask
-endclass
-
-
-initial
-begin
-   env = new(&quot;env&quot;);
-   run_test(&quot;test&quot;);
-end
-
-endprogram
-</textarea>
-  <script src="../../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../../js/page_common.js"></script>
+  <script src="../../../../js/code_studio.js"></script>
 </body>
 
 </html>

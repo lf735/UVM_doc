@@ -124,57 +124,8 @@
 <tr id="L47"><td class="ln" data-line="47"><a href="#L47">47</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L48"><td class="ln" data-line="48"><a href="#L48">48</a></td><td class="code"><span class="sv-keyword-decl">endmodule</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">//----------------------------------------------------------------------
-//   Copyright 2007-2010 Mentor Graphics Corporation
-//   Copyright 2007-2010 Cadence Design Systems, Inc.
-//   Copyright 2010-2011 Synopsys, Inc.
-//   All Rights Reserved Worldwide
-//
-//   Licensed under the Apache License, Version 2.0 (the
-//   &quot;License&quot;); you may not use this file except in
-//   compliance with the License.  You may obtain a copy of
-//   the License at
-//
-//       http://www.apache.org/licenses/LICENSE-2.0
-//
-//   Unless required by applicable law or agreed to in
-//   writing, software distributed under the License is
-//   distributed on an &quot;AS IS&quot; BASIS, WITHOUT WARRANTIES OR
-//   CONDITIONS OF ANY KIND, either express or implied.  See
-//   the License for the specific language governing
-//   permissions and limitations under the License.
-//----------------------------------------------------------------------
-
-
-module top;
-  import uvm_pkg::*;
-  import my_env_pkg::*;
-
-  my_env topenv;
-
-  initial begin
-    uvm_default_printer = uvm_default_table_printer;
-    uvm_top.enable_print_topology = 1;
-
-    //set configuration prior to creating the environment
-    uvm_config_int::set(null, &quot;topenv.*.u1&quot;, &quot;v&quot;, 30);
-    uvm_config_int::set(null, &quot;topenv.inst2.u1&quot;, &quot;v&quot;, 10);
-    uvm_config_int::set(null, &quot;topenv.*&quot;, &quot;debug&quot;, 1);
-    uvm_config_string::set(null, &quot;*&quot;, &quot;myaa[foo]&quot;, &quot;hi&quot;);
-    uvm_config_string::set(null, &quot;*&quot;, &quot;myaa[bar]&quot;, &quot;bye&quot;);
-    uvm_config_string::set(null, &quot;*&quot;, &quot;myaa[foobar]&quot;, &quot;howdy&quot;);
-    uvm_config_string::set(null, &quot;topenv.inst1.u1&quot;, &quot;myaa[foo]&quot;, &quot;boo&quot;);
-    uvm_config_string::set(null, &quot;topenv.inst1.u1&quot;, &quot;myaa[foobar]&quot;, &quot;boobah&quot;);
-
-    topenv = new(&quot;topenv&quot;, null);
-    run_test();
-
-  end
-
-endmodule
-</textarea>
-  <script src="../../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../../js/page_common.js"></script>
+  <script src="../../../../js/code_studio.js"></script>
 </body>
 
 </html>

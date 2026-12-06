@@ -127,62 +127,8 @@
 <tr id="L52"><td class="ln" data-line="52"><a href="#L52">52</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L53"><td class="ln" data-line="53"><a href="#L53">53</a></td><td class="code"><span class="sv-preproc">`endif</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// -----------------------------------------------------------------------------
-// alu_cov_subscriber.sv - Coverage Subscriber (Metrics Separation) (Ch.6)
-// -----------------------------------------------------------------------------
-`ifndef ALU_COV_SUBSCRIBER_SV
-`define ALU_COV_SUBSCRIBER_SV
-
-class alu_cov_subscriber extends uvm_subscriber #(alu_item);
-  `uvm_component_utils(alu_cov_subscriber)
-
-  alu_item cov_tr;
-
-  covergroup cg_alu;
-    cp_op: coverpoint cov_tr.op {
-      bins arithmetic[] = {ALU_ADD, ALU_SUB, ALU_MUL};
-      bins logic_ops[]  = {ALU_XOR, ALU_PASS_A};
-      bins invalid_op   = {ALU_INVAL};
-    }
-
-    cp_a_corners: coverpoint cov_tr.a {
-      bins zero = {16&#x27;h0000};
-      bins low  = {[16&#x27;h0001 : 16&#x27;h00FF]};
-      bins mid  = {[16&#x27;h0100 : 16&#x27;hFFFE]};
-      bins max  = {16&#x27;hFFFF};
-    }
-
-    cp_err: coverpoint cov_tr.err_flag {
-      bins ok  = {1&#x27;b0};
-      bins err = {1&#x27;b1};
-    }
-
-    cx_op_x_err: cross cp_op, cp_err {
-      ignore_bins valid_no_err = binsof(cp_op.invalid_op) &amp;&amp; binsof(cp_err.ok);
-    }
-  endgroup
-
-  function new(string name = &quot;alu_cov_subscriber&quot;, uvm_component parent = null);
-    super.new(name, parent);
-    cg_alu = new();
-  endfunction
-
-  // Called automatically via analysis_export from monitor&#x27;s TLM broadcast
-  virtual function void write(alu_item t);
-    cov_tr = t;
-    cg_alu.sample();
-  endfunction
-
-  virtual function void report_phase(uvm_phase phase);
-    super.report_phase(phase);
-    `uvm_info(&quot;COV&quot;, $sformatf(&quot;Functional Coverage achieved: %0.2f%%&quot;, cg_alu.get_inst_coverage()), UVM_LOW)
-  endfunction
-endclass
-
-`endif
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>

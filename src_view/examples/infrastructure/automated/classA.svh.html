@@ -126,59 +126,8 @@
 <tr id="L49"><td class="ln" data-line="49"><a href="#L49">49</a></td><td class="code"><span class="sv-preproc">`endif</span></td></tr>
 <tr id="L50"><td class="ln" data-line="50"><a href="#L50">50</a></td><td class="code">&nbsp;</td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">//----------------------------------------------------------------------
-//   Copyright 2007-2010 Mentor Graphics Corporation
-//   Copyright 2007-2011 Cadence Design Systems, Inc.
-//   Copyright 2010-2011 Synopsys, Inc.
-//   All Rights Reserved Worldwide
-//
-//   Licensed under the Apache License, Version 2.0 (the
-//   &quot;License&quot;); you may not use this file except in
-//   compliance with the License.  You may obtain a copy of
-//   the License at
-//
-//       http://www.apache.org/licenses/LICENSE-2.0
-//
-//   Unless required by applicable law or agreed to in
-//   writing, software distributed under the License is
-//   distributed on an &quot;AS IS&quot; BASIS, WITHOUT WARRANTIES OR
-//   CONDITIONS OF ANY KIND, either express or implied.  See
-//   the License for the specific language governing
-//   permissions and limitations under the License.
-//----------------------------------------------------------------------
-`ifndef CLASSA_SVH
-`define CLASSA_SVH
-
-`include &quot;classC.svh&quot;
-
-class A extends uvm_component;
-  bit debug = 0;
-  C u1;
-  C u2;
-
-  `uvm_component_utils_begin(A)
-    `uvm_field_int(debug, UVM_DEFAULT)
-  `uvm_component_utils_end
-
-  function new(string name, uvm_component parent);
-    super.new(name, parent);
-  endfunction
-  function void build_phase(uvm_phase phase);
-    super.build_phase(phase);
-    uvm_config_int::set(this, &quot;*&quot;, &quot;v&quot;, 0);
-
-    $display(&quot;%s: In Build: debug = %0d&quot;, get_full_name(), debug);
-
-    u1 = new(&quot;u1&quot;, this); 
-    u2 = new(&quot;u2&quot;, this);
-  endfunction
-endclass
-
-`endif
-
-</textarea>
-  <script src="../../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../../js/page_common.js"></script>
+  <script src="../../../../js/code_studio.js"></script>
 </body>
 
 </html>

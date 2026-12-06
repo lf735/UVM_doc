@@ -46,7 +46,13 @@
   function normalizeDocUrl(url) {
     if (url) {
       const bare = url.split('#')[0].split('?')[0].replace(/^[./]+/, '');
-      if (bare === 'compare_versions.html' || bare === 'migration_guide.html' || bare === 'home.html') {
+      if (
+        bare === 'compare_versions.html' ||
+        bare === 'migration_guide.html' ||
+        bare === 'release_notes.html' ||
+        bare === 'uvm_database_explorer.html' ||
+        bare === 'home.html'
+      ) {
         return url.replace(/^[./]+/, '');
       }
     }

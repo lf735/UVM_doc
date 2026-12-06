@@ -879,17 +879,15 @@ def render_html_shell(
         f' data-site-root="{html.escape(s_root)}"'
     )
 
-    # Scripts: both page_common.js and unified uvm_symbol_quick.js live at site_root
+    # Scripts: page_common.js lives at site_root; code_studio.js is loaded on code-bearing views;
+    # uvm_symbol_quick.js is lazy-loaded via PageCommon.ensureUvmSymbolsLoaded()
     scripts_list = [f"{s_root}js/page_common.js"]
     if "monaco-editor-pane" in body_content:
-        scripts_list.insert(0, f"{s_root}js/uvm_symbol_quick.js")
+        scripts_list.append(f"{s_root}js/code_studio.js")
     if extra_scripts:
         scripts_list.extend(extra_scripts)
 
-    scripts_markup = "\n  ".join([
-        f'<script src="{s}" defer></script>' if s.endswith("uvm_symbol_quick.js") else f'<script src="{s}"></script>'
-        for s in scripts_list
-    ])
+    scripts_markup = "\n  ".join([f'<script src="{s}"></script>' for s in scripts_list])
 
     # Payloads markup
     payloads_markup = ""
@@ -1024,9 +1022,8 @@ def render_source_viewer(
 
     pane_html = render_code_pane("".join(rows), pane_id="file-pane-0", is_active=True, filename=rel_path)
     container_html = render_code_container(pane_html, container_id="src-code-container", extra_classes="src-code-container")
-    raw_textarea = f'  <textarea id="raw-source-text" style="display:none">{html.escape(code)}</textarea>'
 
-    body_content = f"{toolbar_html}\n  {container_html}\n{raw_textarea}"
+    body_content = f"{toolbar_html}\n  {container_html}"
 
     return render_html_shell(
         title=f"{rel_path} | {version_label} Source Code",

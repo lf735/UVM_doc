@@ -474,6 +474,7 @@
         }
       });
       window.addEventListener('message', function (e) {
+        if (e.source !== window && e.source !== window.parent) return;
         if (e.data && e.data.type === 'exitTutorialPanelFullscreen' && panelEl.classList.contains('tut-panel-fullscreen')) {
           setPanelFullscreen(false);
         }
@@ -898,6 +899,7 @@
   }
 
   window.addEventListener('message', function (e) {
+    if (e.source !== window && e.source !== window.parent) return;
     if (!e.data || typeof e.data !== 'object') return;
     if (e.data.theme) {
       setTimeout(function () {

@@ -127,60 +127,8 @@
 <tr id="L50"><td class="ln" data-line="50"><a href="#L50">50</a></td><td class="code"><span class="sv-keyword-decl">endmodule</span></td></tr>
 <tr id="L51"><td class="ln" data-line="51"><a href="#L51">51</a></td><td class="code">&nbsp;</td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">//----------------------------------------------------------------------
-//   Copyright 2007-2010 Mentor Graphics Corporation
-//   Copyright 2007-2010 Cadence Design Systems, Inc.
-//   Copyright 2010-2011 Synopsys, Inc.
-//   All Rights Reserved Worldwide
-//
-//   Licensed under the Apache License, Version 2.0 (the
-//   &quot;License&quot;); you may not use this file except in
-//   compliance with the License.  You may obtain a copy of
-//   the License at
-//
-//       http://www.apache.org/licenses/LICENSE-2.0
-//
-//   Unless required by applicable law or agreed to in
-//   writing, software distributed under the License is
-//   distributed on an &quot;AS IS&quot; BASIS, WITHOUT WARRANTIES OR
-//   CONDITIONS OF ANY KIND, either express or implied.  See
-//   the License for the specific language governing
-//   permissions and limitations under the License.
-//----------------------------------------------------------------------
-`timescale 1ns / 1ns
-
-module hello_world;
-
-  import uvm_pkg::*;
-  `include &quot;uvm_macros.svh&quot;
-  
-  `include &quot;packet.sv&quot;
-  `include &quot;producer.sv&quot;
-  `include &quot;consumer.sv&quot;
-  `include &quot;top.sv&quot;
- 
-  top mytop;
-
-  initial begin
-    $timeformat(-9,0,&quot; ns&quot;,5);
-    uvm_default_table_printer.knobs.name_width=20;
-    uvm_default_table_printer.knobs.type_width=50;
-    uvm_default_table_printer.knobs.size_width=10;
-    uvm_default_table_printer.knobs.value_width=14;
-    uvm_config_int::set(null, &quot;top.producer1&quot;,&quot;num_packets&quot;,2);
-    uvm_config_int::set(null, &quot;top.producer2&quot;,&quot;num_packets&quot;,4);
-    uvm_config_int::set(null, &quot;*&quot;,&quot;recording_detail&quot;,UVM_LOW);
-    //uvm_default_printer = uvm_default_tree_printer;
-    uvm_default_printer.knobs.reference=0;
-    mytop = new(&quot;top&quot;); 
-    uvm_default_table_printer.knobs.type_width=20;
-    run_test();
-  end
-endmodule
-
-</textarea>
-  <script src="../../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../../js/page_common.js"></script>
+  <script src="../../../../js/code_studio.js"></script>
 </body>
 
 </html>

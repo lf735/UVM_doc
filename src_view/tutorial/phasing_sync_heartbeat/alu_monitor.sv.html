@@ -143,78 +143,8 @@
 <tr id="L68"><td class="ln" data-line="68"><a href="#L68">68</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L69"><td class="ln" data-line="69"><a href="#L69">69</a></td><td class="code"><span class="sv-preproc">`endif</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// -----------------------------------------------------------------------------
-// alu_monitor.sv - Passive Bus Monitor with TLM Analysis Ports (Chapter 5)
-// -----------------------------------------------------------------------------
-`ifndef ALU_MONITOR_SV
-`define ALU_MONITOR_SV
-
-class alu_monitor extends uvm_monitor;
-  `uvm_component_utils(alu_monitor)
-
-  alu_agent_cfg  cfg;
-  virtual alu_if vif;
-
-  uvm_analysis_port #(alu_item) req_ap;
-  uvm_analysis_port #(alu_item) rsp_ap;
-
-  function new(string name = &quot;alu_monitor&quot;, uvm_component parent = null);
-    super.new(name, parent);
-  endfunction
-
-  virtual function void build_phase(uvm_phase phase);
-    super.build_phase(phase);
-    req_ap = new(&quot;req_ap&quot;, this);
-    rsp_ap = new(&quot;rsp_ap&quot;, this);
-    if (!uvm_config_db#(alu_agent_cfg)::get(this, &quot;&quot;, &quot;cfg&quot;, cfg)) begin
-      `uvm_fatal(&quot;MON&quot;, &quot;alu_agent_cfg not found in uvm_config_db&quot;)
-    end
-    vif = cfg.vif;
-  endfunction
-
-  virtual task run_phase(uvm_phase phase);
-    @(posedge vif.rst_n);
-    fork
-      collect_requests();
-      collect_responses();
-    join
-  endtask
-
-  virtual task collect_requests();
-    forever begin
-      @(vif.mon_cb);
-      if (vif.mon_cb.in_valid &amp;&amp; vif.mon_cb.in_ready) begin
-        alu_item tr = alu_item::type_id::create(&quot;obs_req&quot;);
-        tr.op  = alu_op_e&#x27;(vif.mon_cb.op);
-        tr.a   = vif.mon_cb.a;
-        tr.b   = vif.mon_cb.b;
-        tr.tag = vif.mon_cb.tag;
-        `uvm_info(&quot;MON_REQ&quot;, $sformatf(&quot;Observed input: %s&quot;, tr.convert2string()), UVM_HIGH)
-        req_ap.write(tr);
-      end
-    end
-  endtask
-
-  virtual task collect_responses();
-    forever begin
-      @(vif.mon_cb);
-      if (vif.mon_cb.out_valid &amp;&amp; vif.mon_cb.out_ready) begin
-        alu_item tr = alu_item::type_id::create(&quot;obs_rsp&quot;);
-        tr.tag      = vif.mon_cb.out_tag;
-        tr.result   = vif.mon_cb.result;
-        tr.err_flag = vif.mon_cb.err_flag;
-        `uvm_info(&quot;MON_RSP&quot;, $sformatf(&quot;Observed output: tag=%0d res=0x%08h err=%0b&quot;,
-                  tr.tag, tr.result, tr.err_flag), UVM_HIGH)
-        rsp_ap.write(tr);
-      end
-    end
-  endtask
-endclass
-
-`endif
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>

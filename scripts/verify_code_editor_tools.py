@@ -23,7 +23,7 @@ CSS_PATH = BASE_DIR / "css" / "style.css"
 
 
 def test_quick_symbols():
-    print("[1/5] Testing uvm_symbol_quick.js...")
+    print("[1/7] Testing uvm_symbol_quick.js...")
     sym_file = JS_DIR / "uvm_symbol_quick.js"
     assert sym_file.exists(), "uvm_symbol_quick.js does not exist!"
     content = sym_file.read_text(encoding="utf-8")
@@ -41,7 +41,7 @@ def test_quick_symbols():
 
 
 def test_css_styles():
-    print("[2/5] Testing CSS styles for editor tools...")
+    print("[2/7] Testing CSS styles for editor tools...")
     assert CSS_PATH.exists(), "style.css does not exist!"
     css = CSS_PATH.read_text(encoding="utf-8")
     required_selectors = [
@@ -56,20 +56,20 @@ def test_css_styles():
 
 
 def test_js_controllers():
-    print("[3/5] Testing js/page_common.js controllers...")
-    js_path = JS_DIR / "page_common.js"
-    assert js_path.exists(), "page_common.js does not exist!"
+    print("[3/7] Testing js/code_studio.js & js/page_common.js controllers...")
+    js_path = JS_DIR / "code_studio.js"
+    assert js_path.exists(), "code_studio.js does not exist!"
     js = js_path.read_text(encoding="utf-8")
-    assert ("initCodeFindWidget" in js or "initMonacoFindTrigger" in js), "Missing Find controller in page_common.js"
-    assert "initMonacoLoader" in js, "Missing initMonacoLoader in page_common.js"
-    assert "registerUvmSystemVerilogLanguage" in js, "Missing registerUvmSystemVerilogLanguage in page_common.js"
-    assert "defineUvmMonacoThemes" in js, "Missing defineUvmMonacoThemes in page_common.js"
-    assert "initCodeEditorShortcuts" in js, "Missing initCodeEditorShortcuts in page_common.js"
-    print("  OK: All JavaScript controllers present in page_common.js.")
+    assert ("initCodeFindWidget" in js or "initMonacoFindTrigger" in js), "Missing Find controller in code_studio.js"
+    assert "initMonacoLoader" in js, "Missing initMonacoLoader in code_studio.js"
+    assert "registerUvmSystemVerilogLanguage" in js, "Missing registerUvmSystemVerilogLanguage in code_studio.js"
+    assert "defineUvmMonacoThemes" in js, "Missing defineUvmMonacoThemes in code_studio.js"
+    assert "initCodeEditorShortcuts" in js, "Missing initCodeEditorShortcuts in code_studio.js"
+    print("  OK: All JavaScript controllers present in code_studio.js.")
 
 
 def test_source_views():
-    print("[4/5] Testing src_view/*.html pages...")
+    print("[4/7] Testing src_view/*.html pages...")
     src_files = list(SRC_DIR.glob("**/*.html"))
     uvm_src_files = [
         f for f in src_files
@@ -84,8 +84,9 @@ def test_source_views():
     checked = 0
     for f in src_files:
         content = f.read_text(encoding="utf-8")
-        assert "js/uvm_symbol_quick.js" in content, f"{f.name} missing uvm_symbol_quick.js"
+        assert "data-site-root=" in content, f"{f.name} missing data-site-root attribute"
         assert "js/page_common.js" in content, f"{f.name} missing page_common.js"
+        assert "js/code_studio.js" in content, f"{f.name} missing code_studio.js"
         assert 'id="monaco-editor-pane"' in content, f"{f.name} missing #monaco-editor-pane"
         assert 'id="code-find-widget"' in content, f"{f.name} missing #code-find-widget"
         assert 'id="code-quick-info"' in content, f"{f.name} missing #code-quick-info"
@@ -98,14 +99,15 @@ def test_source_views():
 
 
 def test_example_studios():
-    print("[5/6] Testing examples_view/*/*.html studios...")
+    print("[5/7] Testing examples_view/*/*.html studios...")
     ex_files = list(EX_DIR.glob("**/*.html"))
     assert len(ex_files) == 39, f"Expected 39 example studios, found {len(ex_files)}"
     checked = 0
     for f in ex_files:
         content = f.read_text(encoding="utf-8")
-        assert "js/uvm_symbol_quick.js" in content, f"{f.name} missing uvm_symbol_quick.js"
+        assert "data-site-root=" in content, f"{f.name} missing data-site-root attribute"
         assert "js/page_common.js" in content, f"{f.name} missing page_common.js"
+        assert "js/code_studio.js" in content, f"{f.name} missing code_studio.js"
         assert 'id="monaco-editor-pane"' in content, f"{f.name} missing #monaco-editor-pane"
         assert 'id="code-find-widget"' in content, f"{f.name} missing #code-find-widget"
         assert 'id="code-quick-info"' in content, f"{f.name} missing #code-quick-info"
@@ -118,14 +120,14 @@ def test_example_studios():
 
 
 def test_clickable_uvm_symbols_integration():
-    print("[6/6] Testing enriched clickable UVM symbols & disambiguation assets...")
+    print("[6/7] Testing enriched clickable UVM symbols & disambiguation assets...")
     quick_js = (JS_DIR / "uvm_symbol_quick.js").read_text(encoding="utf-8")
     for key in ('"constants":', '"types":', '"vars":', '"doc_url":', '"classFields":'):
         assert key in quick_js, f"uvm_symbol_quick.js missing {key}"
 
-    page_common = (JS_DIR / "page_common.js").read_text(encoding="utf-8")
+    combined_js = (JS_DIR / "page_common.js").read_text(encoding="utf-8") + "\n" + (JS_DIR / "code_studio.js").read_text(encoding="utf-8")
     for sym_token in ("lookupUvmSymbol", "sym-disambig-popover", "openUvmDocFromMonaco", "openUvmDefFromMonaco"):
-        assert sym_token in page_common, f"page_common.js missing {sym_token}"
+        assert sym_token in combined_js, f"page_common.js/code_studio.js missing {sym_token}"
 
     app_js = (JS_DIR / "app.js").read_text(encoding="utf-8")
     assert "ownerClass" in app_js, "app.js openDocView missing ownerClass support"
@@ -155,24 +157,26 @@ def test_monaco_and_symbol_anchor_regressions():
         "SV constructor 'new' must not be indexed under Global"
     )
 
-    page_common = (JS_DIR / "page_common.js").read_text(encoding="utf-8")
-    assert "id: 'uvm-systemverilog'" in page_common, "Monaco must use dedicated 'uvm-systemverilog' language ID"
-    assert "['class', 'endclass']" not in page_common, (
+    code_studio = (JS_DIR / "code_studio.js").read_text(encoding="utf-8")
+    assert "id: 'uvm-systemverilog'" in code_studio, "Monaco must use dedicated 'uvm-systemverilog' language ID"
+    assert "['class', 'endclass']" not in code_studio, (
         "Monaco brackets config must not include ['class', 'endclass'] (breaks typedef class)"
     )
-    assert "...Object.keys(syms.methods || {})" not in page_common, (
+    assert "...Object.keys(syms.methods || {})" not in code_studio, (
         "Monarch uvmMethodsSet must not include all syms.methods keys (pollutes local variables)"
     )
-    assert "bracketPairColorization: { enabled: false }" in page_common, (
+    assert "bracketPairColorization: { enabled: false }" in code_studio, (
         "Monaco bracketPairColorization must stay disabled for color parity"
     )
-    assert "uvm.openDoc" in page_common and "uvm.openSource" in page_common, (
+    assert "uvm.openDoc" in code_studio and "uvm.openSource" in code_studio, (
         "Monaco hover/action commands uvm.openDoc and uvm.openSource missing"
     )
-    assert "SV_NATIVE_METHODS_JS" in page_common and "isMonacoTokenIgnoredAt" in page_common, (
-        "False-positive guards missing in page_common.js"
+    page_common_txt = (JS_DIR / "page_common.js").read_text(encoding="utf-8")
+    combined_txt = page_common_txt + "\n" + code_studio
+    assert "SV_NATIVE_METHODS_JS" in combined_txt and "isMonacoTokenIgnoredAt" in combined_txt, (
+        "False-positive guards missing in page_common.js/code_studio.js"
     )
-    assert "comment.tag', '@pop'" in page_common, (
+    assert "comment.tag', '@pop'" in code_studio, (
         "Monarch comment_line must pop on end-of-line rules so comments never bleed"
     )
 

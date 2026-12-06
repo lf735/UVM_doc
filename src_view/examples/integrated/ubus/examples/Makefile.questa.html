@@ -132,63 +132,8 @@
 <tr id="L53"><td class="ln" data-line="53"><a href="#L53">53</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L54"><td class="ln" data-line="54"><a href="#L54">54</a></td><td class="code"><span class="sv-comment">        #-mfcu \</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">## 
-## -------------------------------------------------------------
-##    Copyright 2010 Mentor Graphics Corporation
-##    All Rights Reserved Worldwide
-## 
-##    Licensed under the Apache License, Version 2.0 (the
-##    &quot;License&quot;); you may not use this file except in
-##    compliance with the License.  You may obtain a copy of
-##    the License at
-## 
-##        http://www.apache.org/licenses/LICENSE-2.0
-## 
-##    Unless required by applicable law or agreed to in
-##    writing, software distributed under the License is
-##    distributed on an &quot;AS IS&quot; BASIS, WITHOUT WARRANTIES OR
-##    CONDITIONS OF ANY KIND, either express or implied.  See
-##    the License for the specific language governing
-##    permissions and limitations under the License.
-## -------------------------------------------------------------
-## 
-
-UVM_HOME	= ../../../..
-USES_DPI = 1
-UVM_TESTNAME ?=test_2m_4s
-
-include ../../../Makefile.questa
-
-
-all: run
-
-comp: vlib
-	$(VLOG) +incdir+../sv \
-		ubus_tb_top.sv
-
-run: comp
-	$(VSIM) +UVM_TESTNAME=$(UVM_TESTNAME)
-	$(CHECK)
-
-alt:
-	qverilog \
-        -timescale &quot;1ns/1ns&quot; \
-        +acc=rmb \
-        +incdir+$(UVM_HOME)/src+../sv \
-        $(UVM_HOME)/src/uvm.sv \
-        ubus_tb_top.sv \
-        $(UVM_HOME)/src/dpi/uvm_dpi.cc \
-        -R \
-        +UVM_TESTNAME=test_2m_4s \
-        -c \
-        -do &quot;run -all; q&quot; \
-        -l questa.log 
-
-
-        #-mfcu \
-</textarea>
-  <script src="../../../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../../../js/page_common.js"></script>
+  <script src="../../../../../js/code_studio.js"></script>
 </body>
 
 </html>

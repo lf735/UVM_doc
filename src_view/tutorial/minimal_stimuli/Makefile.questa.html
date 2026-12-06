@@ -89,24 +89,8 @@
 <tr id="L14"><td class="ln" data-line="14"><a href="#L14">14</a></td><td class="code"><span class="sv-proto-name" style="font-weight:700">run</span><span class="sv-op">:</span></td></tr>
 <tr id="L15"><td class="ln" data-line="15"><a href="#L15">15</a></td><td class="code"><span class="sv-ident">	vsim -c -do &quot;run -all; quit -f&quot; tb_top +UVM_VERBOSITY=UVM_MEDIUM</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none"># Makefile.questa - Chapter 3 Minimal Stimuli Environment
-UVM_HOME ?= $(QUESTA_HOME)/verilog_src/uvm-1.2
-
-all: comp run
-
-comp:
-	vlib work
-	vlog +incdir+$(UVM_HOME)/src +incdir+. \
-		$(UVM_HOME)/src/uvm_pkg.sv \
-		../dut/pkt_alu_basic.sv \
-		alu_if.sv \
-		tb_top.sv
-
-run:
-	vsim -c -do &quot;run -all; quit -f&quot; tb_top +UVM_VERBOSITY=UVM_MEDIUM
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>

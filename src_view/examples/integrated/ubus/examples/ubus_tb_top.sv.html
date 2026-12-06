@@ -148,79 +148,8 @@
 <tr id="L69"><td class="ln" data-line="69"><a href="#L69">69</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L70"><td class="ln" data-line="70"><a href="#L70">70</a></td><td class="code"><span class="sv-keyword-decl">endmodule</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">//----------------------------------------------------------------------
-//   Copyright 2007-2010 Mentor Graphics Corporation
-//   Copyright 2007-2011 Cadence Design Systems, Inc.
-//   Copyright 2010 Synopsys, Inc.
-//   All Rights Reserved Worldwide
-//
-//   Licensed under the Apache License, Version 2.0 (the
-//   &quot;License&quot;); you may not use this file except in
-//   compliance with the License.  You may obtain a copy of
-//   the License at
-//
-//       http://www.apache.org/licenses/LICENSE-2.0
-//
-//   Unless required by applicable law or agreed to in
-//   writing, software distributed under the License is
-//   distributed on an &quot;AS IS&quot; BASIS, WITHOUT WARRANTIES OR
-//   CONDITIONS OF ANY KIND, either express or implied.  See
-//   the License for the specific language governing
-//   permissions and limitations under the License.
-//----------------------------------------------------------------------
-
-`define UBUS_ADDR_WIDTH 16
-
-`include &quot;ubus_pkg.sv&quot;
-`include &quot;dut_dummy.v&quot;
-`include &quot;ubus_if.sv&quot;
-
-
-module ubus_tb_top;
-  import uvm_pkg::*;
-  import ubus_pkg::*;
-  `include &quot;test_lib.sv&quot; 
-
-  ubus_if vif(); // SystemVerilog Interface
-  
-  dut_dummy dut(
-    vif.sig_request[0],
-    vif.sig_grant[0],
-    vif.sig_request[1],
-    vif.sig_grant[1],
-    vif.sig_clock,
-    vif.sig_reset,
-    vif.sig_addr,
-    vif.sig_size,
-    vif.sig_read,
-    vif.sig_write,
-    vif.sig_start,
-    vif.sig_bip,
-    vif.sig_data,
-    vif.sig_wait,
-    vif.sig_error
-  );
-
-  initial begin automatic uvm_coreservice_t cs_ = uvm_coreservice_t::get();
-
-    uvm_config_db#(virtual ubus_if)::set(cs_.get_root(), &quot;*&quot;, &quot;vif&quot;, vif);
-    run_test();
-  end
-
-  initial begin
-    vif.sig_reset &lt;= 1&#x27;b1;
-    vif.sig_clock &lt;= 1&#x27;b1;
-    #51 vif.sig_reset = 1&#x27;b0;
-  end
-
-  //Generate Clock
-  always
-    #5 vif.sig_clock = ~vif.sig_clock;
-
-endmodule
-</textarea>
-  <script src="../../../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../../../js/page_common.js"></script>
+  <script src="../../../../../js/code_studio.js"></script>
 </body>
 
 </html>

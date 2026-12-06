@@ -127,62 +127,8 @@
 <tr id="L52"><td class="ln" data-line="52"><a href="#L52">52</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L53"><td class="ln" data-line="53"><a href="#L53">53</a></td><td class="code"><span class="sv-preproc">`endif</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// -----------------------------------------------------------------------------
-// alu_item.sv - Sequence Item Allowing Weighted Invalid Opcode (Chapter 6)
-// -----------------------------------------------------------------------------
-`ifndef ALU_ITEM_SV
-`define ALU_ITEM_SV
-
-typedef enum logic [2:0] {
-  ALU_ADD    = 3&#x27;d0,
-  ALU_SUB    = 3&#x27;d1,
-  ALU_MUL    = 3&#x27;d2,
-  ALU_XOR    = 3&#x27;d3,
-  ALU_PASS_A = 3&#x27;d4,
-  ALU_INVAL  = 3&#x27;d5
-} alu_op_e;
-
-class alu_item extends uvm_sequence_item;
-  rand alu_op_e     op;
-  rand logic [15:0] a;
-  rand logic [15:0] b;
-  rand logic [3:0]  tag;
-
-  logic [31:0] result;
-  logic        err_flag;
-
-  constraint c_valid_op {
-    op dist { [ALU_ADD:ALU_PASS_A] := 9, ALU_INVAL := 1 };
-  }
-
-  constraint c_operand_range {
-    a dist { 16&#x27;h0000 := 1, [16&#x27;h0001:16&#x27;hFFFE] := 8, 16&#x27;hFFFF := 1 };
-    b inside {[16&#x27;h0000 : 16&#x27;hFFFF]};
-  }
-
-  `uvm_object_utils_begin(alu_item)
-    `uvm_field_enum(alu_op_e, op, UVM_ALL_ON)
-    `uvm_field_int(a,        UVM_ALL_ON | UVM_HEX)
-    `uvm_field_int(b,        UVM_ALL_ON | UVM_HEX)
-    `uvm_field_int(tag,      UVM_ALL_ON | UVM_DEC)
-    `uvm_field_int(result,   UVM_ALL_ON | UVM_HEX)
-    `uvm_field_int(err_flag, UVM_ALL_ON)
-  `uvm_object_utils_end
-
-  function new(string name = &quot;alu_item&quot;);
-    super.new(name);
-  endfunction
-
-  virtual function string convert2string();
-    return $sformatf(&quot;tag=%0d op=%s a=0x%04h b=0x%04h res=0x%08h err=%0b&quot;,
-                     tag, op.name(), a, b, result, err_flag);
-  endfunction
-endclass
-
-`endif
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>

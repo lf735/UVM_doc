@@ -416,7 +416,7 @@
         env.useBrowserCache = true;
 
         if (onProgress) {
-          onProgress({ status: 'init', message: `Initialisation du modèle ${modelCfg.name}...`, progress: 5 });
+          onProgress({ status: 'init', message: `Initializing ${modelCfg.name} model...`, progress: 5 });
         }
 
         const extractor = await pipeline('feature-extraction', modelCfg.modelPath, {
@@ -430,7 +430,7 @@
                 loaded: prog.loaded,
                 total: prog.total,
                 progress: pct,
-                message: `Téléchargement ${modelCfg.name} (${pct}%)...`
+                message: `Downloading ${modelCfg.name} (${pct}%)...`
               });
             }
           }
@@ -439,7 +439,7 @@
         this.pipeline = extractor;
         this.resetIdleTimer();
         if (onProgress) {
-          onProgress({ status: 'ready', message: 'Modèle prêt !', progress: 100 });
+          onProgress({ status: 'ready', message: 'Model ready!', progress: 100 });
         }
         return this.pipeline;
       } catch (err) {
@@ -1100,11 +1100,11 @@
           targetSections: [{ title: inh.methodName, url: synUrl, type: inh.chunk.type, isIntro: false }],
           targetType: inh.chunk.type || 'method',
           type: inh.chunk.type || 'method',
-          title: `${inh.targetClass}::${inh.methodName} (hérité de ${inh.ancestorClass})`,
+          title: `${inh.targetClass}::${inh.methodName} (inherited from ${inh.ancestorClass})`,
           pageHeading: inh.chunk.pageHeading || inh.ancestorClass,
           category: inh.chunk.category,
           breadcrumb: `${inh.chunk.category} > ${inh.targetClass} > (via ${inh.ancestorClass}) > ${inh.methodName}`,
-          snippet: `<span class="snippet-source-tag">[Hérité de ${this.escapeHtml(inh.ancestorClass)}]</span> ${this.extractSmartSnippet(inh.chunk.text, rawQuery)}`,
+          snippet: `<span class="snippet-source-tag">[Inherited from ${this.escapeHtml(inh.ancestorClass)}]</span> ${this.extractSmartSnippet(inh.chunk.text, rawQuery)}`,
           highlightedTitle: this.highlightSnippet(`${inh.targetClass}::${inh.methodName}`, rawQuery) + ` <span class="rag-inherited-suffix">(via ${this.escapeHtml(inh.ancestorClass)})</span>`,
           contextBundle,
           intentProfile: intent.profile

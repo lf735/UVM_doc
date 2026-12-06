@@ -108,43 +108,8 @@
 <tr id="L33"><td class="ln" data-line="33"><a href="#L33">33</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L34"><td class="ln" data-line="34"><a href="#L34">34</a></td><td class="code"><span class="sv-preproc">`endif</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// -----------------------------------------------------------------------------
-// alu_ref_model.sv - Golden Reference Predictor (Chapter 5)
-// -----------------------------------------------------------------------------
-`ifndef ALU_REF_MODEL_SV
-`define ALU_REF_MODEL_SV
-
-class alu_ref_model extends uvm_component;
-  `uvm_component_utils(alu_ref_model)
-
-  function new(string name = &quot;alu_ref_model&quot;, uvm_component parent = null);
-    super.new(name, parent);
-  endfunction
-
-  virtual function alu_item predict(alu_item req);
-    alu_item exp = alu_item::type_id::create(&quot;exp_item&quot;);
-    exp.copy(req);
-    exp.err_flag = 1&#x27;b0;
-
-    case (req.op)
-      ALU_ADD:    exp.result = {16&#x27;d0, req.a} + {16&#x27;d0, req.b};
-      ALU_SUB:    exp.result = {16&#x27;d0, req.a} - {16&#x27;d0, req.b};
-      ALU_MUL:    exp.result = req.a * req.b;
-      ALU_XOR:    exp.result = {16&#x27;d0, (req.a ^ req.b)};
-      ALU_PASS_A: exp.result = {16&#x27;d0, req.a};
-      default: begin
-        exp.result   = 32&#x27;hDEAD_BEEF;
-        exp.err_flag = 1&#x27;b1;
-      end
-    endcase
-    return exp;
-  endfunction
-endclass
-
-`endif
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>

@@ -128,61 +128,8 @@
 <tr id="L51"><td class="ln" data-line="51"><a href="#L51">51</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L52"><td class="ln" data-line="52"><a href="#L52">52</a></td><td class="code"><span class="sv-preproc">`endif</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">//
-//------------------------------------------------------------------------------
-//   Copyright 2011 Mentor Graphics Corporation
-//   Copyright 2011 Cadence Design Systems, Inc. 
-//   Copyright 2011 Synopsys, Inc.
-//   All Rights Reserved Worldwide
-//
-//   Licensed under the Apache License, Version 2.0 (the
-//   &quot;License&quot;); you may not use this file except in
-//   compliance with the License.  You may obtain a copy of
-//   the License at
-//
-//       http://www.apache.org/licenses/LICENSE-2.0
-//
-//   Unless required by applicable law or agreed to in
-//   writing, software distributed under the License is
-//   distributed on an &quot;AS IS&quot; BASIS, WITHOUT WARRANTIES OR
-//   CONDITIONS OF ANY KIND, either express or implied.  See
-//   the License for the specific language governing
-//   permissions and limitations under the License.
-//------------------------------------------------------------------------------
-
-`ifndef REG_S
-`define REG_S
-
-
-class reg_sys_S extends uvm_reg_block;
-
-  rand reg_block_B B[2];
-
-  `uvm_object_utils(reg_sys_S)
-
-  function new(string name = &quot;S&quot;);
-    super.new(name,UVM_NO_COVERAGE);
-  endfunction: new
-
-   function void build();
-
-    default_map = create_map(&quot;default_map&quot;, &#x27;h0, 1, UVM_LITTLE_ENDIAN);
-
-    foreach (B[i]) begin
-      B[i] = reg_block_B::type_id::create($sformatf(&quot;B[%0d]&quot;, i));
-      B[i].configure(this);
-      B[i].build();
-      default_map.add_submap(this.B[i].default_map, &#x27;h100 + i*&#x27;h100);
-    end
-  endfunction : build
-
-endclass : reg_sys_S
-
-
-`endif
-</textarea>
-  <script src="../../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../../js/page_common.js"></script>
+  <script src="../../../../js/code_studio.js"></script>
 </body>
 
 </html>

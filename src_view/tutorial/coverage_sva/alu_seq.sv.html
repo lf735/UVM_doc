@@ -111,46 +111,8 @@
 <tr id="L36"><td class="ln" data-line="36"><a href="#L36">36</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L37"><td class="ln" data-line="37"><a href="#L37">37</a></td><td class="code"><span class="sv-preproc">`endif</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// -----------------------------------------------------------------------------
-// alu_seq.sv - Coverage-Directed Sequence Exercising Corner Cases (Chapter 6)
-// -----------------------------------------------------------------------------
-`ifndef ALU_SEQ_SV
-`define ALU_SEQ_SV
-
-class alu_smoke_seq extends uvm_sequence #(alu_item);
-  `uvm_object_utils(alu_smoke_seq)
-
-  rand int unsigned num_items = 20;
-
-  function new(string name = &quot;alu_smoke_seq&quot;);
-    super.new(name);
-  endfunction
-
-  virtual task body();
-    alu_item req;
-    `uvm_info(&quot;SEQ&quot;, $sformatf(&quot;Starting coverage-driven sequence (%0d items)&quot;, num_items), UVM_LOW)
-
-    for (int i = 0; i &lt; num_items; i++) begin
-      req = alu_item::type_id::create($sformatf(&quot;req_%0d&quot;, i));
-      start_item(req);
-      // Mix corner values and an occasional invalid opcode to hit coverage cross bins
-      if (!req.randomize() with {
-        tag == local::i[3:0];
-        if (local::i == 0) { a == 16&#x27;h0000; b == 16&#x27;h0000; }
-        if (local::i == 1) { a == 16&#x27;hFFFF; b == 16&#x27;hFFFF; }
-        op dist { [ALU_ADD:ALU_PASS_A] := 9, ALU_INVAL := 1 };
-      }) begin
-        `uvm_fatal(&quot;SEQ&quot;, &quot;Randomization failed&quot;)
-      end
-      finish_item(req);
-    end
-  endtask
-endclass
-
-`endif
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>

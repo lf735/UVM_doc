@@ -29,6 +29,7 @@ def normalize_ws(text: Optional[str]) -> str:
     s = re.sub(r'\s+', ' ', str(text)).strip()
     s = re.sub(r'\s*([(),:;=\[\]])\s*', r'\1', s)
     s = re.sub(r',', ', ', s)
+    s = re.sub(r'\)(?=[A-Za-z_])', ') ', s)
     return s.strip()
 
 
@@ -45,8 +46,6 @@ def normalize_method_signature(minfo: Dict[str, Any]) -> str:
 
     kind = minfo.get("kind", "function")
     ret = normalize_ws(minfo.get("return_type"))
-    if kind == "task" and ret == "None":
-        ret = ""
     params = normalize_ws(minfo.get("parameters_raw") or "()")
     if not params.startswith("("):
         params = f"({params})"

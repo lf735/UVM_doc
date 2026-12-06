@@ -113,48 +113,8 @@
 <tr id="L38"><td class="ln" data-line="38"><a href="#L38">38</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L39"><td class="ln" data-line="39"><a href="#L39">39</a></td><td class="code"><span class="sv-preproc">`endif</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// -----------------------------------------------------------------------------
-// alu_cfg.sv - Configuration Objects Adding Functional Coverage Control (Ch.6)
-// -----------------------------------------------------------------------------
-`ifndef ALU_CFG_SV
-`define ALU_CFG_SV
-
-class alu_agent_cfg extends uvm_object;
-  uvm_active_passive_enum is_active = UVM_ACTIVE;
-  virtual alu_if          vif;
-  int unsigned            default_num_items = 20;
-
-  `uvm_object_utils_begin(alu_agent_cfg)
-    `uvm_field_enum(uvm_active_passive_enum, is_active, UVM_ALL_ON)
-    `uvm_field_int(default_num_items, UVM_ALL_ON | UVM_DEC)
-  `uvm_object_utils_end
-
-  function new(string name = &quot;alu_agent_cfg&quot;);
-    super.new(name);
-  endfunction
-endclass
-
-class alu_env_cfg extends uvm_object;
-  alu_agent_cfg data_agent_cfg;
-  bit           enable_scoreboard = 1&#x27;b1;
-  bit           enable_coverage   = 1&#x27;b1;
-
-  `uvm_object_utils_begin(alu_env_cfg)
-    `uvm_field_object(data_agent_cfg, UVM_ALL_ON)
-    `uvm_field_int(enable_scoreboard, UVM_ALL_ON)
-    `uvm_field_int(enable_coverage,   UVM_ALL_ON)
-  `uvm_object_utils_end
-
-  function new(string name = &quot;alu_env_cfg&quot;);
-    super.new(name);
-    data_agent_cfg = alu_agent_cfg::type_id::create(&quot;data_agent_cfg&quot;);
-  endfunction
-endclass
-
-`endif
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>

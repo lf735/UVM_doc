@@ -110,45 +110,8 @@
 <tr id="L35"><td class="ln" data-line="35"><a href="#L35">35</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L36"><td class="ln" data-line="36"><a href="#L36">36</a></td><td class="code"><span class="sv-preproc">`endif</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// -----------------------------------------------------------------------------
-// apb_reg_adapter.sv - Translating RAL Operations to/from apb_item (Ch.10)
-// -----------------------------------------------------------------------------
-`ifndef APB_REG_ADAPTER_SV
-`define APB_REG_ADAPTER_SV
-
-class apb_reg_adapter extends uvm_reg_adapter;
-  `uvm_object_utils(apb_reg_adapter)
-
-  function new(string name = &quot;apb_reg_adapter&quot;);
-    super.new(name);
-    supports_byte_enable = 0;
-    provides_responses   = 0;
-  endfunction
-
-  virtual function uvm_sequence_item reg2bus(const ref uvm_reg_bus_op rw);
-    apb_item tr = apb_item::type_id::create(&quot;apb_tr&quot;);
-    tr.pwrite = (rw.kind == UVM_WRITE);
-    tr.paddr  = rw.addr[7:0];
-    tr.pwdata = rw.data[31:0];
-    return tr;
-  endfunction
-
-  virtual function void bus2reg(uvm_sequence_item bus_item, ref uvm_reg_bus_op rw);
-    apb_item tr;
-    if (!$cast(tr, bus_item)) begin
-      `uvm_fatal(&quot;ADAPT&quot;, &quot;bus_item is not an apb_item&quot;)
-    end
-    rw.kind   = tr.pwrite ? UVM_WRITE : UVM_READ;
-    rw.addr   = tr.paddr;
-    rw.data   = tr.pwrite ? tr.pwdata : tr.prdata;
-    rw.status = UVM_IS_OK;
-  endfunction
-endclass
-
-`endif
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>

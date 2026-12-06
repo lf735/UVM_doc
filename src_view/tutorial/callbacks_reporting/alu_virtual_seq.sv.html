@@ -113,48 +113,8 @@
 <tr id="L38"><td class="ln" data-line="38"><a href="#L38">38</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L39"><td class="ln" data-line="39"><a href="#L39">39</a></td><td class="code"><span class="sv-preproc">`endif</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// -----------------------------------------------------------------------------
-// alu_virtual_seq.sv - Virtual Sequence Orchestrating APB + Data Streams (Ch.7)
-// -----------------------------------------------------------------------------
-`ifndef ALU_VIRTUAL_SEQ_SV
-`define ALU_VIRTUAL_SEQ_SV
-
-class alu_virtual_seq extends uvm_sequence;
-  `uvm_object_utils(alu_virtual_seq)
-  `uvm_declare_p_sequencer(alu_virtual_sequencer)
-
-  function new(string name = &quot;alu_virtual_seq&quot;);
-    super.new(name);
-  endfunction
-
-  virtual task body();
-    apb_write_seq         cfg_seq;
-    alu_smoke_seq         smoke_seq;
-    alu_layered_frame_seq layered_seq;
-
-    `uvm_info(&quot;VSEQ&quot;, &quot;Phase 1: Configuring CTRL register via APB agent (EN=1, SAT_EN=0)&quot;, UVM_LOW)
-    cfg_seq = apb_write_seq::type_id::create(&quot;cfg_seq&quot;);
-    cfg_seq.addr = 8&#x27;h00;
-    cfg_seq.data = 32&#x27;h0000_0001;
-    cfg_seq.start(p_sequencer.apb_sqr);
-
-    `uvm_info(&quot;VSEQ&quot;, &quot;Phase 2: Launching parallel smoke + layered arithmetic flows&quot;, UVM_LOW)
-    smoke_seq   = alu_smoke_seq::type_id::create(&quot;smoke_seq&quot;);
-    layered_seq = alu_layered_frame_seq::type_id::create(&quot;layered_seq&quot;);
-
-    // Sequencer arbitration coordinates concurrent sequences cleanly
-    p_sequencer.alu_sqr.set_arbitration(SEQ_ARB_STRICT_FIFO);
-    fork
-      smoke_seq.start(p_sequencer.alu_sqr);
-      layered_seq.start(p_sequencer.alu_sqr);
-    join
-  endtask
-endclass
-
-`endif
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>

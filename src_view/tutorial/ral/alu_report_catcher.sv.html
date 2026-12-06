@@ -102,37 +102,8 @@
 <tr id="L27"><td class="ln" data-line="27"><a href="#L27">27</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L28"><td class="ln" data-line="28"><a href="#L28">28</a></td><td class="code"><span class="sv-preproc">`endif</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// -----------------------------------------------------------------------------
-// alu_report_catcher.sv - Report Catcher Demoting Expected Fault Errors (Ch.8)
-// -----------------------------------------------------------------------------
-`ifndef ALU_REPORT_CATCHER_SV
-`define ALU_REPORT_CATCHER_SV
-
-class alu_report_catcher extends uvm_report_catcher;
-  `uvm_object_utils(alu_report_catcher)
-
-  int unsigned demoted_count = 0;
-
-  function new(string name = &quot;alu_report_catcher&quot;);
-    super.new(name);
-  endfunction
-
-  virtual function action_e catch();
-    // Demote controlled fault-injection error logs so negative tests pass cleanly
-    if (get_severity() == UVM_ERROR &amp;&amp; get_id() == &quot;ALU_ERR_INJ&quot;) begin
-      demoted_count++;
-      set_severity(UVM_INFO);
-      set_verbosity(UVM_LOW);
-      set_message({&quot;[CAUGHT &amp; DEMOTED] &quot;, get_message()});
-    end
-    return THROW;
-  endfunction
-endclass
-
-`endif
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>

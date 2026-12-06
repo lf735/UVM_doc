@@ -105,40 +105,8 @@
 <tr id="L30"><td class="ln" data-line="30"><a href="#L30">30</a></td><td class="code">  <span class="sv-keyword-decl">endtask</span></td></tr>
 <tr id="L31"><td class="ln" data-line="31"><a href="#L31">31</a></td><td class="code"><span class="sv-keyword-decl">endinterface</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// -----------------------------------------------------------------------------
-// apb_if.sv - APB3 Configuration Register Interface (Chapter 7)
-// -----------------------------------------------------------------------------
-interface apb_if (input logic clk, input logic rst_n);
-  logic        psel;
-  logic        penable;
-  logic        pwrite;
-  logic [7:0]  paddr;
-  logic [31:0] pwdata;
-  logic [31:0] prdata;
-  logic        pready;
-
-  clocking drv_cb @(posedge clk);
-    default input #1step output #1;
-    output psel, penable, pwrite, paddr, pwdata;
-    input  prdata, pready;
-  endclocking
-
-  clocking mon_cb @(posedge clk);
-    default input #1step;
-    input psel, penable, pwrite, paddr, pwdata, prdata, pready;
-  endclocking
-
-  task automatic reset_signals();
-    psel    &lt;= 1&#x27;b0;
-    penable &lt;= 1&#x27;b0;
-    pwrite  &lt;= 1&#x27;b0;
-    paddr   &lt;= 8&#x27;h00;
-    pwdata  &lt;= 32&#x27;d0;
-  endtask
-endinterface
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>

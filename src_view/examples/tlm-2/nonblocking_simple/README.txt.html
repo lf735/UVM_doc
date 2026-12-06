@@ -130,63 +130,8 @@
 <tr id="L53"><td class="ln" data-line="53"><a href="#L53">53</a></td><td class="code">   <span class="sv-op">-</span> <span class="sv-ident">ph</span> <span class="sv-op">==</span> <span class="sv-ident">USB_TLM_HANDSKAHE</span></td></tr>
 <tr id="L54"><td class="ln" data-line="54"><a href="#L54">54</a></td><td class="code">   <span class="sv-op">&gt;</span> <span class="sv-ident">Device</span> <span class="sv-ident">responds</span> <span class="sv-keyword-decl">with</span> <span class="sv-constant clickable-uvm-sym" data-sym="UVM_TLM_COMPLETED" data-sym-kind="constant" title="Click to view UVM_TLM_COMPLETED constant documentation">UVM_TLM_COMPLETED</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">
-This simple nonblocking examples uses a USB 2.0 BULK transfer as an example.
-
-Instead of translating the transfer into a series of packets transmitted
-back and forth between the host and device, a single transfer is exchanged
-and the timing points (i.e. calls to nb_transport_fw/bw()) are used in lieu
-packet transfers.
-
-For a normal host-&gt;device bulk transfer, the following timing points occur
-until a UVM_TLM_COMPLETED sync value is received
-by either the host or the device.
-
-1. nb_transport_fw(xfer, ph)
-   - xfer.kind == OUT
-   - ph == USB_TLM_TOKEN
-   &gt; Device responds with UVM_TLM_ACCEPTED, or
-   &gt; Device responds with UVM_TLM_COMPLETED
-
-2. nb_transport_fw(xfer, ph)
-   - xfer.data contains bulk data
-   - ph == USB_TLM_DATA
-   &gt; Device responds with UVM_TLM_ACCEPTED, or
-   &gt; Device responds with UVM_TLM_COMPLETED, xfer.status == ACK/NAK/STALL/NYET
-     and ph updated to UVM_TLM_HANDSHAKE
-
-3. nb_transport_bw(xfer, ph)
-   - xfer.status == ACK/NACK/STALL/NYET
-   - ph == USB_TLM_HANDSKAHE
-   &gt; Host responds with UVM_TLM_COMPLETED
-
-For a device-&gt;host bulk transfer, the following timing points occur
-until a UVM_TLM_COMPLETED sync value is received
-by either the host or the device.
-
-1. nb_transport_fw(xfer, ph)
-   - xfer.kind == IN
-   - ph == USB_TLM_TOKEN
-   &gt; Device responds with UVM_TLM_ACCEPTED, or
-   &gt; Device responds with UVM_TLM_UPDATED, xfer.data contains bulk data
-     and ph updated to UVM_TLM_DATA (goto step 3), or
-   &gt; Device responds with UVM_TLM_COMPLETED, xfer.status == NAK/STALL
-     and ph updated to UVM_TLM_HANDSHAKE
-
-2. nb_transport_bw(xfer, ph)
-   - xfer.data contains bulk data
-   - ph == USB_TLM_DATA
-   &gt; Host responds with UVM_TLM_ACCEPTED, or
-   &gt; Host responds with UVM_TLM_COMPLETED, xfer.status == ACK
-     and ph updated to UVM_TLM_HANDSHAKE
-
-3. nb_transport_fw(xfer, ph)
-   - xfer.status == ACK
-   - ph == USB_TLM_HANDSKAHE
-   &gt; Device responds with UVM_TLM_COMPLETED
-</textarea>
-  <script src="../../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../../js/page_common.js"></script>
+  <script src="../../../../js/code_studio.js"></script>
 </body>
 
 </html>

@@ -122,57 +122,8 @@
 <tr id="L47"><td class="ln" data-line="47"><a href="#L47">47</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L48"><td class="ln" data-line="48"><a href="#L48">48</a></td><td class="code"><span class="sv-preproc">`endif</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// -----------------------------------------------------------------------------
-// alu_virtual_seq.sv - Barrier &amp; Event Synchronized Virtual Sequence (Ch.9)
-// -----------------------------------------------------------------------------
-`ifndef ALU_VIRTUAL_SEQ_SV
-`define ALU_VIRTUAL_SEQ_SV
-
-class alu_virtual_seq extends uvm_sequence;
-  `uvm_object_utils(alu_virtual_seq)
-  `uvm_declare_p_sequencer(alu_virtual_sequencer)
-
-  function new(string name = &quot;alu_virtual_seq&quot;);
-    super.new(name);
-  endfunction
-
-  virtual task body();
-    uvm_event_pool ev_pool = uvm_event_pool::get_global_pool();
-    uvm_event      cfg_done_ev = ev_pool.get(&quot;cfg_done&quot;);
-    uvm_barrier    sync_bar    = new(&quot;sync_bar&quot;, 2);
-
-    apb_write_seq         cfg_seq;
-    alu_smoke_seq         seq_a;
-    alu_layered_frame_seq seq_b;
-
-    cfg_seq = apb_write_seq::type_id::create(&quot;cfg_seq&quot;);
-    cfg_seq.addr = 8&#x27;h00;
-    cfg_seq.data = 32&#x27;h0000_0001;
-    cfg_seq.start(p_sequencer.apb_sqr);
-
-    cfg_done_ev.trigger();
-    `uvm_info(&quot;VSEQ&quot;, &quot;Triggered global &#x27;cfg_done&#x27; uvm_event; syncing threads with uvm_barrier&quot;, UVM_LOW)
-
-    seq_a = alu_smoke_seq::type_id::create(&quot;seq_a&quot;);
-    seq_b = alu_layered_frame_seq::type_id::create(&quot;seq_b&quot;);
-
-    fork
-      begin
-        sync_bar.wait_for();
-        seq_a.start(p_sequencer.alu_sqr);
-      end
-      begin
-        sync_bar.wait_for();
-        seq_b.start(p_sequencer.alu_sqr);
-      end
-    join
-  endtask
-endclass
-
-`endif
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>

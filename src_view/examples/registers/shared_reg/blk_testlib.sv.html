@@ -127,60 +127,8 @@
 <tr id="L50"><td class="ln" data-line="50"><a href="#L50">50</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L51"><td class="ln" data-line="51"><a href="#L51">51</a></td><td class="code">&nbsp;</td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">//----------------------------------------------------------------------
-//   Copyright 2010-2011 Synopsys, Inc.
-//    Copyright 2010 Mentor Graphics Corporation
-//    Copyright 2010-2011 Cadence Design Systems, Inc.
-//   All Rights Reserved Worldwide
-//
-//   Licensed under the Apache License, Version 2.0 (the
-//   &quot;License&quot;); you may not use this file except in
-//   compliance with the License.  You may obtain a copy of
-//   the License at
-//
-//       http://www.apache.org/licenses/LICENSE-2.0
-//
-//   Unless required by applicable law or agreed to in
-//   writing, software distributed under the License is
-//   distributed on an &quot;AS IS&quot; BASIS, WITHOUT WARRANTIES OR
-//   CONDITIONS OF ANY KIND, either express or implied.  See
-//   the License for the specific language governing
-//   permissions and limitations under the License.
-//----------------------------------------------------------------------
-
-
-class blk_test extends uvm_test;
-
-   `uvm_component_utils(blk_test)
-
-   blk_env env;
-
-   function new(string name = &quot;blk_test&quot;, uvm_component parent = null);
-      super.new(name, parent);
-   endfunction
-
-   function void build_phase(uvm_phase phase);
-     env = blk_env::type_id::create(&quot;blk_env&quot;,this);
-   endfunction
-
-   task run_phase(uvm_phase phase);
-      blk_AXW_test_seq seq = blk_AXW_test_seq::type_id::create(&quot;blk_AXW_test_seq&quot;,this);
-      seq.model = env.model;
-
-      phase.raise_objection(this);
-      
-      seq.start(null);
-      seq.wait_for_sequence_state(UVM_FINISHED);
-
-      phase.drop_objection(this);
-   endtask
-   
-endclass
-
-
-</textarea>
-  <script src="../../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../../js/page_common.js"></script>
+  <script src="../../../../js/code_studio.js"></script>
 </body>
 
 </html>
