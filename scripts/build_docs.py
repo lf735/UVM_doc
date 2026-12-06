@@ -2025,6 +2025,8 @@ def generate_orphan_doc_pages():
 
         body_parts.append('</div>')
         body_content = "\n".join(body_parts)
+        body_content = process_doc_code_blocks(body_content)
+        body_content = process_doc_prototypes(body_content)
         if OVERLAY_IDX:
             body_content = uvm_version_overlay.stamp_existing_page_versions(
                 body_content=body_content,
