@@ -11818,6 +11818,74 @@ html[data-theme="dark"] .badge-deviation {
   color: var(--text-muted);
 }
 
+.uvm-badge-popover.is-expanded {
+  max-width: min(440px, calc(100vw - 16px));
+  max-height: min(65vh, 420px);
+  overflow-y: auto;
+}
+
+.uvm-badge-popover.is-expanded .uvm-badge-popover-body {
+  color: var(--text-main);
+}
+
+.uvm-badge-popover-body p {
+  margin: 0.35rem 0;
+}
+
+.uvm-badge-popover-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.25rem 0 0.35rem;
+}
+
+.uvm-badge-popover-sep {
+  border: none;
+  border-top: 1px solid var(--border-subtle);
+  margin: 0.5rem 0;
+}
+
+.uvm-badge-popover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.45rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.uvm-badge-expand-btn {
+  appearance: none;
+  border: 1px solid var(--border-color);
+  background: var(--surface-alt);
+  color: var(--text-main);
+  padding: 0.16rem 0.5rem;
+  border-radius: 5px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.uvm-badge-expand-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.uvm-badge-rn-link {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+  margin-left: auto;
+}
+
+.uvm-badge-rn-link:hover {
+  text-decoration: underline;
+}
+
 html[data-theme="dark"] .uvm-badge-popover {
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
 }
@@ -11882,6 +11950,7 @@ html[data-theme="dark"] .uvm-badge-popover {
   padding: 0.75rem 0.95rem;
   margin-bottom: 0.65rem;
   background: var(--surface-color);
+  scroll-margin-top: 84px;
 }
 
 .rn-dev-head {

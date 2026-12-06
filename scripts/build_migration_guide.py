@@ -119,7 +119,9 @@ def _render_compat_and_deviations_sections() -> str:
     for d in latest_devs:
         cl = f'<span class="badge-ieee">IEEE §{html.escape(d["clause"])}</span> ' if d.get("clause") else ""
         mt = f'<a class="rn-mantis-link" href="{html.escape(d["mantis_url"], quote=True)}" target="_blank" rel="noopener noreferrer">Mantis #{html.escape(d["mantis_id"])}</a>' if d.get("mantis_id") else ""
-        dev_cards.append(f'<div class="rn-dev-card"><div class="rn-dev-head"><span class="badge-deviation">Deviation #{d["num"]}</span>{cl}{mt}</div><div class="rn-dev-body">{d["body_html"]}</div></div>')
+        rn_anc = f'ver-2020-3-2-dev-{d["num"]}'
+        rn_lnk = f'<a class="uvm-badge-rn-link" href="#/v/2020-3.2/release-notes#{rn_anc}" data-rn-anchor="{rn_anc}">Release Notes &rarr;</a>'
+        dev_cards.append(f'<div class="rn-dev-card"><div class="rn-dev-head"><span class="badge-deviation">Deviation #{d["num"]}</span>{cl}{mt}{rn_lnk}</div><div class="rn-dev-body">{d["body_html"]}</div></div>')
 
     devs_html = ""
     if dev_cards:
