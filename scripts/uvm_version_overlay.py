@@ -931,6 +931,29 @@ def _compact_deviations_map(sym_key: str, symbol_deviations: Dict[str, Any]) -> 
     return out or None
 
 
+def _highlight_sig_maps_in_html(html_text: str, highlight_proto_fn) -> str:
+    """Syntax-highlight all prototype HTML strings stored inside `data-uvm-sig-map` JSON attributes."""
+    if not html_text or not highlight_proto_fn or "data-uvm-sig-map=" not in html_text:
+        return html_text
+
+    def _repl(m):
+        raw = html.unescape(m.group(1))
+        try:
+            d = json.loads(raw)
+        except Exception:
+            return m.group(0)
+        changed = False
+        for k, v in d.items():
+            if v and v != "__ORIG__":
+                d[k] = highlight_proto_fn(v)
+                changed = True
+        if not changed:
+            return m.group(0)
+        return f'data-uvm-sig-map="{html.escape(json.dumps(d, separators=(",", ":")), quote=True)}"'
+
+    return re.sub(r'data-uvm-sig-map="([^"]+)"', _repl, html_text)
+
+
 def render_method_block(
     cname: str,
     mname: str,
@@ -1512,11 +1535,15 @@ def stamp_existing_page_versions(
     sig_targets = {tid: tmeta for tid, tmeta in topic_meta_by_id.items() if tmeta.get("sigMap")}
     if sig_targets:
         for tid, tmeta in sig_targets.items():
-            # Find opening div for tid and the first <blockquote> within next 2500 chars
-            pos = body_content.find(f'id="{tid}"')
+            # Find opening div for tid and the first <blockquote> within the same topic
+            pos = body_content.find(f' id="{tid}"')
             if pos == -1:
                 continue
-            bq_idx = body_content.find("<blockquote>", pos, pos + 3500)
+            tag_end = body_content.find('>', pos)
+            search_from = tag_end + 1 if tag_end != -1 else pos + len(tid) + 30
+            next_topic = body_content.find('data-doc-topic=', search_from)
+            limit = min(pos + 10000, next_topic) if next_topic != -1 else pos + 10000
+            bq_idx = body_content.find("<blockquote>", pos, limit)
             if bq_idx != -1:
                 sig_json = html.escape(json.dumps(tmeta["sigMap"], separators=(",", ":")), quote=True)
                 body_content = (
@@ -1529,10 +1556,12 @@ def stamp_existing_page_versions(
     src_targets = {tid: tmeta for tid, tmeta in topic_meta_by_id.items() if tmeta.get("srcMap")}
     if src_targets:
         for tid, tmeta in src_targets.items():
-            pos = body_content.find(f'id="{tid}"')
+            pos = body_content.find(f' id="{tid}"')
             if pos == -1:
                 continue
-            next_topic = body_content.find('data-doc-topic=', pos + 20)
+            tag_end = body_content.find('>', pos)
+            search_from = tag_end + 1 if tag_end != -1 else pos + len(tid) + 30
+            next_topic = body_content.find('data-doc-topic=', search_from)
             limit = next_topic if next_topic != -1 else min(len(body_content), pos + 3000)
             sub_slice = body_content[pos:limit]
             sm_json = html.escape(json.dumps(tmeta["srcMap"], separators=(",", ":")), quote=True)
@@ -1821,6 +1850,7 @@ def stamp_existing_page_versions(
                 body_content = body_content + "\n" + tail_html
 
     body_content = ensure_multi_class_contents_summary(body_content, page_title=page_title)
+    body_content = _highlight_sig_maps_in_html(body_content, highlight_proto_fn)
     return body_content
 
 
@@ -2153,6 +2183,7 @@ def generate_new_1800_2_doc_pages(
         body_html = "\n".join(body_parts)
         body_html = highlight_code_fn(body_html)
         body_html = highlight_proto_fn(body_html)
+        body_html = _highlight_sig_maps_in_html(body_html, highlight_proto_fn)
         body_html = ensure_multi_class_contents_summary(body_html, page_title=primary_title)
 
         global_doc_anchor_maps[doc_rel] = a_map
