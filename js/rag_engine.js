@@ -566,6 +566,7 @@
               const overrideInfo = (clsInfo.overrides || {})[mName];
               syntheticHits.push({
                 targetClass: clsName,
+                targetDocUrl: clsInfo.docUrl || '',
                 ancestorClass: anc,
                 methodName: mName,
                 chunk: ancChunk,
@@ -1065,7 +1066,8 @@
       const seenInheritedUrls = new Set();
 
       for (const inh of inheritedHits) {
-        const synUrl = inh.chunk.url;
+        const targetBase = (inh.targetDocUrl || '').split('#')[0];
+        const synUrl = targetBase ? `${targetBase}#${inh.targetClass}.${inh.methodName}` : inh.chunk.url;
         if (seenInheritedUrls.has(synUrl)) continue;
         seenInheritedUrls.add(synUrl);
 

@@ -1757,7 +1757,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function normalizeClassNameForSearch(cat) {
     if (!cat) return '';
-    return String(cat).replace(/\s*#\([^)]*\)/g, '').trim();
+    let s = String(cat);
+    let prev;
+    do {
+      prev = s;
+      s = s.replace(/\s*#\([^()]*\)/g, '');
+    } while (s !== prev);
+    return s.trim();
   }
 
   function getAugmentedSearchIndex() {

@@ -116,7 +116,7 @@ window.PageCommon = (function () {
       const verMatch = cleanPath.match(/\/versions\/[^/]+\//);
       const extra = verMatch ? 2 : 0;
       const parts = m[1].split('/').filter(Boolean);
-      return '../'.repeat(parts.length + 1 + extra);
+      return '../'.repeat(parts.length + extra);
     }
     return '../../';
   }
@@ -331,6 +331,17 @@ window.PageCommon = (function () {
     }
   }
 
+  function stripTypeParams(str) {
+    if (!str) return '';
+    let s = String(str);
+    let prev;
+    do {
+      prev = s;
+      s = s.replace(/\s*#\([^()]*\)/g, '');
+    } while (s !== prev);
+    return s.trim();
+  }
+
   function findMatchingInheritedSection(targetId) {
     if (!targetId) return null;
     const cleanId = decodeURIComponent(String(targetId).replace(/^#/, '')).trim();
@@ -384,25 +395,43 @@ window.PageCommon = (function () {
     const dotIdx = cleanId.lastIndexOf('.');
     if (dotIdx !== -1) {
       const rawCls = cleanId.slice(0, dotIdx).trim();
+      const baseCls = stripTypeParams(rawCls);
       const rawMember = cleanId.slice(dotIdx + 1).trim();
-      const safeCls = rawCls.replace(/\s*#\(.*?\)/g, '').replace(/[^A-Za-z0-9_]/g, '_');
+      const safeCls = baseCls.replace(/[^A-Za-z0-9_]/g, '_');
       const expectedSecId = 'doc-nav-inherited-' + safeCls;
 
+      // Pass 3a: Direct class match first (avoid matching a subclass on the same multi-class page)
+      for (let s = 0; s < allInhSecs.length; s++) {
+        const sec = allInhSecs[s];
+        if (!sec || typeof sec._ensureExpandedAndRendered !== 'function') continue;
+        const secCname = sec.getAttribute('data-cname');
+        const isDirectSec = (sec.id === expectedSecId ||
+          secCname === rawCls ||
+          secCname === baseCls ||
+          secCname === safeCls);
+        if (Array.isArray(sec._inheritedTocItems)) {
+          const hasDirectMatch = sec._inheritedTocItems.some(function (it) {
+            return it.anchor === cleanId ||
+              it.derivedAnchor === cleanId ||
+              (isDirectSec && it.title === rawMember);
+          });
+          if (hasDirectMatch) return sec;
+        }
+        if (isDirectSec) {
+          return sec;
+        }
+      }
+
+      // Pass 3b: Origin/ancestor fallback if no direct class section matched
       for (let s = 0; s < allInhSecs.length; s++) {
         const sec = allInhSecs[s];
         if (!sec || typeof sec._ensureExpandedAndRendered !== 'function') continue;
         if (Array.isArray(sec._inheritedTocItems)) {
-          const isTargetSec = (sec.id === expectedSecId ||
-            sec.getAttribute('data-cname') === rawCls ||
-            sec.getAttribute('data-cname') === safeCls ||
-            (Array.isArray(sec._ancestorList) && sec._ancestorList.includes(rawCls)));
-
+          const isAncSec = Array.isArray(sec._ancestorList) && (sec._ancestorList.includes(rawCls) || sec._ancestorList.includes(baseCls));
           const hasMatch = sec._inheritedTocItems.some(function (it) {
-            return it.anchor === cleanId ||
-              it.derivedAnchor === cleanId ||
-              it.originAnchor === cleanId ||
-              (isTargetSec && it.title === rawMember) ||
-              (it.title === rawMember && (it.originClass === rawCls || it.originClass === safeCls));
+            return it.originAnchor === cleanId ||
+              (isAncSec && it.title === rawMember) ||
+              (it.title === rawMember && (it.originClass === rawCls || it.originClass === baseCls || it.originClass === safeCls));
           });
           if (hasMatch) return sec;
         }
@@ -1510,7 +1539,7 @@ window.PageCommon = (function () {
     };
     window.addEventListener('scroll', window._uvmTocScrollHandler, { passive: true });
 
-    function findDocTargetElement(anchor, targetId) {
+    function findDocTargetElement(anchor, targetId, exactOnly) {
       if (!anchor && !targetId) return null;
       const idToTry = targetId || anchor;
       const rawAnchor = anchor || targetId;
@@ -1536,7 +1565,7 @@ window.PageCommon = (function () {
           variants.add(dec);
           variants.add(dec.replace(/^`/, ''));
           variants.add('`' + dec.replace(/^`/, ''));
-          variants.add(dec.replace(/\s*#\([^)]*\)/g, ''));
+          variants.add(stripTypeParams(dec));
         } catch (e) { }
         if (str.includes('%60')) {
           const unpct = str.replace(/%60/g, '`');
@@ -1546,47 +1575,54 @@ window.PageCommon = (function () {
         if (str.includes('%23')) {
           const unpct = str.replace(/%23/g, '#');
           variants.add(unpct);
-          variants.add(unpct.replace(/\s*#\([^)]*\)/g, ''));
+          variants.add(stripTypeParams(unpct));
         }
         variants.add(str.replace(/^`/, ''));
         variants.add('`' + str.replace(/^`/, ''));
-        variants.add(str.replace(/\s*#\([^)]*\)/g, ''));
+        variants.add(stripTypeParams(str));
       });
+
+      const contentScope = document.getElementById('Content') || document;
+      function isTocLinkEl(el) {
+        return !!(el && ((el.classList && el.classList.contains('doc-toc-link')) || (el.closest && el.closest('#doc-toc-sidebar'))));
+      }
 
       // 1. Direct getElementById with variants
       for (const v of variants) {
         try {
           const el = document.getElementById(v);
-          if (el) return el;
+          if (el && !isTocLinkEl(el)) return el;
         } catch (e) { }
       }
 
-      // 2. Exact attribute matches on data-anchor, data-doc-topic, a[name]
+      // 2. Exact attribute matches on data-anchor, data-doc-topic, a[name] (scoped away from TOC sidebar)
       for (const v of variants) {
         try {
           const safe = CSS.escape(v);
-          const el = document.querySelector(`[data-anchor="${safe}"]`) ||
-            document.querySelector(`[data-doc-topic="${safe}"]`) ||
-            document.querySelector(`a[name="${safe}"]`);
-          if (el) return el;
+          const el = contentScope.querySelector(`[data-anchor="${safe}"]`) ||
+            contentScope.querySelector(`[data-doc-topic="${safe}"]`) ||
+            contentScope.querySelector(`a[name="${safe}"]`);
+          if (el && !isTocLinkEl(el)) return el;
         } catch (e) { }
         try {
           const safe = v.replace(/"/g, '\\"');
-          const el = document.querySelector(`[data-anchor="${safe}"]`) ||
-            document.querySelector(`[data-doc-topic="${safe}"]`) ||
-            document.querySelector(`a[name="${safe}"]`);
-          if (el) return el;
+          const el = contentScope.querySelector(`[data-anchor="${safe}"]`) ||
+            contentScope.querySelector(`[data-doc-topic="${safe}"]`) ||
+            contentScope.querySelector(`a[name="${safe}"]`);
+          if (el && !isTocLinkEl(el)) return el;
         } catch (e) { }
       }
 
       // 3. Fallback: linear scan of elements with data-anchor, data-doc-topic, or a[name]
-      const candidates = document.querySelectorAll('[data-anchor], [data-doc-topic], a[name]');
+      const candidates = Array.from(contentScope.querySelectorAll('[data-anchor], [data-doc-topic], a[name]')).filter(function (c) {
+        return !isTocLinkEl(c);
+      });
       for (let i = 0; i < candidates.length; i++) {
         const c = candidates[i];
         const da = c.getAttribute('data-anchor') || '';
         const dt = c.getAttribute('data-doc-topic') || '';
         const nm = c.getAttribute('name') || '';
-        const daClean = da.replace(/\s*#\([^)]*\)/g, '');
+        const daClean = stripTypeParams(da);
         for (const v of variants) {
           if (da === v || dt === v || nm === v || daClean === v) {
             return c;
@@ -1595,16 +1631,18 @@ window.PageCommon = (function () {
       }
 
       // 4. Case-insensitive or stripped suffix fallback (e.g. "uvm_component.accept_tr" -> method "accept_tr")
-      for (const v of variants) {
-        const dotIdx = v.lastIndexOf('.');
-        if (dotIdx !== -1) {
-          const shortName = v.slice(dotIdx + 1);
-          for (let i = 0; i < candidates.length; i++) {
-            const c = candidates[i];
-            const da = c.getAttribute('data-anchor') || '';
-            const nm = c.getAttribute('name') || '';
-            if (da === shortName || nm === shortName || da.endsWith('.' + shortName)) {
-              return c;
+      if (!exactOnly) {
+        for (const v of variants) {
+          const dotIdx = v.lastIndexOf('.');
+          if (dotIdx !== -1) {
+            const shortName = v.slice(dotIdx + 1);
+            for (let i = 0; i < candidates.length; i++) {
+              const c = candidates[i];
+              const da = c.getAttribute('data-anchor') || '';
+              const nm = c.getAttribute('name') || '';
+              if (da === shortName || nm === shortName || da.endsWith('.' + shortName)) {
+                return c;
+              }
             }
           }
         }
@@ -1620,6 +1658,8 @@ window.PageCommon = (function () {
         if (data.type === 'scrollToSection') {
           let anchor = data.anchor;
           let targetId = data.id || anchor;
+          try { if (anchor) anchor = decodeURIComponent(String(anchor)); } catch (e) { }
+          try { if (targetId) targetId = decodeURIComponent(String(targetId)); } catch (e) { }
           const navToken = data.navToken;
 
           if (wildcardManifest && wildcardManifest.variants) {
@@ -1635,8 +1675,12 @@ window.PageCommon = (function () {
             }
           }
 
-          // 1. Prioritize inherited methods / classes explorer if anchor matches
-          const inhSec = findMatchingInheritedSection(targetId) || findMatchingInheritedSection(anchor);
+          // 1. Check exact native element first so own members of parameterized/multi-class pages aren't hijacked by inherited fallback
+          const nativeTarget = findDocTargetElement(anchor, targetId, true);
+          const nativeInhSec = nativeTarget && nativeTarget.closest ? nativeTarget.closest('.inherited-methods-section') : null;
+          const inhSec = nativeInhSec || ((nativeTarget && !(targetId && targetId.indexOf('doc-nav-inherited') === 0))
+            ? null
+            : (findMatchingInheritedSection(targetId) || findMatchingInheritedSection(anchor)));
 
           if (inhSec && typeof inhSec._ensureExpandedAndRendered === 'function') {
             pendingSectionScroll = null;
@@ -3098,14 +3142,22 @@ window.PageCommon = (function () {
     const v = wildcardManifest.variants.find(item => item.name === base);
     if (!v) return null;
     let resolvedId = v.docTopic || 'doc-nav-main';
-    if (suffix && v.docTopic) {
-      const topicEl = document.getElementById(v.docTopic);
-      const classAnchor = topicEl ? topicEl.getAttribute('data-anchor') : '';
+    if (suffix) {
+      let classAnchor = '';
+      if (v.docTopic) {
+        const topicEl = document.getElementById(v.docTopic);
+        classAnchor = topicEl ? topicEl.getAttribute('data-anchor') : '';
+      }
+      let memberEl = null;
       if (classAnchor) {
         try {
-          const memberEl = document.querySelector(`[data-anchor="${CSS.escape(classAnchor + '.' + suffix)}"]`);
-          if (memberEl && memberEl.id) resolvedId = memberEl.id;
+          memberEl = document.querySelector(`[data-anchor="${CSS.escape(classAnchor + '.' + suffix)}"]`);
         } catch (e) { }
+      }
+      if (memberEl && memberEl.id) {
+        resolvedId = memberEl.id;
+      } else {
+        resolvedId = (classAnchor || base) + '.' + suffix;
       }
     }
     return { variant: v, suffix: suffix, resolvedId: resolvedId };
