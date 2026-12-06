@@ -10,7 +10,10 @@ Automated verification for the Inherited Methods & Elements collapsible category
 """
 
 import json
+import os
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -194,6 +197,211 @@ def test_css():
     print("  OK: CSS rules verified.")
 
 
+def find_node_binary() -> str | None:
+    node_bin = shutil.which("node")
+    if node_bin:
+        return node_bin
+    for cand in (
+        Path(r"C:\Program Files\nodejs\node.exe"),
+        Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "nodejs" / "node.exe",
+        Path(os.environ.get("NVM_SYMLINK", "")) / "node.exe",
+    ):
+        if cand.is_file():
+            return str(cand)
+    return None
+
+
+def test_search_inherited_and_param_routing():
+    print("[5/5] Testing DOM inherited expansion & parameterized class routing...")
+    js_pc = PAGE_COMMON.read_text(encoding="utf-8")
+    assert "isTocLinkEl" in js_pc, "findDocTargetElement must exclude #doc-toc-sidebar/.doc-toc-link"
+    assert "stripTypeParams" in js_pc, "page_common.js must strip nested #(...) parameters"
+    assert "return '../'.repeat(parts.length + extra);" in js_pc, "getSiteRootRel off-by-one regression"
+
+    node_bin = find_node_binary()
+    if not node_bin:
+        print("  [WARN] Node.js (`node`) not found; skipping Node DOM routing verification.")
+        return
+
+    node_script = r"""
+const fs = require('fs');
+const vm = require('vm');
+const path = require('path');
+
+function parseHtmlInto(parent, html) {
+  parent.children = [];
+  const stack = [parent];
+  const voidTags = new Set(['br','hr','img','input','meta','link']);
+  const tagRe = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z0-9_-]+)([^>]*)>|([^<]+)/g;
+  let m;
+  while ((m = tagRe.exec(html)) !== null) {
+    const cur = stack[stack.length - 1];
+    if (m[4]) { cur.textContent += m[4]; continue; }
+    if (!m[2]) continue;
+    const isClose = m[1] === '/';
+    const tag = m[2].toLowerCase();
+    if (isClose) { for (let i = stack.length - 1; i >= 1; i--) { if (stack[i].tagName.toLowerCase() === tag) { stack.length = i; break; } } continue; }
+    const attrStr = m[3] || '';
+    const selfClose = attrStr.endsWith('/') || voidTags.has(tag);
+    const attrs = {};
+    const attrRe = /([a-zA-Z0-9_:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>/]+)))?/g;
+    let am;
+    while ((am = attrRe.exec(attrStr)) !== null) {
+      if (am[1] === '/') continue;
+      attrs[am[1]] = am[2] !== undefined ? am[2] : (am[3] !== undefined ? am[3] : (am[4] !== undefined ? am[4] : ''));
+    }
+    const node = makeEl(tag, attrs);
+    cur.appendChild(node);
+    if (!selfClose) stack.push(node);
+  }
+}
+function docOrderList(root) { const list = []; function w(n) { list.push(n); for (const c of (n.children || [])) w(c); } w(root); return list; }
+function makeEl(tag, attrs = {}) {
+  let _inner = '';
+  const el = {
+    tagName: tag.toUpperCase(), nodeType: 1, attributes: { ...attrs }, children: [],
+    parentNode: null, parentElement: null, style: { setProperty() {}, removeProperty() {} }, dataset: {}, _listeners: {}, textContent: '',
+    offsetParent: {}, scrollHeight: 1000, clientHeight: 500, scrollTop: 0,
+    get innerHTML() { return _inner; }, set innerHTML(v) { _inner = String(v); parseHtmlInto(this, _inner); },
+    get id() { return this.attributes.id || ''; }, set id(v) { this.attributes.id = v; },
+    get className() { return this.attributes.class || ''; }, set className(v) { this.attributes.class = v; },
+    classList: {
+      add(...cs) { const cur = new Set((el.attributes.class || '').split(/\s+/).filter(Boolean)); cs.forEach(c => cur.add(c)); el.attributes.class = [...cur].join(' '); },
+      remove(...cs) { const cur = new Set((el.attributes.class || '').split(/\s+/).filter(Boolean)); cs.forEach(c => cur.delete(c)); el.attributes.class = [...cur].join(' '); },
+      contains(c) { return (el.attributes.class || '').split(/\s+/).includes(c); },
+      toggle(c, force) { const has = this.contains(c); const want = force !== undefined ? !!force : !has; if (want) this.add(c); else this.remove(c); return want; }
+    },
+    getAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attributes, k) ? this.attributes[k] : null; },
+    setAttribute(k, v) { this.attributes[k] = String(v); },
+    hasAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attributes, k); },
+    removeAttribute(k) { delete this.attributes[k]; },
+    addEventListener(ev, fn) { (this._listeners[ev] ||= []).push(fn); },
+    removeEventListener(ev, fn) { if (this._listeners[ev]) this._listeners[ev] = this._listeners[ev].filter(f => f !== fn); },
+    matches() { return false; },
+    compareDocumentPosition(other) { let root = el; while (root.parentNode) root = root.parentNode; const ord = docOrderList(root); return ord.indexOf(other) > ord.indexOf(el) ? 4 : 2; },
+    remove() { if (el.parentNode) { el.parentNode.children = el.parentNode.children.filter(c => c !== el); el.parentNode = null; el.parentElement = null; } },
+    cloneNode(deep) { const c = makeEl(el.tagName, el.attributes); c.textContent = el.textContent; if (deep) el.children.forEach(ch => c.appendChild(ch.cloneNode(true))); return c; },
+    appendChild(child) {
+      if (child.nodeType === 3) { el.textContent += child.textContent; return child; }
+      child.parentNode = el; child.parentElement = el; el.children.push(child);
+      if (child.tagName === 'SCRIPT' && child.src && el._ctx) {
+        const rel = child.src.replace(/^(\.\.\/)+/, '');
+        if (fs.existsSync(rel)) setTimeout(() => vm.runInNewContext(fs.readFileSync(rel, 'utf8'), el._ctx), 5);
+        else if (child.onerror) setTimeout(() => child.onerror(), 5);
+      }
+      return child;
+    },
+    insertBefore(newNode, refNode) { newNode.parentNode = el; newNode.parentElement = el; const idx = el.children.indexOf(refNode); if (idx === -1) el.children.push(newNode); else el.children.splice(idx, 0, newNode); return newNode; },
+    get nextSibling() { if (!this.parentNode) return null; const idx = this.parentNode.children.indexOf(this); return idx >= 0 ? (this.parentNode.children[idx + 1] || null) : null; },
+    get nextElementSibling() { return this.nextSibling; },
+    closest(sel) { let cur = this; while (cur) { if (matchesSel(cur, sel)) return cur; cur = cur.parentElement; } return null; },
+    querySelectorAll(sel) { const res = []; function walk(n) { for (const c of (n.children || [])) { if (matchesSel(c, sel)) res.push(c); walk(c); } } walk(this); return res; },
+    querySelector(sel) { return this.querySelectorAll(sel)[0] || null; },
+    getBoundingClientRect() { return { top: 200, bottom: 240, height: 40, left: 0, right: 500 }; }
+  };
+  if (attrs.style) attrs.style.split(';').forEach(p => { const [k, v] = p.split(':'); if (k && v) el.style[k.trim()] = v.trim(); });
+  return el;
+}
+function matchesOne(el, sel) {
+  sel = sel.trim(); if (!sel || sel === '*') return true;
+  let rest = sel; const tagM = rest.match(/^([a-zA-Z0-9_-]+)/);
+  if (tagM) { if (el.tagName.toLowerCase() !== tagM[1].toLowerCase()) return false; rest = rest.slice(tagM[0].length); }
+  while (rest.length) {
+    if (rest.startsWith('.')) { const cm = rest.match(/^\.([a-zA-Z0-9_-]+)/); if (!cm || !el.classList.contains(cm[1])) return false; rest = rest.slice(cm[0].length); }
+    else if (rest.startsWith('#')) { const im = rest.match(/^#([^\s.[:]+)/); if (!im || el.id !== im[1]) return false; rest = rest.slice(im[0].length); }
+    else if (rest.startsWith('[')) {
+      const am = rest.match(/^\[([^=\]^$*]+)(=|\$=|\*=)?(?:"([^"]*)"|'([^']*)')?\]/);
+      if (!am) return false;
+      const val = el.getAttribute(am[1]), expected = am[3] !== undefined ? am[3] : am[4];
+      if (am[2] === '=' && val !== expected) return false;
+      if (am[2] === '$=' && (!val || !val.endsWith(expected))) return false;
+      if (am[2] === '*=' && (!val || !val.includes(expected))) return false;
+      if (!am[2] && val === null) return false;
+      rest = rest.slice(am[0].length);
+    } else if (rest.startsWith(':not(')) { const end = rest.indexOf(')'); if (end === -1) break; if (matchesOne(el, rest.slice(5, end))) return false; rest = rest.slice(end + 1); }
+    else break;
+  }
+  return true;
+}
+function matchesSel(el, sel) {
+  return sel.split(',').some(part => {
+    const parts = part.trim().split(/\s+/).filter(Boolean); if (!parts.length) return false;
+    if (parts[0] === ':scope' || parts[0] === '>') parts.shift();
+    if (!matchesOne(el, parts[parts.length - 1])) return false;
+    if (parts.length === 1) return true;
+    let cur = el.parentElement;
+    for (let i = parts.length - 2; i >= 0; i--) { if (parts[i] === '>') continue; while (cur && !matchesOne(cur, parts[i])) cur = cur.parentElement; if (!cur) return false; cur = cur.parentElement; }
+    return true;
+  });
+}
+
+const symCtx = { window: {} };
+vm.runInNewContext(fs.readFileSync('js/uvm_symbol_quick.js', 'utf8'), symCtx);
+const pcSrc = fs.readFileSync('js/page_common.js', 'utf8');
+const dpSrc = fs.readFileSync('js/doc_page.js', 'utf8');
+
+function runCase(file, hash, postAnchor, expectedSecId, expectedMember) {
+  return new Promise((resolve, reject) => {
+    const body = makeEl('body');
+    parseHtmlInto(body, fs.readFileSync(file, 'utf8').match(/<body[^>]*>([\s\S]*?)<\/body>/i)[1]);
+    const head = makeEl('head');
+    const doc = {
+      documentElement: makeEl('html', { 'data-uvm-version': '1.2' }), body, head, readyState: 'complete',
+      createElement: t => makeEl(t), createTextNode: t => ({ nodeType: 3, textContent: t }),
+      getElementById: id => body.querySelectorAll('*').find(e => e.id === id) || null,
+      querySelectorAll: s => body.querySelectorAll(s), querySelector: s => body.querySelector(s),
+      createTreeWalker: () => ({ nextNode: () => null }),
+      addEventListener() {}, removeEventListener() {}
+    };
+    const winListeners = {};
+    const win = {
+      document: doc, location: { pathname: '/' + file, hash: hash ? '#' + hash : '', search: '', href: 'http://localhost/' + file + (hash ? '#' + hash : '') },
+      UVM_SYMBOLS: symCtx.window.UVM_SYMBOLS, innerWidth: 1400, innerHeight: 900, pageYOffset: 0,
+      CSS: { escape: s => s },
+      addEventListener: (ev, fn) => (winListeners[ev] ||= []).push(fn),
+      removeEventListener: (ev, fn) => { if (winListeners[ev]) winListeners[ev] = winListeners[ev].filter(f => f !== fn); },
+      postMessage: d => (winListeners.message || []).forEach(fn => fn({ data: d, source: win })),
+      scrollTo: () => {}, requestAnimationFrame: fn => fn(), setTimeout, clearTimeout,
+      localStorage: { getItem: () => null, setItem: () => {} }, matchMedia: () => ({ matches: false }), history: { replaceState() {}, pushState() {} }
+    };
+    win.window = win; win.parent = win;
+    const ctx = { window: win, document: doc, navigator: {}, location: win.location, Node: { DOCUMENT_POSITION_FOLLOWING: 4 }, NodeFilter: { SHOW_TEXT: 4 }, CSS: win.CSS, setTimeout, clearTimeout, requestAnimationFrame: win.requestAnimationFrame, console, Promise, Map, Set, Array, Object, String, Number, Boolean, Math, JSON, URLSearchParams, decodeURIComponent, encodeURIComponent, parseInt, isNaN };
+    head._ctx = ctx;
+    vm.runInNewContext(pcSrc, ctx);
+    vm.runInNewContext(dpSrc, ctx);
+    if (postAnchor) win.postMessage({ type: 'scrollToSection', anchor: postAnchor, id: postAnchor, navToken: 1 });
+    setTimeout(() => {
+      const secs = doc.querySelectorAll('.inherited-methods-section');
+      const expanded = secs.filter(s => s.classList.contains('is-expanded')).map(s => s.id);
+      const hasEntry = !!doc.querySelector('.inherited-topic-entry[data-member-name="' + expectedMember + '"]');
+      if (!expanded.includes(expectedSecId) || !hasEntry) {
+        reject(new Error(`Failed ${file} (${postAnchor || hash}): expected ${expectedSecId} & ${expectedMember}, got expanded=${JSON.stringify(expanded)}, hasEntry=${hasEntry}`));
+        return;
+      }
+      resolve();
+    }, 300);
+  });
+}
+
+(async () => {
+  await runCase('docs_view/comps/uvm_driver-svh.html', 'uvm_driver.get_name', null, 'doc-nav-inherited-uvm_driver', 'get_name');
+  await runCase('docs_view/comps/uvm_driver-svh.html', 'uvm_driver#(REQ,RSP).get_name', null, 'doc-nav-inherited-uvm_driver', 'get_name');
+  await runCase('docs_view/comps/uvm_driver-svh.html', '', 'uvm_driver.get_name', 'doc-nav-inherited-uvm_driver', 'get_name');
+  await runCase('docs_view/comps/uvm_driver-svh.html', '', 'uvm_driver#(REQ,RSP).get_name', 'doc-nav-inherited-uvm_driver', 'get_name');
+  await runCase('docs_view/base/uvm_callback-svh.html', 'uvm_callbacks.get_name', null, 'doc-nav-inherited-uvm_callbacks', 'get_name');
+  await runCase('docs_view/base/uvm_callback-svh.html', 'uvm_callbacks#(T,CB).get_name', null, 'doc-nav-inherited-uvm_callbacks', 'get_name');
+  await runCase('docs_view/base/uvm_callback-svh.html', '', 'uvm_callbacks.get_name', 'doc-nav-inherited-uvm_callbacks', 'get_name');
+  await runCase('docs_view/base/uvm_callback-svh.html', '', 'uvm_callbacks#(T,CB).get_name', 'doc-nav-inherited-uvm_callbacks', 'get_name');
+  await runCase('docs_view/tlm1/uvm_exports-svh.html', 'uvm_put_export.connect', null, 'doc-nav-inherited-uvm_blocking_master_export', 'connect');
+  console.log('DOM_ROUTING_OK: 9/9');
+})().catch(err => { console.error(err); process.exit(1); });
+"""
+    res = subprocess.run([node_bin, "-"], input=node_script, text=True, capture_output=True, cwd=str(BASE_DIR), timeout=60)
+    assert res.returncode == 0, f"Node DOM routing test failed:\n{res.stdout}\n{res.stderr}"
+    assert "DOM_ROUTING_OK: 9/9" in res.stdout, f"Unexpected Node output:\n{res.stdout}"
+    print("  OK: 9/9 inherited & parameterized DOM search-routing cases passed.")
+
+
 if __name__ == "__main__":
     print("=" * 60)
     print("  Running Inherited Methods & Elements Verification")
@@ -202,6 +410,7 @@ if __name__ == "__main__":
     test_mro_and_ordering(cp, cdm)
     test_client_controller()
     test_css()
+    test_search_inherited_and_param_routing()
     print("=" * 60)
     print("  ALL INHERITED DOC VERIFICATIONS PASSED!")
     print("=" * 60)
