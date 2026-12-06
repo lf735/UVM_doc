@@ -677,13 +677,17 @@ def load_overlay_index() -> OverlayIndex:
             idx.dbs[vid] = json.loads(db_path.read_text(encoding="utf-8"))
 
     idx.uvm12_nd = prose_bridge.get_uvm12_prose_index()
-    # Combine native Accellera NaturalDocs prose across latest 2017 and 2020 distributions
-    for candidate_ver in ("2017-1.1", "2020-3.2"):
-        vcfg = idx.ver_cfg_map.get(candidate_ver)
-        if vcfg:
-            nd = prose_bridge.get_native_nd_prose_index(BASE_DIR / vcfg["sourceDir"])
+    # Combine native Accellera NaturalDocs prose chronologically across all 1800.2 releases
+    for vcfg in versions:
+        if vcfg.get("id") == "1.2":
+            continue
+        src_dir = BASE_DIR / vcfg["sourceDir"]
+        if src_dir.is_dir():
+            nd = prose_bridge.get_native_nd_prose_index(src_dir)
             for k in ("classes", "members", "globals"):
-                idx.native_nd_latest[k].update(nd.get(k, {}))
+                for item_key, item_html in nd.get(k, {}).items():
+                    if item_html:
+                        idx.native_nd_latest[k][item_key] = item_html
 
     # Populate unified classes, methods, macros, files
     for vid in idx.version_order:
@@ -724,10 +728,14 @@ def load_overlay_index() -> OverlayIndex:
                 "depMask": 0,
                 "latestVer": vid,
                 "latestInfo": cinfo,
+                "bestDoc": None,
             })
             cmeta["vm"] |= bit
             cmeta["latestVer"] = vid
             cmeta["latestInfo"] = cinfo
+            cdoc = cinfo.get("doc")
+            if vid != "1.2" and isinstance(cdoc, dict) and (cdoc.get("summary") or cdoc.get("full_text") or "").strip():
+                cmeta["bestDoc"] = cdoc
             parent = _normalize_class_name(cinfo.get("parent") or "")
             cmeta["parentByVer"][vid] = parent
             if vid == "1.2" or not cmeta["defaultParent"]:
@@ -757,10 +765,14 @@ def load_overlay_index() -> OverlayIndex:
                     "srcByVer": {},
                     "latestVer": vid,
                     "latestInfo": minfo,
+                    "bestDoc": None,
                 })
                 mmeta["vm"] |= bit
                 mmeta["latestVer"] = vid
                 mmeta["latestInfo"] = minfo
+                mdoc = minfo.get("doc")
+                if vid != "1.2" and isinstance(mdoc, dict) and (mdoc.get("summary") or mdoc.get("full_text") or "").strip():
+                    mmeta["bestDoc"] = mdoc
                 mmeta["sigKeyByVer"][vid] = _norm_sig_key(minfo)
                 mmeta["sigHtmlByVer"][vid] = format_method_prototype_html(mname, minfo)
                 if minfo.get("ieee_clause"):
@@ -785,10 +797,14 @@ def load_overlay_index() -> OverlayIndex:
                 "depMask": 0,
                 "latestVer": vid,
                 "latestInfo": minfo,
+                "bestDoc": None,
             })
             mac_meta["vm"] |= bit
             mac_meta["latestVer"] = vid
             mac_meta["latestInfo"] = minfo
+            mac_doc = minfo.get("doc")
+            if vid != "1.2" and isinstance(mac_doc, dict) and (mac_doc.get("summary") or mac_doc.get("full_text") or "").strip():
+                mac_meta["bestDoc"] = mac_doc
             pr = re.sub(r'\s+', ' ', (minfo.get("params_raw") or "")).strip()
             mac_meta["paramsKeyByVer"][vid] = pr
             mac_meta["protoHtmlByVer"][vid] = format_macro_prototype_html(mname, minfo)
@@ -1084,7 +1100,7 @@ def _render_added_method_block(
         "method" if cname else "function",
         mname,
         cname or None,
-        minfo.get("doc"),
+        minfo.get("doc") or mmeta.get("bestDoc"),
         overlay_idx.native_nd_latest,
         overlay_idx.uvm12_nd,
         ieee_clause=minfo.get("ieee_clause"),
@@ -1150,7 +1166,7 @@ def _render_added_macro_block(
         "macro",
         mname,
         None,
-        minfo.get("doc"),
+        minfo.get("doc") or mac_meta.get("bestDoc"),
         overlay_idx.native_nd_latest,
         overlay_idx.uvm12_nd,
         ieee_clause=minfo.get("ieee_clause"),
@@ -1245,7 +1261,7 @@ def _render_class_block_unified(
         "class",
         cname,
         None,
-        cinfo.get("doc"),
+        cinfo.get("doc") or cmeta.get("bestDoc"),
         overlay_idx.native_nd_latest,
         overlay_idx.uvm12_nd,
         ieee_clause=cinfo.get("ieee_clause"),
@@ -1296,7 +1312,7 @@ def _render_class_block_unified(
             "method",
             mname,
             cname,
-            minfo.get("doc"),
+            minfo.get("doc") or mmeta.get("bestDoc"),
             overlay_idx.native_nd_latest,
             overlay_idx.uvm12_nd,
             ieee_clause=minfo.get("ieee_clause"),
@@ -1680,7 +1696,7 @@ def stamp_existing_page_versions(
                     "method",
                     mname,
                     cname,
-                    minfo.get("doc"),
+                    minfo.get("doc") or mmeta.get("bestDoc"),
                     overlay_idx.native_nd_latest,
                     overlay_idx.uvm12_nd,
                     ieee_clause=minfo.get("ieee_clause"),
