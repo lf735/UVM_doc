@@ -179,11 +179,11 @@
 
 <tr class="SMethod SIndent2 SMarked"><td class=SEntry><a href="#uvm_factory.print" data-target-id="uvm_factory.print" id=link22  >print</a></td><td class=SDescription>Prints the state of the uvm_factory, including registered types, instance overrides, and type overrides.</td></tr>
 <tr class="SGroup SIndent1" data-uvm-vm="1022"><td class="SEntry"><a href="#doc-nav-group-v1800-5002" data-target-id="doc-nav-group-v1800-5002">IEEE 1800.2 Additions</a></td><td class="SDescription"></td></tr>
-<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5003" data-target-id="doc-nav-item-v1800-5003">set</a></td><td class="SDescription"><code>void set(uvm_factory f)</code></td></tr>
-<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5004" data-target-id="doc-nav-item-v1800-5004">is_type_name_registered</a></td><td class="SDescription"><code>bit is_type_name_registered(string type_name)</code></td></tr>
+<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5003" data-target-id="doc-nav-item-v1800-5003">set</a></td><td class="SDescription"></td></tr>
+<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5004" data-target-id="doc-nav-item-v1800-5004">is_type_name_registered</a></td><td class="SDescription"></td></tr>
 <tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5005" data-target-id="doc-nav-item-v1800-5005">create_component</a></td><td class="SDescription">Creates a new component, passing to its constructor the given <code>name</code> and <code>parent</code>.</td></tr>
 <tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5006" data-target-id="doc-nav-item-v1800-5006">get_type_name</a></td><td class="SDescription">Derived classes implement this method to return the type name of the object created by <a href="../../docs_view/base/uvm_factory-svh.html#uvm_factory.create_component" class="nd-xref-link" data-doc-href="docs_view/base/uvm_factory-svh.html#uvm_factory.create_component">create_component</a> or <a href="../../docs_view/base/uvm_component-svh.html#create_object" class="nd-xref-link" data-doc-href="docs_view/base/uvm_component-svh.html#create_object">create_object</a>.</td></tr>
-<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5007" data-target-id="doc-nav-item-v1800-5007">initialize</a></td><td class="SDescription"><code>void initialize()</code></td></tr>
+<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5007" data-target-id="doc-nav-item-v1800-5007">initialize</a></td><td class="SDescription"></td></tr>
 </table></div></div><!--END_ND_SUMMARY-->
 </div></div></div>
 
@@ -732,8 +732,8 @@
 
 <tr class="SGroup SIndent1"><td class=SEntry><a href="#uvm_default_factory.Usage" data-target-id="uvm_default_factory.Usage" >Usage</a></td><td class=SDescription>Using the factory involves three basic operations</td></tr>
 <tr class="SGroup SIndent1"><td class=SEntry><a href="#doc-nav-group-ast-1001" data-target-id="doc-nav-group-ast-1001">Additional APIs</a></td><td class=SDescription></td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1002" data-target-id="doc-nav-item-ast-1002">find_wrapper_by_name</a></td><td class=SDescription><code>uvm_object_wrapper find_wrapper_by_name(string type_name)</code></td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1003" data-target-id="doc-nav-item-ast-1003">check_inst_override_exists</a></td><td class=SDescription><code>bit check_inst_override_exists(uvm_object_wrapper original_type, uvm_object_wrapper override_type, string full_inst_path)</code></td></tr>
+<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1002" data-target-id="doc-nav-item-ast-1002">find_wrapper_by_name</a></td><td class=SDescription>find_wrapper_by_name</td></tr>
+<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1003" data-target-id="doc-nav-item-ast-1003">check_inst_override_exists</a></td><td class=SDescription>check_inst_override_exists</td></tr>
 </table></div></div><!--END_ND_SUMMARY-->
 </div></div></div>
 
@@ -1555,7 +1555,7 @@
   
 </div></td></tr>
 <tr class="SPrototype SIndent1"><td colspan="2" class="SEntry SIndent1">Class Declaration</td></tr><tr class="SPrototype SIndent1"><td colspan="2" class="SDescription"><blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword-decl">class</span> <span class="sv-uvm-type">uvm_factory_override</span></td></tr></table></blockquote></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent1"><td class="SEntry"><a href="#doc-nav-item-ast-1009" data-target-id="doc-nav-item-ast-1009">new</a></td><td class="SDescription"><code>void new(string full_inst_path=&quot;&quot;, string orig_type_name=&quot;&quot;, uvm_object_wrapper orig_type=null, uvm_object_wrapper ovrd_type)</code></td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent1"><td class="SEntry"><a href="#doc-nav-item-ast-1009" data-target-id="doc-nav-item-ast-1009">new</a></td><td class="SDescription"></td></tr>
 </table></div></div>
 </div>
 </div>

@@ -315,8 +315,8 @@
 
 <tr class="SMethod SIndent2"><td class=SEntry><a href="#uvm_resource_base.init_access_record" data-target-id="uvm_resource_base.init_access_record" id=link32  >init_access_record</a></td><td class=SDescription>Initialize a new access record</td></tr>
 <tr class="SGroup SIndent1"><td class=SEntry><a href="#doc-nav-group-ast-1011" data-target-id="doc-nav-group-ast-1011">Additional APIs</a></td><td class=SDescription></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1012" data-target-id="doc-nav-item-ast-1012">set_read_write</a></td><td class=SDescription><code>void set_read_write()</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1013" data-target-id="doc-nav-item-ast-1013">convert2string</a></td><td class=SDescription><code>string convert2string()</code></td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1012" data-target-id="doc-nav-item-ast-1012">set_read_write</a></td><td class=SDescription>function set_read_write</td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1013" data-target-id="doc-nav-item-ast-1013">convert2string</a></td><td class=SDescription>function convert2string</td></tr>
 </table></div></div><!--END_ND_SUMMARY-->
 </div></div></div>
 
@@ -794,19 +794,19 @@
 
 <tr class="SMethod SIndent2"><td class=SEntry><a href="#uvm_resource_pool.dump" data-target-id="uvm_resource_pool.dump" id=link62  >dump</a></td><td class=SDescription>dump the entire resource pool. </td></tr>
 <tr class="SGroup SIndent1"><td class=SEntry><a href="#doc-nav-group-ast-1006" data-target-id="doc-nav-group-ast-1006">Additional APIs</a></td><td class=SDescription></td></tr>
-<tr data-uvm-vm="1022" data-uvm-since="2017-0.9" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1007" data-target-id="doc-nav-item-ast-1007">new</a></td><td class=SDescription><code>void new()</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1008" data-target-id="doc-nav-item-ast-1008">push_get_record</a></td><td class=SDescription><code>void push_get_record(string name, string scope, uvm_resource_base rsrc)</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1009" data-target-id="doc-nav-item-ast-1009">dump_get_records</a></td><td class=SDescription><code>void dump_get_records()</code></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1010" data-target-id="doc-nav-item-ast-1010">set_priority_queue</a></td><td class=SDescription><code>void set_priority_queue(uvm_resource_base rsrc, ref uvm_resource_types::rsrc_q_t q, uvm_resource_types::priority_e pri)</code></td></tr>
+<tr data-uvm-vm="1022" data-uvm-since="2017-0.9" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1007" data-target-id="doc-nav-item-ast-1007">new</a></td><td class=SDescription></td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1008" data-target-id="doc-nav-item-ast-1008">push_get_record</a></td><td class=SDescription>Insert a new record into the get history list.</td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1009" data-target-id="doc-nav-item-ast-1009">dump_get_records</a></td><td class=SDescription>Format and print the get history list.</td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1010" data-target-id="doc-nav-item-ast-1010">set_priority_queue</a></td><td class=SDescription>Functions for altering the search priority of resources.</td></tr>
 
 <tr class="SGroup SIndent1" data-uvm-vm="1022"><td class="SEntry"><a href="#doc-nav-group-v1800-5008" data-target-id="doc-nav-group-v1800-5008">IEEE 1800.2 Additions</a></td><td class="SDescription"></td></tr>
-<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5009" data-target-id="doc-nav-item-v1800-5009">set_scope</a></td><td class="SDescription"><code>void set_scope(uvm_resource_base rsrc, string scope)</code></td></tr>
-<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5010" data-target-id="doc-nav-item-v1800-5010">get_scope</a></td><td class="SDescription"><code>bit get_scope(uvm_resource_base rsrc, output string scope)</code></td></tr>
-<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5011" data-target-id="doc-nav-item-v1800-5011">delete</a></td><td class="SDescription"><code>void delete(uvm_resource_base rsrc)</code></td></tr>
-<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5012" data-target-id="doc-nav-item-v1800-5012">set_default_precedence</a></td><td class="SDescription"><code>void set_default_precedence(int unsigned precedence)</code></td></tr>
-<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5013" data-target-id="doc-nav-item-v1800-5013">get_default_precedence</a></td><td class="SDescription"><code>int unsigned get_default_precedence()</code></td></tr>
-<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5014" data-target-id="doc-nav-item-v1800-5014">set_precedence</a></td><td class="SDescription"><code>void set_precedence(uvm_resource_base r, int unsigned p=uvm_resource_pool::get_default_precedence())</code></td></tr>
-<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5015" data-target-id="doc-nav-item-v1800-5015">get_precedence</a></td><td class="SDescription"><code>int unsigned get_precedence(uvm_resource_base r)</code></td></tr>
+<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5009" data-target-id="doc-nav-item-v1800-5009">set_scope</a></td><td class="SDescription"></td></tr>
+<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5010" data-target-id="doc-nav-item-v1800-5010">get_scope</a></td><td class="SDescription"></td></tr>
+<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5011" data-target-id="doc-nav-item-v1800-5011">delete</a></td><td class="SDescription"></td></tr>
+<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5012" data-target-id="doc-nav-item-v1800-5012">set_default_precedence</a></td><td class="SDescription"></td></tr>
+<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5013" data-target-id="doc-nav-item-v1800-5013">get_default_precedence</a></td><td class="SDescription"></td></tr>
+<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5014" data-target-id="doc-nav-item-v1800-5014">set_precedence</a></td><td class="SDescription"></td></tr>
+<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5015" data-target-id="doc-nav-item-v1800-5015">get_precedence</a></td><td class="SDescription"></td></tr>
 </table></div></div><!--END_ND_SUMMARY-->
 </div></div></div>
 
@@ -1459,12 +1459,12 @@
 
 <tr class="SMethod SIndent2"><td class=SEntry><a href="#uvm_resource#(T).get_highest_precedence" data-target-id="uvm_resource#(T).get_highest_precedence" id=link95  >get_highest_precedence</a></td><td class=SDescription>In a queue of resources, locate the first one with the highest precedence whose type is T. </td></tr>
 <tr class="SGroup SIndent1"><td class=SEntry><a href="#doc-nav-group-ast-1001" data-target-id="doc-nav-group-ast-1001">Additional APIs</a></td><td class=SDescription></td></tr>
-<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1002" data-target-id="doc-nav-item-ast-1002">new</a></td><td class=SDescription><code>void new(string name=&quot;&quot;, scope=&quot;&quot;)</code></td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1003" data-target-id="doc-nav-item-ast-1003">convert2string</a></td><td class=SDescription><code>string convert2string()</code></td></tr>
+<tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1002" data-target-id="doc-nav-item-ast-1002">new</a></td><td class=SDescription></td></tr>
+<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1003" data-target-id="doc-nav-item-ast-1003">convert2string</a></td><td class=SDescription></td></tr>
 
 <tr class="SGroup SIndent1" data-uvm-vm="1022"><td class="SEntry"><a href="#doc-nav-group-v1800-5001" data-target-id="doc-nav-group-v1800-5001">IEEE 1800.2 Additions</a></td><td class="SDescription"></td></tr>
-<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5002" data-target-id="doc-nav-item-v1800-5002">get_object_type</a></td><td class="SDescription"><code>uvm_object_wrapper get_object_type()</code></td></tr>
-<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5003" data-target-id="doc-nav-item-v1800-5003">create</a></td><td class="SDescription"><code>uvm_object create(string name=&quot;&quot;)</code></td></tr>
+<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5002" data-target-id="doc-nav-item-v1800-5002">get_object_type</a></td><td class="SDescription"></td></tr>
+<tr class="SMethod SIndent2" data-uvm-vm="1022" data-uvm-since="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-v1800-5003" data-target-id="doc-nav-item-v1800-5003">create</a></td><td class="SDescription"></td></tr>
 <tr class="SMethod SIndent2" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-5004" data-target-id="doc-nav-item-v1800-5004">do_read</a></td><td class="SDescription">The <code>do_read</code> method is a user-definable hook that allows users customization over what actions are performed during a read operation.</td></tr>
 <tr class="SMethod SIndent2" data-uvm-vm="960" data-uvm-since="2020-2.0"><td class="SEntry"><a href="#doc-nav-item-v1800-5005" data-target-id="doc-nav-item-v1800-5005">do_write</a></td><td class="SDescription">The <code>do_write</code> method is a user-definable hook that allows users customization over what actions are performed during a write operation.</td></tr>
 </table></div></div><!--END_ND_SUMMARY-->

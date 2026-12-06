@@ -1292,7 +1292,6 @@ def _render_class_block_unified(
         minfo = mmeta["latestInfo"]
         m_ret = minfo.get("return_type") or ""
         m_params = minfo.get("parameters_raw") or "()"
-        fallback_sig = f'<code>{html.escape((m_ret + " ").lstrip())}{html.escape(mname)}{html.escape(m_params)}</code>'
         m_desc_html, _ = prose_bridge.resolve_hybrid_description(
             "method",
             mname,
@@ -1305,7 +1304,7 @@ def _render_class_block_unified(
             xref_resolver=overlay_idx.resolve_doc_xref,
             root_rel=root_rel,
         )
-        m_sum_desc = prose_bridge.extract_first_sentence_html(m_desc_html, fallback_sig)
+        m_sum_desc = prose_bridge.extract_first_sentence_html(m_desc_html)
         summary_rows.append((
             mid,
             mname,
@@ -1677,7 +1676,6 @@ def stamp_existing_page_versions(
                 minfo = mmeta["latestInfo"]
                 m_ret = minfo.get("return_type") or ""
                 m_params = minfo.get("parameters_raw") or "()"
-                fallback_sig = f'<code>{html.escape((m_ret + " ").lstrip())}{html.escape(mname)}{html.escape(m_params)}</code>'
                 m_desc_html, _ = prose_bridge.resolve_hybrid_description(
                     "method",
                     mname,
@@ -1690,7 +1688,7 @@ def stamp_existing_page_versions(
                     xref_resolver=overlay_idx.resolve_doc_xref,
                     root_rel=root_rel,
                 )
-                m_sum_desc = prose_bridge.extract_first_sentence_html(m_desc_html, fallback_sig)
+                m_sum_desc = prose_bridge.extract_first_sentence_html(m_desc_html)
                 row_attrs = _build_attr_str({
                     "data-uvm-vm": str(mmeta["vm"]),
                     "data-uvm-since": mmeta["since"],
