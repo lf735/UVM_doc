@@ -14,6 +14,10 @@ description: >-
 1. **Navigation & Anchor Precision**:
    - `setFrameSrc()` in `js/app.js` uses a per-iframe `_pendingNav` token; cancel prior timers/listeners on rapid navigation and honor `scrollAck` from `js/page_common.js`.
    - When navigating to anchors inside collapsed `.inherited-section` or `.internal-section` blocks, expand all retracted ancestors (`expandAllRetractedAncestors`) before scrolling; decode `%60` for macro anchors (`` `uvm_info ``).
+   - `findDocTargetElement()` must stay scoped to `#Content` and exclude `#doc-toc-sidebar` / `.doc-toc-link` (`isTocLinkEl`) so unrendered inherited anchors are never hijacked by TOC links.
+   - In `scrollToSection`, check `findDocTargetElement(anchor, targetId, true)` (`exactOnly`) before `findMatchingInheritedSection()`; in `findMatchingInheritedSection()`, match the direct class (`Pass 3a`) before ancestor/origin fallbacks (`Pass 3b`) to prevent subclass collisions on multi-class pages (e.g. `uvm_callbacks` vs `uvm_derived_callbacks`).
+   - Strip `#(...)` parameters with balanced iteration (`stripTypeParams`, `normalizeClassNameForSearch`) rather than `/#([^)]*)/g`, and preserve `<classAnchor>.<suffix>` in `resolveWildcardTarget()` for inherited wildcard members (`uvm_put_export.connect`).
+   - Keep `getSiteRootRel()` at `'../'.repeat(parts.length + extra)` (no `+ 1`) for `file://` `ensureUvmSymbolsLoaded()` resolution.
    - In Split View, `loadDoc()` must not overwrite an explicit user source choice in `srcFrame`.
    - Never use `scrollIntoView()` in sidebars, TOC, or studio tabs; use container `scrollTop` / `scrollTo` (e.g., `scrollSidebarNearest()`).
 2. **Search Modal, Search Pilot & Regex**:
@@ -32,6 +36,7 @@ python scripts/verify_js_syntax.py
 python scripts/verify_shell_layout.py
 python scripts/verify_search_pilot.py
 python scripts/verify_home_page.py
+python scripts/verify_inherited_members.py
 ```
 
 ## Reference Post-Mortems
