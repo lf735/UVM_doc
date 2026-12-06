@@ -138,71 +138,8 @@
 <tr id="L61"><td class="ln" data-line="61"><a href="#L61">61</a></td><td class="code">  <span class="sv-keyword">end</span></td></tr>
 <tr id="L62"><td class="ln" data-line="62"><a href="#L62">62</a></td><td class="code"><span class="sv-keyword-decl">endmodule</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">
-//----------------------------------------------------------------------
-//   Copyright 2007-2011 Mentor Graphics Corporation
-//   Copyright 2007-2010 Cadence Design Systems, Inc.
-//   Copyright 2010 Synopsys, Inc.
-//   All Rights Reserved Worldwide
-//
-//   Licensed under the Apache License, Version 2.0 (the
-//   &quot;License&quot;); you may not use this file except in
-//   compliance with the License.  You may obtain a copy of
-//   the License at
-//
-//       http://www.apache.org/licenses/LICENSE-2.0
-//
-//   Unless required by applicable law or agreed to in
-//   writing, software distributed under the License is
-//   distributed on an &quot;AS IS&quot; BASIS, WITHOUT WARRANTIES OR
-//   CONDITIONS OF ANY KIND, either express or implied.  See
-//   the License for the specific language governing
-//   permissions and limitations under the License.
-//----------------------------------------------------------------------
-
-/*
-About: &#x27;ep&#x27; event poll
-This test is a simple test that will cover the creation of two uvm_events using the uvm_event_pool. Then use the uvm_event_pool methods to print those objects.
-
-
-For a full documentation of the uvm_event and uvm_event_pool, check the files:
-	- uvm/src/base/uvm_event.svh
-	- uvm/src/base/uvm_event.sv
-*/
-
-
-
-module test;
-  import uvm_pkg::*;
-
-  uvm_event_pool ep=new(&quot;ep&quot;);
-
-  initial begin static uvm_coreservice_t cs_ = uvm_coreservice_t::get();
-
-    uvm_event e;
-    e = ep.get(&quot;fred&quot;);
-    e = ep.get(&quot;george&quot;);
-    uvm_default_table_printer.knobs.reference = 0;
-    ep.print();
-
-    begin
-      uvm_report_server svr;
-      svr = cs_.get_report_server();
-
-      svr.summarize();
-
-      if (svr.get_severity_count(UVM_FATAL) +
-          svr.get_severity_count(UVM_ERROR) == 0)
-         $write(&quot;** UVM TEST PASSED **\n&quot;);
-      else
-         $write(&quot;!! UVM TEST FAILED !!\n&quot;);
-   end
-
-  end
-endmodule
-</textarea>
-  <script src="../../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../../js/page_common.js"></script>
+  <script src="../../../../js/code_studio.js"></script>
 </body>
 
 </html>

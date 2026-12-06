@@ -33,13 +33,42 @@ _QUAL_SYM_RE = re.compile(r'\b(uvm_[a-zA-Z0-9_]+)::([a-zA-Z0-9_*]+)')
 def _clean_md_inline(text: str) -> str:
     """Convert basic inline Markdown (`code`, *em*, **strong**, [text](url)) to HTML."""
     s = html.escape(text or "", quote=False)
-    s = re.sub(r'``\s*([^`]+?)\s*``', r'<code>\1</code>', s)
-    s = re.sub(r'`([^`]+?)`', r'<code>\1</code>', s)
+    code_tokens: List[str] = []
+
+    def _stash_code(m: re.Match) -> str:
+        idx = len(code_tokens)
+        code_tokens.append(f"<code>{m.group(1).strip()}</code>")
+        return f"@@CODE_{idx}@@"
+
+    s = re.sub(r'``(.+?)``', _stash_code, s)
+    s = re.sub(r'`([^`]+?)`', _stash_code, s)
     s = re.sub(r'\[([^\]]+)\]\((https?://[^)\s]+)\)', r'<a href="\2" target="_blank" rel="noopener noreferrer">\1</a>', s)
+    s = re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', r'<span class="rn-doc-ref" title="\2">\1</span>', s)
     s = re.sub(r'\*\*([^*]+)\*\*', r'<strong>\1</strong>', s)
     s = re.sub(r'(?<![\w*])_([^_]+)_(?![\w*])', r'<em>\1</em>', s)
     s = re.sub(r'(?<![\w*])\*([^*]+)\*(?![\w*])', r'<em>\1</em>', s)
+    for idx, code_html in enumerate(code_tokens):
+        s = s.replace(f"@@CODE_{idx}@@", code_html)
     return s
+
+
+def _split_md_table_row(line: str) -> List[str]:
+    """Split a Markdown table row on `|` while ignoring pipes inside backtick spans."""
+    inner = line.strip().strip("|")
+    cols: List[str] = []
+    cur: List[str] = []
+    in_ticks = False
+    for ch in inner:
+        if ch == '`':
+            in_ticks = not in_ticks
+            cur.append(ch)
+        elif ch == '|' and not in_ticks:
+            cols.append("".join(cur).strip())
+            cur = []
+        else:
+            cur.append(ch)
+    cols.append("".join(cur).strip())
+    return cols
 
 
 def _strip_md_plain(text: str) -> str:
@@ -145,7 +174,7 @@ def parse_deviations(ver_id: str, md_path: Path) -> List[Dict[str, Any]]:
                 continue
             m_pre = re.fullmatch(r'@@PRE_(\d+)@@', p)
             if m_pre:
-                code_inner = pre_blocks[int(m_pre.group(1))]
+                code_inner = html.escape(pre_blocks[int(m_pre.group(1))])
                 html_parts.append(f'<pre class="dev-code-snippet"><code>{code_inner}</code></pre>')
             else:
                 html_parts.append(f'<p>{_clean_md_inline(p)}</p>')
@@ -213,9 +242,13 @@ def parse_release_readme(ver_id: str, md_path: Path) -> Dict[str, Any]:
     if bug_sec:
         for line in bug_sec.splitlines():
             s = line.strip()
-            if not s.startswith("|") or s.startswith("| Identifier") or re.match(r'^\|\s*-+', s):
+            if (
+                not s.startswith("|")
+                or re.match(r'^\|\s*(?:Identifier|Mantis\s+Number)\b', s, re.IGNORECASE)
+                or re.match(r'^\|\s*-+', s)
+            ):
                 continue
-            cols = [c.strip() for c in s.strip("|").split("|")]
+            cols = _split_md_table_row(s)
             if len(cols) >= 2:
                 id_col, desc_col = cols[0], cols[1]
                 mm = _MANTIS_RE.search(id_col)

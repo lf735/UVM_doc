@@ -128,12 +128,12 @@
 <tr id="L49"><td class="ln" data-line="49"><a href="#L49">49</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L50"><td class="ln" data-line="50"><a href="#L50">50</a></td><td class="code">      <span class="sv-comment">// Need to raise/drop objection before each item because we don&#x27;t want</span></td></tr>
 <tr id="L51"><td class="ln" data-line="51"><a href="#L51">51</a></td><td class="code">      <span class="sv-comment">// to be stopped in the middle of a transfer.</span></td></tr>
-<tr id="L52"><td class="ln" data-line="52"><a href="#L52">52</a></td><td class="code">      <span class="sv-uvm-type">uvm_test_done</span><span class="sv-op">.</span><span class="sv-method clickable-uvm-sym" data-sym="raise_objection" data-sym-kind="method" title="Click to view raise_objection method documentation">raise_objection</span><span class="sv-op">(</span><span class="sv-constant">this</span><span class="sv-op">)</span><span class="sv-op">;</span></td></tr>
+<tr id="L52"><td class="ln" data-line="52"><a href="#L52">52</a></td><td class="code">      <span class="sv-uvm-type clickable-uvm-sym" data-sym="uvm_test_done" data-sym-kind="var" title="Click to view uvm_test_done documentation">uvm_test_done</span><span class="sv-op">.</span><span class="sv-method clickable-uvm-sym" data-sym="raise_objection" data-sym-kind="method" data-sym-owner="uvm_objection" title="Click to view raise_objection method documentation">raise_objection</span><span class="sv-op">(</span><span class="sv-constant">this</span><span class="sv-op">)</span><span class="sv-op">;</span></td></tr>
 <tr id="L53"><td class="ln" data-line="53"><a href="#L53">53</a></td><td class="code">      <span class="sv-macro clickable-uvm-sym" data-sym="`uvm_do_with" data-sym-kind="macro" title="Click to view `uvm_do_with macro documentation">`uvm_do_with</span><span class="sv-op">(</span><span class="sv-ident">req</span><span class="sv-op">,</span> </td></tr>
 <tr id="L54"><td class="ln" data-line="54"><a href="#L54">54</a></td><td class="code">        <span class="sv-op">{</span> <span class="sv-ident">req</span><span class="sv-op">.</span><span class="sv-ident">read_write</span> <span class="sv-op">==</span> <span class="sv-ident">util_transfer</span><span class="sv-op">.</span><span class="sv-ident">read_write</span><span class="sv-op">;</span> </td></tr>
 <tr id="L55"><td class="ln" data-line="55"><a href="#L55">55</a></td><td class="code">          <span class="sv-ident">req</span><span class="sv-op">.</span><span class="sv-method clickable-uvm-sym" data-sym="size" data-sym-kind="method" data-sym-owner="REQ" title="Click to view size method documentation">size</span> <span class="sv-op">==</span> <span class="sv-ident">util_transfer</span><span class="sv-op">.</span><span class="sv-method">size</span><span class="sv-op">;</span> </td></tr>
 <tr id="L56"><td class="ln" data-line="56"><a href="#L56">56</a></td><td class="code">          <span class="sv-ident">req</span><span class="sv-op">.</span><span class="sv-ident">error_pos</span> <span class="sv-op">==</span> <span class="sv-number">1000</span><span class="sv-op">;</span> <span class="sv-op">}</span> <span class="sv-op">)</span></td></tr>
-<tr id="L57"><td class="ln" data-line="57"><a href="#L57">57</a></td><td class="code">      <span class="sv-uvm-type">uvm_test_done</span><span class="sv-op">.</span><span class="sv-method clickable-uvm-sym" data-sym="drop_objection" data-sym-kind="method" title="Click to view drop_objection method documentation">drop_objection</span><span class="sv-op">(</span><span class="sv-constant">this</span><span class="sv-op">)</span><span class="sv-op">;</span></td></tr>
+<tr id="L57"><td class="ln" data-line="57"><a href="#L57">57</a></td><td class="code">      <span class="sv-uvm-type clickable-uvm-sym" data-sym="uvm_test_done" data-sym-kind="var" title="Click to view uvm_test_done documentation">uvm_test_done</span><span class="sv-op">.</span><span class="sv-method clickable-uvm-sym" data-sym="drop_objection" data-sym-kind="method" data-sym-owner="uvm_objection" title="Click to view drop_objection method documentation">drop_objection</span><span class="sv-op">(</span><span class="sv-constant">this</span><span class="sv-op">)</span><span class="sv-op">;</span></td></tr>
 <tr id="L58"><td class="ln" data-line="58"><a href="#L58">58</a></td><td class="code">    <span class="sv-keyword">end</span></td></tr>
 <tr id="L59"><td class="ln" data-line="59"><a href="#L59">59</a></td><td class="code">  <span class="sv-keyword-decl">endtask</span> <span class="sv-op">:</span> <span class="sv-method">body</span></td></tr>
 <tr id="L60"><td class="ln" data-line="60"><a href="#L60">60</a></td><td class="code">&nbsp;</td></tr>
@@ -220,151 +220,8 @@
 <tr id="L141"><td class="ln" data-line="141"><a href="#L141">141</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L142"><td class="ln" data-line="142"><a href="#L142">142</a></td><td class="code">&nbsp;</td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">//----------------------------------------------------------------------
-//   Copyright 2007-2011 Mentor Graphics Corporation
-//   Copyright 2007-2010 Cadence Design Systems, Inc.
-//   Copyright 2010 Synopsys, Inc.
-//   All Rights Reserved Worldwide
-//
-//   Licensed under the Apache License, Version 2.0 (the
-//   &quot;License&quot;); you may not use this file except in
-//   compliance with the License.  You may obtain a copy of
-//   the License at
-//
-//       http://www.apache.org/licenses/LICENSE-2.0
-//
-//   Unless required by applicable law or agreed to in
-//   writing, software distributed under the License is
-//   distributed on an &quot;AS IS&quot; BASIS, WITHOUT WARRANTIES OR
-//   CONDITIONS OF ANY KIND, either express or implied.  See
-//   the License for the specific language governing
-//   permissions and limitations under the License.
-//----------------------------------------------------------------------
-
-//------------------------------------------------------------------------------
-//
-// SEQUENCE: simple_response_seq
-//
-//------------------------------------------------------------------------------
-
-class simple_response_seq extends uvm_sequence #(ubus_transfer);
-   ubus_slave_sequencer p_sequencer;
-   
-  function new(string name=&quot;simple_response_seq&quot;);
-    super.new(name);
-  endfunction
-
-//  `uvm_object_utils(simple_response_seq)
-    
-  `uvm_object_utils(simple_response_seq)
-
-  ubus_transfer util_transfer;
-
-  virtual task body();
-     $cast(p_sequencer, m_sequencer);
-     
-    `uvm_info(get_type_name(),
-      $sformatf(&quot;%s starting...&quot;,
-      get_sequence_path()), UVM_MEDIUM);
-    forever begin
-      p_sequencer.addr_ph_port.peek(util_transfer);
-
-      // Need to raise/drop objection before each item because we don&#x27;t want
-      // to be stopped in the middle of a transfer.
-      uvm_test_done.raise_objection(this);
-      `uvm_do_with(req, 
-        { req.read_write == util_transfer.read_write; 
-          req.size == util_transfer.size; 
-          req.error_pos == 1000; } )
-      uvm_test_done.drop_objection(this);
-    end
-  endtask : body
-
-endclass : simple_response_seq
-
-
-//------------------------------------------------------------------------------
-//
-// SEQUENCE: slave_memory_seq
-//
-//------------------------------------------------------------------------------
-
-class slave_memory_seq extends uvm_sequence #(ubus_transfer);
-
-  function new(string name=&quot;slave_memory_seq&quot;);
-    super.new(name);
-  endfunction
-
-//  `uvm_object_utils(slave_memory_seq)
-
-  `uvm_object_utils(slave_memory_seq)
-  `uvm_declare_p_sequencer(ubus_slave_sequencer)
-
-  ubus_transfer util_transfer;
-
-  int unsigned m_mem[int unsigned];
-
-  virtual task pre_do(bit is_item);
-    // Update the properties that are relevant to both read and write
-    req.size       = util_transfer.size;
-    req.addr       = util_transfer.addr;             
-    req.read_write = util_transfer.read_write;             
-    req.error_pos  = 1000;             
-    req.transmit_delay = 0;
-    req.data = new[util_transfer.size];
-    req.wait_state = new[util_transfer.size];
-    for(int unsigned i = 0 ; i &lt; util_transfer.size ; i ++) begin
-      req.wait_state[i] = 2;
-      // For reads, populate req with the random &quot;readback&quot; data of the size
-      // requested in util_transfer
-      if( req.read_write == READ ) begin : READ_block
-        if (!m_mem.exists(util_transfer.addr + i)) begin
-          m_mem[util_transfer.addr + i] = $urandom;
-        end
-        req.data[i] = m_mem[util_transfer.addr + i];
-      end
-    end
-  endtask
-
-  function void post_do(uvm_sequence_item this_item);
-    // For writes, update the m_mem associative array
-    if( util_transfer.read_write == WRITE ) begin : WRITE_block
-      for(int unsigned i = 0 ; i &lt; req.size ; i ++) begin : for_block
-        m_mem[req.addr + i] = req.data[i];
-      end : for_block
-    end
-  endfunction
-
-  virtual task body();
-     uvm_phase p;
-    `uvm_info(get_type_name(),
-      $sformatf(&quot;%s starting...&quot;,
-      get_sequence_path()), UVM_MEDIUM);
-
-    $cast(req, create_item(ubus_transfer::get_type(), p_sequencer, &quot;req&quot;));
-    p = get_starting_phase();
-
-    forever
-    begin
-      p_sequencer.addr_ph_port.peek(util_transfer);
-
-      // Need to raise/drop objection before each item because we don&#x27;t want
-      // to be stopped in the middle of a transfer.
-      p.raise_objection(this);
-
-      start_item(req);
-      finish_item(req);
-
-      p.drop_objection(this);
-    end
-  endtask : body
-
-endclass : slave_memory_seq
-
-
-</textarea>
-  <script src="../../../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../../../js/page_common.js"></script>
+  <script src="../../../../../js/code_studio.js"></script>
 </body>
 
 </html>

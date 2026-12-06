@@ -137,72 +137,8 @@
 <tr id="L62"><td class="ln" data-line="62"><a href="#L62">62</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L63"><td class="ln" data-line="63"><a href="#L63">63</a></td><td class="code"><span class="sv-preproc">`endif</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// -----------------------------------------------------------------------------
-// alu_driver.sv - Driver Instrumented with `uvm_do_callbacks (Chapter 8)
-// -----------------------------------------------------------------------------
-`ifndef ALU_DRIVER_SV
-`define ALU_DRIVER_SV
-
-class alu_driver extends uvm_driver #(alu_item);
-  `uvm_component_utils(alu_driver)
-  `uvm_register_cb(alu_driver, alu_driver_cb)
-
-  alu_agent_cfg  cfg;
-  virtual alu_if vif;
-
-  function new(string name = &quot;alu_driver&quot;, uvm_component parent = null);
-    super.new(name, parent);
-  endfunction
-
-  virtual function void build_phase(uvm_phase phase);
-    super.build_phase(phase);
-    if (!uvm_config_db#(alu_agent_cfg)::get(this, &quot;&quot;, &quot;cfg&quot;, cfg)) begin
-      `uvm_fatal(&quot;DRV&quot;, &quot;Configuration object &#x27;cfg&#x27; not found in uvm_config_db&quot;)
-    end
-    vif = cfg.vif;
-  endfunction
-
-  virtual task run_phase(uvm_phase phase);
-    vif.reset_signals();
-    @(posedge vif.rst_n);
-    @(vif.drv_cb);
-
-    forever begin
-      alu_item req;
-      seq_item_port.get(req);
-      `uvm_do_callbacks(alu_driver, alu_driver_cb, pre_drive(this, req))
-      drive_and_respond(req);
-    end
-  endtask
-
-  virtual task drive_and_respond(alu_item req);
-    alu_item rsp;
-    vif.drv_cb.in_valid &lt;= 1&#x27;b1;
-    vif.drv_cb.op       &lt;= req.op;
-    vif.drv_cb.a        &lt;= req.a;
-    vif.drv_cb.b        &lt;= req.b;
-    vif.drv_cb.tag      &lt;= req.tag;
-
-    do @(vif.drv_cb); while (!vif.drv_cb.in_ready);
-    vif.drv_cb.in_valid &lt;= 1&#x27;b0;
-
-    do @(vif.drv_cb); while (!vif.drv_cb.out_valid);
-    rsp = alu_item::type_id::create(&quot;rsp&quot;);
-    rsp.set_id_info(req);
-    rsp.op       = req.op;
-    rsp.a        = req.a;
-    rsp.b        = req.b;
-    rsp.tag      = vif.drv_cb.out_tag;
-    rsp.result   = vif.drv_cb.result;
-    rsp.err_flag = vif.drv_cb.err_flag;
-    seq_item_port.put(rsp);
-  endtask
-endclass
-
-`endif
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>

@@ -154,87 +154,8 @@
 <tr id="L77"><td class="ln" data-line="77"><a href="#L77">77</a></td><td class="code">   <span class="sv-keyword-decl">endtask</span></td></tr>
 <tr id="L78"><td class="ln" data-line="78"><a href="#L78">78</a></td><td class="code"><span class="sv-keyword-decl">endclass</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// 
-// -------------------------------------------------------------
-//    Copyright 2011 Synopsys, Inc.
-//    All Rights Reserved Worldwide
-// 
-//    Licensed under the Apache License, Version 2.0 (the
-//    &quot;License&quot;); you may not use this file except in
-//    compliance with the License.  You may obtain a copy of
-//    the License at
-// 
-//        http://www.apache.org/licenses/LICENSE-2.0
-// 
-//    Unless required by applicable law or agreed to in
-//    writing, software distributed under the License is
-//    distributed on an &quot;AS IS&quot; BASIS, WITHOUT WARRANTIES OR
-//    CONDITIONS OF ANY KIND, either express or implied.  See
-//    the License for the specific language governing
-//    permissions and limitations under the License.
-// -------------------------------------------------------------
-//
-
-
-`uvm_analysis_imp_decl(_sym_sb_expected)
-`uvm_analysis_imp_decl(_sym_sb_observed)
-                       
-class sym_sb extends uvm_component;
-
-   uvm_analysis_imp_sym_sb_expected#(vip_tr, sym_sb) expected;
-   uvm_analysis_imp_sym_sb_observed#(vip_tr, sym_sb) observed;
-
-   int n_obs_thresh = 10;
-   local int m_n_obs;
-
-   local bit [7:0] m_sb[$];
-
-   `uvm_component_utils(sym_sb)
-
-   function new(string name, uvm_component parent = null);
-      super.new(name, parent);
-      expected = new(&quot;expected&quot;, this);
-      observed = new(&quot;observed&quot;, this);
-   endfunction
-
-   function void build_phase(uvm_phase phase);
-      void&#x27;(uvm_config_db#(int)::get(this, &quot;&quot;, &quot;n_obs_thresh&quot;, n_obs_thresh));
-   endfunction
-
-   function void write_sym_sb_expected(vip_tr tr);
-      `uvm_info(&quot;SB/EXP&quot;, $sformatf(&quot;Expected: 0x%h&quot;, tr.chr), UVM_MEDIUM)
-      m_sb.push_back(tr.chr);
-   endfunction
-
-   function void write_sym_sb_observed(vip_tr tr);
-      bit [7:0] exp;
-      
-      `uvm_info(&quot;SB/OBS&quot;, $sformatf(&quot;Observed: 0x%h&quot;, tr.chr), UVM_MEDIUM)
-
-      exp = m_sb.pop_front();
-      if (tr.chr !== exp) begin
-         `uvm_error(&quot;SB/MISMTCH&quot;,
-                    $sformatf(&quot;Symbol 0x%h observed instead of expected 0x%h&quot;,
-                              tr.chr, exp));
-      end
-      m_n_obs++;
-   endfunction
-
-
-   task reset_phase(uvm_phase phase);
-      m_n_obs = 0;
-      m_sb.delete();
-   endtask
-            
-   task main_phase(uvm_phase phase);
-      phase.raise_objection(this, &quot;Have not checked enough data&quot;);
-      wait (m_n_obs &gt; n_obs_thresh);
-      phase.drop_objection(this, &quot;Enough data has been observed&quot;);
-   endtask
-endclass
-</textarea>
-  <script src="../../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../../js/page_common.js"></script>
+  <script src="../../../../js/code_studio.js"></script>
 </body>
 
 </html>

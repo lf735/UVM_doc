@@ -346,8 +346,15 @@
 
       let initialVer = '1.2';
       try {
-        if (window.parent && window.parent !== window && window.parent.UVM_ACTIVE_VERSION) {
-          initialVer = window.parent.UVM_ACTIVE_VERSION;
+        if (window.parent && window.parent !== window) {
+          const pv = window.parent.__UVM_ACTIVE_VERSION__;
+          if (pv && pv.id) {
+            initialVer = pv.id;
+          } else if (window.parent.UVM_ACTIVE_VERSION) {
+            initialVer = window.parent.UVM_ACTIVE_VERSION;
+          } else {
+            initialVer = localStorage.getItem(VERSION_STORAGE_KEY) || '1.2';
+          }
         } else {
           initialVer = localStorage.getItem(VERSION_STORAGE_KEY) || '1.2';
         }
@@ -361,6 +368,7 @@
     });
 
     window.addEventListener('message', (e) => {
+      if (e.source !== window && e.source !== window.parent) return;
       if (!e.data || typeof e.data !== 'object') return;
       if (e.data.theme) {
         applyTheme(e.data.theme);

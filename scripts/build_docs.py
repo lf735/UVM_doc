@@ -16,6 +16,7 @@ import json
 import shutil
 import argparse
 import posixpath
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 # Paths
@@ -3541,6 +3542,15 @@ def build_uvm_unified_views(search_only: bool = False) -> dict:
     return stats
 
 
+def _build_1800_2_worker(task):
+    ver_cfg, unified_src_to_doc, search_only = task
+    return ver_cfg["id"], build_1800_2_docs.build_source_views_only(
+        ver_cfg,
+        unified_src_to_doc=unified_src_to_doc,
+        search_only=search_only,
+    )
+
+
 def main():
     global OVERLAY_IDX
     parser = argparse.ArgumentParser(description="UVM Unified Multi-Version Documentation & Web Source Viewer Generator")
@@ -3584,16 +3594,19 @@ def main():
     doc_to_src_by_ver = {}
     src_to_doc_by_ver = {}
 
-    for ver_cfg in versions:
-        vid = ver_cfg["id"]
-        if ver_cfg.get("hasLegacyNaturalDocs", True):
-            continue
-        is_target = vid in target_ids
-        res = build_1800_2_docs.build_source_views_only(
-            ver_cfg,
-            unified_src_to_doc=SRC_TO_DOC_MAP,
-            search_only=(args.search_only or not is_target),
-        )
+    ieee_tasks = [
+        (ver_cfg, SRC_TO_DOC_MAP, (args.search_only or ver_cfg["id"] not in target_ids))
+        for ver_cfg in versions
+        if not ver_cfg.get("hasLegacyNaturalDocs", True)
+    ]
+    if not args.search_only and len(target_ids) > 1 and len(ieee_tasks) > 1:
+        max_workers = min(4, os.cpu_count() or 2, len(ieee_tasks))
+        with ProcessPoolExecutor(max_workers=max_workers) as pool:
+            worker_results = list(pool.map(_build_1800_2_worker, ieee_tasks))
+    else:
+        worker_results = [_build_1800_2_worker(t) for t in ieee_tasks]
+
+    for vid, res in worker_results:
         stats_by_ver[vid] = res["stats"]
         source_trees_by_ver[vid] = res["sourceTree"]
         doc_to_src_by_ver[vid] = res["docToSrc"]

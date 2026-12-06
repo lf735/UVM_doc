@@ -1471,6 +1471,7 @@
         }
       } catch (e) { }
       window.addEventListener('message', function (e) {
+        if (e.source !== window && e.source !== window.parent) return;
         if (e && e.data && e.data.type === 'searchNavBarVisibility') {
           stickyBar.classList.toggle('has-search-pilot', !!e.data.visible);
         }

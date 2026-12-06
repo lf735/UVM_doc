@@ -122,57 +122,8 @@
 <tr id="L47"><td class="ln" data-line="47"><a href="#L47">47</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L48"><td class="ln" data-line="48"><a href="#L48">48</a></td><td class="code"><span class="sv-preproc">`endif</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// -----------------------------------------------------------------------------
-// alu_test.sv - Subsystem Test Exercising DPI-C &amp; Vertical Reuse (Ch.12)
-// -----------------------------------------------------------------------------
-`ifndef ALU_TEST_SV
-`define ALU_TEST_SV
-
-class alu_base_test extends uvm_test;
-  `uvm_component_utils(alu_base_test)
-
-  soc_subsys_cfg subsys_cfg;
-  soc_subsys_env subsys_env;
-
-  function new(string name = &quot;alu_base_test&quot;, uvm_component parent = null);
-    super.new(name, parent);
-  endfunction
-
-  virtual function void build_phase(uvm_phase phase);
-    super.build_phase(phase);
-    subsys_cfg = soc_subsys_cfg::type_id::create(&quot;subsys_cfg&quot;);
-    if (!uvm_config_db#(virtual alu_if)::get(this, &quot;&quot;, &quot;alu_vif&quot;, subsys_cfg.alu_cfg.data_agent_cfg.vif))
-      `uvm_fatal(&quot;TEST&quot;, &quot;Missing alu_vif&quot;)
-    if (!uvm_config_db#(virtual apb_if)::get(this, &quot;&quot;, &quot;apb_vif&quot;, subsys_cfg.alu_cfg.apb_cfg.vif))
-      `uvm_fatal(&quot;TEST&quot;, &quot;Missing apb_vif&quot;)
-
-    subsys_cfg.passive_reuse_mode = 1&#x27;b0;
-    uvm_config_db#(soc_subsys_cfg)::set(this, &quot;subsys_env&quot;, &quot;subsys_cfg&quot;, subsys_cfg);
-    subsys_env = soc_subsys_env::type_id::create(&quot;subsys_env&quot;, this);
-  endfunction
-
-  virtual task configure_phase(uvm_phase phase);
-    uvm_status_e status;
-    phase.raise_objection(this);
-    subsys_env.block_alu_env.reg_model.SAT_LIMIT.write(status, 32&#x27;h0000_0800, UVM_FRONTDOOR);
-    subsys_env.block_alu_env.reg_model.CTRL.write(status, 32&#x27;h0000_0003, UVM_FRONTDOOR);
-    phase.drop_objection(this);
-  endtask
-
-  virtual task main_phase(uvm_phase phase);
-    alu_virtual_seq vseq;
-    phase.raise_objection(this);
-    vseq = alu_virtual_seq::type_id::create(&quot;vseq&quot;);
-    vseq.start(subsys_env.block_alu_env.v_seqr);
-    #40ns;
-    phase.drop_objection(this);
-  endtask
-endclass
-
-`endif
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>

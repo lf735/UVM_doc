@@ -772,6 +772,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (doc && doc.documentElement) {
         doc.documentElement.classList.add('theme-transitioning');
         doc.documentElement.setAttribute('data-theme', theme);
+        doc.documentElement.style.colorScheme = theme;
       }
     });
 
@@ -2961,6 +2962,17 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!sidebarContent || sidebarContent._delegatedBound) return;
     sidebarContent._delegatedBound = true;
 
+    function scrollSidebarNearest(el) {
+      if (!el || !sidebarContent) return;
+      const cRect = sidebarContent.getBoundingClientRect();
+      const eRect = el.getBoundingClientRect();
+      if (eRect.top < cRect.top) {
+        sidebarContent.scrollTop += (eRect.top - cRect.top - 8);
+      } else if (eRect.bottom > cRect.bottom) {
+        sidebarContent.scrollTop += (eRect.bottom - cRect.bottom + 8);
+      }
+    }
+
     sidebarContent.addEventListener('click', (e) => {
       // 1. Collapsible group headers: Clicking chevron button toggles expand/collapse
       const chevronBtn = e.target.closest('.nav-group-chevron-btn');
@@ -2990,9 +3002,7 @@ document.addEventListener('DOMContentLoaded', () => {
         link.classList.add('active');
         const row = link.closest('.hierarchy-row');
         if (row) row.classList.add('active');
-        try {
-          link.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        } catch (err) { }
+        scrollSidebarNearest(link);
 
         // Make sure all ancestor groups are expanded so the active item is in plain view
         let p = link.parentElement;
@@ -3095,9 +3105,7 @@ document.addEventListener('DOMContentLoaded', () => {
             el.classList.add('active');
             found = true;
             currentActiveIndexKey = el.getAttribute('data-index-key');
-            try {
-              el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-            } catch (e) { }
+            scrollSidebarNearest(el);
           } else {
             el.classList.remove('active');
           }
@@ -3358,7 +3366,7 @@ document.addEventListener('DOMContentLoaded', () => {
             searchResults.innerHTML = `<li style="padding:3rem 1.5rem; text-align:center; color:var(--text-muted); font-size:0.875rem">
               <div style="font-size:1.75rem; margin-bottom:0.6rem; opacity:0.65;">🔍</div>
               <strong style="color:var(--text-main); font-size:0.95rem;">Type to search UVM documentation</strong><br>
-              <span style="font-size:0.8rem; margin-top:0.35rem; display:inline-block; opacity:0.75;">Search 3,096 classes, methods, tasks, macros, files and interactive examples</span>
+              <span style="font-size:0.8rem; margin-top:0.35rem; display:inline-block; opacity:0.75;">Search classes, methods, tasks, macros, files and interactive examples</span>
             </li>`;
           }
         }
@@ -4617,12 +4625,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (isTutorial) {
         window.openTutorialView(item.doc);
       } else if (item.doc) {
-        if (currentMode === 'split' && item.src) {
-          loadDoc(item.doc, true, false);
-          loadSource(item.src, true, false);
-        } else {
-          loadDoc(item.doc);
-        }
+        loadDoc(item.doc);
       } else if (item.src) {
         loadSource(item.src);
       }

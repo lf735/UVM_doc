@@ -91,26 +91,8 @@
 <tr id="L16"><td class="ln" data-line="16"><a href="#L16">16</a></td><td class="code"><span class="sv-proto-name" style="font-weight:700">run</span><span class="sv-op">:</span></td></tr>
 <tr id="L17"><td class="ln" data-line="17"><a href="#L17">17</a></td><td class="code"><span class="sv-ident">	vsim -c -coverage -do &quot;run -all; coverage report -detail; quit -f&quot; tb_top +UVM_TESTNAME=alu_capstone_full_test +INJECT_ERR=1</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none"># Makefile.questa - Chapter 13 Capstone Complete UVM 1.2 Environment
-UVM_HOME ?= $(QUESTA_HOME)/verilog_src/uvm-1.2
-
-all: comp run
-
-comp:
-	vlib work
-	vlog +incdir+$(UVM_HOME)/src +incdir+. \
-		$(UVM_HOME)/src/uvm_pkg.sv \
-		../dut/pkt_alu.sv \
-		alu_if.sv \
-		apb_if.sv \
-		tb_top.sv \
-		../c_model/pkt_alu_ref.c
-
-run:
-	vsim -c -coverage -do &quot;run -all; coverage report -detail; quit -f&quot; tb_top +UVM_TESTNAME=alu_capstone_full_test +INJECT_ERR=1
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>

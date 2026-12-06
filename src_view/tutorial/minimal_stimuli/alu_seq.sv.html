@@ -108,43 +108,8 @@
 <tr id="L33"><td class="ln" data-line="33"><a href="#L33">33</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L34"><td class="ln" data-line="34"><a href="#L34">34</a></td><td class="code"><span class="sv-preproc">`endif</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// -----------------------------------------------------------------------------
-// alu_seq.sv - Minimal Stimulus Sequence (Chapter 3)
-// -----------------------------------------------------------------------------
-`ifndef ALU_SEQ_SV
-`define ALU_SEQ_SV
-
-class alu_smoke_seq extends uvm_sequence #(alu_item);
-  `uvm_object_utils(alu_smoke_seq)
-
-  rand int unsigned num_items = 4;
-
-  function new(string name = &quot;alu_smoke_seq&quot;);
-    super.new(name);
-  endfunction
-
-  virtual task body();
-    alu_item req;
-    `uvm_info(&quot;SEQ&quot;, $sformatf(&quot;Starting smoke sequence (%0d items)&quot;, num_items), UVM_LOW)
-
-    for (int i = 0; i &lt; num_items; i++) begin
-      req = alu_item::type_id::create($sformatf(&quot;req_%0d&quot;, i));
-      start_item(req);
-      if (!req.randomize() with { tag == local::i[3:0]; }) begin
-        `uvm_fatal(&quot;SEQ&quot;, &quot;Randomization failed for alu_item&quot;)
-      end
-      `uvm_info(&quot;SEQ&quot;, $sformatf(&quot;Sending %s&quot;, req.convert2string()), UVM_MEDIUM)
-      finish_item(req);
-    end
-
-    `uvm_info(&quot;SEQ&quot;, &quot;Completed smoke sequence&quot;, UVM_LOW)
-  endtask
-endclass
-
-`endif
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>

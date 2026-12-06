@@ -340,7 +340,7 @@ Chaque évolution doit être validée par une suite de vérifications à trois n
 │  - verify_stepper_calibration.py (calibration des 5 piliers & logs)    │
 │  - verify_tutorial.py (validation data-driven du tutoriel & Capstone)   │
 │  - verify_source_notes.py (notes sources & 0 fuite Apache sur 39 suites)│
-│  - scripts/run_tests.py (orchestrateur unifié des 12 suites CI/local)  │
+│  - scripts/run_tests.py (orchestrateur unifié des 14 suites CI/local)  │
 └───────────────────────────────────┬────────────────────────────────────┘
                                     │
 ┌───────────────────────────────────▼────────────────────────────────────┐
@@ -352,7 +352,7 @@ Chaque évolution doit être validée par une suite de vérifications à trois n
 ### 4.1 Check-list de Vérification Obligatoire
 
 Avant de valider une version :
-- [ ] **Suite Unifiée (CI & Local)** : `python scripts/run_tests.py` exécute les 13 suites (incluant `verify_multiversion.py`) et retourne `0` (`13/13 PASS`).
+- [ ] **Suite Unifiée (CI & Local)** : `python scripts/run_tests.py` exécute les 14 suites (incluant `verify_example_logs.py` et `verify_multiversion.py`) et retourne `0` (`14/14 PASS`).
 - [ ] **Architecture Multi-Versions Unifiée (`UVM 1.2` + `IEEE 1800.2-2017/2020`)** : `config/uvm_versions.json` déclare 10 releases compilées dans une unique documentation `docs_view/` par overlay (`vm` 10 bits, signatures/héritage dynamiques, badges cliquables à infobulle éphémère, toggle *Show removed / other versions*) avec 10 arborescences `src_view/` dédiées, un index unifié (`js/search_data.js`, `js/uvm_symbol_quick.js`, `data/rag_*` filtré par `vm`), `#/doc/...` inchangé pour `1.2` (défaut) et `#/v/<id>/...`, `#/compare`, `#/migration`, `#/release-notes` pour l'évolution inter-versions.
 - [ ] **Tutoriel Modulaire (`tutorial_content/`)** : `tutorial_manifest.yaml` + `chapters/<slug>.md` + `tutorial_capstone_graph.yaml` génèrent `tutorial_view/<slug>.html`, `src_view/tutorial/<slug>/` et `js/tutorial_meta.js` sans compteurs codés en dur ; `verify_tutorial.py` valide la correspondance 1:1.
 - [ ] **Vérification Syntaxique JavaScript (V8)** : `python scripts/verify_js_syntax.py` valide tous les fichiers `js/*.js` (`node --check`), les bundles `js/doc_topics/*.js` et les blocs `<script>` inline des pages HTML racines (`0` `SyntaxError` / redéclaration `const`/`let`).
@@ -367,7 +367,7 @@ Avant de valider une version :
 - [ ] **Validation des Studios** : `python scripts/verify_examples.py` (28/28 assertions validées).
 - [ ] **Validation des Scénarios & Logs** : `python scripts/verify_stepper_calibration.py` (5/5 piliers vérifiés).
 - [ ] **Validation des Notes Sources** : `python scripts/verify_source_notes.py` (39/39 suites validées, zéro fuite de licence Apache).
-- [ ] **Suite Unifiée Complète** : `python scripts/run_tests.py` (12/12 suites au vert, incluant `verify_js_syntax.py`, `verify_code_containers.py` et `verify_code_editor_tools.py` sur les 650 vues sources + 39 studios d'exemples).
+- [ ] **Suite Unifiée Complète** : `python scripts/run_tests.py` (14/14 suites au vert, incluant `verify_js_syntax.py`, `verify_code_containers.py` et `verify_code_editor_tools.py` sur les 650 vues sources + 39 studios d'exemples).
 - [ ] **Stabilité de la Barre de Titre (Ancres & Mobile)** : Ouvrir une URL avec ancre (`#/doc/...#...` ou `#/src/...#L...`) sur desktop et mobile (`<= 860px`) : `.app-header` reste fixée en haut, `.view-switcher` est masqué sur mobile et `#open-full-doc` affiche d'emblée l'icône Source.
 - [ ] **Ouverture & URL des Sources d'Exemple** : Cliquer sur un fichier dans la bannière d'un exemple ouvre `src_view/examples/<catégorie>/<suite>/<fichier>.html` en Split View sur desktop (`#/split?doc=...&src=examples/...`) ou en vue Source sur mobile (`#/src/examples/...`), et changer d'onglet dans le Code Studio en Split View synchronise le panneau droit et l'URL.
 - [ ] **Focus Clavier Immédiat en Recherche Modale** : Cliquer sur la barre de recherche ou appuyer sur `/` active immédiatement la saisie clavier et présélectionne la requête en cours.

@@ -138,7 +138,7 @@
 <tr id="L61"><td class="ln" data-line="61"><a href="#L61">61</a></td><td class="code">    <span class="sv-constant">super</span><span class="sv-op">.</span><span class="sv-method clickable-uvm-sym" data-sym="set_string_local" data-sym-kind="method" data-sym-base="uvm_component" title="Click to view set_string_local method documentation">set_string_local</span><span class="sv-op">(</span><span class="sv-ident">field_name</span><span class="sv-op">,</span> <span class="sv-ident">value</span><span class="sv-op">,</span> <span class="sv-ident">recurse</span><span class="sv-op">)</span><span class="sv-op">;</span></td></tr>
 <tr id="L62"><td class="ln" data-line="62"><a href="#L62">62</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L63"><td class="ln" data-line="63"><a href="#L63">63</a></td><td class="code">    <span class="sv-ident">index</span> <span class="sv-op">=</span> <span class="sv-uvm-type">uvm_get_array_index_string</span><span class="sv-op">(</span><span class="sv-ident">field_name</span><span class="sv-op">,</span> <span class="sv-ident">wildcarded</span><span class="sv-op">)</span><span class="sv-op">;</span></td></tr>
-<tr id="L64"><td class="ln" data-line="64"><a href="#L64">64</a></td><td class="code">    <span class="sv-keyword">if</span><span class="sv-op">(</span><span class="sv-op">!</span><span class="sv-ident">wildcarded</span> <span class="sv-op">&amp;&amp;</span> <span class="sv-uvm-type">uvm_is_match</span><span class="sv-op">(</span><span class="sv-ident">field_name</span><span class="sv-op">,</span> <span class="sv-op">{</span><span class="sv-string">&quot;myaa[&quot;</span><span class="sv-op">,</span> <span class="sv-ident">index</span><span class="sv-op">,</span> <span class="sv-string">&quot;]&quot;</span><span class="sv-op">}</span><span class="sv-op">)</span><span class="sv-op">)</span></td></tr>
+<tr id="L64"><td class="ln" data-line="64"><a href="#L64">64</a></td><td class="code">    <span class="sv-keyword">if</span><span class="sv-op">(</span><span class="sv-op">!</span><span class="sv-ident">wildcarded</span> <span class="sv-op">&amp;&amp;</span> <span class="sv-method clickable-uvm-sym" data-sym="uvm_is_match" data-sym-kind="method" data-sym-base="uvm_component" title="Click to view uvm_is_match method documentation">uvm_is_match</span><span class="sv-op">(</span><span class="sv-ident">field_name</span><span class="sv-op">,</span> <span class="sv-op">{</span><span class="sv-string">&quot;myaa[&quot;</span><span class="sv-op">,</span> <span class="sv-ident">index</span><span class="sv-op">,</span> <span class="sv-string">&quot;]&quot;</span><span class="sv-op">}</span><span class="sv-op">)</span><span class="sv-op">)</span></td></tr>
 <tr id="L65"><td class="ln" data-line="65"><a href="#L65">65</a></td><td class="code">    <span class="sv-ident">myaa</span><span class="sv-op">[</span><span class="sv-ident">index</span><span class="sv-op">]</span> <span class="sv-op">=</span> <span class="sv-ident">value</span><span class="sv-op">;</span></td></tr>
 <tr id="L66"><td class="ln" data-line="66"><a href="#L66">66</a></td><td class="code">  <span class="sv-keyword-decl">endfunction</span></td></tr>
 <tr id="L67"><td class="ln" data-line="67"><a href="#L67">67</a></td><td class="code">&nbsp;</td></tr>
@@ -146,79 +146,8 @@
 <tr id="L69"><td class="ln" data-line="69"><a href="#L69">69</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L70"><td class="ln" data-line="70"><a href="#L70">70</a></td><td class="code"><span class="sv-preproc">`endif</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">//----------------------------------------------------------------------
-//   Copyright 2007-2010 Mentor Graphics Corporation
-//   Copyright 2007-2011 Cadence Design Systems, Inc.
-//   Copyright 2010-2011 Synopsys, Inc.
-//   All Rights Reserved Worldwide
-//
-//   Licensed under the Apache License, Version 2.0 (the
-//   &quot;License&quot;); you may not use this file except in
-//   compliance with the License.  You may obtain a copy of
-//   the License at
-//
-//       http://www.apache.org/licenses/LICENSE-2.0
-//
-//   Unless required by applicable law or agreed to in
-//   writing, software distributed under the License is
-//   distributed on an &quot;AS IS&quot; BASIS, WITHOUT WARRANTIES OR
-//   CONDITIONS OF ANY KIND, either express or implied.  See
-//   the License for the specific language governing
-//   permissions and limitations under the License.
-//----------------------------------------------------------------------
-`ifndef CLASSC_SVH
-`define CLASSC_SVH
-
-class C extends uvm_component;
-  int v=0;
-  int s=0;
-  string myaa [string];
-  function new(string name, uvm_component parent);
-    super.new(name, parent);
-  endfunction
-
-  function void build_phase(uvm_phase phase);
-    string str;
-    super.build_phase(phase);
-    void&#x27;(uvm_config_int::get(this, &quot;&quot;, &quot;v&quot;, v));
-    void&#x27;(uvm_config_int::get(this, &quot;&quot;, &quot;s&quot;, s));
-    if(uvm_config_string::get(this, &quot;&quot;, &quot;myaa[foo]&quot;, str)) myaa[&quot;foo&quot;] = str;
-    if(uvm_config_string::get(this, &quot;&quot;, &quot;myaa[bar]&quot;, str)) myaa[&quot;bar&quot;] = str;
-    if(uvm_config_string::get(this, &quot;&quot;, &quot;myaa[foobar]&quot;, str)) myaa[&quot;foobar&quot;] = str;
-  endfunction
-
-  function string get_type_name();
-    return &quot;C&quot;;
-  endfunction
-
-  function void do_print(uvm_printer printer);
-    printer.print_field(&quot;v&quot;, v, 32);
-    printer.print_field(&quot;s&quot;, s, 32);
-    printer.print_array_header(&quot;myaa&quot;, myaa.num(), &quot;aa_string_string&quot;);
-    foreach(myaa[i])
-      printer.print_string($sformatf(&quot;myaa[%0s]&quot;, i), myaa[i]);
-    printer.print_array_footer();
-  endfunction
-
-  function void set_string_local (string  field_name,
-                                                 string  value,
-                                                 bit     recurse=1);
-    string index;
-    bit wildcarded;
-    //call the super function to get child recursion and any registered fields
-    super.set_string_local(field_name, value, recurse);
-
-    index = uvm_get_array_index_string(field_name, wildcarded);
-    if(!wildcarded &amp;&amp; uvm_is_match(field_name, {&quot;myaa[&quot;, index, &quot;]&quot;}))
-    myaa[index] = value;
-  endfunction
-
-endclass
-
-`endif
-</textarea>
-  <script src="../../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../../js/page_common.js"></script>
+  <script src="../../../../js/code_studio.js"></script>
 </body>
 
 </html>

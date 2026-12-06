@@ -133,68 +133,8 @@
 <tr id="L58"><td class="ln" data-line="58"><a href="#L58">58</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L59"><td class="ln" data-line="59"><a href="#L59">59</a></td><td class="code"><span class="sv-preproc">`endif</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// -----------------------------------------------------------------------------
-// alu_test.sv - Base Test &amp; Factory Override Test (Chapter 4)
-// -----------------------------------------------------------------------------
-`ifndef ALU_TEST_SV
-`define ALU_TEST_SV
-
-class alu_base_test extends uvm_test;
-  `uvm_component_utils(alu_base_test)
-
-  alu_env_cfg env_cfg;
-  alu_env     env;
-
-  function new(string name = &quot;alu_base_test&quot;, uvm_component parent = null);
-    super.new(name, parent);
-  endfunction
-
-  virtual function void build_phase(uvm_phase phase);
-    super.build_phase(phase);
-    env_cfg = alu_env_cfg::type_id::create(&quot;env_cfg&quot;);
-    if (!uvm_config_db#(virtual alu_if)::get(this, &quot;&quot;, &quot;alu_vif&quot;, env_cfg.data_agent_cfg.vif)) begin
-      `uvm_fatal(&quot;TEST&quot;, &quot;Missing alu_vif in uvm_config_db&quot;)
-    end
-    env_cfg.data_agent_cfg.is_active = UVM_ACTIVE;
-    uvm_config_db#(alu_env_cfg)::set(this, &quot;env&quot;, &quot;env_cfg&quot;, env_cfg);
-    env = alu_env::type_id::create(&quot;env&quot;, this);
-  endfunction
-
-  virtual function void end_of_elaboration_phase(uvm_phase phase);
-    super.end_of_elaboration_phase(phase);
-    uvm_top.print_topology();
-  endfunction
-
-  virtual task run_phase(uvm_phase phase);
-    alu_smoke_seq seq;
-    phase.raise_objection(this);
-    seq = alu_smoke_seq::type_id::create(&quot;seq&quot;);
-    seq.num_items = env_cfg.data_agent_cfg.default_num_items;
-    seq.start(env.data_agent.seqr);
-    #40ns;
-    phase.drop_objection(this);
-  endtask
-endclass
-
-class alu_mul_factory_test extends alu_base_test;
-  `uvm_component_utils(alu_mul_factory_test)
-
-  function new(string name = &quot;alu_mul_factory_test&quot;, uvm_component parent = null);
-    super.new(name, parent);
-  endfunction
-
-  virtual function void build_phase(uvm_phase phase);
-    // Apply global factory type override BEFORE building child hierarchy
-    alu_item::type_id::set_type_override(alu_mul_only_item::get_type());
-    super.build_phase(phase);
-    uvm_factory::get().print();
-  endfunction
-endclass
-
-`endif
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>

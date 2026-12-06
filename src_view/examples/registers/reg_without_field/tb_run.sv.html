@@ -154,87 +154,8 @@
 <tr id="L77"><td class="ln" data-line="77"><a href="#L77">77</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L78"><td class="ln" data-line="78"><a href="#L78">78</a></td><td class="code"><span class="sv-keyword-decl">endprogram</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// 
-// -------------------------------------------------------------
-//    Copyright 2004-2011 Synopsys, Inc.
-//    Copyright 2010 Mentor Graphics Corporation
-//    Copyright 2010-2011 Cadence Design Systems, Inc.
-//    All Rights Reserved Worldwide
-// 
-//    Licensed under the Apache License, Version 2.0 (the
-//    &quot;License&quot;); you may not use this file except in
-//    compliance with the License.  You may obtain a copy of
-//    the License at
-// 
-//        http://www.apache.org/licenses/LICENSE-2.0
-// 
-//    Unless required by applicable law or agreed to in
-//    writing, software distributed under the License is
-//    distributed on an &quot;AS IS&quot; BASIS, WITHOUT WARRANTIES OR
-//    CONDITIONS OF ANY KIND, either express or implied.  See
-//    the License for the specific language governing
-//    permissions and limitations under the License.
-// -------------------------------------------------------------
-// 
-
-`include &quot;uvm_pkg.sv&quot;
-
-program tb;
-
-import uvm_pkg::*;
-
-`include &quot;regmodel.sv&quot;
-`include &quot;tb_env.sv&quot;
-
-
-class tb_test extends uvm_test;
-
-   function new(string name = &quot;tb_test&quot;, uvm_component parent = null);
-      super.new(name, parent);
-   endfunction
-
-   
-   virtual task run_phase(uvm_phase phase);
-      tb_env env;
-      uvm_status_e status;
-      uvm_reg_data_t dat;
-
-      phase.raise_objection(this);
-      
-      if (!$cast(env, uvm_top.find(&quot;env&quot;)) || env == null) begin
-         `uvm_fatal(&quot;test&quot;, &quot;Cannot find tb_env&quot;);
-      end
-
-      env.regmodel.R.reset();
-      env.regmodel.R.read(status, dat);
-      if (dat != 8&#x27;h00) `uvm_error(&quot;Test&quot;, $sformatf(&quot;R is not as expected after reset: &#x27;h%0h instead of &#x27;h00&quot;, dat));
-      env.regmodel.R.write(status, 8&#x27;hFF);
-      env.regmodel.R.read(status, dat);
-      if (dat != 8&#x27;hFF) `uvm_error(&quot;Test&quot;, $sformatf(&quot;R is not as expected after write: &#x27;h%0h instead of &#x27;hFF&quot;, dat));
-      void&#x27;(env.regmodel.randomize() with { R.value == 8&#x27;hA5; });
-      dat = env.regmodel.R.get();
-      if (dat != 8&#x27;hA5) `uvm_error(&quot;Test&quot;, $sformatf(&quot;R is not as expected after randomize: &#x27;h%0h instead of &#x27;hA5&quot;, dat));
-            
-      phase.drop_objection(this);
-   endtask
-endclass
-
-
-initial begin automatic uvm_coreservice_t cs_ = uvm_coreservice_t::get();
-
-   static tb_env env = new(&quot;env&quot;);
-   static tb_test test = new(&quot;test&quot;);
-   
-   uvm_report_server svr;
-   svr = cs_.get_report_server();
-   svr.set_max_quit_count(10);
-   run_test();
-end
-
-endprogram
-</textarea>
-  <script src="../../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../../js/page_common.js"></script>
+  <script src="../../../../js/code_studio.js"></script>
 </body>
 
 </html>

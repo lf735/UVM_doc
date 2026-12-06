@@ -631,12 +631,25 @@ def build_database(version_cfg=None, build_sqlite=None):
                 class_depth = 1
                 methods_in_class = {}
                 fields_in_class = {}
+                in_macro_def = False
                 k = h_idx + 1
 
                 while k < len(lines):
                     k_line = lines[k]
                     k_no = k + 1
                     k_strip = k_line.strip()
+
+                    # Skip preprocessor `define macro bodies (single and multi-line)
+                    if in_macro_def:
+                        if not k_line.rstrip().endswith('\\'):
+                            in_macro_def = False
+                        k += 1
+                        continue
+                    if re.match(r'^\s*`define\b', k_line):
+                        if k_line.rstrip().endswith('\\'):
+                            in_macro_def = True
+                        k += 1
+                        continue
 
                     # Nested class tracking
                     if re.match(r'^\s*(?:virtual\s+)?class\s+[a-zA-Z0-9_]+', k_line) and 'typedef' not in k_line and not k_strip.startswith('//'):

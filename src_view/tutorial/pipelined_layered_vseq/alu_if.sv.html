@@ -130,65 +130,8 @@
 <tr id="L55"><td class="ln" data-line="55"><a href="#L55">55</a></td><td class="code">  <span class="sv-ident">c_backpressure</span><span class="sv-op">:</span> <span class="sv-keyword-decl">cover</span> <span class="sv-keyword-decl">property</span> <span class="sv-op">(</span>@<span class="sv-op">(</span><span class="sv-qualifier">posedge</span> <span class="sv-ident">clk</span><span class="sv-op">)</span> <span class="sv-keyword">disable</span> <span class="sv-method">iff</span> <span class="sv-op">(</span><span class="sv-op">!</span><span class="sv-ident">rst_n</span><span class="sv-op">)</span> <span class="sv-ident">in_valid</span> <span class="sv-op">&amp;&amp;</span> <span class="sv-op">!</span><span class="sv-ident">in_ready</span><span class="sv-op">)</span><span class="sv-op">;</span></td></tr>
 <tr id="L56"><td class="ln" data-line="56"><a href="#L56">56</a></td><td class="code"><span class="sv-keyword-decl">endinterface</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// -----------------------------------------------------------------------------
-// alu_if.sv - Virtual Interface with SVA Protocol Assertions (Chapter 6)
-// -----------------------------------------------------------------------------
-interface alu_if (input logic clk, input logic rst_n);
-  logic        in_valid;
-  logic        in_ready;
-  logic [2:0]  op;
-  logic [15:0] a;
-  logic [15:0] b;
-  logic [3:0]  tag;
-
-  logic        out_valid;
-  logic        out_ready;
-  logic [31:0] result;
-  logic [3:0]  out_tag;
-  logic        err_flag;
-
-  clocking drv_cb @(posedge clk);
-    default input #1step output #1;
-    output in_valid, op, a, b, tag, out_ready;
-    input  in_ready, out_valid, result, out_tag, err_flag;
-  endclocking
-
-  clocking mon_cb @(posedge clk);
-    default input #1step;
-    input in_valid, in_ready, op, a, b, tag;
-    input out_valid, out_ready, result, out_tag, err_flag;
-  endclocking
-
-  task automatic reset_signals();
-    in_valid  &lt;= 1&#x27;b0;
-    op        &lt;= 3&#x27;d0;
-    a         &lt;= 16&#x27;d0;
-    b         &lt;= 16&#x27;d0;
-    tag       &lt;= 4&#x27;d0;
-    out_ready &lt;= 1&#x27;b1;
-  endtask
-
-  // SVA 1: Valid request payload must remain stable while stalled (!in_ready)
-  property p_in_valid_stable;
-    @(posedge clk) disable iff (!rst_n)
-    (in_valid &amp;&amp; !in_ready) |=&gt; (in_valid &amp;&amp; $stable({op, a, b, tag}));
-  endproperty
-  a_in_valid_stable: assert property (p_in_valid_stable)
-    else $error(&quot;[SVA] Input payload changed during Valid/Ready stall!&quot;);
-
-  // SVA 2: Output valid must never assert during async/sync reset release
-  property p_out_valid_reset;
-    @(posedge clk) (!rst_n) |-&gt; (!out_valid);
-  endproperty
-  a_out_valid_reset: assert property (p_out_valid_reset)
-    else $error(&quot;[SVA] out_valid asserted while rst_n=0!&quot;);
-
-  // Functional cover property on backpressure
-  c_backpressure: cover property (@(posedge clk) disable iff (!rst_n) in_valid &amp;&amp; !in_ready);
-endinterface
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>

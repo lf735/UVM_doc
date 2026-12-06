@@ -593,6 +593,7 @@
   });
 
   window.addEventListener('message', (e) => {
+    if (e.source !== window && e.source !== window.parent) return;
     if (e.data && typeof e.data === 'object' && e.data.theme) {
       applyTheme(e.data.theme);
     }

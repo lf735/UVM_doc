@@ -112,47 +112,8 @@
 <tr id="L37"><td class="ln" data-line="37"><a href="#L37">37</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L38"><td class="ln" data-line="38"><a href="#L38">38</a></td><td class="code"><span class="sv-preproc">`endif</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// -----------------------------------------------------------------------------
-// alu_minimal_test.sv - Bare-Minimum UVM Test (No Agent/Env Yet) (Chapter 3)
-// -----------------------------------------------------------------------------
-`ifndef ALU_MINIMAL_TEST_SV
-`define ALU_MINIMAL_TEST_SV
-
-class alu_minimal_test extends uvm_test;
-  `uvm_component_utils(alu_minimal_test)
-
-  uvm_sequencer #(alu_item) seqr;
-  alu_driver                drv;
-
-  function new(string name = &quot;alu_minimal_test&quot;, uvm_component parent = null);
-    super.new(name, parent);
-  endfunction
-
-  virtual function void build_phase(uvm_phase phase);
-    super.build_phase(phase);
-    seqr = uvm_sequencer#(alu_item)::type_id::create(&quot;seqr&quot;, this);
-    drv  = alu_driver::type_id::create(&quot;drv&quot;, this);
-  endfunction
-
-  virtual function void connect_phase(uvm_phase phase);
-    super.connect_phase(phase);
-    drv.seq_item_port.connect(seqr.seq_item_export);
-  endfunction
-
-  virtual task run_phase(uvm_phase phase);
-    alu_smoke_seq seq;
-    phase.raise_objection(this, &quot;Starting minimal stimulus&quot;);
-    seq = alu_smoke_seq::type_id::create(&quot;seq&quot;);
-    seq.start(seqr);
-    #40ns;
-    phase.drop_objection(this, &quot;Finished minimal stimulus&quot;);
-  endtask
-endclass
-
-`endif
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>

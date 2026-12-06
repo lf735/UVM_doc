@@ -90,25 +90,8 @@
 <tr id="L15"><td class="ln" data-line="15"><a href="#L15">15</a></td><td class="code"><span class="sv-proto-name" style="font-weight:700">run</span><span class="sv-op">:</span></td></tr>
 <tr id="L16"><td class="ln" data-line="16"><a href="#L16">16</a></td><td class="code"><span class="sv-ident">	vsim -c -do &quot;run -all; quit -f&quot; tb_top +UVM_TESTNAME=alu_base_test</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none"># Makefile.questa - Chapter 10 Register Abstraction Layer (RAL)
-UVM_HOME ?= $(QUESTA_HOME)/verilog_src/uvm-1.2
-
-all: comp run
-
-comp:
-	vlib work
-	vlog +incdir+$(UVM_HOME)/src +incdir+. \
-		$(UVM_HOME)/src/uvm_pkg.sv \
-		../dut/pkt_alu.sv \
-		alu_if.sv \
-		apb_if.sv \
-		tb_top.sv
-
-run:
-	vsim -c -do &quot;run -all; quit -f&quot; tb_top +UVM_TESTNAME=alu_base_test
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>

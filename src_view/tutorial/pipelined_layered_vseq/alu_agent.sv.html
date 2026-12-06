@@ -125,60 +125,8 @@
 <tr id="L50"><td class="ln" data-line="50"><a href="#L50">50</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L51"><td class="ln" data-line="51"><a href="#L51">51</a></td><td class="code"><span class="sv-preproc">`endif</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// -----------------------------------------------------------------------------
-// alu_agent.sv - Agent Instantiating Monitor Always + Active Driver/Seqr (Ch.5)
-// -----------------------------------------------------------------------------
-`ifndef ALU_AGENT_SV
-`define ALU_AGENT_SV
-
-class alu_agent extends uvm_agent;
-  `uvm_component_utils(alu_agent)
-
-  alu_agent_cfg             cfg;
-  uvm_sequencer #(alu_item) seqr;
-  alu_driver                drv;
-  alu_monitor               mon;
-
-  uvm_analysis_port #(alu_item) req_ap;
-  uvm_analysis_port #(alu_item) rsp_ap;
-
-  function new(string name = &quot;alu_agent&quot;, uvm_component parent = null);
-    super.new(name, parent);
-  endfunction
-
-  virtual function void build_phase(uvm_phase phase);
-    super.build_phase(phase);
-    req_ap = new(&quot;req_ap&quot;, this);
-    rsp_ap = new(&quot;rsp_ap&quot;, this);
-
-    if (!uvm_config_db#(alu_agent_cfg)::get(this, &quot;&quot;, &quot;cfg&quot;, cfg)) begin
-      `uvm_fatal(&quot;AGT&quot;, &quot;alu_agent_cfg not found in uvm_config_db&quot;)
-    end
-
-    uvm_config_db#(alu_agent_cfg)::set(this, &quot;mon&quot;, &quot;cfg&quot;, cfg);
-    mon = alu_monitor::type_id::create(&quot;mon&quot;, this);
-
-    if (cfg.is_active == UVM_ACTIVE) begin
-      uvm_config_db#(alu_agent_cfg)::set(this, &quot;drv&quot;, &quot;cfg&quot;, cfg);
-      seqr = uvm_sequencer#(alu_item)::type_id::create(&quot;seqr&quot;, this);
-      drv  = alu_driver::type_id::create(&quot;drv&quot;, this);
-    end
-  endfunction
-
-  virtual function void connect_phase(uvm_phase phase);
-    super.connect_phase(phase);
-    mon.req_ap.connect(req_ap);
-    mon.rsp_ap.connect(rsp_ap);
-    if (cfg.is_active == UVM_ACTIVE) begin
-      drv.seq_item_port.connect(seqr.seq_item_export);
-    end
-  endfunction
-endclass
-
-`endif
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>

@@ -929,12 +929,25 @@
     });
 
     // --- Theme Toggle ---
+    function applyExplorerTheme(theme) {
+      const t = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+      document.documentElement.style.colorScheme = t;
+    }
+    try {
+      const storedTheme = localStorage.getItem('theme');
+      if (storedTheme === 'dark' || storedTheme === 'light') applyExplorerTheme(storedTheme);
+    } catch (e) { }
+    window.addEventListener('message', (e) => {
+      if (e.source !== window && e.source !== window.parent) return;
+      if (e.data && typeof e.data === 'object' && e.data.theme) applyExplorerTheme(e.data.theme);
+    });
     const themeBtn = document.getElementById('theme-toggle');
     themeBtn.addEventListener('click', () => {
-      const html = document.documentElement;
-      const cur = html.getAttribute('data-theme') || 'dark';
+      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
       const next = cur === 'dark' ? 'light' : 'dark';
-      html.setAttribute('data-theme', next);
+      applyExplorerTheme(next);
+      try { localStorage.setItem('theme', next); } catch (e) { }
     });
 
     // --- Tree View Construction ---
@@ -1040,28 +1053,28 @@
       // Lineage breadcrumbs
       const arrowSvg = '<svg class="lineage-arrow" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>';
       const lineageSteps = [
-        ...c.ancestors.slice().reverse().map(a => `<span class="lineage-step"><span class="lineage-pill" onclick="jumpToClass('${a}')">${a}</span>${arrowSvg}</span>`),
-        `<span class="lineage-step current-step"><span class="lineage-pill current">${c.name}</span></span>`
+        ...c.ancestors.slice().reverse().map(a => `<span class="lineage-step"><span class="lineage-pill" onclick="jumpToClass('${escapeHtml(a)}')">${escapeHtml(a)}</span>${arrowSvg}</span>`),
+        `<span class="lineage-step current-step"><span class="lineage-pill current">${escapeHtml(c.name)}</span></span>`
       ];
       const lineageHtml = lineageSteps.join(' ');
 
       // Subclasses
       const subclassesHtml = c.children.length > 0
-        ? c.children.map(ch => `<span class="lineage-pill" onclick="jumpToClass('${ch}')">${ch}</span>`).join(' ')
+        ? c.children.map(ch => `<span class="lineage-pill" onclick="jumpToClass('${escapeHtml(ch)}')">${escapeHtml(ch)}</span>`).join(' ')
         : '<span style="color: var(--text-subtle);">None (Leaf class)</span>';
 
       inspector.innerHTML = `
         <div class="inspector-header">
           <div class="inspector-title">
-            <span>${c.name}</span>
+            <span>${escapeHtml(c.name)}</span>
             <span class="badge-kind ${c.is_virtual ? 'badge-pure' : 'badge-function'}">
               ${c.is_virtual ? 'virtual class' : 'class'}
             </span>
             ${c.is_deprecated ? '<span class="badge-kind badge-pure">Deprecated</span>' : ''}
           </div>
           <div class="inspector-meta">
-            <span><strong>File:</strong> <a class="inspector-link" href="${srcViewHref(c.file + '.html')}#L${c.start_line}" target="_blank">${c.file}#L${c.start_line}-L${c.end_line}</a></span>
-            <span><strong>Extends:</strong> ${c.extends_raw ? `<a class="inspector-link" onclick="jumpToClass('${c.extends_base}')" style="cursor: pointer;">${c.extends_raw}</a>` : 'None (Root class)'}</span>
+            <span><strong>File:</strong> <a class="inspector-link" href="${srcViewHref(c.file + '.html')}#L${c.start_line}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.file)}#L${c.start_line}-L${c.end_line}</a></span>
+            <span><strong>Extends:</strong> ${c.extends_raw ? `<a class="inspector-link" onclick="jumpToClass('${escapeHtml(c.extends_base)}')" style="cursor: pointer;">${escapeHtml(c.extends_raw)}</a>` : 'None (Root class)'}</span>
             <span><strong>Depth:</strong> ${c.depth}</span>
             <span><strong>Methods:</strong> ${methods.length}</span>
           </div>
@@ -1075,7 +1088,7 @@
 
         ${c.doc && c.doc.summary ? `
           <div class="class-doc-box">
-            <strong>Description:</strong><br>${c.doc.summary}
+            <strong>Description:</strong><br>${escapeHtml(c.doc.summary)}
           </div>
         ` : ''}
 
@@ -1083,9 +1096,9 @@
           <div class="methods-header">
             <h3 style="margin: 0; font-size: 1.1rem;">Methods</h3>
             <div class="method-filter-pills">
-              <button class="m-pill ${currentMethodFilter === 'all' ? 'active' : ''}" onclick="filterMethods('all')">All (${methods.length})</button>
-              <button class="m-pill ${currentMethodFilter === 'defined' ? 'active' : ''}" onclick="filterMethods('defined')">Defined (${methods.filter(m => !m.overrides).length})</button>
-              <button class="m-pill ${currentMethodFilter === 'overridden' ? 'active' : ''}" onclick="filterMethods('overridden')">Overridden (${methods.filter(m => m.overrides).length})</button>
+              <button class="m-pill ${currentMethodFilter === 'all' ? 'active' : ''}" onclick="filterMethods('all', this)">All (${methods.length})</button>
+              <button class="m-pill ${currentMethodFilter === 'defined' ? 'active' : ''}" onclick="filterMethods('defined', this)">Defined (${methods.filter(m => !m.overrides).length})</button>
+              <button class="m-pill ${currentMethodFilter === 'overridden' ? 'active' : ''}" onclick="filterMethods('overridden', this)">Overridden (${methods.filter(m => m.overrides).length})</button>
             </div>
           </div>
           <table class="methods-table">
@@ -1124,22 +1137,22 @@
       }
 
       tbody.innerHTML = list.map(m => {
-        const kindBadge = `<span class="badge-kind ${m.kind === 'task' ? 'badge-task' : 'badge-function'}">${m.kind}</span>`;
-        const overrideBadge = m.overrides ? `<span class="badge-kind badge-override">overrides ${m.overridden_from}</span>` : '';
+        const kindBadge = `<span class="badge-kind ${m.kind === 'task' ? 'badge-task' : 'badge-function'}">${escapeHtml(m.kind)}</span>`;
+        const overrideBadge = m.overrides ? `<span class="badge-kind badge-override">overrides ${escapeHtml(m.overridden_from)}</span>` : '';
         const pureBadge = m.is_pure_virtual ? `<span class="badge-kind badge-pure">pure virtual</span>` : (m.is_override_of_pure_virtual ? `<span class="badge-kind badge-pure">implements pure</span>` : '');
-        const retType = m.return_type ? `<span style="color: var(--primary);">${m.return_type}</span> ` : '';
+        const retType = m.return_type ? `<span style="color: var(--primary);">${escapeHtml(m.return_type)}</span> ` : '';
 
-        const declLink = `<a class="inspector-link" href="${srcViewHref(m.decl.file + '.html')}#L${m.decl.start_line}" target="_blank">decl L${m.decl.start_line}</a>`;
-        const implLink = m.impl ? `<a class="inspector-link" href="${srcViewHref(m.impl.file + '.html')}#L${m.impl.start_line}" target="_blank">impl L${m.impl.start_line}</a>` : '';
+        const declLink = `<a class="inspector-link" href="${srcViewHref(m.decl.file + '.html')}#L${m.decl.start_line}" target="_blank" rel="noopener noreferrer">decl L${m.decl.start_line}</a>`;
+        const implLink = m.impl ? `<a class="inspector-link" href="${srcViewHref(m.impl.file + '.html')}#L${m.impl.start_line}" target="_blank" rel="noopener noreferrer">impl L${m.impl.start_line}</a>` : '';
 
         return `
           <tr>
             <td>${kindBadge}</td>
             <td>
               <div class="method-signature">
-                ${m.modifiers.join(' ')} ${retType}<strong>${m.name}</strong>${m.parameters_raw || '()'}
+                ${escapeHtml(m.modifiers.join(' '))} ${retType}<strong>${escapeHtml(m.name)}</strong>${escapeHtml(m.parameters_raw || '()')}
               </div>
-              ${m.doc && m.doc.summary ? `<div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">${m.doc.summary}</div>` : ''}
+              ${m.doc && m.doc.summary ? `<div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">${escapeHtml(m.doc.summary)}</div>` : ''}
             </td>
             <td>
               ${overrideBadge} ${pureBadge}
@@ -1152,10 +1165,10 @@
       }).join('');
     }
 
-    function filterMethods(f) {
+    function filterMethods(f, btn) {
       currentMethodFilter = f;
       document.querySelectorAll('.m-pill').forEach(p => p.classList.remove('active'));
-      event.target.classList.add('active');
+      if (btn) btn.classList.add('active');
       renderMethodRows();
     }
 
@@ -1198,17 +1211,17 @@
 
       grid.innerHTML = keys.map(k => {
         const item = overridesIdx[k];
-        const roots = item.declared_in.map(d => `<a class="inspector-link" onclick="jumpToClass('${d.class}')" style="cursor: pointer;">${d.class}</a>`).join(', ');
+        const roots = item.declared_in.map(d => `<a class="inspector-link" onclick="jumpToClass('${escapeHtml(d.class)}')" style="cursor: pointer;">${escapeHtml(d.class)}</a>`).join(', ');
         const derived = item.overridden_in.map(o => `
           <div class="matrix-card-item">
-            <span style="font-weight: 500; cursor: pointer; color: var(--primary);" onclick="jumpToClass('${o.class}')">${o.class}</span>
-            <span style="font-size: 0.75rem; color: var(--text-muted);">(from ${o.overridden_from}) <a class="inspector-link" href="${srcViewHref(o.file + '.html')}#L${o.line}" target="_blank">L${o.line}</a></span>
+            <span style="font-weight: 500; cursor: pointer; color: var(--primary);" onclick="jumpToClass('${escapeHtml(o.class)}')">${escapeHtml(o.class)}</span>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">(from ${escapeHtml(o.overridden_from)}) <a class="inspector-link" href="${srcViewHref(o.file + '.html')}#L${o.line}" target="_blank" rel="noopener noreferrer">L${o.line}</a></span>
           </div>
         `).join('');
 
         return `
           <div class="matrix-card">
-            <div class="matrix-card-title">${k}</div>
+            <div class="matrix-card-title">${escapeHtml(k)}</div>
             <div class="matrix-card-root">Introduced in: ${roots || 'Base'}</div>
             <div class="matrix-card-list">
               <strong>Overridden in ${item.overridden_in.length} classes:</strong>
@@ -1233,16 +1246,16 @@
 
       const categories = ['all', 'reporting', 'object_utils', 'field_automation', 'sequence', 'tlm', 'callbacks', 'reg', 'version', 'deprecated', 'misc'];
       container.innerHTML = categories.map(cat => `
-        <button class="cat-pill ${selectedMacroCategory === cat ? 'active' : ''}" onclick="selectMacroCat('${cat}')">
-          ${cat} (${catCounts[cat] || 0})
+        <button class="cat-pill ${selectedMacroCategory === cat ? 'active' : ''}" onclick="selectMacroCat('${escapeHtml(cat)}', this)">
+          ${escapeHtml(cat)} (${catCounts[cat] || 0})
         </button>
       `).join('');
     }
 
-    window.selectMacroCat = function (cat) {
+    window.selectMacroCat = function (cat, btn) {
       selectedMacroCategory = cat;
       document.querySelectorAll('#macro-category-pills .cat-pill').forEach(b => b.classList.remove('active'));
-      event.target.classList.add('active');
+      if (btn) btn.classList.add('active');
       renderMacrosList();
     };
 
@@ -1263,16 +1276,16 @@
         <div class="macro-card">
           <div class="macro-card-header">
             <div>
-              <span class="macro-name">\`${m.name}</span>
-              <span class="badge-kind badge-macro">${m.category}</span>
+              <span class="macro-name">\`${escapeHtml(m.name)}</span>
+              <span class="badge-kind badge-macro">${escapeHtml(m.category)}</span>
               ${m.is_deprecated ? '<span class="badge-kind badge-pure">Deprecated</span>' : ''}
             </div>
             <div>
-              <a class="inspector-link" href="${srcViewHref(m.file + '.html')}#L${m.start_line}" target="_blank">${m.file}#L${m.start_line}</a>
+              <a class="inspector-link" href="${srcViewHref(m.file + '.html')}#L${m.start_line}" target="_blank" rel="noopener noreferrer">${escapeHtml(m.file)}#L${m.start_line}</a>
             </div>
           </div>
-          ${m.parameters && m.parameters.length ? `<div style="font-family: var(--font-mono); font-size: 0.82rem; margin-bottom: 6px;">Params: (${m.parameters.join(', ')})</div>` : ''}
-          ${m.doc && m.doc.summary ? `<div style="font-size: 0.85rem; color: var(--text-main); margin: 6px 0;">${m.doc.summary}</div>` : ''}
+          ${m.parameters && m.parameters.length ? `<div style="font-family: var(--font-mono); font-size: 0.82rem; margin-bottom: 6px;">Params: (${escapeHtml(m.parameters.join(', '))})</div>` : ''}
+          ${m.doc && m.doc.summary ? `<div style="font-size: 0.85rem; color: var(--text-main); margin: 6px 0;">${escapeHtml(m.doc.summary)}</div>` : ''}
           ${m.body_snippet ? `<div class="macro-body-snippet">${escapeHtml(m.body_snippet)}</div>` : ''}
         </div>
       `).join('');
@@ -1292,16 +1305,16 @@
 
       const subsystems = ['all', 'base', 'comps', 'seq', 'reg', 'tlm1', 'tlm2', 'dpi', 'macros', 'dap', 'root', 'deprecated'];
       container.innerHTML = subsystems.map(s => `
-        <button class="cat-pill ${selectedSubsystem === s ? 'active' : ''}" onclick="selectSubsystem('${s}')">
-          ${s} (${subCounts[s] || 0})
+        <button class="cat-pill ${selectedSubsystem === s ? 'active' : ''}" onclick="selectSubsystem('${escapeHtml(s)}', this)">
+          ${escapeHtml(s)} (${subCounts[s] || 0})
         </button>
       `).join('');
     }
 
-    window.selectSubsystem = function (s) {
+    window.selectSubsystem = function (s, btn) {
       selectedSubsystem = s;
       document.querySelectorAll('#file-subsystem-pills .cat-pill').forEach(b => b.classList.remove('active'));
-      event.target.classList.add('active');
+      if (btn) btn.classList.add('active');
       renderFilesTable();
     };
 
@@ -1321,12 +1334,12 @@
       tbody.innerHTML = list.map(f => `
         <tr>
           <td>
-            <a class="inspector-link" href="${srcViewHref(f.path + '.html')}" target="_blank" style="font-weight: 600;">${f.path}</a>
-            ${f.header_doc && f.header_doc.summary ? `<div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 3px;">${f.header_doc.summary}</div>` : ''}
+            <a class="inspector-link" href="${srcViewHref(f.path + '.html')}" target="_blank" rel="noopener noreferrer" style="font-weight: 600;">${escapeHtml(f.path)}</a>
+            ${f.header_doc && f.header_doc.summary ? `<div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 3px;">${escapeHtml(f.header_doc.summary)}</div>` : ''}
           </td>
-          <td><span class="badge-kind badge-function">${f.subsystem}</span></td>
+          <td><span class="badge-kind badge-function">${escapeHtml(f.subsystem)}</span></td>
           <td style="font-family: var(--font-mono); font-size: 0.8rem;">${f.lines_total} (${f.lines_code} / ${f.lines_comment} / ${f.lines_blank})</td>
-          <td>${f.classes.map(c => `<a class="inspector-link" onclick="jumpToClass('${c}')" style="cursor: pointer;">${c}</a>`).join(', ') || '-'}</td>
+          <td>${f.classes.map(c => `<a class="inspector-link" onclick="jumpToClass('${escapeHtml(c)}')" style="cursor: pointer;">${escapeHtml(c)}</a>`).join(', ') || '-'}</td>
           <td>${f.macros.length}</td>
           <td style="font-size: 0.78rem;">${f.includes.length} out, ${f.included_by.length} in</td>
         </tr>
@@ -1346,17 +1359,17 @@
         const sv = b.sv_import;
         const cImpls = b.c_implementations.map(c => `
           <div style="margin: 4px 0;">
-            <strong>${c.name}</strong> in <a class="inspector-link" href="${srcViewHref(c.file + '.html')}#L${c.line}" target="_blank">${c.file}#L${c.line}</a> (${c.return_type}) [target: ${c.simulator_target}]
+            <strong>${escapeHtml(c.name)}</strong> in <a class="inspector-link" href="${srcViewHref(c.file + '.html')}#L${c.line}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.file)}#L${c.line}</a> (${escapeHtml(c.return_type)}) [target: ${escapeHtml(c.simulator_target)}]
           </div>
         `).join('');
 
         return `
           <div class="dpi-card">
-            <div class="dpi-title">import "DPI-C" ${sv.kind} ${sv.return_type || 'void'} ${sv.name}(${sv.parameters_raw})</div>
+            <div class="dpi-title">import "DPI-C" ${escapeHtml(sv.kind)} ${escapeHtml(sv.return_type || 'void')} ${escapeHtml(sv.name)}(${escapeHtml(sv.parameters_raw)})</div>
             <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px;">
-              SystemVerilog: <a class="inspector-link" href="${srcViewHref(sv.file + '.html')}#L${sv.line}" target="_blank">${sv.file}#L${sv.line}</a>
+              SystemVerilog: <a class="inspector-link" href="${srcViewHref(sv.file + '.html')}#L${sv.line}" target="_blank" rel="noopener noreferrer">${escapeHtml(sv.file)}#L${sv.line}</a>
             </div>
-            ${sv.doc && sv.doc.summary ? `<div style="font-size: 0.85rem; margin-bottom: 8px;">${sv.doc.summary}</div>` : ''}
+            ${sv.doc && sv.doc.summary ? `<div style="font-size: 0.85rem; margin-bottom: 8px;">${escapeHtml(sv.doc.summary)}</div>` : ''}
             <div class="c-impl-box">
               <div style="font-weight: 600; margin-bottom: 4px;">C Implementation(s):</div>
               ${cImpls || '<div style="color: var(--text-muted);">External runtime symbol / simulator core.</div>'}
@@ -1368,7 +1381,12 @@
 
     function escapeHtml(str) {
       if (!str) return '';
-      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     // Keyboard shortcut / for search

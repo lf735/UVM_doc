@@ -133,66 +133,8 @@
 <tr id="L56"><td class="ln" data-line="56"><a href="#L56">56</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L57"><td class="ln" data-line="57"><a href="#L57">57</a></td><td class="code"><span class="sv-keyword-decl">endclass</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">//----------------------------------------------------------------------
-//   Copyright 2010-2011 Mentor Graphics Corporation
-//   Copyright 2010-2011 Synopsys, Inc
-//   All Rights Reserved Worldwide
-//
-//   Licensed under the Apache License, Version 2.0 (the
-//   &quot;License&quot;); you may not use this file except in
-//   compliance with the License.  You may obtain a copy of
-//   the License at
-//
-//       http://www.apache.org/licenses/LICENSE-2.0
-//
-//   Unless required by applicable law or agreed to in
-//   writing, software distributed under the License is
-//   distributed on an &quot;AS IS&quot; BASIS, WITHOUT WARRANTIES OR
-//   CONDITIONS OF ANY KIND, either express or implied.  See
-//   the License for the specific language governing
-//   permissions and limitations under the License.
-//----------------------------------------------------------------------
-
-
-class initiator extends uvm_component;
-
-   uvm_tlm_b_initiator_socket#(apb_rw) sock;
-
-   `uvm_component_utils(initiator)
-
-   function new(string name = &quot;initiator&quot;, uvm_component parent = null);
-      super.new(name, parent);
-      sock = new(&quot;sock&quot;, this);
-   endfunction
-
-   //
-   // Execute a simple read-modify-write
-   //
-   virtual task run_phase(uvm_phase phase);
-      apb_rw rw;
-      uvm_tlm_time delay = new;
-
-      phase.raise_objection(this);
-      
-      rw = apb_rw::type_id::create(&quot;rw&quot;,,get_full_name());
-      rw.kind = apb_rw::READ;
-      rw.addr = 32&#x27;h0000_FF00;
-      
-      sock.b_transport(rw, delay);
-
-      // Ok to reuse the same RW instance
-      rw.kind = apb_rw::WRITE;
-      rw.data = ~rw.data;
-
-      sock.b_transport(rw, delay);
-
-      phase.drop_objection(this);
-   endtask
-
-endclass
-</textarea>
-  <script src="../../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../../js/page_common.js"></script>
+  <script src="../../../../js/code_studio.js"></script>
 </body>
 
 </html>

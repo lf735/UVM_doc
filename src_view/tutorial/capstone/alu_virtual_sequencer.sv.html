@@ -92,27 +92,8 @@
 <tr id="L17"><td class="ln" data-line="17"><a href="#L17">17</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L18"><td class="ln" data-line="18"><a href="#L18">18</a></td><td class="code"><span class="sv-preproc">`endif</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// -----------------------------------------------------------------------------
-// alu_virtual_sequencer.sv - Virtual Sequencer Coordinating Sub-Agents (Ch.7)
-// -----------------------------------------------------------------------------
-`ifndef ALU_VIRTUAL_SEQUENCER_SV
-`define ALU_VIRTUAL_SEQUENCER_SV
-
-class alu_virtual_sequencer extends uvm_sequencer;
-  `uvm_component_utils(alu_virtual_sequencer)
-
-  uvm_sequencer #(alu_item) alu_sqr;
-  uvm_sequencer #(apb_item) apb_sqr;
-
-  function new(string name = &quot;alu_virtual_sequencer&quot;, uvm_component parent = null);
-    super.new(name, parent);
-  endfunction
-endclass
-
-`endif
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>

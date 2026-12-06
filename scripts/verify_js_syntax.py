@@ -24,6 +24,7 @@ ROOT_HTML_FILES = [
     "uvm_database_explorer.html",
     "compare_versions.html",
     "migration_guide.html",
+    "release_notes.html",
 ]
 
 

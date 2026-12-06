@@ -103,13 +103,15 @@ def verify() -> int:
             base_src = src_dir / "base" / "uvm_object.svh.html"
             if base_src.is_file():
                 btxt = base_src.read_text(encoding="utf-8", errors="replace")
-                assert_cond('../../../../js/uvm_symbol_quick.js' in btxt, f"[{vid}] src_view/base/uvm_object.svh.html missing site-root ../../../../js/uvm_symbol_quick.js", failures)
+                assert_cond('../../../../js/page_common.js' in btxt, f"[{vid}] src_view/base/uvm_object.svh.html missing site-root ../../../../js/page_common.js", failures)
+                assert_cond('data-site-root="../../../../"' in btxt, f"[{vid}] src_view/base/uvm_object.svh.html missing data-site-root=../../../../", failures)
                 assert_cond('"../../js/uvm_symbol_quick.js"' not in btxt, f"[{vid}] src_view/base/uvm_object.svh.html still references broken version-local ../../js/uvm_symbol_quick.js", failures)
 
             pkg_src = src_dir / "uvm_pkg.sv.html"
             if pkg_src.is_file():
                 ptxt = pkg_src.read_text(encoding="utf-8", errors="replace")
-                assert_cond('../../../js/uvm_symbol_quick.js' in ptxt, f"[{vid}] src_view/uvm_pkg.sv.html missing site-root ../../../js/uvm_symbol_quick.js", failures)
+                assert_cond('../../../js/page_common.js' in ptxt, f"[{vid}] src_view/uvm_pkg.sv.html missing site-root ../../../js/page_common.js", failures)
+                assert_cond('data-site-root="../../../"' in ptxt, f"[{vid}] src_view/uvm_pkg.sv.html missing data-site-root=../../../", failures)
                 assert_cond('"../js/uvm_symbol_quick.js"' not in ptxt, f"[{vid}] src_view/uvm_pkg.sv.html still references broken version-local ../js/uvm_symbol_quick.js", failures)
 
     # 4. Unified Single-Doc Overlay checks on docs_view/

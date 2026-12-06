@@ -136,69 +136,8 @@
 <tr id="L59"><td class="ln" data-line="59"><a href="#L59">59</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L60"><td class="ln" data-line="60"><a href="#L60">60</a></td><td class="code"><span class="sv-preproc">`endif</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">//
-// -------------------------------------------------------------
-//    Copyright 2010 Mentor Graphics Corporation
-//    Copyright 2011 Synopsys, Inc.
-//    All Rights Reserved Worldwide
-//
-//    Licensed under the Apache License, Version 2.0 (the
-//    &quot;License&quot;); you may not use this file except in
-//    compliance with the License.  You may obtain a copy of
-//    the License at
-//
-//        http://www.apache.org/licenses/LICENSE-2.0
-//
-//    Unless required by applicable law or agreed to in
-//    writing, software distributed under the License is
-//    distributed on an &quot;AS IS&quot; BASIS, WITHOUT WARRANTIES OR
-//    CONDITIONS OF ANY KIND, either express or implied.  See
-//    the License for the specific language governing
-//    permissions and limitations under the License.
-// -------------------------------------------------------------
-//
-`ifndef REG_B
-`define REG_B
-
-import uvm_pkg::*;
-
-
-class fifo_reg extends uvm_reg_fifo;
-
-    function new(string name = &quot;fifo_reg&quot;);
-        super.new(name,8,32,UVM_NO_COVERAGE);
-    endfunction: new
-
-    `uvm_object_utils(fifo_reg)
-
-endclass
-
-class reg_block_B extends uvm_reg_block;
-
-    rand fifo_reg FIFO;
-
-    function new(string name = &quot;B&quot;);
-        super.new(name,UVM_NO_COVERAGE);
-    endfunction: new
-
-   virtual function void build();
-        FIFO = fifo_reg::type_id::create(&quot;FIFO&quot;);
-        FIFO.configure(this, null);
-        FIFO.build();
-
-        default_map = create_map(&quot;default_map&quot;, &#x27;h0, 4, UVM_LITTLE_ENDIAN);
-        default_map.add_reg(FIFO, &#x27;h0, &quot;RW&quot;);
-    endfunction
-
-    `uvm_object_utils(reg_block_B)
-
-endclass
-
-
-`endif
-</textarea>
-  <script src="../../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../../js/page_common.js"></script>
+  <script src="../../../../js/code_studio.js"></script>
 </body>
 
 </html>

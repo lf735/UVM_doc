@@ -140,73 +140,8 @@
 <tr id="L63"><td class="ln" data-line="63"><a href="#L63">63</a></td><td class="code">&nbsp;</td></tr>
 <tr id="L64"><td class="ln" data-line="64"><a href="#L64">64</a></td><td class="code"><span class="sv-keyword-decl">endprogram</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// 
-// -------------------------------------------------------------
-//    Copyright 2004-2011 Synopsys, Inc.
-//    Copyright 2010 Mentor Graphics Corporation
-//    All Rights Reserved Worldwide
-// 
-//    Licensed under the Apache License, Version 2.0 (the
-//    &quot;License&quot;); you may not use this file except in
-//    compliance with the License.  You may obtain a copy of
-//    the License at
-// 
-//        http://www.apache.org/licenses/LICENSE-2.0
-// 
-//    Unless required by applicable law or agreed to in
-//    writing, software distributed under the License is
-//    distributed on an &quot;AS IS&quot; BASIS, WITHOUT WARRANTIES OR
-//    CONDITIONS OF ANY KIND, either express or implied.  See
-//    the License for the specific language governing
-//    permissions and limitations under the License.
-// -------------------------------------------------------------
-// 
-
-`include &quot;uvm_pkg.sv&quot;
-`include &quot;apb.sv&quot;
-`include &quot;blk_reg_pkg.sv&quot;
-`include &quot;sys_reg_pkg.sv&quot;
-`include &quot;blk_pkg.sv&quot;
-`include &quot;sys_pkg.sv&quot;
-`include &quot;sys_top.sv&quot;
-
-program tb;
-
-import uvm_pkg::*;
-import sys_reg_pkg::*;
-import sys_pkg::*;
-
-`include &quot;sys_testlib.sv&quot;
-
-class dut_reset_seq extends uvm_sequence;
-
-   function new(string name = &quot;dut_reset_seq&quot;);
-      super.new(name);
-   endfunction
-
-   `uvm_object_utils(dut_reset_seq)
-   
-   virtual task body();
-      sys_top.rst = 1;
-      repeat (5) @(negedge sys_top.clk);
-      sys_top.rst = 0;
-   endtask
-endclass
-
-
-initial
-begin
-   static sys_env env = new(&quot;env&quot;);
-
-   uvm_config_db#(apb_vif)::set(env, &quot;apb&quot;, &quot;vif&quot;, $root.sys_top.apb0);
-
-   run_test();
-end
-
-endprogram
-</textarea>
-  <script src="../../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../../js/page_common.js"></script>
+  <script src="../../../../js/code_studio.js"></script>
 </body>
 
 </html>

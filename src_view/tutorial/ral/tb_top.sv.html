@@ -148,83 +148,8 @@
 <tr id="L73"><td class="ln" data-line="73"><a href="#L73">73</a></td><td class="code">  <span class="sv-keyword">end</span></td></tr>
 <tr id="L74"><td class="ln" data-line="74"><a href="#L74">74</a></td><td class="code"><span class="sv-keyword-decl">endmodule</span></td></tr></tbody></table></div>
 </div>
-  <textarea id="raw-source-text" style="display:none">// -----------------------------------------------------------------------------
-// tb_top.sv - Top Testbench Including RAL Block &amp; Adapter (Chapter 10)
-// -----------------------------------------------------------------------------
-`timescale 1ns/1ps
-
-package alu_tb_pkg;
-  import uvm_pkg::*;
-  `include &quot;uvm_macros.svh&quot;
-  `include &quot;apb_agent_pkg.sv&quot;
-  `include &quot;pkt_alu_reg_block.sv&quot;
-  `include &quot;apb_reg_adapter.sv&quot;
-  `include &quot;alu_cfg.sv&quot;
-  `include &quot;alu_item.sv&quot;
-  `include &quot;alu_seq.sv&quot;
-  `include &quot;alu_driver_cb.sv&quot;
-  `include &quot;alu_driver.sv&quot;
-  `include &quot;alu_monitor.sv&quot;
-  `include &quot;alu_agent.sv&quot;
-  `include &quot;alu_virtual_sequencer.sv&quot;
-  `include &quot;alu_virtual_seq.sv&quot;
-  `include &quot;alu_ref_model.sv&quot;
-  `include &quot;alu_scoreboard.sv&quot;
-  `include &quot;alu_cov_subscriber.sv&quot;
-  `include &quot;alu_report_catcher.sv&quot;
-  `include &quot;alu_env.sv&quot;
-  `include &quot;alu_test.sv&quot;
-endpackage
-
-module tb_top;
-  import uvm_pkg::*;
-  import alu_tb_pkg::*;
-
-  logic clk = 1&#x27;b0;
-  logic rst_n = 1&#x27;b0;
-  always #5ns clk = ~clk;
-
-  initial begin
-    rst_n = 1&#x27;b0;
-    #25ns;
-    rst_n = 1&#x27;b1;
-  end
-
-  alu_if u_alu_if (.clk(clk), .rst_n(rst_n));
-  apb_if u_apb_if (.clk(clk), .rst_n(rst_n));
-
-  pkt_alu u_dut (
-    .clk       (clk),
-    .rst_n     (rst_n),
-    .in_valid  (u_alu_if.in_valid),
-    .in_ready  (u_alu_if.in_ready),
-    .op        (u_alu_if.op),
-    .a         (u_alu_if.a),
-    .b         (u_alu_if.b),
-    .tag       (u_alu_if.tag),
-    .out_valid (u_alu_if.out_valid),
-    .out_ready (u_alu_if.out_ready),
-    .result    (u_alu_if.result),
-    .out_tag   (u_alu_if.out_tag),
-    .err_flag  (u_alu_if.err_flag),
-    .psel      (u_apb_if.psel),
-    .penable   (u_apb_if.penable),
-    .pwrite    (u_apb_if.pwrite),
-    .paddr     (u_apb_if.paddr),
-    .pwdata    (u_apb_if.pwdata),
-    .prdata    (u_apb_if.prdata),
-    .pready    (u_apb_if.pready)
-  );
-
-  initial begin
-    uvm_config_db#(virtual alu_if)::set(null, &quot;uvm_test_top&quot;, &quot;alu_vif&quot;, u_alu_if);
-    uvm_config_db#(virtual apb_if)::set(null, &quot;uvm_test_top&quot;, &quot;apb_vif&quot;, u_apb_if);
-    run_test(&quot;alu_base_test&quot;);
-  end
-endmodule
-</textarea>
-  <script src="../../../js/uvm_symbol_quick.js" defer></script>
   <script src="../../../js/page_common.js"></script>
+  <script src="../../../js/code_studio.js"></script>
 </body>
 
 </html>
