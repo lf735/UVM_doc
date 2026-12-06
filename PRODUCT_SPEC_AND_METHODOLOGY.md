@@ -57,13 +57,13 @@ Le projet **UVM 1.2 Interactive Documentation & Source Explorer** vise à transf
 | | **Protection Anti-Récursion Iframe** | Liens de fil d'Ariane (`doc-breadcrumbs`) configurés avec `target="_top"` et interceptés en JS pour éviter toute duplication en abyme du portail dans une sous-iframe. |
 | | **Documentation des Classes Orphelines** | Génération de pages documentaires pour les 15 classes UVM réelles non documentées dans l'historique NaturalDocs (ex. `uvm_spell_chkr`, `uvm_resource_specializations`). |
 | | **Index NaturalDocs Modernisés** | 26 pages d'index A-Z héritées modernisées dans `docs_view/index/` et pleinement reliées aux onglets de navigation. |
-| | **Différenciation Contents / Summary**| Séparation nette entre la table de contenu de fichier (`Contents`) et les résumés de méthodes de classe (`Summary`), sans collision d'identifiants DOM. |
+| | **Différenciation Contents / Summary**| Séparation nette entre la table de contenu de fichier (`Contents`) et les résumés de méthodes de classe (`Summary`), sans collision d'identifiants DOM. Les méthodes sans description conservent une cellule `SDescription` vide (sans fallback prototype), et les commentaires AST sont formatés via `uvm_prose_bridge._format_inline_nd_markdown()` avec filtrage des séparateurs `//`/`*/` et du token-pasting `` `` ``. |
 | | **Normalisation des Entités HTML** | Décodage systématique des entités (`&amp;`, `&rsquo;`) garantissant un rendu propre sans double échappement dans les menus. |
 | | **Sommaire Interne ("On this page")** | Barre latérale droite dynamique avec défilement espion (Scrollspy) et repli par groupes. |
 | | **Défilement Précis des Liens & Tableaux** | Compensation de la marge supérieure (`scroll-margin-top`), suppression des conflits `scrollIntoView`, micro-ajustement géométrique. Ciblage chirurgical des lignes de tableau (`<tr>`) pour les constantes et énumérations avec halo `.doc-target-highlight`. |
 | | **Résolution Multi-Variantes d'Ancres (Macros & Templates)** | Prise en charge des identifiants DOM canoniques (`doc-nav-item-X`), décodage automatique des backticks (`` ` ``) et encodages URL (`%60`), tolérance aux templates SystemVerilog (`#(BEFORE,AFTER)`). |
 | | **Découplage d'Appariement Split-View (`autoPair`)** | Préservation absolue des ancres de documentation lors des navigations combinées (doc + source) évitant l'écrasement intempestif du panneau de documentation par l'appariement automatique. |
-| **Multi-Versions (`1.2` + `1800.2`)** | **Overlay Unifié 10 bits (`docs_view/`) & 10 `src_view/`** | Compilation des 10 releases Accellera (`1.2`, `2017-0.9..1.1`, `2020-1.0..3.2`) dans une documentation unique ancrée sur `1.2` (`data-uvm-vm`) avec renderers unifiés (`render_method_block`, `render_class_summary_box`, `ContentsSummary` multi-classes), bascule en place par `postMessage` sans rechargement, échange dynamique des signatures (`data-uvm-sig-map`), des parents (`parentByVer`) et des liens source exacts (`data-uvm-src-map` y compris sur fonctions globales), badges cliquables à infobulle éphémère (`@uvm-*`, `IEEE Deviation`, obsolescence `Removed in`), filtrage strict de la recherche modale, de l'Index A-Z (`6 116` entrées) et du RAG sur la version active (`vm`), comparateur (`#/compare`), guide de migration enrichi (`#/migration` avec `uvm_compat_pkg`) et page dédiée *Release Notes & Deviations* (`#/release-notes` issue des `README.md` et `DEVIATIONS.md`). |
+| **Multi-Versions (`1.2` + `1800.2`)** | **Overlay Unifié 10 bits (`docs_view/`) & 10 `src_view/`** | Compilation des 10 releases Accellera (`1.2`, `2017-0.9..1.1`, `2020-1.0..3.2`) dans une documentation unique ancrée sur `1.2` (`data-uvm-vm`) avec renderers unifiés (`render_method_block`, `render_class_summary_box`, `ContentsSummary` multi-classes), fusion chronologique des NaturalDocs natifs 1800.2 et conservation du dernier `doc` AST non vide (`bestDoc`) avant repli sur UVM 1.2 (Apache 2.0), bascule en place par `postMessage` sans rechargement, échange dynamique des signatures (`data-uvm-sig-map`), des parents (`parentByVer`) et des liens source exacts (`data-uvm-src-map` y compris sur fonctions globales), badges cliquables à infobulle éphémère (`@uvm-*`, `IEEE Deviation`, obsolescence `Removed in`), filtrage strict de la recherche modale, de l'Index A-Z (`6 113` entrées) et du RAG sur la version active (`vm`), comparateur (`#/compare`), guide de migration enrichi (`#/migration` avec `uvm_compat_pkg`) et page dédiée *Release Notes & Deviations* (`#/release-notes` issue des `README.md` et `DEVIATIONS.md`). |
 | | **Syntax Highlighting Sémantique** | Coloration SystemVerilog/UVM haute fidélité (appels système `$`, déclarations structurelles, types primitifs, qualificateurs OOP, méthodes/phases, constantes, macros et directives) sur les blocs `<pre>`, prototypes de méthodes et tables de signatures avec bouton de copie en un clic. |
 | **Exemples Interactifs (`examples_view`)** | **Source Specification & Design Notes** | Extraction automatique des commentaires introductifs (`About:`, `Title:`, `Walk through:`) et des fichiers `README.txt` sur les 39 suites avec suppression des en-têtes Apache 2.0, rendu CommonMark/GFM natif via `markdown-it-py` (`breaks: True`, tables, listes imbriquées, blockquotes), et badge `Source: <fichier>` cliquable basculant le Code Studio sur le fichier d'origine. |
 | | **Topologie & Architecture** | Grille de topologie testbench visuelle (`.topo-grid`) mettant en valeur dynamiquement les composants sollicités à chaque étape du scénario. |
@@ -107,10 +107,11 @@ Le projet **UVM 1.2 Interactive Documentation & Source Explorer** vise à transf
                                                           │
                                      ┌────────────────────┴────────────────────┐
                                      │         Pipeline Python Statique         │
-                                     │  - scripts/build_docs.py                │
+                                     │  - scripts/build_docs.py (--all, pool)  │
+                                     │  - scripts/uvm_version_overlay.py       │
+                                     │  - scripts/uvm_prose_bridge.py          │
                                      │  - scripts/doc_diagrams.py (SVG UML)    │
-                                     │  - scripts/build_examples.py            │
-                                     │  - scripts/uvm_sim_trace.py (Sim UVM)   │
+                                     │  - scripts/build_examples.py & tutorial │
                                      │  - scripts/syntax_highlighter.py (Core) │
                                      └────────────────────▲────────────────────┘
                                                           │ Lit & Transforme
@@ -311,7 +312,7 @@ Pour toute nouvelle fonctionnalité ou extension future (ex : ajout de nouvelles
 - **Principe** : Le visualiseur de code (`src_view`, `examples_view`, `tutorial_view`) doit démarrer instantanément sur la table HTML native (`.sv-code-table` / `.file-code-pane`), tout en offrant **Monaco Editor** à la demande via `#btn-toggle-monaco`.
 - **Règles d'implémentation** :
   1. **Démarrage déterministe en vue classique** : Ne jamais réactiver automatiquement Monaco au chargement depuis `localStorage` ; forcer `#monaco-editor-pane` à `display: none` et retirer `.monaco-active` afin de préserver le défilement natif et d'éviter le téléchargement de plusieurs mégaoctets de JS/workers à l'ouverture.
-  2. **Parité des outils de la vue par défaut (`js/page_common.js`)** : `scrollToLine()` doit scroller et surligner `tr#L<num>` lorsque `!isMonacoActive` ; `initCodeFindWidget()` (avec `#find-case-toggle` / `#find-word-toggle`) et `initQuickInfoHover()` doivent basculer explicitement `style.display` (`flex`/`none` et `block`/`none`) pour outrepasser le `style="display:none;"` initial.
+  2. **Parité des outils & découpage modulaire (`js/page_common.js` + `js/code_studio.js`)** : `js/code_studio.js` (chargé uniquement sur les pages contenant `#monaco-editor-pane`) regroupe `scrollToLine()`, `initCodeFindWidget()` (`#find-case-toggle` / `#find-word-toggle`), `initQuickInfoHover()` et le chargeur Monaco, sans dupliquer `<textarea id="raw-source-text">` dans `src_view/` (`getActiveCodeText()` lit `.sv-code-table .code`). `js/uvm_symbol_quick.js` est chargé paresseusement via `PageCommon.ensureUvmSymbolsLoaded()`.
   3. **Activation/désactivation propre de Monaco** : `activateMonaco()` doit remettre `scrollTop = 0; scrollLeft = 0;` sur le conteneur avant d'afficher `#monaco-editor-pane`, passer un callback d'erreur (`flushError`) à `window.require(...)` et exposer `deactivateMonaco()` pour restaurer la hauteur et l'ascenseur natifs.
 
 ---
@@ -334,7 +335,8 @@ Chaque évolution doit être validée par une suite de vérifications à trois n
 ┌───────────────────────────────────▼────────────────────────────────────┐
 │              Niveau 2 : Scripts de Vérification DOM & CSS              │
 │  - verify_code_containers.py (structure des blocs code & boutons copie)│
-│  - verify_examples.py (28 assertions fonctionnelles sur les studios)   │
+│  - verify_examples.py (33 assertions fonctionnelles sur les studios)   │
+│  - verify_example_logs.py (intégrité bidirectionnelle 39/39 logs)      │
 │  - verify_code_editor_tools.py (symboles cliquables & désambiguïsation)│
 │  - verify_inherited_members.py (intégrité des chaînes de classes & APIs)│
 │  - verify_stepper_calibration.py (calibration des 5 piliers & logs)    │
@@ -357,14 +359,14 @@ Avant de valider une version :
 - [ ] **Tutoriel Modulaire (`tutorial_content/`)** : `tutorial_manifest.yaml` + `chapters/<slug>.md` + `tutorial_capstone_graph.yaml` génèrent `tutorial_view/<slug>.html`, `src_view/tutorial/<slug>/` et `js/tutorial_meta.js` sans compteurs codés en dur ; `verify_tutorial.py` valide la correspondance 1:1.
 - [ ] **Vérification Syntaxique JavaScript (V8)** : `python scripts/verify_js_syntax.py` valide tous les fichiers `js/*.js` (`node --check`), les bundles `js/doc_topics/*.js` et les blocs `<script>` inline des pages HTML racines (`0` `SyntaxError` / redéclaration `const`/`let`).
 - [ ] **Vérification du Shell, Ancres & Mobile** : `python scripts/verify_shell_layout.py` valide `overflow: clip`, le verrouillage `position: fixed` de `.app-header` sur mobile (`<= 860px`), le masquage de `.view-switcher` sur mobile et la synchronisation initiale de `#open-full-doc`.
-- [ ] **Tests Unitaires de Coloration Syntaxique & Symboles Cliquables** : `python scripts/test_syntax_highlighter.py` (8/8 tests validés avec `test_clickable_uvm_symbols`).
+- [ ] **Tests Unitaires de Coloration Syntaxique & Symboles Cliquables** : `python scripts/test_syntax_highlighter.py` (10/10 tests validés avec `test_clickable_uvm_symbols`).
 - [ ] **Vérification des Conteneurs de Code** : `python scripts/verify_code_containers.py` (validation des blocs code et boutons de copie).
-- [ ] **Vérification des Outils Éditeur & Symboles Cliquables** : `python scripts/verify_code_editor_tools.py` (6/6 suites validées).
+- [ ] **Vérification des Outils Éditeur & Symboles Cliquables** : `python scripts/verify_code_editor_tools.py` (7/7 étapes validées sur `js/code_studio.js` & `js/page_common.js`).
 - [ ] **Validation de l'Héritage et des Membres Hérités** : `python scripts/verify_inherited_members.py` (vérification intégrale des relations d'héritage et méthodes héritées).
 - [ ] **Vérification du Search Pilot & Session** : `python scripts/verify_search_pilot.py` (assertions DOM, CSS et JS validées).
 - [ ] **Compilation sans erreur** : `python scripts/build_docs.py` s'exécute avec le code de retour `0`.
 - [ ] **Génération des Exemples** : `python scripts/build_examples.py` génère les 39 suites sans warning.
-- [ ] **Validation des Studios** : `python scripts/verify_examples.py` (28/28 assertions validées).
+- [ ] **Validation des Studios & Logs** : `python scripts/verify_examples.py` (33/33 assertions) et `python scripts/verify_example_logs.py` (39/39 suites).
 - [ ] **Validation des Scénarios & Logs** : `python scripts/verify_stepper_calibration.py` (5/5 piliers vérifiés).
 - [ ] **Validation des Notes Sources** : `python scripts/verify_source_notes.py` (39/39 suites validées, zéro fuite de licence Apache).
 - [ ] **Suite Unifiée Complète** : `python scripts/run_tests.py` (14/14 suites au vert, incluant `verify_js_syntax.py`, `verify_code_containers.py` et `verify_code_editor_tools.py` sur les 650 vues sources + 39 studios d'exemples).
