@@ -63,22 +63,6 @@
       quantized: true,
       recommended: false,
       default: false
-    },
-    {
-      id: 'bge-micro-v2',
-      name: 'BGE-Micro (Ultra-Light)',
-      description: 'Minimal footprint, ideal for constrained or slow connections.',
-      dimension: 384,
-      downloadSize: '14 MB',
-      ramUsage: '~35 MB',
-      speedRating: 5,
-      accuracyRating: 3,
-      lightnessRating: 5,
-      modelPath: 'TaylorAI/bge-micro-v2',
-      queryPrefix: '',
-      quantized: true,
-      recommended: false,
-      default: false
     }
   ];
 
@@ -134,7 +118,8 @@
       this.activeVersionBit = 1;
       this.activeRagOwnerId = '1.2';
       this.dataBasePath = 'data';
-      this.currentModelId = localStorage.getItem(STORAGE_KEYS.SELECTED_MODEL) || 'all-minilm-l6-v2';
+      const storedModel = localStorage.getItem(STORAGE_KEYS.SELECTED_MODEL);
+      this.currentModelId = (storedModel && this.models.some(m => m.id === storedModel)) ? storedModel : 'all-minilm-l6-v2';
       this.isHybrid = localStorage.getItem(STORAGE_KEYS.HYBRID_ENABLED) !== 'false';
       this.isAutoSemantic = localStorage.getItem(STORAGE_KEYS.AUTO_SEMANTIC) === 'true';
       this.displayMode = localStorage.getItem(STORAGE_KEYS.DISPLAY_MODE) || 'consolidated';
