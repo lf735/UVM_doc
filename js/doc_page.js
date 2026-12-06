@@ -359,27 +359,6 @@
     } catch (e) { }
   }
 
-  function ensureBreadcrumbsToggleButton() {
-    const bc = document.querySelector('.doc-breadcrumbs');
-    if (!bc || bc.querySelector('.uvm-other-versions-toggle')) return;
-    // Only show toggle on docs_view pages that contain version-stamped symbols
-    if (!document.querySelector('[data-uvm-vm]')) return;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'uvm-other-versions-toggle';
-    btn.id = 'btn-doc-other-versions';
-    btn.title = 'Show/hide symbols from other UVM versions (added/removed APIs)';
-    btn.addEventListener('click', function () {
-      const next = !activeShowOtherVersions;
-      try { localStorage.setItem('uvm_show_other_versions', next ? 'true' : 'false'); } catch (e) { }
-      if (window.parent && window.parent !== window) {
-        try { window.parent.postMessage({ type: 'toggleShowOtherVersions', enabled: next }, '*'); } catch (e) { }
-      }
-      applyActiveVersion(activeOverlayVer, next);
-    });
-    bc.appendChild(btn);
-  }
-
   function applyActiveVersion(verId, showOther) {
     if (verId) activeOverlayVer = verId;
     if (typeof showOther === 'boolean') activeShowOtherVersions = showOther;
@@ -505,15 +484,7 @@
       }
     });
 
-    // 6. Refresh breadcrumbs toggle state & rebuild right-hand TOC
-    ensureBreadcrumbsToggleButton();
-    const toggleBtn = document.getElementById('btn-doc-other-versions');
-    if (toggleBtn) {
-      toggleBtn.classList.toggle('active', showAll);
-      toggleBtn.textContent = showAll ? 'Hide other versions' : 'Show other versions';
-      toggleBtn.setAttribute('aria-pressed', showAll ? 'true' : 'false');
-    }
-
+    // 6. Rebuild right-hand TOC
     if (typeof PC.initTOC === 'function') {
       PC.initTOC();
     }
