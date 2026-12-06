@@ -286,6 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
       opt.addEventListener('click', () => {
         const targetId = opt.getAttribute('data-version-id');
         closeVersionMenu();
+        if (window.innerWidth <= 860) setMobileSidebarOpen(false);
         if (targetId && targetId !== activeVersionId) {
           switchVersion(targetId, { preservePage: true, updateUrl: true });
         }
@@ -293,13 +294,45 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const versionSwitcherEl = document.getElementById('version-switcher');
   const versionSwitcherBtn = document.getElementById('version-switcher-btn');
   const versionSwitcherMenu = document.getElementById('version-switcher-menu');
+  const brandSectionEl = versionSwitcherEl ? versionSwitcherEl.parentElement : null;
+  const sidebarVersionSlot = document.getElementById('sidebar-version-slot');
+  let versionMenuBackdrop = null;
+
+  function placeVersionSwitcherForViewport() {
+    if (!versionSwitcherEl || !brandSectionEl || !sidebarVersionSlot) return;
+    const isNarrow = window.matchMedia('(max-width: 640px)').matches;
+    if (isNarrow) {
+      if (versionSwitcherEl.parentElement !== sidebarVersionSlot) {
+        sidebarVersionSlot.appendChild(versionSwitcherEl);
+      }
+    } else if (versionSwitcherEl.parentElement !== brandSectionEl) {
+      brandSectionEl.appendChild(versionSwitcherEl);
+    }
+  }
+
+  function ensureVersionMenuBackdrop() {
+    if (!versionMenuBackdrop) {
+      versionMenuBackdrop = document.createElement('div');
+      versionMenuBackdrop.className = 'version-menu-backdrop';
+      versionMenuBackdrop.addEventListener('click', closeVersionMenu);
+      document.body.appendChild(versionMenuBackdrop);
+    }
+    return versionMenuBackdrop;
+  }
 
   function closeVersionMenu() {
     if (versionSwitcherMenu) {
       versionSwitcherMenu.classList.remove('open');
       versionSwitcherMenu.style.display = 'none';
+      if (versionSwitcherEl && versionSwitcherMenu.parentElement !== versionSwitcherEl) {
+        versionSwitcherEl.appendChild(versionSwitcherMenu);
+      }
+    }
+    if (versionMenuBackdrop) {
+      versionMenuBackdrop.classList.remove('visible');
     }
     if (versionSwitcherBtn) {
       versionSwitcherBtn.setAttribute('aria-expanded', 'false');
@@ -308,7 +341,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function openVersionMenu() {
     if (versionSwitcherMenu) {
-      versionSwitcherMenu.style.display = 'block';
+      if (window.innerWidth <= 860) {
+        ensureVersionMenuBackdrop().classList.add('visible');
+        if (versionSwitcherMenu.parentElement !== document.body) {
+          document.body.appendChild(versionSwitcherMenu);
+        }
+        versionSwitcherMenu.style.display = 'flex';
+      } else {
+        versionSwitcherMenu.style.display = 'block';
+      }
       versionSwitcherMenu.classList.add('open');
     }
     if (versionSwitcherBtn) {
@@ -317,6 +358,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (versionSwitcherBtn && versionSwitcherMenu) {
+    placeVersionSwitcherForViewport();
+    const mobileVerMql = window.matchMedia('(max-width: 640px)');
+    if (typeof mobileVerMql.addEventListener === 'function') {
+      mobileVerMql.addEventListener('change', () => {
+        closeVersionMenu();
+        placeVersionSwitcherForViewport();
+      });
+    }
     versionSwitcherBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       const isOpen = versionSwitcherMenu.classList.contains('open');
@@ -324,7 +373,9 @@ document.addEventListener('DOMContentLoaded', () => {
       else openVersionMenu();
     });
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('#version-switcher')) closeVersionMenu();
+      if (!e.target.closest('#version-switcher') && !e.target.closest('#version-switcher-menu')) {
+        closeVersionMenu();
+      }
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeVersionMenu();
@@ -333,6 +384,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnOpenCompare) {
       btnOpenCompare.addEventListener('click', () => {
         closeVersionMenu();
+        if (window.innerWidth <= 860) setMobileSidebarOpen(false);
         openComparePage('1.2', activeVersionId === '1.2' ? '2020-3.2' : activeVersionId);
       });
     }
@@ -340,6 +392,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnOpenMigration) {
       btnOpenMigration.addEventListener('click', () => {
         closeVersionMenu();
+        if (window.innerWidth <= 860) setMobileSidebarOpen(false);
         openMigrationPage();
       });
     }
@@ -347,6 +400,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnOpenReleaseNotes) {
       btnOpenReleaseNotes.addEventListener('click', () => {
         closeVersionMenu();
+        if (window.innerWidth <= 860) setMobileSidebarOpen(false);
         const verAnchor = (activeVersionId && activeVersionId !== '1.2') ? ('ver-' + activeVersionId.replace(/[^a-zA-Z0-9_-]/g, '-')) : '';
         openReleaseNotesPage(verAnchor);
       });
