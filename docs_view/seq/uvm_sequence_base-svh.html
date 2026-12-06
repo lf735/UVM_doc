@@ -307,8 +307,8 @@
 <tr data-uvm-vm="1023" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1004" data-target-id="doc-nav-item-ast-1004">get_base_response</a></td><td class=SDescription></td></tr>
 <tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1005" data-target-id="doc-nav-item-ast-1005">num_sequences</a></td><td class=SDescription>Returns the number of sequences in the sequencer&#x27;s sequence library.</td></tr>
 <tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1006" data-target-id="doc-nav-item-ast-1006">get_seq_kind</a></td><td class=SDescription>This function returns an int representing the sequence kind that has been registerd with the sequencer.</td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1007" data-target-id="doc-nav-item-ast-1007">get_sequence</a></td><td class=SDescription>This function returns a reference to a sequence specified by ~req_kind~, which can be obtained using the &lt;get_seq_kind&gt; method.</td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1008" data-target-id="doc-nav-item-ast-1008">do_sequence_kind</a></td><td class=SDescription>This task will start a sequence of kind specified by ~req_kind~, which can be obtained using the &lt;get_seq_kind&gt; method.</td></tr>
+<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1007" data-target-id="doc-nav-item-ast-1007">get_sequence</a></td><td class=SDescription>This function returns a reference to a sequence specified by <code>req_kind</code>, which can be obtained using the <code>get_seq_kind</code> method.</td></tr>
+<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1008" data-target-id="doc-nav-item-ast-1008">do_sequence_kind</a></td><td class=SDescription>This task will start a sequence of kind specified by <code>req_kind</code>, which can be obtained using the <code>get_seq_kind</code> method.</td></tr>
 <tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1009" data-target-id="doc-nav-item-ast-1009">get_sequence_by_name</a></td><td class=SDescription>Internal method.</td></tr>
 <tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent2"><td class=SEntry><a href="#doc-nav-item-ast-1010" data-target-id="doc-nav-item-ast-1010">create_and_start_sequence_by_name</a></td><td class=SDescription>Internal method.</td></tr>
 
@@ -1034,7 +1034,7 @@
   <h3 class="CTitle"><a name="uvm_sequence_base.get_seq_kind" id="uvm_sequence_base.get_seq_kind" href="../../src_view/seq/uvm_sequence_base.svh.html#L1277" class="src-code-link" data-src-file="seq/uvm_sequence_base.svh" data-src-line="1277">get_seq_kind</a></h3>
   <div class="method-meta-bar"></div>
   <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword-decl">function</span> <span class="sv-type">int</span> <span class="sv-proto-name">get_seq_kind</span> <span class="sv-op">(</span><span class="sv-type">string</span> <span class="sv-ident">type_name</span><span class="sv-op">)</span></td></tr></table></blockquote>
-  <div class="CBody"><p>This function returns an int representing the sequence kind that has been registerd with the sequencer.  The return value may be used with the &lt;get_sequence&gt; or &lt;do_sequence_kind&gt; methods.</p></div>
+  <div class="CBody"><p>This function returns an int representing the sequence kind that has been registerd with the sequencer.  The return value may be used with the <code>get_sequence</code> or <code>do_sequence_kind</code> methods.</p></div>
 </div>
 </div>
 <div class="CMethod" id="doc-nav-item-ast-1007" data-doc-topic="doc-nav-item-ast-1007" data-anchor="uvm_sequence_base.get_sequence" data-uvm-vm="1" data-uvm-removed="2017-0.9">
@@ -1042,7 +1042,7 @@
   <h3 class="CTitle"><a name="uvm_sequence_base.get_sequence" id="uvm_sequence_base.get_sequence" href="../../src_view/seq/uvm_sequence_base.svh.html#L1292" class="src-code-link" data-src-file="seq/uvm_sequence_base.svh" data-src-line="1292">get_sequence</a></h3>
   <div class="method-meta-bar"></div>
   <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword-decl">function</span> <span class="sv-uvm-type">uvm_sequence_base</span> <span class="sv-proto-name">get_sequence</span> <span class="sv-op">(</span><span class="sv-type">int</span> <span class="sv-type">unsigned</span> <span class="sv-ident">req_kind</span><span class="sv-op">)</span></td></tr></table></blockquote>
-  <div class="CBody"><p>This function returns a reference to a sequence specified by ~req_kind~, which can be obtained using the &lt;get_seq_kind&gt; method.</p></div>
+  <div class="CBody"><p>This function returns a reference to a sequence specified by <code>req_kind</code>, which can be obtained using the <code>get_seq_kind</code> method.</p></div>
 </div>
 </div>
 <div class="CMethod" id="doc-nav-item-ast-1008" data-doc-topic="doc-nav-item-ast-1008" data-anchor="uvm_sequence_base.do_sequence_kind" data-uvm-vm="1" data-uvm-removed="2017-0.9">
@@ -1050,7 +1050,7 @@
   <h3 class="CTitle"><a name="uvm_sequence_base.do_sequence_kind" id="uvm_sequence_base.do_sequence_kind" href="../../src_view/seq/uvm_sequence_base.svh.html#L1319" class="src-code-link" data-src-file="seq/uvm_sequence_base.svh" data-src-line="1319">do_sequence_kind</a></h3>
   <div class="method-meta-bar"></div>
   <blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword-decl">task</span> <span class="sv-proto-name">do_sequence_kind</span> <span class="sv-op">(</span><span class="sv-type">int</span> <span class="sv-type">unsigned</span> <span class="sv-ident">req_kind</span><span class="sv-op">)</span></td></tr></table></blockquote>
-  <div class="CBody"><p>This task will start a sequence of kind specified by ~req_kind~, which can be obtained using the &lt;get_seq_kind&gt; method.</p></div>
+  <div class="CBody"><p>This task will start a sequence of kind specified by <code>req_kind</code>, which can be obtained using the <code>get_seq_kind</code> method.</p></div>
 </div>
 </div>
 <div class="CMethod" id="doc-nav-item-ast-1009" data-doc-topic="doc-nav-item-ast-1009" data-anchor="uvm_sequence_base.get_sequence_by_name" data-uvm-vm="1" data-uvm-removed="2017-0.9">

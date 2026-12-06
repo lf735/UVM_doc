@@ -66,14 +66,14 @@
 <div class="CTopic">
   <h3 class="CTitle"><a name="uvm_sequence_utils" id="uvm_sequence_utils" href="../../src_view/macros/uvm_deprecated_defines.svh.html#L73" class="src-code-link" data-src-file="macros/uvm_deprecated_defines.svh" data-src-line="73">uvm_sequence_utils</a></h3>
   <div class="method-meta-bar"><span class="badge-subclass">Macro</span></div>
-  <div class="CBody"><p>The sequence macros can be used in non-parameterized &lt;uvm_sequence #(REQ,RSP)&gt; extensions to pre-register the sequence with a given &lt;uvm_sequencer #(REQ,RSP)&gt; type.</p></div>
+  <div class="CBody"><p>The sequence macros can be used in non-parameterized <code>uvm_sequence #(REQ,RSP)</code> extensions to pre-register the sequence with a given <code>uvm_sequencer #(REQ,RSP)</code> type.</p></div>
 </div>
 </div>
 <div class="CMacro" id="doc-nav-item-ast-5" data-doc-topic="doc-nav-item-ast-5" data-anchor="uvm_declare_sequence_lib" data-uvm-vm="1" data-uvm-removed="2017-0.9">
 <div class="CTopic">
   <h3 class="CTitle"><a name="uvm_declare_sequence_lib" id="uvm_declare_sequence_lib" href="../../src_view/macros/uvm_deprecated_defines.svh.html#L89" class="src-code-link" data-src-file="macros/uvm_deprecated_defines.svh" data-src-line="89">uvm_declare_sequence_lib</a></h3>
   <div class="method-meta-bar"><span class="badge-subclass">Macro</span></div>
-  <div class="CBody"><p>The sequencer-specific macros perform the same function as the set of `uvm_componenent_*utils macros except that they also declare the plumbing necessary for creating the sequencer&#x27;s sequence library.</p></div>
+  <div class="CBody"><p>The sequencer-specific macros perform the same function as the set of <code>`uvm_componenent_*utils</code> macros except that they also declare the plumbing necessary for creating the sequencer&#x27;s sequence library.</p></div>
 </div>
 </div>
 <div class="CMacro" id="doc-nav-item-ast-6" data-doc-topic="doc-nav-item-ast-6" data-anchor="uvm_update_sequence_lib" data-uvm-vm="1" data-uvm-removed="2017-0.9">
@@ -87,7 +87,7 @@
 <div class="CTopic">
   <h3 class="CTitle"><a name="uvm_update_sequence_lib_and_item" id="uvm_update_sequence_lib_and_item" href="../../src_view/macros/uvm_deprecated_defines.svh.html#L138" class="src-code-link" data-src-file="macros/uvm_deprecated_defines.svh" data-src-line="138">uvm_update_sequence_lib_and_item</a></h3>
   <div class="method-meta-bar"><span class="badge-subclass">Macro</span></div>
-  <div class="CBody"><p>This macro populates the instance specific sequence library for a sequencer, and it registers the given ~USER_ITEM~ as an instance override for the simple sequence&#x27;s item variable.</p></div>
+  <div class="CBody"><p>This macro populates the instance specific sequence library for a sequencer, and it registers the given <code>USER_ITEM</code> as an instance override for the simple sequence&#x27;s item variable.</p></div>
 </div>
 </div>
 <div class="CMacro" id="doc-nav-item-ast-8" data-doc-topic="doc-nav-item-ast-8" data-anchor="uvm_sequencer_utils" data-uvm-vm="1" data-uvm-removed="2017-0.9">
@@ -129,7 +129,7 @@
 <div class="CTopic">
   <h3 class="CTitle"><a name="uvm_package" id="uvm_package" href="../../src_view/macros/uvm_deprecated_defines.svh.html#L228" class="src-code-link" data-src-file="macros/uvm_deprecated_defines.svh" data-src-line="228">uvm_package</a></h3>
   <div class="method-meta-bar"><span class="badge-subclass">Macro</span></div>
-  <div class="CBody"><p>Use `uvm_package to define the SV package and to create a bogus type to help automate triggering the static initializers of the package. Use uvm_end_package to endpackage.</p></div>
+  <div class="CBody"><p>Use <code>`uvm_package</code> to define the SV package and to create a bogus type to help automate triggering the static initializers of the package. Use uvm_end_package to endpackage.</p></div>
 </div>
 </div>
 <div class="CMacro" id="doc-nav-item-ast-14" data-doc-topic="doc-nav-item-ast-14" data-anchor="uvm_end_package" data-uvm-vm="1" data-uvm-removed="2017-0.9">
@@ -143,7 +143,7 @@
 <div class="CTopic">
   <h3 class="CTitle"><a name="uvm_sequence_library_package" id="uvm_sequence_library_package" href="../../src_view/macros/uvm_deprecated_defines.svh.html#L246" class="src-code-link" data-src-file="macros/uvm_deprecated_defines.svh" data-src-line="246">uvm_sequence_library_package</a></h3>
   <div class="method-meta-bar"><span class="badge-subclass">Macro</span></div>
-  <div class="CBody"><p>This macro is used to trigger static initializers in packages. `uvm_package creates a bogus type which gets referred to by uvm_sequence_library_package to make a package-based variable of the bogus type.</p></div>
+  <div class="CBody"><p>This macro is used to trigger static initializers in packages. <code>`uvm_package</code> creates a bogus type which gets referred to by uvm_sequence_library_package to make a package-based variable of the bogus type.</p></div>
 </div>
 </div>
 <details class="internal-details-section">
@@ -160,7 +160,7 @@
 <div class="CTopic">
   <h3 class="CTitle"><a name="m_uvm_register_sequence" id="m_uvm_register_sequence" href="../../src_view/macros/uvm_deprecated_defines.svh.html#L33" class="src-code-link" data-src-file="macros/uvm_deprecated_defines.svh" data-src-line="33">m_uvm_register_sequence</a></h3>
   <div class="method-meta-bar"><span class="badge-subclass">Macro</span><span class="badge-internal" title="Internal UVM implementation symbol">Internal</span></div>
-  <div class="CBody"><p>The sequence-specific macros perform the same function as the set of `uvm_object_*_utils macros, except they also set the default sequencer type the sequence will run on.</p></div>
+  <div class="CBody"><p>The sequence-specific macros perform the same function as the set of <code>`uvm_object_*_utils</code> macros, except they also set the default sequencer type the sequence will run on.</p></div>
 </div>
 </div>
   </div>

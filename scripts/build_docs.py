@@ -1010,13 +1010,15 @@ def enrich_topic_body(w_body, w_start, is_main, a_name, rel_path, associated_src
     return w_body
 
 def _clean_ast_doc(doc_obj, fallback):
-    """Extract clean summary text from AST doc object, stripping license boilerplate."""
+    """Extract clean HTML summary text from AST doc object, formatting NaturalDocs inline syntax."""
     raw = doc_obj.get('summary', '') if isinstance(doc_obj, dict) else (doc_obj or '')
     if raw:
         low = raw.lower()
         if any(tok in low for tok in ('copyright', 'all rights reserved', 'apache license', 'licensed under')):
             raw = ''
-    return html.escape(raw.strip()) if raw and raw.strip() else fallback
+    if raw and raw.strip():
+        return uvm_prose_bridge._format_inline_nd_markdown(raw.strip())
+    return fallback
 
 
 def _render_undocumented_notice(root_rel, src_file, src_line):

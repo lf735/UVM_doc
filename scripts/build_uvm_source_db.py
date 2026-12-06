@@ -95,7 +95,7 @@ def clean_doc_comment(raw_lines):
 
     meaningful = [
         l for l in cleaned
-        if not re.match(r'^[=\-_~#*|\s]{3,}$', l)
+        if not re.match(r'^[=\-_~#*|/\s]{3,}$', l)
         and not re.match(r'^\s*@uvm-(?:ieee|accellera|contrib|compat)\b', l, re.IGNORECASE)
     ]
     if not meaningful:
@@ -561,7 +561,7 @@ def build_database(version_cfg=None, build_sqlite=None):
 
             # D. Out-of-body method implementations: function/task [return_type] ClassName::MethodName(...)
             m_impl = re.match(r'^\s*(function|task)\s+(.*?)\b([a-zA-Z0-9_]+)::([a-zA-Z0-9_]+)\s*\(([\s\S]*?)(?:\)|$)', line)
-            if m_impl and not stripped.startswith('//'):
+            if m_impl and not stripped.startswith('//') and '``' not in line:
                 m_kind = m_impl.group(1)
                 m_ret = m_impl.group(2).strip() or ("void" if m_kind == "function" else None)
                 c_name = m_impl.group(3)
