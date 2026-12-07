@@ -21,6 +21,7 @@ import sys
 import html
 import json
 import math
+import time
 import struct
 import argparse
 from collections import defaultdict
@@ -51,6 +52,92 @@ def configure_rag_version(ver_cfg: dict):
 
 UVM_IDENT_RE = re.compile(r'\b(uvm_[a-z0-9_]+)\b')
 UVM_MACRO_RE = re.compile(r'`(uvm_[a-z0-9_]+)\b')
+
+
+def _fmt_duration(seconds: float) -> str:
+    """Format elapsed seconds as MM:SS or HH:MM:SS (or X.Xs under 60s)."""
+    if seconds < 60:
+        return f"{seconds:.1f}s"
+    total_sec = int(round(seconds))
+    mins, secs = divmod(total_sec, 60)
+    hours, mins = divmod(mins, 60)
+    if hours > 0:
+        return f"{hours:02d}:{mins:02d}:{secs:02d}"
+    return f"{mins:02d}:{secs:02d}"
+
+
+class ProgressBar:
+    """Lightweight TTY-aware progress bar with rate, elapsed time, and ETA."""
+
+    def __init__(self, total: int, desc: str = "", unit: str = "it", width: int = 28):
+        self.total = max(0, int(total))
+        self.desc = desc
+        self.unit = unit
+        self.width = width
+        self.current = 0
+        self.start_time = time.monotonic()
+        self.last_render = 0.0
+        self.last_pct_logged = -1
+        self.is_tty = bool(getattr(sys.stdout, "isatty", lambda: False)())
+        self._finished = False
+
+    def __enter__(self):
+        if self.total > 0:
+            self._render(force=True)
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.finish()
+        return False
+
+    def update(self, n: int = 1):
+        if self.total <= 0:
+            return
+        self.current = min(self.total, self.current + n)
+        now = time.monotonic()
+        if self.current >= self.total or (now - self.last_render) >= 0.1:
+            self._render(force=(self.current >= self.total))
+
+    def _render(self, force: bool = False):
+        if self.total <= 0:
+            return
+        now = time.monotonic()
+        elapsed = max(1e-6, now - self.start_time)
+        frac = self.current / self.total
+        pct = frac * 100.0
+        rate = self.current / elapsed
+        eta_sec = (self.total - self.current) / rate if rate > 0 else 0.0
+        self.last_render = now
+
+        if self.is_tty:
+            filled = int(round(self.width * frac))
+            bar = "#" * filled + "-" * (self.width - filled)
+            eta_str = _fmt_duration(eta_sec) if self.current < self.total else "0.0s"
+            line = (
+                f"\r  [{bar}] {pct:5.1f}% ({self.current}/{self.total}) | "
+                f"{rate:5.1f} {self.unit}/s | {_fmt_duration(elapsed)} < {eta_str} | {self.desc}"
+            )
+            sys.stdout.write(line)
+            sys.stdout.flush()
+        else:
+            pct_bucket = int(pct // 10) * 10
+            if pct_bucket > self.last_pct_logged or (force and self.current >= self.total and self.last_pct_logged < 100):
+                self.last_pct_logged = 100 if self.current >= self.total else pct_bucket
+                print(
+                    f"  [{self.desc}] {self.last_pct_logged:3d}% ({self.current}/{self.total}) | "
+                    f"{rate:.1f} {self.unit}/s | elapsed {_fmt_duration(elapsed)}",
+                    flush=True
+                )
+
+    def finish(self):
+        if self._finished:
+            return
+        self._finished = True
+        if self.total > 0:
+            self._render(force=True)
+            if self.is_tty:
+                sys.stdout.write("\n")
+                sys.stdout.flush()
 
 
 def clean_html(raw_html: str) -> str:
@@ -151,7 +238,8 @@ def format_method_sig(method_info: dict) -> str:
 
 def extract_chunks_and_graph():
     """Extract hierarchical semantic chunks and build unified multi-version relational graph."""
-    print("Extracting V2 graph-enhanced hierarchical chunks from unified docs_view/, examples_view/, and AST...")
+    t_extract_start = time.monotonic()
+    print("Extracting V2 graph-enhanced hierarchical chunks from unified docs_view/, examples_view/, and AST...", flush=True)
     if not DOCS_VIEW_DIR.exists():
         raise FileNotFoundError(f"docs_view directory not found at {DOCS_VIEW_DIR}")
 
@@ -191,9 +279,9 @@ def extract_chunks_and_graph():
     # 1. Process Overviews (Highest Conceptual Architecture Value)
     overviews_dir = DOCS_VIEW_DIR / "overviews"
     if overviews_dir.exists():
-        for f in sorted(overviews_dir.glob("*.html")):
-            if f.name == "relnotes-txt.html":
-                continue
+        overview_files = [f for f in sorted(overviews_dir.glob("*.html")) if f.name != "relnotes-txt.html"]
+        print(f"[1/4] Parsing {len(overview_files)} overview pages...", flush=True)
+        for f in overview_files:
 
             rel_file = f"docs_view/overviews/{f.name}"
             try:
@@ -301,6 +389,7 @@ def extract_chunks_and_graph():
                 child_count += 1
 
     # 2. Process Classes, Methods, Macros in other directories (strictly skip overviews, images, and alphabetical index/)
+    doc_html_files = []
     for root, dirs, files in os.walk(DOCS_VIEW_DIR):
         root_path = Path(root)
         if root_path.name in ["overviews", "images", "index"]:
@@ -308,9 +397,13 @@ def extract_chunks_and_graph():
 
         category = root_path.name.capitalize()
         for f in sorted(files):
-            if not f.endswith(".html"):
-                continue
+            if f.endswith(".html"):
+                doc_html_files.append((root_path, category, f))
 
+    print(f"[2/4] Parsing {len(doc_html_files)} class/method/macro HTML files...", flush=True)
+    with ProgressBar(len(doc_html_files), desc="Parsing HTML docs", unit="file") as pbar:
+        for root_path, category, f in doc_html_files:
+            pbar.update(1)
             full_file = root_path / f
             rel_file = full_file.relative_to(OUTPUT_ROOT).as_posix()
             file_base = f.replace("-svh.html", "").replace(".html", "")
@@ -565,7 +658,7 @@ def extract_chunks_and_graph():
         stepper_data = {}
 
     if examples_view_dir.exists() and suites_meta:
-        print(f"Extracting RAG chunks from {len(suites_meta)} interactive example studios...")
+        print(f"[3/4] Extracting RAG chunks from {len(suites_meta)} interactive example studios...", flush=True)
         for suite_key, meta in suites_meta.items():
             cat_slug = meta["category"].lower()
             file_name = f"{Path(suite_key).name}.html"
@@ -696,7 +789,7 @@ def extract_chunks_and_graph():
         tut_chapters = []
 
     if tutorial_view_dir.exists() and tut_chapters:
-        print(f"Extracting RAG chunks from {len(tut_chapters)} interactive tutorial chapters...")
+        print(f"      Extracting RAG chunks from {len(tut_chapters)} interactive tutorial chapters...", flush=True)
         for ch in tut_chapters:
             slug = ch["slug"]
             rel_file = f"tutorial_view/{slug}.html"
@@ -801,6 +894,7 @@ def extract_chunks_and_graph():
                 child_count += 1
 
     # 4. Assemble Lightweight Relational Graph (data/rag_graph.json)
+    print(f"[4/4] Assembling relational graph ({len(db_classes)} classes, {len(db_macros)} macros)...", flush=True)
     graph_classes = {}
     for cls_name, cls_info in db_classes.items():
         c_meta = class_to_chunk.get(cls_name, {})
@@ -951,68 +1045,82 @@ def extract_chunks_and_graph():
         }
     }
 
-    print(f"Hierarchical extraction complete: {len(chunks)} total chunks ({parent_count} parents, {child_count} children).")
-    print(f"Graph built: {len(graph_classes)} classes, {len(methods_index)} unique method names, {len(graph_macros)} macros, {len(examples_meta)} examples, {len(overview_meta)} overviews.")
+    print(f"Hierarchical extraction complete in {_fmt_duration(time.monotonic() - t_extract_start)}: {len(chunks)} total chunks ({parent_count} parents, {child_count} children).", flush=True)
+    print(f"Graph built: {len(graph_classes)} classes, {len(methods_index)} unique method names, {len(graph_macros)} macros, {len(examples_meta)} examples, {len(overview_meta)} overviews.", flush=True)
     return chunks, rag_graph
 
 
 def embed_with_fastembed(model_name, texts):
-    """Compute embeddings using fastembed."""
+    """Compute embeddings using fastembed with real-time progress bar."""
     from fastembed import TextEmbedding
+    t_load = time.monotonic()
+    print(f"  Loading fastembed model '{model_name}'...", flush=True)
     model = TextEmbedding(model_name)
-    embeddings_gen = model.embed(texts, batch_size=64)
-    return list(embeddings_gen)
+    print(f"  Model loaded in {_fmt_duration(time.monotonic() - t_load)}. Computing embeddings for {len(texts)} chunks (batch_size=64)...", flush=True)
+
+    embeddings = []
+    short_name = model_name.split("/")[-1]
+    with ProgressBar(len(texts), desc=f"Embedding {short_name}", unit="chunk") as pbar:
+        for vec in model.embed(texts, batch_size=64):
+            embeddings.append(vec)
+            pbar.update(1)
+    return embeddings
 
 
 def embed_with_onnx(repo_id, texts):
-    """Compute embeddings directly using onnxruntime and tokenizers."""
+    """Compute embeddings directly using onnxruntime and tokenizers with progress bar."""
     import numpy as np
     import onnxruntime as ort
     from tokenizers import Tokenizer
     from huggingface_hub import hf_hub_download
 
-    print(f"Loading custom ONNX model from HuggingFace Hub: {repo_id}...")
+    t_load = time.monotonic()
+    print(f"  Loading custom ONNX model from HuggingFace Hub: {repo_id}...", flush=True)
     tok_path = hf_hub_download(repo_id=repo_id, filename="tokenizer.json")
     model_path = hf_hub_download(repo_id=repo_id, filename="onnx/model_quantized.onnx")
 
     tokenizer = Tokenizer.from_file(tok_path)
     session = ort.InferenceSession(model_path)
+    print(f"  ONNX model loaded in {_fmt_duration(time.monotonic() - t_load)}. Computing embeddings for {len(texts)} chunks (batch_size=64)...", flush=True)
 
     embeddings = []
     batch_size = 64
-    for i in range(0, len(texts), batch_size):
-        batch_texts = texts[i:i + batch_size]
-        encodings = tokenizer.encode_batch(batch_texts)
+    short_name = repo_id.split("/")[-1]
+    with ProgressBar(len(texts), desc=f"Embedding {short_name}", unit="chunk") as pbar:
+        for i in range(0, len(texts), batch_size):
+            batch_texts = texts[i:i + batch_size]
+            encodings = tokenizer.encode_batch(batch_texts)
 
-        max_len = max(len(e.ids) for e in encodings)
-        input_ids = np.zeros((len(encodings), max_len), dtype=np.int64)
-        attention_mask = np.zeros((len(encodings), max_len), dtype=np.int64)
-        token_type_ids = np.zeros((len(encodings), max_len), dtype=np.int64)
+            max_len = max(len(e.ids) for e in encodings)
+            input_ids = np.zeros((len(encodings), max_len), dtype=np.int64)
+            attention_mask = np.zeros((len(encodings), max_len), dtype=np.int64)
+            token_type_ids = np.zeros((len(encodings), max_len), dtype=np.int64)
 
-        for b_idx, e in enumerate(encodings):
-            l = len(e.ids)
-            input_ids[b_idx, :l] = e.ids
-            attention_mask[b_idx, :l] = e.attention_mask
-            token_type_ids[b_idx, :l] = e.type_ids
+            for b_idx, e in enumerate(encodings):
+                l = len(e.ids)
+                input_ids[b_idx, :l] = e.ids
+                attention_mask[b_idx, :l] = e.attention_mask
+                token_type_ids[b_idx, :l] = e.type_ids
 
-        outputs = session.run(None, {
-            "input_ids": input_ids,
-            "attention_mask": attention_mask,
-            "token_type_ids": token_type_ids
-        })
+            outputs = session.run(None, {
+                "input_ids": input_ids,
+                "attention_mask": attention_mask,
+                "token_type_ids": token_type_ids
+            })
 
-        last_hidden_state = outputs[0]
-        mask_expanded = np.expand_dims(attention_mask, -1)
-        sum_embeddings = np.sum(last_hidden_state * mask_expanded, axis=1)
-        sum_mask = np.clip(mask_expanded.sum(axis=1), a_min=1e-9, a_max=None)
-        mean_pooled = sum_embeddings / sum_mask
+            last_hidden_state = outputs[0]
+            mask_expanded = np.expand_dims(attention_mask, -1)
+            sum_embeddings = np.sum(last_hidden_state * mask_expanded, axis=1)
+            sum_mask = np.clip(mask_expanded.sum(axis=1), a_min=1e-9, a_max=None)
+            mean_pooled = sum_embeddings / sum_mask
 
-        norms = np.linalg.norm(mean_pooled, axis=1, keepdims=True)
-        norms[norms == 0] = 1.0
-        normalized = mean_pooled / norms
+            norms = np.linalg.norm(mean_pooled, axis=1, keepdims=True)
+            norms[norms == 0] = 1.0
+            normalized = mean_pooled / norms
 
-        for vec in normalized:
-            embeddings.append(vec.astype(np.float32))
+            for vec in normalized:
+                embeddings.append(vec.astype(np.float32))
+            pbar.update(len(batch_texts))
 
     return embeddings
 
@@ -1042,42 +1150,44 @@ def generate_multi_model_embeddings(chunks):
             models_cfg = json.load(f)
 
     texts = [f"{c['context_header']} {c['text']}" for c in chunks]
+    total_models = len(models_cfg)
 
-    for m in models_cfg:
+    for idx, m in enumerate(models_cfg, start=1):
         m_id = m.get("id")
         m_name = m.get("name", m_id)
         fast_name = m.get("fastembedModel")
         hf_repo = m.get("hfRepo")
         is_default = m.get("default", False)
 
-        print(f"\n--- Generating Embeddings for Model: {m_name} ({m_id}) ---")
+        t_model_start = time.monotonic()
+        print(f"\n--- [{idx}/{total_models}] Generating Embeddings for Model: {m_name} ({m_id}) | {len(texts)} chunks ---", flush=True)
         try:
             if fast_name:
                 embeddings = embed_with_fastembed(fast_name, texts)
             elif hf_repo:
                 embeddings = embed_with_onnx(hf_repo, texts)
             else:
-                print(f"Skipping model {m_id}: neither fastembedModel nor hfRepo specified.")
+                print(f"Skipping model {m_id}: neither fastembedModel nor hfRepo specified.", flush=True)
                 continue
         except Exception as e:
-            print(f"Error generating embeddings for {m_id}: {e}", file=sys.stderr)
+            print(f"Error generating embeddings for {m_id}: {e}", file=sys.stderr, flush=True)
             continue
 
         dim = len(embeddings[0])
-        print(f"Computed {len(embeddings)} vectors of dimension {dim}.")
+        print(f"  Computed {len(embeddings)} vectors of dimension {dim} in {_fmt_duration(time.monotonic() - t_model_start)}.", flush=True)
 
         model_bin = DATA_DIR / f"rag_embeddings_{m_id}.bin"
         with open(model_bin, 'wb') as f:
             for vec in embeddings:
                 f.write(struct.pack(f"{len(vec)}f", *vec))
-        print(f"Saved {model_bin} ({model_bin.stat().st_size / 1024:.1f} KB).")
+        print(f"  Saved {model_bin} ({model_bin.stat().st_size / 1024:.1f} KB).", flush=True)
 
         if is_default or m_id == "all-minilm-l6-v2":
             default_bin = DATA_DIR / "rag_embeddings.bin"
             with open(default_bin, 'wb') as f:
                 for vec in embeddings:
                     f.write(struct.pack(f"{len(vec)}f", *vec))
-            print(f"Saved default vector database {default_bin} ({default_bin.stat().st_size / 1024:.1f} KB).")
+            print(f"  Saved default vector database {default_bin} ({default_bin.stat().st_size / 1024:.1f} KB).", flush=True)
 
 
 def main():
@@ -1105,15 +1215,16 @@ def main():
             except Exception:
                 pass
 
+    build_start = time.monotonic()
     for ver_cfg in targets:
         configure_rag_version(ver_cfg)
-        print("=" * 65)
-        print("  UVM Unified Multi-Version Graph-Enhanced RAG & Embeddings Generator")
-        print("=" * 65)
+        print("=" * 65, flush=True)
+        print("  UVM Unified Multi-Version Graph-Enhanced RAG & Embeddings Generator", flush=True)
+        print("=" * 65, flush=True)
 
         chunks, rag_graph = extract_chunks_and_graph()
         if not chunks:
-            print(f"Error: No chunks extracted for {VERSION_ID}!", file=sys.stderr)
+            print(f"Error: No chunks extracted for {VERSION_ID}!", file=sys.stderr, flush=True)
             sys.exit(1)
 
         save_chunks_and_graph(chunks, rag_graph)
@@ -1121,9 +1232,9 @@ def main():
         if not args.graph_only:
             generate_multi_model_embeddings(chunks)
 
-    print("=" * 65)
-    print("  RAG V2 build completed successfully!")
-    print("=" * 65)
+    print("=" * 65, flush=True)
+    print(f"  RAG V2 build completed successfully in {_fmt_duration(time.monotonic() - build_start)}!", flush=True)
+    print("=" * 65, flush=True)
 
 
 if __name__ == "__main__":
