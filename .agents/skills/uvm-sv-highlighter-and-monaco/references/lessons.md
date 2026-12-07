@@ -74,13 +74,13 @@
 
 ### L'Anatomie du Piège
 1. **Nature des balises dans les tableaux de coloration syntaxique** :
-   Dans [`scripts/syntax_highlighter.py`](scripts/syntax_highlighter.py), les identifiants UVM cliquables dans les lignes de code sont générés sous forme de balises `<span>` :
+   Dans [`scripts/syntax_highlighter.py`](../../../../scripts/syntax_highlighter.py), les identifiants UVM cliquables dans les lignes de code sont générés sous forme de balises `<span>` :
    ```html
    <span class="sv-uvm-type clickable-uvm-sym" data-sym="uvm_component" title="Click to view uvm_component documentation">uvm_component</span>
    ```
    Cette utilisation de `<span>` plutôt que de `<a>` est volontaire : elle évite les conflits d'imbrication d'ancres avec les numéros de ligne (`<td class="ln"><a href="#L10">10</a>`) et maintient la conformité HTML5 dans les tables de code.
 2. **Le piège de la délégation d'événements** :
-   Dans le contrôleur unifié [`js/page_common.js`](js/page_common.js), le gestionnaire central de clics débutait par :
+   Dans le contrôleur unifié [`js/page_common.js`](../../../../js/page_common.js), le gestionnaire central de clics débutait par :
    ```javascript
    const link = e.target.closest('a');
    if (!link) return;
@@ -326,7 +326,7 @@ Transformer les conteneurs de visualisation de code statiques (`src_view/*.html`
 
 2. **Dictionnaire de Symboles Compact pour Résolution Instantanée** :
    - Charger l'AST complet de 22 Mo en mémoire ralentirait le chargement de chaque page.
-   - **Règle** : Pré-extraire via [`scripts/generate_quick_symbols.py`](scripts/generate_quick_symbols.py) un dictionnaire compact [`js/uvm_symbol_quick.js`](js/uvm_symbol_quick.js) (~440 Ko) contenant les classes, macros et méthodes clés avec leur fichier, ligne, signature et docstring.
+   - **Règle** : Pré-extraire via [`scripts/generate_quick_symbols.py`](../../../../scripts/generate_quick_symbols.py) un dictionnaire compact [`js/uvm_symbol_quick.js`](../../../../js/uvm_symbol_quick.js) (~440 Ko) contenant les classes, macros et méthodes clés avec leur fichier, ligne, signature et docstring.
    - Les résolutions `F12` et infobulles s'exécutent en moins de 1 ms sans aucune latence réseau.
 
 3. **Approche Hybride : Performance Native + Monaco à la Demande** :

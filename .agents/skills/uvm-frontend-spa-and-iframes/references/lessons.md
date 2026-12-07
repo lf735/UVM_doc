@@ -412,7 +412,7 @@ Résultat : un rectangle bleu intérieur venait s'empiler à l'intérieur d'un r
 ### Les Solutions Appliquées
 
 #### 1. Remplacement In-Situ dans le Tableau de Sommaire
-Le script [`scripts/build_docs.py`](file:///c:/Dev/UVM_doc/scripts/build_docs.py) remplace désormais directement le conteneur historique au sein même du tableau `STable` :
+Le script [`scripts/build_docs.py`](../../../../scripts/build_docs.py) remplace désormais directement le conteneur historique au sein même du tableau `STable` :
 ```python
 old_h_pattern = r'<div class=[\x22\x27]?ClassHierarchy[\x22\x27]?>[\s\S]*?</table>\s*</div>'
 if re.search(old_h_pattern, w_body):

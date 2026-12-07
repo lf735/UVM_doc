@@ -19,7 +19,7 @@ Le projet **UVM 1.2 Interactive Documentation & Source Explorer** vise à transf
 
 | Domaine | Fonctionnalité | Description Détaillée |
 | :--- | :--- | :--- |
-| **Shell & Layout** | **Architecture SPA** | Portail unique ([index.html](file:///c:/Dev/UVM_doc/index.html)) hébergeant la barre d'outils, la sous-barre globale et un viewport double iframe. |
+| **Shell & Layout** | **Architecture SPA** | Portail unique ([index.html](index.html)) hébergeant la barre d'outils, la sous-barre globale et un viewport double iframe. |
 | | **Sous-Barre de Navigation Pleine Largeur** | Bandeau horizontal supérieur à 100% de la largeur (`.app-subbar`) hébergeant les 5 sections majeures (**Documentation**, **Source Tree**, **Examples**, **Hierarchy**, **Index A-Z**) avec icônes SVG et sélection active. |
 | | **Modes de Vue (View Switcher)** | **Docs** (documentation seule), **Source** (code SystemVerilog seul) et **Split** (vue côte à côte). |
 | | **Split-View Redimensionnable** | Séparateur draggable (`#split-divider`) avec redimensionnement interactif et double-clic pour restaurer le ratio 50/50. |
@@ -189,7 +189,7 @@ Pour toute nouvelle fonctionnalité ou extension future (ex : ajout de nouvelles
 
 ### Règle 1 : Bibliothèques Tierces & Compilation des Index Statiques
 - **Principe** : Privilégier l'utilisation de bibliothèques tierces éprouvées côté build Python (`requirements-ci.txt` : `Jinja2`, `markdown-it-py`, `PyYAML`, `beautifulsoup4`, `fastembed`, etc.) et côté frontend (CDN : `Cytoscape.js`, `Mermaid.js`, `diff2html`, `JSZip`, `Monaco Editor`, `Transformers.js`) plutôt que de réimplémenter des moteurs complexes en interne.
-- **Compilation des données** : Toutes les données d'indexation restent compilées statiquement dans [`js/search_data.js`](file:///c:/Dev/UVM_doc/js/search_data.js), [`js/uvm_symbol_quick.js`](file:///c:/Dev/UVM_doc/js/uvm_symbol_quick.js) et le répertoire des modules JSONP par classe `js/doc_topics/`. Ces fichiers volumineux et dynamiques sont exclus du versionnement Git (`.gitignore`) pour éviter le bloat de l'historique et les conflits de diff, et sont régénérés automatiquement lors du déploiement GitHub Pages ou localement via `python scripts/build_docs.py`.
+- **Compilation des données** : Toutes les données d'indexation restent compilées statiquement dans [`js/search_data.js`](js/search_data.js), [`js/uvm_symbol_quick.js`](js/uvm_symbol_quick.js) et le répertoire des modules JSONP par classe `js/doc_topics/`. Ces fichiers volumineux et dynamiques sont exclus du versionnement Git (`.gitignore`) pour éviter le bloat de l'historique et les conflits de diff, et sont régénérés automatiquement lors du déploiement GitHub Pages ou localement via `python scripts/build_docs.py`.
 
 ### Règle 2 : Génération en Deux Passes pour les Liens Entrecroisés
 - Lors de l'analyse et de la transformation de documents structurés :
