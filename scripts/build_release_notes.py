@@ -263,7 +263,7 @@ def generate_release_notes(
 
     breadcrumbs = (
         '<nav class="doc-breadcrumbs" aria-label="Breadcrumb navigation">'
-        '<a href="index.html#/doc/overviews/intro-txt.html" class="doc-breadcrumb-item doc-breadcrumb-link doc-breadcrumb-home" data-doc-href="docs_view/overviews/intro-txt.html">Home</a>'
+        '<a href="index.html#/v/uvm-1.2/doc/overviews/intro-txt.html" class="doc-breadcrumb-item doc-breadcrumb-link doc-breadcrumb-home" data-doc-href="docs_view/overviews/intro-txt.html">Home</a>'
         '<span class="doc-breadcrumb-sep">/</span>'
         '<span class="doc-breadcrumb-item active">Release Notes &amp; Deviations</span>'
         '</nav>'

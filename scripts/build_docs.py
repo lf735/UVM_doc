@@ -36,8 +36,8 @@ import uvm_version_overlay
 OVERLAY_IDX = None
 REGISTRY_PATH = BASE_DIR / "config" / "uvm_versions.json"
 DIFFS_JSON_PATH = BASE_DIR / "data" / "version_diffs.json"
-SRC_DIR = BASE_DIR / "uvm-1.2" / "src"
-DOCS_DIR = BASE_DIR / "uvm-1.2" / "docs" / "html"
+SRC_DIR = BASE_DIR / "uvm-versions" / "uvm-1.2" / "src"
+DOCS_DIR = BASE_DIR / "uvm-versions" / "uvm-1.2" / "docs" / "html"
 DOCS_FILES_DIR = DOCS_DIR / "files"
 DOCS_IMAGES_DIR = DOCS_DIR / "images"
 OUTPUT_SRC_VIEW = BASE_DIR / "src_view"
@@ -408,7 +408,7 @@ def build_breadcrumbs_html(doc_rel, page_title, root_rel):
             ancestors = []
 
     clean_t = page_title.split(' - ')[0].replace('UVM Reference', '').strip() or Path(norm_doc).stem
-    home_href = f"{root_rel}index.html#/doc/overviews/intro-txt.html"
+    home_href = f"{root_rel}index.html#/v/uvm-1.2/doc/overviews/intro-txt.html"
 
     items_html = [
         f'<a href="{home_href}" class="doc-breadcrumb-item doc-breadcrumb-link doc-breadcrumb-home" data-doc-href="docs_view/overviews/intro-txt.html">Home</a>'
@@ -423,7 +423,7 @@ def build_breadcrumbs_html(doc_rel, page_title, root_rel):
                 clean_target = norm_ov[len('docs_view/'):]
             else:
                 clean_target = norm_ov
-            target_href = f"{root_rel}index.html#/doc/{clean_target}"
+            target_href = f"{root_rel}index.html#/v/uvm-1.2/doc/{clean_target}"
             items_html.append(
                 f'<a href="{target_href}" class="doc-breadcrumb-item doc-breadcrumb-link" data-doc-href="{html.escape(norm_ov)}">{title}</a>'
             )
@@ -1511,7 +1511,7 @@ def inject_missing_ast_content(body_content, rel_path, associated_src, root_rel,
 
 
 def modernize_doc_files():
-    """Modernize all 146 doc files from uvm-1.2/docs/html/files/ into docs_view/."""
+    """Modernize all 146 doc files from uvm-versions/uvm-1.2/docs/html/files/ into docs_view/."""
     print("Modernizing UVM documentation pages...")
     if OUTPUT_DOCS_VIEW.exists():
         shutil.rmtree(OUTPUT_DOCS_VIEW)

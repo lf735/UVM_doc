@@ -152,11 +152,12 @@ def _render_class_table(rows: List[Dict[str, Any]], empty_msg: str) -> str:
         ver_tag = html.escape(r.get("verTag") or "-")
         badge = _format_status_badge(r.get("status", ""), r.get("clause", ""))
         link_ver = r.get("linkVer", "2020-3.2")
+        link_slug = "uvm-1.2" if link_ver == "1.2" else link_ver
         doc_rel = r.get("docRel", "")
         is_int = "1" if _is_internal_name(cname) else "0"
         if doc_rel:
             name_cell = (
-                f'<a href="#/v/{link_ver}/doc/{doc_rel}" class="mig-sym-link" '
+                f'<a href="#/v/{link_slug}/doc/{doc_rel}" class="mig-sym-link" '
                 f'data-switch-ver="{html.escape(link_ver)}" data-target-doc="docs_view/{html.escape(doc_rel)}">'
                 f'<code>{cname_esc}</code></a>'
             )
@@ -251,9 +252,10 @@ def _render_member_diff_table(rows: List[Dict[str, Any]], kind_label: str, is_re
         is_int = "1" if _is_internal_name(key) else "0"
         doc_rel = r.get("docRel", "")
         ver = r.get("linkVer", "1.2" if is_removed else "2020-3.2")
+        ver_slug = "uvm-1.2" if ver == "1.2" else ver
         if doc_rel:
             name_cell = (
-                f'<a href="#/v/{ver}/doc/{doc_rel}" class="mig-sym-link" '
+                f'<a href="#/v/{ver_slug}/doc/{doc_rel}" class="mig-sym-link" '
                 f'data-switch-ver="{html.escape(ver)}" data-target-doc="docs_view/{html.escape(doc_rel)}">'
                 f'<code>{html.escape(key)}</code></a>'
             )

@@ -18,7 +18,7 @@ OUTPUT_ROOT = BASE_DIR
 DB_PATH = BASE_DIR / "data" / "uvm_source_database.json"
 SEARCH_DATA_PATH = BASE_DIR / "js" / "search_data.js"
 DOCS_VIEW_DIR = BASE_DIR / "docs_view"
-SRC_DIR = BASE_DIR / "uvm-1.2" / "src"
+SRC_DIR = BASE_DIR / "uvm-versions" / "uvm-1.2" / "src"
 COMPAT_DIR = None
 OUT_PATH = BASE_DIR / "js" / "uvm_symbol_quick.js"
 DOC_TOPICS_DIR = BASE_DIR / "js" / "doc_topics"
@@ -434,7 +434,7 @@ def generate_quick_symbols(
     DB_PATH = Path(db_path) if db_path else (OUTPUT_ROOT / "data" / "uvm_source_database.json")
     SEARCH_DATA_PATH = Path(search_data_path) if search_data_path else (OUTPUT_ROOT / "js" / "search_data.js")
     DOCS_VIEW_DIR = Path(docs_view_dir) if docs_view_dir else (OUTPUT_ROOT / "docs_view")
-    SRC_DIR = Path(src_dir) if src_dir else (BASE_DIR / "uvm-1.2" / "src")
+    SRC_DIR = Path(src_dir) if src_dir else (BASE_DIR / "uvm-versions" / "uvm-1.2" / "src")
     COMPAT_DIR = Path(compat_dir) if compat_dir else None
     OUT_PATH = Path(out_path) if out_path else (OUTPUT_ROOT / "js" / "uvm_symbol_quick.js")
     DOC_TOPICS_DIR = Path(doc_topics_dir) if doc_topics_dir else (OUTPUT_ROOT / "js" / "doc_topics")

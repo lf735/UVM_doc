@@ -18,3 +18,5 @@ description: Python build pipeline, AST/NaturalDocs parsing, Windows PowerShell,
    - After any code or generator change, run `scripts/run_tests.py` (14 suites, including `verify_example_logs.py` and `verify_multiversion.py`).
    - Keep `serve.py` with `allow_reuse_address = False`.
    - Exclude build-only files (`*.sqlite`, `data/version_diffs.json`, `data/uvm_source_database.json`, `versions/*/data/*.json`, duplicate `rag_embeddings_all-minilm-l6-v2.bin`, `scripts/`, `docs/`, `uvm-versions/logs`) from `.github/workflows/deploy.yml` `_site` staging to stay well under the 600 MB Pages limit.
+5. **Git Moves & Renames**:
+   - Always use `git mv` when moving or renaming tracked files or directories (if `.git/index.lock` is blocked by the sandbox, retry `git mv` with `BypassSandbox: true` rather than falling back to `Move-Item` / `mv`).

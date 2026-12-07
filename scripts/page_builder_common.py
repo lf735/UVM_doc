@@ -943,7 +943,7 @@ def render_source_viewer(
     site_root_rel: Optional[str] = None,
     version_id: str = "1.2",
     version_label: str = "UVM 1.2",
-    source_tree_rel: str = "uvm-1.2/src",
+    source_tree_rel: str = "uvm-versions/uvm-1.2/src",
 ) -> str:
     """
     Renders a unified, syntax-highlighted source view page (single file) for src_view/.

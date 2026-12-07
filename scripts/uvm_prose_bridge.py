@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Optional, Tuple
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-UVM12_DOCS_FILES = BASE_DIR / "uvm-1.2" / "docs" / "html" / "files"
+UVM12_DOCS_FILES = BASE_DIR / "uvm-versions" / "uvm-1.2" / "docs" / "html" / "files"
 
 TOPIC_SPLIT_RE = re.compile(
     r'(<div\s+class="?(?:CClass|CMethod|CMacro|CVariable|CPort|CType|CEnumeration|CConstant|CSection)"?[^>]*>)'

@@ -14,7 +14,7 @@ description: >-
 Run steps in dependency order (or use `scripts/run_deploy_pipeline.py`):
 
 1. **AST Databases** (`scripts/build_uvm_source_db.py --all`):
-   - Parses `uvm-1.2/src/` and `uvm-versions/*/src/` (+ `compat/`).
+   - Parses `uvm-versions/*/src/` (including `uvm-versions/uvm-1.2/src/` and `+ compat/`).
    - Skips `` `define ... \ `` macro bodies inside classes, ignores `` `` `` token-pasting in out-of-body implementations, strips `^[=\-_~#*|/\s]{3,}$` separator lines, and prevents `typedef class` from overwriting full class definitions.
    - Strips Apache 2.0 license headers from docstrings.
 2. **Cross-Version API Diffs** (`scripts/build_version_diffs.py`):

@@ -12126,15 +12126,21 @@ html[data-theme="dark"] .badge-deprecated { color: #fca5a5; background: rgba(248
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.55rem 0.9rem;
+  justify-content: flex-start;
+  gap: 0.6rem;
+  padding: 0.6rem 0.95rem;
   margin-bottom: 0.85rem;
   border-radius: 8px;
-  border: 1px solid rgba(26, 115, 232, 0.25);
-  background: var(--primary-light);
+  border: 1px solid var(--accent-amber-border);
+  border-left: 3px solid var(--accent-amber);
+  background: var(--accent-amber-bg);
   color: var(--text-main);
   font-size: 0.82rem;
+}
+
+.version-context-icon {
+  flex-shrink: 0;
+  color: var(--accent-amber);
 }
 
 .release-notes-pre {

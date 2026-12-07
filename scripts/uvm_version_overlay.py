@@ -325,7 +325,7 @@ class OverlayIndex:
             lines = self._file_lines_cache.get(cache_k)
             if lines is None:
                 vcfg = self.ver_cfg_map.get(vid)
-                src_base = (BASE_DIR / "uvm-1.2" / "src") if vid == "1.2" else (BASE_DIR / vcfg["sourceDir"] / "src" if vcfg else None)
+                src_base = (BASE_DIR / "uvm-versions" / "uvm-1.2" / "src") if vid == "1.2" else (BASE_DIR / vcfg["sourceDir"] / "src" if vcfg else None)
                 fp = (src_base / rel_file) if src_base else None
                 if fp and fp.is_file():
                     lines = fp.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -359,7 +359,7 @@ class OverlayIndex:
         for vid in self.version_order:
             vbit = self.version_bits[vid]
             vcfg = self.ver_cfg_map.get(vid)
-            src_base = (BASE_DIR / "uvm-1.2" / "src") if vid == "1.2" else (BASE_DIR / vcfg["sourceDir"] / "src" if vcfg else None)
+            src_base = (BASE_DIR / "uvm-versions" / "uvm-1.2" / "src") if vid == "1.2" else (BASE_DIR / vcfg["sourceDir"] / "src" if vcfg else None)
             fp = (src_base / rel_file) if src_base else None
             if not fp or not fp.is_file():
                 continue

@@ -64,7 +64,7 @@ jobs:
         run: |
           rm -rf _site
           mkdir -p _site
-          tar --exclude='.git' --exclude='.github' --exclude='.agents' --exclude='_site' --exclude='uvm-versions/logs' --exclude='uvm-versions/*/docs' --exclude='uvm-1.2/docs' --exclude='versions/*/data/*.sqlite' --exclude='data/*.sqlite' --exclude='data/version_diffs.json' --exclude='data/uvm_source_database.json' --exclude='versions/*/data/*.json' --exclude='data/rag_embeddings_all-minilm-l6-v2.bin' --exclude='scripts' --exclude='docs' --exclude='tutorial_src' --exclude='tutorial_content' --exclude='scratch' --exclude='**/__pycache__' -cf - . | tar -xf - -C _site
+          tar --exclude='.git' --exclude='.github' --exclude='.agents' --exclude='_site' --exclude='uvm-versions/logs' --exclude='uvm-versions/*/docs' --exclude='versions/*/data/*.sqlite' --exclude='data/*.sqlite' --exclude='data/version_diffs.json' --exclude='data/uvm_source_database.json' --exclude='versions/*/data/*.json' --exclude='data/rag_embeddings_all-minilm-l6-v2.bin' --exclude='scripts' --exclude='docs' --exclude='tutorial_src' --exclude='tutorial_content' --exclude='scratch' --exclude='**/__pycache__' -cf - . | tar -xf - -C _site
           size_mb=$(du -sm _site | awk '{print $1}')
           echo "Staged _site size: ${size_mb} MB"
           test "$size_mb" -lt 600 || { echo "::error::_site exceeds 600 MB Pages safety budget (${size_mb} MB)!" ; exit 1; }
