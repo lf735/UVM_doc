@@ -7,10 +7,10 @@
 
 ## 1. Constat : Pourquoi le RAG actuel (V1) atteint ses limites sur UVM 1.2
 
-L'audit du système actuel ([scripts/build_rag_embeddings.py](file:///c:/Users/uf755lfr/Perso/UVM_doc/scripts/build_rag_embeddings.py), [js/rag_engine.js](file:///c:/Users/uf755lfr/Perso/UVM_doc/js/rag_engine.js), [data/rag_chunks.json](file:///c:/Users/uf755lfr/Perso/UVM_doc/data/rag_chunks.json)) face aux spécificités d'une bibliothèque orientée objet comme UVM 1.2 met en évidence **6 défaillances structurelles** :
+L'audit du système actuel ([scripts/build_rag_embeddings.py](scripts/build_rag_embeddings.py), [js/rag_engine.js](js/rag_engine.js), [data/rag_chunks.json](data/rag_chunks.json)) face aux spécificités d'une bibliothèque orientée objet comme UVM 1.2 met en évidence **6 défaillances structurelles** :
 
 1. **Déconnexion totale de l'AST / Graphe des sources** :
-   Bien que [UVM_DATABASE_SPECIFICATION.md](file:///c:/Users/uf755lfr/Perso/UVM_doc/UVM_DATABASE_SPECIFICATION.md) modélise une liaison `uvm_source_database.json --> RAG` (327 classes, 2 213 méthodes, 531 overrides, 373 macros, 3 302 symboles), le pipeline RAG V1 n'exploite **aucune** de ces données.
+   Bien que [UVM_DATABASE_SPECIFICATION.md](UVM_DATABASE_SPECIFICATION.md) modélise une liaison `uvm_source_database.json --> RAG` (327 classes, 2 213 méthodes, 531 overrides, 373 macros, 3 302 symboles), le pipeline RAG V1 n'exploite **aucune** de ces données.
 2. **Angle mort de l'héritage POO** :
    En SystemVerilog/UVM, les méthodes les plus recherchées (`build_phase`, `connect_phase`, `create`, `print`, `do_copy`, `uvm_report_info`) résident sur des ancêtres (`uvm_component`, `uvm_object`, `uvm_report_object`). Une requête comme *"uvm_driver build_phase"* ou *"uvm_monitor report"* ne trouve pas le membre dans la page de la classe fille.
 3. **Bruit HTML dans les vecteurs (`rag_chunks.json`)** :
@@ -18,7 +18,7 @@ L'audit du système actuel ([scripts/build_rag_embeddings.py](file:///c:/Users/u
 4. **Absence de routage d'intention et lexical naïf** :
    `computeLexicalScore` utilise un simple `includes()` sans pondération TF-IDF/BM25 ni distinction entre une recherche de symbole exact (`uvm_driver::seq_item_port`, `` `uvm_do_with ``), une comparaison (*"A vs B"*), un exemple pratique ou une question conceptuelle.
 5. **Asymétrie d'embedding & bilinguisme FR/EN incomplets** :
-   Les modèles configurés dans [config/rag_models.json](file:///c:/Users/uf755lfr/Perso/UVM_doc/config/rag_models.json) (`all-minilm-l6-v2`, `bge-small-en-v1.5`, `bge-micro-v2`) sont anglophones. De plus, `bge-small-en-v1.5` attend un préfixe asymétrique sur les requêtes qui n'est pas appliqué dans `js/rag_engine.js`.
+   Les modèles configurés dans [config/rag_models.json](config/rag_models.json) (`all-minilm-l6-v2`, `bge-small-en-v1.5`, `bge-micro-v2`) sont anglophones. De plus, `bge-small-en-v1.5` attend un préfixe asymétrique sur les requêtes qui n'est pas appliqué dans `js/rag_engine.js`.
 6. **Contextualisation insuffisante à l'affichage** :
    Les résultats V1 n'affichent qu'un snippet de deux phrases et des ancres locales, sans montrer la chaîne d'héritage, la signature SystemVerilog exacte, le statut d'override (`calls_super`, `pure virtual`), les macros associées ni les exemples exécutables liés.
 
@@ -78,7 +78,7 @@ flowchart TD
 ## 4. Pipeline d'Indexation & Format du Graphe (`Build-Time`)
 
 ### 4.1 Nettoyage Chirurgical des Chunks
-Avant la génération des `context_header` et des embeddings dans [scripts/build_rag_embeddings.py](file:///c:/Users/uf755lfr/Perso/UVM_doc/scripts/build_rag_embeddings.py) :
+Avant la génération des `context_header` et des embeddings dans [scripts/build_rag_embeddings.py](scripts/build_rag_embeddings.py) :
 - Supprimer systématiquement l'en-tête de navigation NaturalDocs (`* | UVM 1.2 Documentation Home / ...`), la répétition du titre en début de corps, et le pied de bloc (`On this page Collapse all`).
 - Conserver les blocs de prototype de code (`<pre class="CCode">` / déclarations `function`/`task`) de façon lisible pour préserver les noms de paramètres et types.
 

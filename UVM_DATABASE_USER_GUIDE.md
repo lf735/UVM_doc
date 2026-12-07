@@ -10,13 +10,13 @@ Ce guide vous accompagne pour naviguer, interroger et exploiter la base de donn�
 
 | Fichier | Format | Rôle & Usage |
 | :--- | :--- | :--- |
-| **[uvm_database_explorer.html](file:///c:/Dev/UVM_doc/uvm_database_explorer.html)** | HTML / SPA | **Explorateur Web interactif autonome** : navigation dans l'arbre d'héritage, matrice des méthodes redéfinies, dictionnaire de macros et liaisons DPI. Double-cliquable sous `file://`. |
-| **[scripts/query_uvm_db.py](file:///c:/Dev/UVM_doc/scripts/query_uvm_db.py)** | Script Python | **Outil CLI d'interrogation du terminal** : recherche instantanée de classes, méthodes, redéfinitions, macros, fichiers et liaisons DPI. |
-| **[scripts/build_uvm_source_db.py](file:///c:/Dev/UVM_doc/scripts/build_uvm_source_db.py)** | Script Python | **Générateur / Parseur de la base** : analyse les 155 sources et reconstruit l'ensemble des bases de données JSON, SQLite et JS. |
-| **[data/uvm_source_database.json](file:///c:/Dev/UVM_doc/data/uvm_source_database.json)** | JSON (5.55 Mo) | **Base de données principale** : hiérarchique, bidirectionnelle et indexée, idéale pour l'intégration dans des scripts Python/JS ou des pipelines RAG. |
-| **[data/uvm_source_database.sqlite](file:///c:/Dev/UVM_doc/data/uvm_source_database.sqlite)** | SQLite (2.11 Mo) | **Base relationnelle normalisée** : idéale pour les requêtes SQL analytiques, les jointures complexes et les audits de code. |
-| **[data/uvm_source_database.js](file:///c:/Dev/UVM_doc/data/uvm_source_database.js)** | JS (5.59 Mo) | **Bundle JavaScript** pour l'exécution locale autonome dans un navigateur web sans contrainte CORS. |
-| **[data/uvm_dpi_database.json](file:///c:/Dev/UVM_doc/data/uvm_dpi_database.json)** | JSON (24 Ko) | **Sous-base DPI** reliant chaque import SystemVerilog aux implémentations C des simulateurs (Questa, VCS, Incisive). |
+| **[uvm_database_explorer.html](uvm_database_explorer.html)** | HTML / SPA | **Explorateur Web interactif autonome** : navigation dans l'arbre d'héritage, matrice des méthodes redéfinies, dictionnaire de macros et liaisons DPI. Double-cliquable sous `file://`. |
+| **[scripts/query_uvm_db.py](scripts/query_uvm_db.py)** | Script Python | **Outil CLI d'interrogation du terminal** : recherche instantanée de classes, méthodes, redéfinitions, macros, fichiers et liaisons DPI. |
+| **[scripts/build_uvm_source_db.py](scripts/build_uvm_source_db.py)** | Script Python | **Générateur / Parseur de la base** : analyse les 155 sources et reconstruit l'ensemble des bases de données JSON, SQLite et JS. |
+| **[data/uvm_source_database.json](data/uvm_source_database.json)** | JSON (5.55 Mo) | **Base de données principale** : hiérarchique, bidirectionnelle et indexée, idéale pour l'intégration dans des scripts Python/JS ou des pipelines RAG. |
+| **[data/uvm_source_database.sqlite](data/uvm_source_database.sqlite)** | SQLite (2.11 Mo) | **Base relationnelle normalisée** : idéale pour les requêtes SQL analytiques, les jointures complexes et les audits de code. |
+| **[data/uvm_source_database.js](data/uvm_source_database.js)** | JS (5.59 Mo) | **Bundle JavaScript** pour l'exécution locale autonome dans un navigateur web sans contrainte CORS. |
+| **[data/uvm_dpi_database.json](data/uvm_dpi_database.json)** | JSON (24 Ko) | **Sous-base DPI** reliant chaque import SystemVerilog aux implémentations C des simulateurs (Questa, VCS, Incisive). |
 
 ---
 
@@ -165,11 +165,11 @@ py -3 scripts/query_uvm_db.py search objection
 
 ## 3. Guide de l'Explorateur Web (`uvm_database_explorer.html`)
 
-L'application [uvm_database_explorer.html](file:///c:/Dev/UVM_doc/uvm_database_explorer.html) est une interface Web Single Page Application (SPA) moderne et autonome conçue selon les directives Material Design / Google Developers.
+L'application [uvm_database_explorer.html](uvm_database_explorer.html) est une interface Web Single Page Application (SPA) moderne et autonome conçue selon les directives Material Design / Google Developers.
 
 ### 3.1 Comment l'Ouvrir ?
 1. **Mode Local Direct (`file://`)** :
-   Double-cliquez simplement sur [uvm_database_explorer.html](file:///c:/Dev/UVM_doc/uvm_database_explorer.html) dans l'explorateur Windows ou ouvrez-le dans Chrome, Edge ou Opera. Grâce au bundle synchrone `data/uvm_source_database.js`, aucune restriction CORS ne bloque le chargement.
+   Double-cliquez simplement sur [uvm_database_explorer.html](uvm_database_explorer.html) dans l'explorateur Windows ou ouvrez-le dans Chrome, Edge ou Opera. Grâce au bundle synchrone `data/uvm_source_database.js`, aucune restriction CORS ne bloque le chargement.
 2. **Mode Serveur Web Local (`http://`)** :
    Si vous disposez d'un serveur local :
    ```powershell
@@ -221,7 +221,7 @@ L'application [uvm_database_explorer.html](file:///c:/Dev/UVM_doc/uvm_database_e
 
 ## 4. Livre de Recettes SQL (*SQL Cookbook*)
 
-La base [data/uvm_source_database.sqlite](file:///c:/Dev/UVM_doc/data/uvm_source_database.sqlite) peut être interrogée via n'importe quel client SQLite (DBeaver, DB Browser for SQLite, extension VS Code SQLite, ou script Python).
+La base [data/uvm_source_database.sqlite](data/uvm_source_database.sqlite) peut être interrogée via n'importe quel client SQLite (DBeaver, DB Browser for SQLite, extension VS Code SQLite, ou script Python).
 
 ### 4.1 Connexion Rapide en Python
 ```python

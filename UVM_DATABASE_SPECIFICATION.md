@@ -106,7 +106,7 @@ flowchart TD
 
 ## 3. Modèle de Données Relationnel (SQLite)
 
-La base SQLite [data/uvm_source_database.sqlite](file:///c:/Dev/UVM_doc/data/uvm_source_database.sqlite) respecte la troisième forme normale (3NF) et comprend 8 tables optimisées par des index B-Tree :
+La base SQLite [data/uvm_source_database.sqlite](data/uvm_source_database.sqlite) respecte la troisième forme normale (3NF) et comprend 8 tables optimisées par des index B-Tree :
 
 ```mermaid
 erDiagram

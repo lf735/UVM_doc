@@ -16,7 +16,7 @@ Dans une SPA moderne, les identifiants d'éléments doivent respecter la syntaxe
 - Tenter d'attribuer des identifiants à la volée côté client au chargement de chaque iframe créait un désalignement avec les liens inter-fichiers (`href="uvm_root-svh.html#uvm_top"`).
 
 ### La Solution en Deux Passes Côté Build
-Dans [`scripts/build_docs.py`](file:///c:/Users/uf755lfr/Perso/UVM_doc/scripts/build_docs.py) :
+Dans [`scripts/build_docs.py`](../../../../scripts/build_docs.py) :
 - **Passe 1** : Pré-scan de l'ensemble des 146 fichiers pour dresser le dictionnaire complet de correspondance `(fichier, ancre) -> id_normalisé`.
 - **Passe 2** : Réécriture systématique dans le code HTML statique :
   - Chaque titre reçoit son identifiant propre : `id="doc-nav-item-4" data-anchor="uvm_component.build_phase"`.
@@ -35,7 +35,7 @@ Sous PowerShell Windows :
 - **Règle** : Ne jamais exécuter de logique Python complexe en ligne de commande inline. Toujours écrire un script scratch dédié dans `scratch/script.py` et l'exécuter via `python scratch/script.py`.
 
 ### Piège 6.2 : Les f-strings Python contenant du JavaScript
-Dans le générateur de documentation [`scripts/build_docs.py`](file:///c:/Users/uf755lfr/Perso/UVM_doc/scripts/build_docs.py) :
+Dans le générateur de documentation [`scripts/build_docs.py`](../../../../scripts/build_docs.py) :
 - Les fichiers HTML générés intègrent des balises `<script>` contenant des objets et fonctions JavaScript avec des accolades `{ ... }`.
 - Dans une f-string Python (`f"""..."""`), toute accolade simple est interprétée comme une variable Python.
 - Si une accolade n'est pas doublée (`{{` et `}}`), Python lève un `KeyError` ou corrompt silencieusement le script généré.
@@ -48,13 +48,13 @@ Dans le générateur de documentation [`scripts/build_docs.py`](file:///c:/Users
 ## 8. Gestion des Gros Fichiers Générés et CI/CD (GitHub Pages)
 
 ### Le Problème du Fichier `js/search_data.js`
-Le fichier de données de recherche [`js/search_data.js`](file:///c:/Dev/UVM_doc/js/search_data.js) regroupe l'ensemble des index, catégories et symboles, pour un poids d'environ 1,5 Mo.
+Le fichier de données de recherche [`js/search_data.js`](../../../../js/search_data.js) regroupe l'ensemble des index, catégories et symboles, pour un poids d'environ 1,5 Mo.
 - À chaque mise à jour de la documentation ou des sources, ce fichier volumineux change dans son intégralité.
 - Versionner un tel fichier dans Git produit un encombrement rapide de l'historique (.git bloat) et un churn de commit inutile.
 
 ### La Solution Mise en Œuvre
-1. **Exclusion Git** : `js/search_data.js` est retiré de l'index (`git rm --cached`) et ignoré dans [`.gitignore`](file:///c:/Dev/UVM_doc/.gitignore).
-2. **Génération au Déploiement** : Le workflow GitHub Actions ([`.github/workflows/deploy.yml`](file:///c:/Dev/UVM_doc/.github/workflows/deploy.yml)) configure Python et exécute [`scripts/build_docs.py`](file:///c:/Dev/UVM_doc/scripts/build_docs.py) sur le runner Ubuntu juste avant le packaging et le déploiement sur GitHub Pages.
+1. **Exclusion Git** : `js/search_data.js` est retiré de l'index (`git rm --cached`) et ignoré dans [`.gitignore`](../../../../.gitignore).
+2. **Génération au Déploiement** : Le workflow GitHub Actions ([`.github/workflows/deploy.yml`](../../../../.github/workflows/deploy.yml)) configure Python et exécute [`scripts/build_docs.py`](../../../../scripts/build_docs.py) sur le runner Ubuntu juste avant le packaging et le déploiement sur GitHub Pages.
 3. **Fins de ligne déterministes (`LF`)** : En spécifiant `open(..., 'w', encoding='utf-8', newline='\n')`, Python sous Windows écrit systématiquement des retours chariot Unix `\n`, éliminant les diffs fantômes causés par CRLF.
 4. **Mode Rapide `--search-only`** : Pour le développement local, une option `--search-only` permet de regénérer uniquement `search_data.js` en moins d'une seconde en lisant les en-têtes directement depuis `docs_view` sans devoir réécrire l'ensemble des 300+ pages HTML.
 5. **Résilience Frontend** : Si un développeur ouvre `index.html` en local sans avoir généré l'index, la barre latérale affiche un message d'aide explicite indiquant la commande à lancer.
@@ -172,7 +172,7 @@ Dans l'architecture HTML générée par Natural Docs :
      ...
    </div></div>
    ```
-2. Dans le script de compilation [`scripts/build_docs.py`](file:///c:/Dev/UVM_doc/scripts/build_docs.py), la condition d'enrichissement évaluait :
+2. Dans le script de compilation [`scripts/build_docs.py`](../../../../scripts/build_docs.py), la condition d'enrichissement évaluait :
    ```python
    if is_main or cls_name == 'CClass':
    ```
@@ -219,7 +219,7 @@ Dans l'architecture HTML générée par Natural Docs :
 
 ### L'Anatomie du Piège
 En SystemVerilog, l'instruction `typedef class <nom>;` est une déclaration anticipée (*forward declaration*) permettant de déclarer des pointeurs de classes avant leur définition complète.
-Dans [`scripts/build_docs.py`](file:///c:/Users/uf755lfr/Perso/UVM_doc/scripts/build_docs.py), l'expression régulière chargée de détecter les typedefs était :
+Dans [`scripts/build_docs.py`](../../../../scripts/build_docs.py), l'expression régulière chargée de détecter les typedefs était :
 ```python
 TYPEDEF_REGEX = re.compile(r'^\s*typedef\s+(?:enum|struct)?.*?\b([a-zA-Z0-9_]+)\s*;')
 ```
