@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 UVM 1.2 Interactive Examples Generator
-Parses all 38 official Accellera UVM 1.2 example suites in uvm-1.2/examples/
+Parses all 38 official Accellera UVM 1.2 example suites in uvm-versions/uvm-1.2/examples/
 and generates rich, interactive, standalone HTML studios in examples_view/.
 
 Features:
@@ -28,7 +28,7 @@ from markdown_it import MarkdownIt
 MD_PARSER = MarkdownIt("commonmark", {"breaks": True, "html": True}).enable(["table", "strikethrough"])
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-EXAMPLES_SRC_DIR = BASE_DIR / "uvm-1.2" / "examples"
+EXAMPLES_SRC_DIR = BASE_DIR / "uvm-versions" / "uvm-1.2" / "examples"
 OUTPUT_EXAMPLES_VIEW = BASE_DIR / "examples_view"
 OUTPUT_JS_DIR = BASE_DIR / "js"
 
@@ -1553,7 +1553,7 @@ def build_suite_page(suite_key, meta, files):
         out_src_file.parent.mkdir(parents=True, exist_ok=True)
         src_depth = len(src_rel_path.split('/'))
         src_root_rel = "../" * src_depth
-        raw_href = f"{src_root_rel}uvm-1.2/examples/{suite_key}/{rel_name}"
+        raw_href = f"{src_root_rel}uvm-versions/uvm-1.2/examples/{suite_key}/{rel_name}"
         src_html = pbc.render_source_viewer(
             rel_path=src_rel_path,
             code=fd["raw_content"],
@@ -1627,7 +1627,7 @@ def build_suite_page(suite_key, meta, files):
 
     info_html = f'''<svg class="banner-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
     <span class="file-label">Suite:</span>
-    <code class="banner-file-code">uvm-1.2/examples/{suite_key}</code>
+    <code class="banner-file-code">uvm-versions/uvm-1.2/examples/{suite_key}</code>
     {scope_badge}
     {diff_badge}
     {files_badge}'''

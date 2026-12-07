@@ -29,7 +29,7 @@ sys.path.insert(0, str(BASE_DIR / "scripts"))
 import build_examples as be
 import uvm_sim_trace as ust
 
-EXAMPLES_SRC = BASE_DIR / "uvm-1.2" / "examples"
+EXAMPLES_SRC = BASE_DIR / "uvm-versions" / "uvm-1.2" / "examples"
 EXAMPLES_VIEW = BASE_DIR / "examples_view"
 
 LOG_LINE_RE = re.compile(

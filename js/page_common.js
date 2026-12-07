@@ -2053,7 +2053,8 @@ window.PageCommon = (function () {
           } else {
             const docClean = docRel.replace(/^docs_view\//, '');
             const ver = getPageVersionId();
-            const verSeg = ver !== '1.2' ? `/v/${encodeURIComponent(ver)}` : '';
+            const verSlug = ver === '1.2' ? 'uvm-1.2' : encodeURIComponent(ver);
+            const verSeg = `/v/${verSlug}`;
             fullUrl = `${parentBase}#${verSeg}/doc/${docClean}${hash}`;
             window.parent.postMessage({ type: 'docNavigated', url: docRel + hash }, '*');
           }
@@ -2702,7 +2703,8 @@ window.PageCommon = (function () {
           const relPath = match[1];
           const siteRoot = getSiteRootRel();
           const ver = getPageVersionId();
-          const verSeg = (!isExample && !isTutorial && ver !== '1.2') ? `v/${encodeURIComponent(ver)}/` : '';
+          const verSlug = ver === '1.2' ? 'uvm-1.2' : encodeURIComponent(ver);
+          const verSeg = (!isExample && !isTutorial) ? `v/${verSlug}/` : '';
           const routePrefix = isExample ? '#/example/' : (isTutorial ? '#/tutorial/' : (isSrc ? `#/${verSeg}src/` : `#/${verSeg}doc/`));
           window.location.replace(siteRoot + 'index.html' + routePrefix + relPath + window.location.hash);
         }
@@ -3239,6 +3241,7 @@ window.PageCommon = (function () {
     const safeLabel = escapeHtml(label || versionId);
     banner.style.display = 'flex';
     banner.innerHTML =
+      `<svg class="version-context-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>` +
       `<span>Written for <strong>UVM 1.2</strong> &middot; Active standard: <strong>${safeLabel}</strong> &mdash; UVM symbol links resolve to <code>${escapeHtml(versionId)}</code> when available.</span>`;
   }
 
@@ -3396,9 +3399,10 @@ window.PageCommon = (function () {
           const inSpa = (window.parent && window.parent !== window);
           const isHttp = (window.location.protocol === 'http:' || window.location.protocol === 'https:');
           const spaBase = isHttp ? siteRoot : (siteRoot + 'index.html');
-          const rnHref = (inSpa && rnVer && rnVer !== '1.2')
-            ? (spaBase + '#/v/' + encodeURIComponent(rnVer) + '/release-notes#' + rnAnchor)
-            : (inSpa ? (spaBase + '#/release-notes#' + rnAnchor) : (siteRoot + 'release_notes.html#' + rnAnchor));
+          const rnVerSlug = rnVer === '1.2' ? 'uvm-1.2' : encodeURIComponent(rnVer);
+          const rnHref = (inSpa && rnVer)
+            ? (spaBase + '#/v/' + rnVerSlug + '/release-notes#' + rnAnchor)
+            : (inSpa ? (spaBase + '#/v/uvm-1.2/release-notes#' + rnAnchor) : (siteRoot + 'release_notes.html#' + rnAnchor));
           actionsHtml += '<a href="' + escapeHtml(rnHref) + '" class="uvm-badge-rn-link" data-rn-anchor="' + escapeHtml(rnAnchor) + '">View in Release Notes &rarr;</a>';
         }
         actionsHtml += '</div>';

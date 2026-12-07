@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 UVM 1.2 Source Code Database Generator
-Analyzes exclusive source files in uvm-1.2/src to extract:
+Analyzes exclusive source files in uvm-versions/uvm-1.2/src to extract:
 - File hierarchy and bidirectional include graph (includes <-> included_by)
 - Class hierarchy with bidirectional inheritance links (parent <-> children)
 - Class methods with exact line positions (declaration & out-of-body implementation)
@@ -30,9 +30,9 @@ from collections import defaultdict
 # Root workspace paths
 BASE_DIR = Path(__file__).resolve().parent.parent
 REGISTRY_PATH = BASE_DIR / "config" / "uvm_versions.json"
-SRC_DIR = BASE_DIR / "uvm-1.2" / "src"
+SRC_DIR = BASE_DIR / "uvm-versions" / "uvm-1.2" / "src"
 COMPAT_DIR = None
-DOCS_INDEX_DIR = BASE_DIR / "uvm-1.2" / "docs" / "html" / "index"
+DOCS_INDEX_DIR = BASE_DIR / "uvm-versions" / "uvm-1.2" / "docs" / "html" / "index"
 DATA_DIR = BASE_DIR / "data"
 
 SUBSYSTEMS = [
@@ -51,7 +51,7 @@ def load_version_registry():
             "id": "1.2",
             "label": "UVM 1.2",
             "standard": "Accellera UVM 1.2",
-            "sourceDir": "uvm-1.2",
+            "sourceDir": "uvm-versions/uvm-1.2",
             "outputRoot": ".",
             "hasLegacyNaturalDocs": True,
         }]
@@ -326,7 +326,7 @@ def build_database(version_cfg=None, build_sqlite=None):
             "id": "1.2",
             "label": "UVM 1.2",
             "standard": "Accellera UVM 1.2",
-            "sourceDir": "uvm-1.2",
+            "sourceDir": "uvm-versions/uvm-1.2",
             "outputRoot": ".",
             "hasLegacyNaturalDocs": True,
         }

@@ -10,7 +10,7 @@ window.UVM_SOURCE_DATABASES["1.2"] = {
     "total_methods": 2330,
     "total_overrides": 677,
     "total_symbols": 3421,
-    "generated_at": "2026-12-06"
+    "generated_at": "2026-12-07"
   },
   "files": {
     "base/uvm_barrier.svh": {

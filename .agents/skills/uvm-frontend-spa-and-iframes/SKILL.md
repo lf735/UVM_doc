@@ -12,6 +12,7 @@ description: >-
 ## Key Procedures & Pitfalls
 
 1. **Navigation & Anchor Precision**:
+   - Versioned SPA routes use `#/v/<slug>/...` for all versions, mapping internal ID `'1.2'` to URL slug `'uvm-1.2'` (`getVersionUrlSlug` / `resolveVersionSlug` in `js/app.js`, and matching `verSlug` logic in `js/page_common.js` and `js/code_studio.js`).
    - `setFrameSrc()` in `js/app.js` uses a per-iframe `_pendingNav` token; cancel prior timers/listeners on rapid navigation and honor `scrollAck` from `js/page_common.js`.
    - When navigating to anchors inside collapsed `.inherited-section` or `.internal-section` blocks, expand all retracted ancestors (`expandAllRetractedAncestors`) before scrolling; decode `%60` for macro anchors (`` `uvm_info ``).
    - `findDocTargetElement()` must stay scoped to `#Content` and exclude `#doc-toc-sidebar` / `.doc-toc-link` (`isTocLinkEl`) so unrendered inherited anchors are never hijacked by TOC links.

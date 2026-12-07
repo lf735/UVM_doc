@@ -177,6 +177,17 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
+  function getVersionUrlSlug(verId) {
+    const vid = verId || activeVersionId || '1.2';
+    return vid === '1.2' ? 'uvm-1.2' : encodeURIComponent(vid);
+  }
+
+  function resolveVersionSlug(slug) {
+    if (!slug) return '1.2';
+    if (slug === 'uvm-1.2') return '1.2';
+    return slug;
+  }
+
   function getActiveData() {
     return (typeof UVM_DATA !== 'undefined' ? UVM_DATA : null) || versionDataCache[activeVersionId] || versionDataCache['1.2'] || null;
   }
@@ -1473,10 +1484,11 @@ document.addEventListener('DOMContentLoaded', () => {
       updateDocTitle(targetUrl);
       return;
     }
-    // Handle versioned routes: #/v/<versionId>/...
+    // Handle versioned routes: #/v/<versionSlug>/...
     const verMatch = hash.match(/^#\/v\/([^/]+)(\/.*)?$/);
     if (verMatch) {
-      const targetVer = decodeURIComponent(verMatch[1]);
+      const rawSlug = decodeURIComponent(verMatch[1]);
+      const targetVer = resolveVersionSlug(rawSlug);
       const rest = verMatch[2] || '/home';
       if (targetVer && targetVer !== activeVersionId) {
         await switchVersion(targetVer, { preservePage: false, updateUrl: false });
@@ -1502,6 +1514,7 @@ document.addEventListener('DOMContentLoaded', () => {
       setViewMode('docs', false);
       setFrameSrc(docFrame, 'home.html');
       updateDocTitle('home.html');
+      updateHash();
       return;
     }
 
@@ -1612,7 +1625,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updateHash() {
     let nextHash = '';
-    const verPrefix = (activeVersionId && activeVersionId !== '1.2') ? `/v/${encodeURIComponent(activeVersionId)}` : '';
+    const verPrefix = `/v/${getVersionUrlSlug(activeVersionId)}`;
     if (currentDocUrl && currentDocUrl.startsWith('compare_versions.html')) {
       const q = currentDocUrl.split('?')[1] || '';
       nextHash = '#/compare' + (q ? '?' + q : '');

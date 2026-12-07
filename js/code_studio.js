@@ -495,7 +495,8 @@
             parentBase = window.location.href.split(/(?:\/versions\/[^/]+)?\/src_view\//)[0] + '/index.html';
           }
           const ver = getPageVersionId();
-          const verSeg = ver !== '1.2' ? `/v/${encodeURIComponent(ver)}` : '';
+          const verSlug = ver === '1.2' ? 'uvm-1.2' : encodeURIComponent(ver);
+          const verSeg = `/v/${verSlug}`;
           fullUrl = `${parentBase}#${verSeg}/src/${srcClean}#L${lineNum}`;
         }
 
