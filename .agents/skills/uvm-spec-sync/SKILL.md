@@ -1,7 +1,7 @@
 ---
 name: uvm-spec-sync
 description: >-
-  Audits and synchronizes PRODUCT_SPEC_AND_METHODOLOGY.md and README.md with
+  Audits and synchronizes spec/PRODUCT_SPEC_AND_METHODOLOGY.md and README.md with
   the live codebase (JS modules, Python generators, test suite counts, and
   multi-version overlay rules). Use after architectural refactors, adding/splitting
   scripts, changing test suites, or when asked to update the project spec.
@@ -22,10 +22,10 @@ Activate this skill whenever:
    - List top-level `js/*.js` files, `.agents/rules/*.md`, `.agents/skills/*/SKILL.md`, and `scripts/*.py` generators.
    - Check `.github/workflows/deploy.yml` for current CI steps and `_site` tar exclusions.
 2. **Detect Drift in Documentation**:
-   - Compare `PRODUCT_SPEC_AND_METHODOLOGY.md` (architecture diagram, Rules 1–17, Section 4 check-list) and `README.md` against the ground truth.
+   - Compare `spec/PRODUCT_SPEC_AND_METHODOLOGY.md` (architecture diagram, Rules 1–17, Section 4 check-list) and `README.md` against the ground truth.
    - Flag stale suite totals (`12/12` vs `14/14`), outdated assertion counts (`8/8`, `6/6`, `28/28`), removed files (e.g. `LESSONS_LEARNED.md`, `js/src_page.js`), or unmentioned split modules (`js/code_studio.js`).
 3. **Update Spec & README Cleanly**:
-   - Edit only the stale counts, module references, and behavioral rules in `PRODUCT_SPEC_AND_METHODOLOGY.md` / `README.md` using `encoding="utf-8", newline="\n"`.
+   - Edit only the stale counts, module references, and behavioral rules in `spec/PRODUCT_SPEC_AND_METHODOLOGY.md` / `README.md` using `encoding="utf-8", newline="\n"`.
    - Never fabricate metrics or test counts not directly observed in current tool output.
 
 ## Validation
@@ -33,4 +33,4 @@ Activate this skill whenever:
 ```powershell
 python scripts/run_tests.py
 ```
-Confirm all assertions pass and every referenced file/script path in `PRODUCT_SPEC_AND_METHODOLOGY.md` exists on disk.
+Confirm all assertions pass and every referenced file/script path in `spec/PRODUCT_SPEC_AND_METHODOLOGY.md` exists on disk.

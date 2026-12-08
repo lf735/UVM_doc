@@ -111,8 +111,16 @@ UVM_doc/
 │   └── docs/                 # Original reference documentation assets
 ├── index.html                # Main application portal shell
 ├── uvm_database_explorer.html # Standalone interactive web explorer for class hierarchy & overrides
-├── UVM_DATABASE_SPECIFICATION.md # Technical specification & formal data model
-├── UVM_DATABASE_USER_GUIDE.md    # End-user handbook, CLI commands & SQL query cookbook
+├── docs/                     # User guides, audits & architecture documentation
+│   ├── RAG_USER_GUIDE.md     # End-user handbook for AI natural language search
+│   ├── UVM_DATABASE_USER_GUIDE.md # End-user handbook, CLI commands & SQL query cookbook
+│   ├── architecture_audit_and_roadmap.md # Architecture audit and roadmap
+│   └── visual_flow_stepper_guide.md # Visual flow stepper guide
+├── spec/                     # Technical & product specifications
+│   ├── PRODUCT_SPEC_AND_METHODOLOGY.md # Reverse-engineered spec & engineering methodology
+│   ├── RAG_SPECIFICATION.md  # Client-side RAG V1 technical specification
+│   ├── RAG_V2_ARCHITECTURE_SPEC.md # Graph-enhanced client-side RAG V2 specification
+│   └── UVM_DATABASE_SPECIFICATION.md # Technical specification & formal data model
 ├── LICENSE                   # Apache 2.0 open-source license
 ├── NOTICE                    # Legal attributions and third-party notices
 └── README.md                 # Project documentation
@@ -208,11 +216,12 @@ This repository is pre-configured with a GitHub Actions workflow (`.github/workf
 
 For comprehensive technical specifications, user guides, reverse-engineered architecture, protocol catalogs, development rules, and post-mortem lessons learned:
 
-- **[UVM Source Database Technical Specification](UVM_DATABASE_SPECIFICATION.md)**: Architecture, data models (JSON, SQLite 3NF, JS, DPI), parsing rules for SystemVerilog multi-line definitions, bidirectional inheritance, method overrides resolution, and inclusion guard filters.
-- **[UVM Source Database User Guide](UVM_DATABASE_USER_GUIDE.md)**: Comprehensive user manual covering the CLI query tool (`scripts/query_uvm_db.py`), SQL cookbook recipes for `data/uvm_source_database.sqlite`, regeneration instructions, and the interactive web explorer.
-- **[RAG Technical Specification & Architecture](RAG_SPECIFICATION.md)**: Comprehensive specification of the client-side 2-level hierarchical RAG, intent catalog embedding enrichment, vector cosine similarity pipeline, and hybrid ranking.
-- **[RAG User Guide (Recherche en Langage Naturel)](RAG_USER_GUIDE.md)**: End-user handbook on using the AI natural language search, query examples by verification domain, interpreting deep-link results, and settings customization.
-- **[Product Specification & Engineering Methodology](PRODUCT_SPEC_AND_METHODOLOGY.md)**: Reverse-engineered specification, `postMessage` protocol catalog, 15 engineering rules, and 3-level verification strategy.
+- **[UVM Source Database Technical Specification](spec/UVM_DATABASE_SPECIFICATION.md)**: Architecture, data models (JSON, SQLite 3NF, JS, DPI), parsing rules for SystemVerilog multi-line definitions, bidirectional inheritance, method overrides resolution, and inclusion guard filters.
+- **[UVM Source Database User Guide](docs/UVM_DATABASE_USER_GUIDE.md)**: Comprehensive user manual covering the CLI query tool (`scripts/query_uvm_db.py`), SQL cookbook recipes for `data/uvm_source_database.sqlite`, regeneration instructions, and the interactive web explorer.
+- **[RAG Technical Specification & Architecture](spec/RAG_SPECIFICATION.md)**: Comprehensive specification of the client-side 2-level hierarchical RAG, intent catalog embedding enrichment, vector cosine similarity pipeline, and hybrid ranking.
+- **[RAG V2 Architecture Specification](spec/RAG_V2_ARCHITECTURE_SPEC.md)**: Graph-enhanced client-side RAG V2 architecture leveraging the UVM source database.
+- **[RAG User Guide (Recherche en Langage Naturel)](docs/RAG_USER_GUIDE.md)**: End-user handbook on using the AI natural language search, query examples by verification domain, interpreting deep-link results, and settings customization.
+- **[Product Specification & Engineering Methodology](spec/PRODUCT_SPEC_AND_METHODOLOGY.md)**: Reverse-engineered specification, `postMessage` protocol catalog, 15 engineering rules, and 3-level verification strategy.
 - **[Workspace Rules & Skills](.agents/)**: Engineering invariants ([`.agents/rules/`](.agents/rules/)) and domain runbooks/post-mortems ([`.agents/skills/`](.agents/skills/)) covering CSS `@layer`/scroll isolation, SPA/`file://` `postMessage`, SV highlighting/Monaco, multi-version build/overlay, and client-side RAG.
 
 ---
