@@ -3132,6 +3132,18 @@ def populate_doc_headings_from_docs_view():
                 with open(full_path, 'r', encoding='utf-8') as df:
                     txt = df.read()
                 DOC_HEADINGS_MAP[doc_key] = extract_doc_headings(txt, rel_path)
+                a_map = {}
+                for m in re.finditer(r'data-anchor="([^"]+)"', txt):
+                    anc = html.unescape(m.group(1))
+                    a_map[anc] = anc
+                    clean_a = re.sub(r'#\([^)]*\)', '', anc)
+                    if clean_a != anc:
+                        a_map[clean_a] = anc
+                for m in re.finditer(r'<a\s+name="([^"]+)"', txt):
+                    anc = html.unescape(m.group(1))
+                    if anc not in a_map:
+                        a_map[anc] = anc
+                GLOBAL_DOC_ANCHOR_MAPS[rel_path] = a_map
                 count += 1
             except Exception as e:
                 print(f"Error reading {full_path}: {e}")

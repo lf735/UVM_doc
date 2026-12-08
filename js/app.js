@@ -2584,6 +2584,15 @@ document.addEventListener('DOMContentLoaded', () => {
     return `${item.name}::${item.type}::${item.category || ''}::${item.doc || ''}::${item.src || ''}`;
   }
 
+  function resolveIndexItemDocHref(item) {
+    if (!item || !item.doc) return '';
+    if (item.doc.includes('#')) return item.doc;
+    if ((item.type === 'class' || item.type === 'macro') && item.name) {
+      return `${item.doc}#${item.name}`;
+    }
+    return item.doc;
+  }
+
   function renderAlphabeticalIndex(rawQuery) {
     const hasQuery = !!(rawQuery && rawQuery.trim().length > 0);
     let sourcePool;
@@ -2655,7 +2664,7 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
         chunkHtml += `<div class="nav-single-item">
-            <a href="#" data-doc-href="${item.doc || ''}" data-src-href="${item.src || ''}" data-index-key="${escapeHtml(itemKey)}" class="nav-item-link az-index-link ${isActive ? 'active' : ''}" title="${escapeHtml(item.desc || item.name)}">
+            <a href="#" data-doc-href="${escapeHtml(resolveIndexItemDocHref(item))}" data-src-href="${escapeHtml(item.src || '')}" data-index-key="${escapeHtml(itemKey)}" class="nav-item-link az-index-link ${isActive ? 'active' : ''}" title="${escapeHtml(item.desc || item.name)}">
               <span class="az-symbol-name">${highlightMatch(item.name, matcher)}</span>
               ${ownerInfo}
               <span class="res-badge ${badgeClass}">${item.type}</span>
@@ -4592,12 +4601,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const isExample = (item.type === 'example' || (item.doc && item.doc.includes('examples_view/')));
     const isTutorial = (item.type === 'tutorial' || (item.doc && item.doc.includes('tutorial_view/')));
+    const resolvedDoc = resolveIndexItemDocHref(item);
 
     if (currentMode === 'split') {
-      if (item.doc) {
+      if (resolvedDoc) {
         currentDocUrl = isExample
-          ? normalizeExampleUrl(item.doc)
-          : (isTutorial ? normalizeTutorialUrl(item.doc) : normalizeDocUrl(item.doc));
+          ? normalizeExampleUrl(resolvedDoc)
+          : (isTutorial ? normalizeTutorialUrl(resolvedDoc) : normalizeDocUrl(resolvedDoc));
         setFrameSrc(docFrame, currentDocUrl);
         updateDocTitle(currentDocUrl);
       }
@@ -4605,7 +4615,7 @@ document.addEventListener('DOMContentLoaded', () => {
         currentSrcUrl = normalizeSrcUrl(item.src);
         setFrameSrc(srcFrame, currentSrcUrl);
         updateSrcTitle(currentSrcUrl);
-      } else if (item.doc) {
+      } else if (resolvedDoc) {
         const activeData = getActiveData();
         if (isExample) {
           const exClean = currentDocUrl.replace(/^examples_view\//, '');
@@ -4622,7 +4632,7 @@ document.addEventListener('DOMContentLoaded', () => {
             updateSrcTitle(currentSrcUrl);
           }
         } else {
-          const docClean = currentDocUrl.replace(/^docs_view\//, '');
+          const docClean = currentDocUrl.replace(/^docs_view\//, '').split('#')[0];
           const verDocToSrc = getActiveDocToSrc(activeData);
           if (verDocToSrc[docClean]) {
             currentSrcUrl = verDocToSrc[docClean];
@@ -4632,7 +4642,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
       updateHash();
-      highlightActiveSidebar(item.doc || item.src);
+      highlightActiveSidebar(resolvedDoc || item.src);
       if (isExample) {
         switchSidebarTab('examples');
       } else if (isTutorial) {
@@ -4640,11 +4650,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     } else {
       if (isExample) {
-        window.openExampleView(item.doc);
+        window.openExampleView(resolvedDoc);
       } else if (isTutorial) {
-        window.openTutorialView(item.doc);
-      } else if (item.doc) {
-        loadDoc(item.doc);
+        window.openTutorialView(resolvedDoc);
+      } else if (resolvedDoc) {
+        loadDoc(resolvedDoc);
       } else if (item.src) {
         loadSource(item.src);
       }
