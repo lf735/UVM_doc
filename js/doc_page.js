@@ -392,6 +392,10 @@
     document.documentElement.setAttribute('data-active-version', ver);
     document.documentElement.setAttribute('data-show-other-versions', showAll ? 'true' : 'false');
 
+    const mainTopicEl = document.getElementById('doc-nav-main');
+    const rawPageVm = mainTopicEl ? parseInt(mainTopicEl.getAttribute('data-page-vm') || '0', 10) : 0;
+    const pageVmMask = (!isNaN(rawPageVm) && rawPageVm > 0) ? rawPageVm : 0;
+
     // 1. Filter topics, summary rows, and details blocks
     document.querySelectorAll('[data-uvm-vm]').forEach(function (el) {
       if (el.id === 'doc-nav-main' && el.hasAttribute('data-page-vm')) {
@@ -402,8 +406,11 @@
         formatInlineBadgesForTopic(el, ver, present, activeBit);
         return;
       }
-      const vm = parseInt(el.getAttribute('data-uvm-vm'), 10);
+      let vm = parseInt(el.getAttribute('data-uvm-vm'), 10);
       if (isNaN(vm)) return;
+      if (pageVmMask) {
+        vm = vm & pageVmMask;
+      }
       const present = (vm & activeBit) !== 0;
       if (!present && !showAll) {
         el.classList.add('uvm-ver-hidden');
@@ -417,6 +424,36 @@
       }
       if (el.classList.contains('CClass') || el.classList.contains('CMethod') || el.classList.contains('CFunction') || el.classList.contains('CMacro') || el.classList.contains('CVariable')) {
         formatInlineBadgesForTopic(el, ver, present, activeBit);
+      }
+    });
+
+    // 1a-bis. Propagate hidden/ghost state of a .CClass to following siblings without data-uvm-vm
+    // (e.g. CVariable/CGroup members of a removed class like uvm_printer_knobs)
+    document.querySelectorAll('#Content > .CClass').forEach(function (clsEl) {
+      const clsHidden = clsEl.classList.contains('uvm-ver-hidden');
+      const clsGhost = clsEl.classList.contains('uvm-ver-absent-ghost');
+      let sib = clsEl.nextElementSibling;
+      while (sib && !sib.classList.contains('CClass')) {
+        if (sib.hasAttribute('data-uvm-vm')) {
+          // Stop if we hit a member explicitly belonging to another/active version (e.g. appended 1800.2 group)
+          const sibVm = parseInt(sib.getAttribute('data-uvm-vm'), 10);
+          if (!isNaN(sibVm) && (sibVm & activeBit) !== 0) break;
+        } else {
+          if (clsHidden) {
+            sib.classList.add('uvm-ver-hidden');
+            sib.classList.remove('uvm-ver-absent-ghost');
+            sib.setAttribute('data-uvm-cls-inherited-hide', '1');
+          } else if (clsGhost) {
+            sib.classList.remove('uvm-ver-hidden');
+            sib.classList.add('uvm-ver-absent-ghost');
+            sib.setAttribute('data-uvm-cls-inherited-hide', '1');
+          } else if (sib.getAttribute('data-uvm-cls-inherited-hide') === '1') {
+            sib.classList.remove('uvm-ver-hidden');
+            sib.classList.remove('uvm-ver-absent-ghost');
+            sib.removeAttribute('data-uvm-cls-inherited-hide');
+          }
+        }
+        sib = sib.nextElementSibling;
       }
     });
 
@@ -485,6 +522,69 @@
         grp.classList.add('uvm-ver-hidden');
       } else if (hasVisibleChild) {
         grp.classList.remove('uvm-ver-hidden');
+      }
+    });
+
+    // 2a. Auto-hide <details class="internal-details-section"> without data-uvm-vm if all inner topics are hidden
+    document.querySelectorAll('details.internal-details-section:not([data-uvm-vm])').forEach(function (det) {
+      const innerTopics = det.querySelectorAll('.internal-section-body > div[id]');
+      if (!innerTopics.length) return;
+      const anyVisible = Array.from(innerTopics).some(function (t) {
+        return !t.classList.contains('uvm-ver-hidden');
+      });
+      if (!anyVisible && !showAll) {
+        det.classList.add('uvm-ver-hidden');
+        det.setAttribute('data-uvm-details-hidden', '1');
+      } else if (det.getAttribute('data-uvm-details-hidden') === '1') {
+        det.classList.remove('uvm-ver-hidden');
+        det.removeAttribute('data-uvm-details-hidden');
+      }
+    });
+
+    // 2b. Sync Summary table rows without data-uvm-vm with their target topic state
+    document.querySelectorAll('.Summary .STable tr:not([data-uvm-vm]):not(.SGroup):not(.SClass):not(.SMain)').forEach(function (tr) {
+      const link = tr.querySelector(':scope > .SEntry a[data-target-id], :scope > .SEntry a[href^="#"]');
+      if (!link) return;
+      const tid = (link.getAttribute('data-target-id') || (link.getAttribute('href') || '').replace(/^#/, '')).trim();
+      if (!tid) return;
+      let targetEl = null;
+      try {
+        targetEl = document.getElementById(tid) || document.querySelector('[data-anchor="' + CSS.escape(tid) + '"]');
+      } catch (e) { }
+      if (!targetEl) return;
+      const topicEl = targetEl.closest('#Content > div[id], .internal-section-body > div[id]') || targetEl;
+      if (topicEl.classList.contains('uvm-ver-hidden')) {
+        tr.classList.add('uvm-ver-hidden');
+        tr.classList.remove('uvm-ver-absent-ghost');
+        tr.setAttribute('data-uvm-row-synced', '1');
+      } else if (topicEl.classList.contains('uvm-ver-absent-ghost')) {
+        tr.classList.remove('uvm-ver-hidden');
+        tr.classList.add('uvm-ver-absent-ghost');
+        tr.setAttribute('data-uvm-row-synced', '1');
+      } else if (tr.getAttribute('data-uvm-row-synced') === '1') {
+        tr.classList.remove('uvm-ver-hidden');
+        tr.classList.remove('uvm-ver-absent-ghost');
+        tr.removeAttribute('data-uvm-row-synced');
+      }
+    });
+
+    // 2c. Auto-hide Summary SGroup headers whose following rows (until next SGroup/SClass) are all hidden
+    document.querySelectorAll('.Summary .STable tr.SGroup').forEach(function (sgrp) {
+      let hasVisibleRow = false;
+      let sib = sgrp.nextElementSibling;
+      while (sib && !sib.classList.contains('SGroup') && !sib.classList.contains('SClass')) {
+        if (!sib.classList.contains('uvm-ver-hidden')) {
+          hasVisibleRow = true;
+          break;
+        }
+        sib = sib.nextElementSibling;
+      }
+      if (!hasVisibleRow && !showAll) {
+        sgrp.classList.add('uvm-ver-hidden');
+        sgrp.setAttribute('data-uvm-sgroup-hidden', '1');
+      } else if (sgrp.getAttribute('data-uvm-sgroup-hidden') === '1' || hasVisibleRow) {
+        sgrp.classList.remove('uvm-ver-hidden');
+        sgrp.removeAttribute('data-uvm-sgroup-hidden');
       }
     });
 

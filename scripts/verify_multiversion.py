@@ -7,6 +7,7 @@ cross-version AST diffs, interactive comparison/migration views, and unified RAG
 """
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -141,7 +142,11 @@ def verify() -> int:
 
     # 6. Portal UI & Standalone Pages
     ui_checks = [
-        ("index.html", ["id=\"version-switcher\"", "id=\"version-switcher-menu\"", "id=\"toggle-show-other-versions\"", "js/uvm_versions_manifest.js"]),
+        ("index.html", [
+            "id=\"version-switcher\"", "id=\"version-switcher-menu\"", "id=\"toggle-show-other-versions\"",
+            "id=\"version-menu-other-versions-icon\"", "id=\"sidebar-other-versions\"",
+            "id=\"modal-search-other-versions\"", "id=\"doc-other-versions-btn\"", "js/uvm_versions_manifest.js",
+        ]),
         ("home.html", ["id=\"home-version-strip\"", "data-switch-version=\"2020-3.2\"", "data-action=\"compare\""]),
         ("compare_versions.html", ["id=\"cmp-from\"", "id=\"cmp-to\"", "id=\"cmp-tbody\"", "js/compare_versions.js"]),
         ("js/compare_versions.js", ["UVM_VERSION_DIFFS", "UVM_VERSIONS_MANIFEST"]),
@@ -149,6 +154,21 @@ def verify() -> int:
         ("release_notes.html", ["rn-ver-pill", "rn-filter-input", "Mantis #", "Deviations from IEEE 1800.2", "Upstream_Resources"]),
         ("docs_view/base/uvm_callback-svh.html", ["data-uvm-dev-map"]),
         ("uvm_database_explorer.html", ["id=\"db-version-select\"", "js/uvm_versions_manifest.js"]),
+        ("js/app.js", [
+            "updateOtherVersionsButtons", "getDocFileVmMap", "resolveIndexItemDocHref",
+            "getAbsentVersionBadgeHtml", "isSidebarItemVisible",
+        ]),
+        ("js/doc_page.js", [
+            "pageVmMask", "data-uvm-cls-inherited-hide", "data-uvm-details-hidden",
+            "data-uvm-row-synced", "data-uvm-sgroup-hidden",
+        ]),
+        ("scripts/build_docs.py", ["GLOBAL_DOC_ANCHOR_MAPS[rel_path]", "file_vm_map"]),
+        ("css/style.css", [
+            ".sidebar-other-versions-btn",
+            ".file-tree-item.uvm-nav-absent-ghost",
+            ".hierarchy-link.uvm-nav-absent-ghost",
+            ".search-result-item.uvm-nav-absent-ghost",
+        ]),
     ]
     for rel_path, tokens in ui_checks:
         p = BASE_DIR / rel_path
@@ -157,6 +177,21 @@ def verify() -> int:
             content = p.read_text(encoding="utf-8", errors="replace")
             for tok in tokens:
                 assert_cond(tok in content, f"{rel_path} missing expected token '{tok}'", failures)
+
+    # 7. Neutral Internal styling & sidebar eye button placement
+    css_path = BASE_DIR / "css" / "style.css"
+    if css_path.is_file():
+        css_txt = css_path.read_text(encoding="utf-8", errors="replace")
+        m_int = re.search(r"\.badge-internal\s*\{([^}]*)\}", css_txt)
+        assert_cond(bool(m_int) and "--accent-amber" not in m_int.group(1), ".badge-internal must use neutral color (not --accent-amber)", failures)
+        m_det = re.search(r"\.internal-details-section\s*\{([^}]*)\}", css_txt)
+        assert_cond(bool(m_det) and "--accent-amber" not in m_det.group(1), ".internal-details-section must use neutral color (not --accent-amber)", failures)
+
+    idx_path = BASE_DIR / "index.html"
+    if idx_path.is_file():
+        idx_txt = idx_path.read_text(encoding="utf-8", errors="replace")
+        m_wrap = re.search(r'<div class="sidebar-input-wrapper">([\s\S]*?)</div>', idx_txt)
+        assert_cond(bool(m_wrap) and "sidebar-other-versions" not in m_wrap.group(1), "#sidebar-other-versions must be outside .sidebar-input-wrapper to avoid overlap", failures)
 
     if failures:
         print(f"  [FAIL] {len(failures)} multi-version verification failure(s):", file=sys.stderr)

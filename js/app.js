@@ -201,10 +201,51 @@ document.addEventListener('DOMContentLoaded', () => {
     return (meta && meta.bit) ? meta.bit : 1;
   }
 
+  let cachedDocFileVmMap = null;
+  function getDocFileVmMap() {
+    if (cachedDocFileVmMap) return cachedDocFileVmMap;
+    const data = getActiveData();
+    if (!data) return null;
+    const map = new Map();
+    if (Array.isArray(data.searchIndex)) {
+      data.searchIndex.forEach(it => {
+        if (it && it.type === 'file' && it.doc && typeof it.vm === 'number') {
+          const clean = it.doc.split('#')[0].replace(/^[./]+/, '');
+          map.set(clean, it.vm);
+        }
+      });
+    }
+    const walkCats = (items) => {
+      if (!Array.isArray(items)) return;
+      items.forEach(it => {
+        if (!it) return;
+        if (it.href && typeof it.vm === 'number') {
+          const clean = it.href.split('#')[0].replace(/^[./]+/, '');
+          if (!map.has(clean)) map.set(clean, it.vm);
+        }
+        if (it.children) walkCats(it.children);
+      });
+    };
+    walkCats(data.categories);
+    cachedDocFileVmMap = map;
+    return map;
+  }
+
   function isItemInVersion(item, verBit) {
     if (!item || typeof item.vm !== 'number') return true;
     const bit = typeof verBit === 'number' ? verBit : activeVersionBit;
-    return (item.vm & bit) !== 0;
+    let effectiveVm = item.vm;
+    const docRef = item.doc || item.href;
+    if (docRef && item.type !== 'file') {
+      const vmMap = getDocFileVmMap();
+      if (vmMap) {
+        const cleanDoc = String(docRef).split('#')[0].replace(/^[./]+/, '');
+        if (vmMap.has(cleanDoc)) {
+          effectiveVm = effectiveVm & vmMap.get(cleanDoc);
+        }
+      }
+    }
+    return (effectiveVm & bit) !== 0;
   }
 
   function isItemInActiveVersion(item) {
@@ -244,7 +285,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateOtherVersionsButtons() {
     const eyeOpenPaths = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />';
     const eyeOffPaths = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" /><line x1="1" y1="1" x2="23" y2="23" />';
-    ['sidebar-other-versions', 'modal-search-other-versions'].forEach(btnId => {
+    ['sidebar-other-versions', 'modal-search-other-versions', 'doc-other-versions-btn'].forEach(btnId => {
       const btn = document.getElementById(btnId);
       if (!btn) return;
       btn.classList.toggle('active', showOtherVersions);
@@ -457,7 +498,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
     updateOtherVersionsButtons();
-    ['sidebar-other-versions', 'modal-search-other-versions'].forEach(btnId => {
+    ['sidebar-other-versions', 'modal-search-other-versions', 'doc-other-versions-btn'].forEach(btnId => {
       const btn = document.getElementById(btnId);
       if (btn) {
         btn.addEventListener('click', () => {
@@ -2544,6 +2585,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (item.type === 'file' || item.type === 'index') {
         out += `<li>${renderDocNavLinkHtml(item, matcher)}</li>`;
       } else if (item.type === 'group') {
+        const renderedChildren = renderGroupItemsHtml(item.children || [], matcher);
+        if (!renderedChildren && !item.overviewHref) return;
         const hasOverview = !!item.overviewHref;
         const isOverviewActive = hasOverview && urlsMatch(item.overviewHref, currentDocUrl);
         const titleHtml = hasOverview
@@ -2558,7 +2601,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </button>
           </div>
           <ul class="nav-group-items">
-            ${renderGroupItemsHtml(item.children || [], matcher)}
+            ${renderedChildren}
           </ul>
         </div></li>`;
       }

@@ -3105,6 +3105,16 @@ def build_search_index(categories):
             search_items.append(entry)
             seen_unified.add((stype, sname, cname))
 
+    file_vm_map = {}
+    for item in search_items:
+        if item.get('type') == 'file' and item.get('doc') and isinstance(item.get('vm'), int):
+            file_vm_map[item['doc'].split('#')[0]] = item['vm']
+    for item in search_items:
+        if item.get('type') != 'file' and item.get('doc') and isinstance(item.get('vm'), int):
+            doc_base = item['doc'].split('#')[0]
+            if doc_base in file_vm_map:
+                item['vm'] = item['vm'] & file_vm_map[doc_base]
+
     return search_items
 
 def overlay_doc_for_class(cname, cmeta):
