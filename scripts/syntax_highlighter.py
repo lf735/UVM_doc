@@ -169,7 +169,7 @@ def _get_uvm_symbol_catalog() -> Dict[str, Any]:
 
     root_dir = Path(__file__).resolve().parent.parent
     quick_js = _ACTIVE_QUICK_JS_PATH or (root_dir / "js" / "uvm_symbol_quick.js")
-    db_json = _ACTIVE_DB_JSON_PATH or (root_dir / "data" / "uvm_source_database.json")
+    db_json = _ACTIVE_DB_JSON_PATH or (root_dir / "versions" / "uvm-1.2" / "data" / "uvm_source_database.json")
 
     classes: Set[str] = set()
     macros: Set[str] = set()

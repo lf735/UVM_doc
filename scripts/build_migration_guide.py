@@ -37,7 +37,7 @@ def _load_diffs() -> Dict[str, Any]:
 
 def _load_version_order() -> List[str]:
     if not VERSIONS_JSON.is_file():
-        return ["1.2", "2017-0.9", "2017-1.0", "2017-1.1", "2020-1.0", "2020-1.1", "2020-2.0", "2020-3.0", "2020-3.1", "2020-3.2"]
+        return ["uvm-1.2", "2017-0.9", "2017-1.0", "2017-1.1", "2020-1.0", "2020-1.1", "2020-2.0", "2020-3.0", "2020-3.1", "2020-3.2"]
     with open(VERSIONS_JSON, "r", encoding="utf-8") as f:
         reg = json.load(f)
     return [v["id"] for v in reg.get("versions", [])]
@@ -64,7 +64,7 @@ def _find_lifecycle(key: str, bucket: str, snaps: Dict[str, Any], ver_order: Lis
     for vid in ver_order:
         present = key in snaps.get(vid, {}).get(bucket, {})
         if present:
-            if not since and vid != "1.2":
+            if not since and vid != "uvm-1.2":
                 since = vid
             seen = True
         elif seen and not removed_in:
@@ -152,12 +152,11 @@ def _render_class_table(rows: List[Dict[str, Any]], empty_msg: str) -> str:
         ver_tag = html.escape(r.get("verTag") or "-")
         badge = _format_status_badge(r.get("status", ""), r.get("clause", ""))
         link_ver = r.get("linkVer", "2020-3.2")
-        link_slug = "uvm-1.2" if link_ver == "1.2" else link_ver
         doc_rel = r.get("docRel", "")
         is_int = "1" if _is_internal_name(cname) else "0"
         if doc_rel:
             name_cell = (
-                f'<a href="#/v/{link_slug}/doc/{doc_rel}" class="mig-sym-link" '
+                f'<a href="#/v/{link_ver}/doc/{doc_rel}" class="mig-sym-link" '
                 f'data-switch-ver="{html.escape(link_ver)}" data-target-doc="docs_view/{html.escape(doc_rel)}">'
                 f'<code>{cname_esc}</code></a>'
             )
@@ -251,11 +250,10 @@ def _render_member_diff_table(rows: List[Dict[str, Any]], kind_label: str, is_re
         key = r["key"]
         is_int = "1" if _is_internal_name(key) else "0"
         doc_rel = r.get("docRel", "")
-        ver = r.get("linkVer", "1.2" if is_removed else "2020-3.2")
-        ver_slug = "uvm-1.2" if ver == "1.2" else ver
+        ver = r.get("linkVer", "uvm-1.2" if is_removed else "2020-3.2")
         if doc_rel:
             name_cell = (
-                f'<a href="#/v/{ver_slug}/doc/{doc_rel}" class="mig-sym-link" '
+                f'<a href="#/v/{ver}/doc/{doc_rel}" class="mig-sym-link" '
                 f'data-switch-ver="{html.escape(ver)}" data-target-doc="docs_view/{html.escape(doc_rel)}">'
                 f'<code>{html.escape(key)}</code></a>'
             )
@@ -282,11 +280,11 @@ def _render_member_diff_table(rows: List[Dict[str, Any]], kind_label: str, is_re
 
 
 def generate_migration_guide() -> Path:
-    sh.configure_symbol_catalog(BASE_DIR / "data" / "uvm_source_database.json")
+    sh.configure_symbol_catalog(BASE_DIR / "versions" / "uvm-1.2" / "data" / "uvm_source_database.json")
     diffs = _load_diffs()
     ver_order = _load_version_order()
     snaps = diffs.get("snapshots", {})
-    s12 = snaps.get("1.2", {})
+    s12 = snaps.get("uvm-1.2", {})
     s17 = snaps.get("2017-1.1", {})
     s20 = snaps.get("2020-3.2", {})
 
@@ -322,7 +320,7 @@ def generate_migration_guide() -> Path:
             "status": "removed",
             "clause": "Removed",
             "verTag": rem_in or "2017-0.9",
-            "linkVer": "1.2",
+            "linkVer": "uvm-1.2",
             "docRel": _doc_rel_from_file(cinfo.get("f", ""), "doc-nav-main"),
         })
 
@@ -369,7 +367,7 @@ def generate_migration_guide() -> Path:
             "sub": minfo.get("sub", "base"),
             "verTag": rem_in or "2017-0.9",
             "sig": minfo.get("sig", ""),
-            "linkVer": "1.2",
+            "linkVer": "uvm-1.2",
             "docRel": _doc_rel_from_file(minfo.get("f", ""), mkey.replace("::", ".")),
         })
 
@@ -397,7 +395,7 @@ def generate_migration_guide() -> Path:
             "sub": minfo.get("sub", "macros"),
             "verTag": rem_in or "2017-0.9",
             "sig": f"`define {mname}{pr}",
-            "linkVer": "1.2",
+            "linkVer": "uvm-1.2",
             "docRel": _doc_rel_from_file(minfo.get("f", ""), mname),
         })
 
@@ -415,7 +413,7 @@ def generate_migration_guide() -> Path:
             "docRel": _doc_rel_from_file(minfo.get("f", ""), mname),
         })
 
-    stats_12_17 = diffs.get("highlights", {}).get("1.2->2017-1.1", {})
+    stats_12_17 = diffs.get("highlights", {}).get("uvm-1.2->2017-1.1", {})
     stats_17_20 = diffs.get("highlights", {}).get("2017-1.1->2020-3.2", {})
 
     c20_add = len(added_classes)
@@ -444,9 +442,9 @@ def generate_migration_guide() -> Path:
             '<span class="badge-ieee">AST-Verified</span>'
         ),
         actions_html=(
-            '<a href="compare_versions.html?from=1.2&amp;to=2020-3.2" '
-            'class="btn btn-sm btn-primary mig-compare-btn" data-compare-from="1.2" data-compare-to="2020-3.2">'
-            'Open Interactive API Diff (1.2 &rarr; 2020-3.2)</a>'
+            '<a href="compare_versions.html?from=uvm-1.2&amp;to=2020-3.2" '
+            'class="btn btn-sm btn-primary mig-compare-btn" data-compare-from="uvm-1.2" data-compare-to="2020-3.2">'
+            'Open Interactive API Diff (UVM-1.2 &rarr; 2020-3.2)</a>'
         ),
     )
 
@@ -488,19 +486,19 @@ def generate_migration_guide() -> Path:
 
         <div class="mig-kpi-grid">
           <div class="mig-kpi-card">
-            <div class="mig-kpi-title">Classes (1.2 &rarr; 2020-3.2)</div>
+            <div class="mig-kpi-title">Classes (UVM-1.2 &rarr; 2020-3.2)</div>
             <div class="mig-kpi-val"><span class="mig-plus">+{c20_add}</span> / <span class="mig-minus">-{c20_rem}</span> / <span class="mig-mod">{inh_chg} parent</span></div>
           </div>
           <div class="mig-kpi-card">
-            <div class="mig-kpi-title">Methods (1.2 &rarr; 2020-3.2)</div>
+            <div class="mig-kpi-title">Methods (UVM-1.2 &rarr; 2020-3.2)</div>
             <div class="mig-kpi-val"><span class="mig-plus">+{m20_add}</span> / <span class="mig-minus">-{m20_rem}</span> <span style="font-weight:400;font-size:0.78rem;color:var(--text-muted)">({pub_m20_rem} pub)</span> / <span class="mig-mod">~{m20_chg} sig</span></div>
           </div>
           <div class="mig-kpi-card">
-            <div class="mig-kpi-title">Macros (1.2 &rarr; 2020-3.2)</div>
+            <div class="mig-kpi-title">Macros (UVM-1.2 &rarr; 2020-3.2)</div>
             <div class="mig-kpi-val"><span class="mig-plus">+{mac20_add}</span> / <span class="mig-minus">-{mac20_rem}</span> <span style="font-weight:400;font-size:0.78rem;color:var(--text-muted)">({pub_mac20_rem} pub)</span></div>
           </div>
           <div class="mig-kpi-card">
-            <div class="mig-kpi-title">1.2 &rarr; 2017-1.1 / 2017 &rarr; 2020</div>
+            <div class="mig-kpi-title">UVM-1.2 &rarr; 2017-1.1 / 2017 &rarr; 2020</div>
             <div class="mig-kpi-val"><span class="mig-plus">+{stats_12_17.get("methods", {}).get("added", 117)}m</span> &rarr; <span class="mig-plus">+{stats_17_20.get("classes", {}).get("added", 33)}c</span>, <span class="mig-mod">~{stats_17_20.get("methods", {}).get("changed", 46)} sig</span></div>
           </div>
         </div>
@@ -521,7 +519,7 @@ def generate_migration_guide() -> Path:
             <label class="mig-check-item"><input type="checkbox" data-mig-chk="parents"><span>Check the <strong>{inh_chg} classes</strong> with changed base classes (e.g. policies &rarr; <code>uvm_policy</code>, <code>uvm_event_callback</code> &rarr; <code>uvm_callback</code>).</span></label>
             <label class="mig-check-item"><input type="checkbox" data-mig-chk="sigs"><span>Update overrides matching the <strong>{m20_chg} changed method signatures</strong> (e.g. <code>do_copy</code>, <code>do_compare</code>, <code>uvm_reg</code>).</span></label>
             <label class="mig-check-item"><input type="checkbox" data-mig-chk="init"><span>Adapt custom startup/coreservice code to <code>uvm_init()</code>, <code>uvm_test_runner</code>, or <code>`uvm_post_init_decl</code>.</span></label>
-            <label class="mig-check-item"><input type="checkbox" data-mig-chk="compat"><span>Use <code>compat/uvm_compat_pkg.sv</code> temporarily if legacy 1.2 macros or packer helpers are still required.</span></label>
+            <label class="mig-check-item"><input type="checkbox" data-mig-chk="compat"><span>Use <code>compat/uvm_compat_pkg.sv</code> temporarily if legacy UVM-1.2 macros or packer helpers are still required.</span></label>
             <label class="mig-check-item"><input type="checkbox" data-mig-chk="badges"><span>Audit dependencies on <code>@uvm-accellera</code> / <code>@uvm-contrib</code> helpers vs normative <code>@uvm-ieee</code> APIs.</span></label>
           </div>
         </div>
@@ -613,7 +611,7 @@ uvm_config_db#(my_agent_cfg)::set(this, "env.agent.drv", "cfg", my_cfg);''')}
       <div class="CBody">
         <p>
           Starting with <strong>UVM 2020-2.0</strong>, Accellera ships a dedicated <code>compat/</code> package
-          (<code>uvm_compat_pkg.sv</code>) providing backward-compatibility shims for legacy 1.2 codebases during
+          (<code>uvm_compat_pkg.sv</code>) providing backward-compatibility shims for legacy UVM-1.2 codebases during
           incremental migration:
         </p>
         <ul>
@@ -622,7 +620,7 @@ uvm_config_db#(my_agent_cfg)::set(this, "env.agent.drv", "cfg", my_cfg);''')}
           <li><code>compat/uvm_compat_proxy_sequence.svh</code> &amp; <code>uvm_compat_typedefs.svh</code> — sequence and typedef shims.</li>
           <li>Use <code>+define+UVM_NO_DEPRECATED</code> under UVM 1.2 first so the compiler flags every deprecated symbol before switching libraries.</li>
         </ul>
-        {_code_block('''# Step 1: Audit legacy 1.2 codebase
+        {_code_block('''# Step 1: Audit legacy UVM-1.2 codebase
 vlog +incdir+$UVM_12_HOME/src +define+UVM_NO_DEPRECATED $UVM_12_HOME/src/uvm_pkg.sv my_tb.sv
 
 # Step 2 (optional transition): Compile with 2020-3.2 compat package
@@ -665,7 +663,7 @@ vlog +incdir+$UVM_2020_HOME/src +incdir+$UVM_2020_HOME/compat $UVM_2020_HOME/src
 
   <div class="CGroup" id="doc-nav-inheritance-changes" data-doc-topic="doc-nav-inheritance-changes" data-anchor="Inheritance_Changes">
     <div class="CTopic">
-      <h2 class="CTitle"><a name="Inheritance_Changes" id="Inheritance_Changes">6. Base Class &amp; Inheritance Changes (1.2 &rarr; 2020-3.2) — {inh_chg} classes</a></h2>
+      <h2 class="CTitle"><a name="Inheritance_Changes" id="Inheritance_Changes">6. Base Class &amp; Inheritance Changes (UVM-1.2 &rarr; 2020-3.2) — {inh_chg} classes</a></h2>
       <div class="CBody">
         <p>Classes present in both UVM 1.2 and IEEE 1800.2-2020 whose direct parent class changed:</p>
         {_render_inheritance_table(inheritance_changes)}
@@ -695,7 +693,7 @@ vlog +incdir+$UVM_2020_HOME/src +incdir+$UVM_2020_HOME/compat $UVM_2020_HOME/src
 
   <div class="CGroup" id="doc-nav-sig-changes" data-doc-topic="doc-nav-sig-changes" data-anchor="Signature_Changes">
     <div class="CTopic">
-      <h2 class="CTitle"><a name="Signature_Changes" id="Signature_Changes">9. Changed Method Signatures (1.2 &rarr; 2020-3.2) — {m20_chg} methods</a></h2>
+      <h2 class="CTitle"><a name="Signature_Changes" id="Signature_Changes">9. Changed Method Signatures (UVM-1.2 &rarr; 2020-3.2) — {m20_chg} methods</a></h2>
       <div class="CBody">
         <p>Methods present in both versions whose normalized return type, modifiers, or parameter list changed:</p>
         <details class="mig-details" open>
@@ -708,7 +706,7 @@ vlog +incdir+$UVM_2020_HOME/src +incdir+$UVM_2020_HOME/compat $UVM_2020_HOME/src
 
   <div class="CGroup" id="doc-nav-removed-methods" data-doc-topic="doc-nav-removed-methods" data-anchor="Removed_Methods">
     <div class="CTopic">
-      <h2 class="CTitle"><a name="Removed_Methods" id="Removed_Methods">10. Removed Methods (1.2 &rarr; 2020-3.2) — {m20_rem} methods ({pub_m20_rem} public)</a></h2>
+      <h2 class="CTitle"><a name="Removed_Methods" id="Removed_Methods">10. Removed Methods (UVM-1.2 &rarr; 2020-3.2) — {m20_rem} methods ({pub_m20_rem} public)</a></h2>
       <div class="CBody">
         <p>Methods present in <code>UVM 1.2</code> that were removed or replaced in <code>UVM 2020-3.2</code>:</p>
         <details class="mig-details" open>
@@ -721,7 +719,7 @@ vlog +incdir+$UVM_2020_HOME/src +incdir+$UVM_2020_HOME/compat $UVM_2020_HOME/src
 
   <div class="CGroup" id="doc-nav-added-methods" data-doc-topic="doc-nav-added-methods" data-anchor="Added_Methods">
     <div class="CTopic">
-      <h2 class="CTitle"><a name="Added_Methods" id="Added_Methods">11. Added Methods (1.2 &rarr; 2020-3.2) — {m20_add} methods</a></h2>
+      <h2 class="CTitle"><a name="Added_Methods" id="Added_Methods">11. Added Methods (UVM-1.2 &rarr; 2020-3.2) — {m20_add} methods</a></h2>
       <div class="CBody">
         <p>New methods introduced in IEEE 1800.2 releases (expand or use the filter bar above to search):</p>
         <details class="mig-details">
@@ -734,7 +732,7 @@ vlog +incdir+$UVM_2020_HOME/src +incdir+$UVM_2020_HOME/compat $UVM_2020_HOME/src
 
   <div class="CGroup" id="doc-nav-macro-changes" data-doc-topic="doc-nav-macro-changes" data-anchor="Macro_Changes">
     <div class="CTopic">
-      <h2 class="CTitle"><a name="Macro_Changes" id="Macro_Changes">12. Macro Additions &amp; Removals (1.2 &rarr; 2020-3.2) — +{mac20_add} / -{mac20_rem}</a></h2>
+      <h2 class="CTitle"><a name="Macro_Changes" id="Macro_Changes">12. Macro Additions &amp; Removals (UVM-1.2 &rarr; 2020-3.2) — +{mac20_add} / -{mac20_rem}</a></h2>
       <div class="CBody">
         <p>Macros removed since <code>UVM 1.2</code> ({mac20_rem}) and macros added up to <code>2020-3.2</code> ({mac20_add}):</p>
         <details class="mig-details" open>
@@ -843,7 +841,7 @@ vlog +incdir+$UVM_2020_HOME/src +incdir+$UVM_2020_HOME/compat $UVM_2020_HOME/src
       e.preventDefault();
       window.parent.postMessage({
         type: 'openCompareView',
-        from: compLink.getAttribute('data-compare-from') || '1.2',
+        from: compLink.getAttribute('data-compare-from') || 'uvm-1.2',
         to: compLink.getAttribute('data-compare-to') || '2020-3.2'
       }, '*');
       return;
@@ -867,7 +865,7 @@ vlog +incdir+$UVM_2020_HOME/src +incdir+$UVM_2020_HOME/compat $UVM_2020_HOME/src
         root_rel="./",
         site_root_rel="./",
         version_root_rel="./",
-        version_id="1.2",
+        version_id="uvm-1.2",
         breadcrumbs_html=breadcrumbs,
         banner_html=banner,
         include_toc=True,

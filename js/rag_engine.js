@@ -114,9 +114,9 @@
       this.pipeline = null;
       this.isModelLoading = false;
       this.isDataLoading = false;
-      this.activeVersionId = '1.2';
+      this.activeVersionId = 'uvm-1.2';
       this.activeVersionBit = 1;
-      this.activeRagOwnerId = '1.2';
+      this.activeRagOwnerId = 'uvm-1.2';
       this.dataBasePath = 'data';
       const storedModel = localStorage.getItem(STORAGE_KEYS.SELECTED_MODEL);
       this.currentModelId = (storedModel && this.models.some(m => m.id === storedModel)) ? storedModel : 'all-minilm-l6-v2';
@@ -160,9 +160,9 @@
     }
 
     setVersion(versionId, versionBit) {
-      this.activeVersionId = versionId || '1.2';
+      this.activeVersionId = versionId || 'uvm-1.2';
       this.activeVersionBit = (typeof versionBit === 'number' && versionBit > 0) ? versionBit : 1;
-      this.activeRagOwnerId = '1.2';
+      this.activeRagOwnerId = 'uvm-1.2';
       this.dataBasePath = 'data';
     }
 

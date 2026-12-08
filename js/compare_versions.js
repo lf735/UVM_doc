@@ -75,7 +75,8 @@
     }
     const clean = srcUrl.replace(/^\/+/, '');
     const [pathOnly, frag] = clean.split('#');
-    const prefix = verId && verId !== '1.2' ? `versions/${verId}/` : '';
+    const verFolder = verId || 'uvm-1.2';
+    const prefix = `versions/${verFolder}/`;
     window.open(`${prefix}${pathOnly}${frag ? '#' + frag : ''}`, '_blank');
   }
 
@@ -494,7 +495,7 @@
       toSel.innerHTML = optionsHtml;
 
       const validIds = new Set(versions.map((v) => v.id));
-      fromSel.value = validIds.has(params.from) ? params.from : (validIds.has('1.2') ? '1.2' : versions[0].id);
+      fromSel.value = validIds.has(params.from) ? params.from : (validIds.has('uvm-1.2') ? 'uvm-1.2' : versions[0].id);
       toSel.value = validIds.has(params.to) ? params.to : (validIds.has('2020-3.2') ? '2020-3.2' : versions[versions.length - 1].id);
     }
 

@@ -15,14 +15,14 @@ import uvm_version_overlay
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 OUTPUT_ROOT = BASE_DIR
-DB_PATH = BASE_DIR / "data" / "uvm_source_database.json"
+DB_PATH = BASE_DIR / "versions" / "uvm-1.2" / "data" / "uvm_source_database.json"
 SEARCH_DATA_PATH = BASE_DIR / "js" / "search_data.js"
 DOCS_VIEW_DIR = BASE_DIR / "docs_view"
 SRC_DIR = BASE_DIR / "uvm-versions" / "uvm-1.2" / "src"
 COMPAT_DIR = None
 OUT_PATH = BASE_DIR / "js" / "uvm_symbol_quick.js"
 DOC_TOPICS_DIR = BASE_DIR / "js" / "doc_topics"
-VERSION_ID = "1.2"
+VERSION_ID = "uvm-1.2"
 VERSION_LABEL = "UVM 1.2"
 
 TOPIC_CLASS_TO_KIND = {
@@ -414,7 +414,7 @@ def build_inherited_doc_bundles(db: dict, by_exact: dict, overlay_idx=None) -> t
 
 
 def generate_quick_symbols(
-    version_id: str = "1.2",
+    version_id: str = "uvm-1.2",
     version_label: str = "UVM 1.2",
     output_root: Path = None,
     db_path: Path = None,
@@ -431,7 +431,7 @@ def generate_quick_symbols(
     VERSION_ID = version_id
     VERSION_LABEL = version_label
     OUTPUT_ROOT = Path(output_root) if output_root else BASE_DIR
-    DB_PATH = Path(db_path) if db_path else (OUTPUT_ROOT / "data" / "uvm_source_database.json")
+    DB_PATH = Path(db_path) if db_path else (BASE_DIR / "versions" / "uvm-1.2" / "data" / "uvm_source_database.json")
     SEARCH_DATA_PATH = Path(search_data_path) if search_data_path else (OUTPUT_ROOT / "js" / "search_data.js")
     DOCS_VIEW_DIR = Path(docs_view_dir) if docs_view_dir else (OUTPUT_ROOT / "docs_view")
     SRC_DIR = Path(src_dir) if src_dir else (BASE_DIR / "uvm-versions" / "uvm-1.2" / "src")
@@ -443,7 +443,7 @@ def generate_quick_symbols(
     with open(DB_PATH, "r", encoding="utf-8") as f:
         db = json.load(f)
 
-    overlay_idx = uvm_version_overlay.load_overlay_index() if version_id == "1.2" else None
+    overlay_idx = uvm_version_overlay.load_overlay_index() if version_id == "uvm-1.2" else None
     doc_maps = load_search_doc_map()
     by_exact = doc_maps["by_exact"]
     by_name = doc_maps["by_name"]
@@ -786,7 +786,7 @@ def generate_quick_symbols(
             "vars_count": len(vars_dict),
             "doc_classes_count": len(class_doc_members)
         },
-        "versionBits": overlay_idx.version_bits if overlay_idx else {"1.2": 1},
+        "versionBits": overlay_idx.version_bits if overlay_idx else {"uvm-1.2": 1},
         "classes": classes_dict,
         "macros": macros_dict,
         "methods": methods_dict,

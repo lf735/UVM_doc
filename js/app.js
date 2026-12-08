@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let sidebarRegexEnabled = false;
   let searchSelectedIndex = -1;
   let filteredSearchResults = [];
-  let activeVersionId = '1.2';
+  let activeVersionId = 'uvm-1.2';
   let activeVersionBit = 1;
   let showOtherVersions = (() => {
     try { return localStorage.getItem('uvm_show_other_versions') === 'true'; } catch (e) { return false; }
@@ -138,7 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const versionDataCache = Object.create(null);
   const versionLoadPromises = Object.create(null);
   if (typeof UVM_DATA !== 'undefined') {
-    versionDataCache['1.2'] = UVM_DATA;
+    versionDataCache['uvm-1.2'] = UVM_DATA;
   }
 
   window.__registerUvmVersionData = function (verId, data) {
@@ -152,19 +152,19 @@ document.addEventListener('DOMContentLoaded', () => {
       return window.UVM_VERSIONS_MANIFEST;
     }
     return {
-      defaultVersion: '1.2',
-      families: [{ id: 'uvm-1.2', label: 'Legacy Accellera', ragOwner: '1.2' }],
+      defaultVersion: 'uvm-1.2',
+      families: [{ id: 'uvm-1.2', label: 'Legacy Accellera', ragOwner: 'uvm-1.2' }],
       versions: [{
-        id: '1.2',
+        id: 'uvm-1.2',
         label: 'UVM 1.2',
-        shortLabel: '1.2',
+        shortLabel: 'UVM-1.2',
         family: 'uvm-1.2',
         familyLabel: 'Legacy Accellera',
         standard: 'Accellera UVM 1.2',
         isDefault: true,
         isLatestInFamily: true,
-        outputRoot: '.',
-        ragOwner: '1.2',
+        outputRoot: 'versions/uvm-1.2',
+        ragOwner: 'uvm-1.2',
         hasOwnRag: true
       }]
     };
@@ -173,23 +173,23 @@ document.addEventListener('DOMContentLoaded', () => {
   function getVersionMeta(verId) {
     const m = getVersionsManifest();
     return (m.versions || []).find(v => v.id === verId) || (m.versions || [])[0] || {
-      id: '1.2', label: 'UVM 1.2', shortLabel: '1.2', outputRoot: '.', ragOwner: '1.2'
+      id: 'uvm-1.2', label: 'UVM 1.2', shortLabel: 'UVM-1.2', outputRoot: 'versions/uvm-1.2', ragOwner: 'uvm-1.2'
     };
   }
 
   function getVersionUrlSlug(verId) {
-    const vid = verId || activeVersionId || '1.2';
-    return vid === '1.2' ? 'uvm-1.2' : encodeURIComponent(vid);
+    const vid = verId || activeVersionId || 'uvm-1.2';
+    return encodeURIComponent(vid);
   }
 
   function resolveVersionSlug(slug) {
-    if (!slug) return '1.2';
-    if (slug === 'uvm-1.2') return '1.2';
+    if (!slug) return 'uvm-1.2';
+    if (slug === '1.2') return 'uvm-1.2';
     return slug;
   }
 
   function getActiveData() {
-    return (typeof UVM_DATA !== 'undefined' ? UVM_DATA : null) || versionDataCache[activeVersionId] || versionDataCache['1.2'] || null;
+    return (typeof UVM_DATA !== 'undefined' ? UVM_DATA : null) || versionDataCache[activeVersionId] || versionDataCache['uvm-1.2'] || null;
   }
 
   function getVersionBit(verId) {
@@ -239,7 +239,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderSidebar();
   }
 
-  window.__UVM_ACTIVE_VERSION__ = getVersionMeta('1.2');
+  window.__UVM_ACTIVE_VERSION__ = getVersionMeta('uvm-1.2');
 
   let versionToastTimer = null;
   function showVersionToast(msg) {
@@ -396,7 +396,7 @@ document.addEventListener('DOMContentLoaded', () => {
       btnOpenCompare.addEventListener('click', () => {
         closeVersionMenu();
         if (window.innerWidth <= 860) setMobileSidebarOpen(false);
-        openComparePage('1.2', activeVersionId === '1.2' ? '2020-3.2' : activeVersionId);
+        openComparePage('uvm-1.2', activeVersionId === 'uvm-1.2' ? '2020-3.2' : activeVersionId);
       });
     }
     const btnOpenMigration = document.getElementById('btn-open-migration');
@@ -412,7 +412,7 @@ document.addEventListener('DOMContentLoaded', () => {
       btnOpenReleaseNotes.addEventListener('click', () => {
         closeVersionMenu();
         if (window.innerWidth <= 860) setMobileSidebarOpen(false);
-        const verAnchor = (activeVersionId && activeVersionId !== '1.2') ? ('ver-' + activeVersionId.replace(/[^a-zA-Z0-9_-]/g, '-')) : '';
+        const verAnchor = (activeVersionId && activeVersionId !== 'uvm-1.2') ? ('ver-' + activeVersionId.replace(/[^a-zA-Z0-9_-]/g, '-')) : '';
         openReleaseNotesPage(verAnchor);
       });
     }
@@ -545,7 +545,7 @@ document.addEventListener('DOMContentLoaded', () => {
   async function switchVersion(targetId, options = { preservePage: true, updateUrl: true }) {
     const manifest = getVersionsManifest();
     const valid = (manifest.versions || []).some(v => v.id === targetId);
-    const resolvedId = valid ? targetId : (manifest.defaultVersion || '1.2');
+    const resolvedId = valid ? targetId : (manifest.defaultVersion || 'uvm-1.2');
     const meta = getVersionMeta(resolvedId);
 
     const data = await loadVersionData(resolvedId);
@@ -1168,11 +1168,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!fullDoc && rawSymbol) {
       const activeData = getActiveData();
       fullDoc = findSymbolDocInData(activeData);
-      if (!fullDoc && activeVersionId !== '1.2' && versionDataCache['1.2']) {
-        const legacyDoc = findSymbolDocInData(versionDataCache['1.2']);
+      if (!fullDoc && activeVersionId !== 'uvm-1.2' && versionDataCache['uvm-1.2']) {
+        const legacyDoc = findSymbolDocInData(versionDataCache['uvm-1.2']);
         if (legacyDoc) {
           showVersionToast(`'${rawSymbol}' is not present in ${getVersionMeta(activeVersionId).shortLabel}; opening UVM 1.2 reference.`);
-          switchVersion('1.2', { preservePage: false, updateUrl: false }).then(() => {
+          switchVersion('uvm-1.2', { preservePage: false, updateUrl: false }).then(() => {
             window.openDocView(legacyDoc, undefined, undefined, fromTutorial);
           });
           return;
@@ -1259,9 +1259,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!url || isHomeUrl(url)) return;
     const cleanUrl = stripVersionPrefix(String(url).split('#')[0]);
     if (cleanUrl === 'compare_versions.html' || cleanUrl === 'migration_guide.html' || cleanUrl === 'release_notes.html') return;
-    const ver = (type === 'example' || type === 'tutorial') ? '1.2' : activeVersionId;
+    const ver = (type === 'example' || type === 'tutorial') ? 'uvm-1.2' : activeVersionId;
     const title = formatWorkspaceTitle(type, cleanUrl);
-    const list = readWorkspaceList(UVM_RECENT_KEY).filter(item => !(item && item.url === cleanUrl && (item.versionId || '1.2') === ver));
+    const list = readWorkspaceList(UVM_RECENT_KEY).filter(item => !(item && item.url === cleanUrl && (item.versionId || 'uvm-1.2') === ver));
     list.unshift({ type, url: cleanUrl, versionId: ver, title, ts: Date.now() });
     if (list.length > 8) list.length = 8;
     writeWorkspaceList(UVM_RECENT_KEY, list);
@@ -1276,9 +1276,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     docBookmarkBtn.style.display = 'inline-flex';
     const cleanUrl = stripVersionPrefix(bareDoc);
-    const ver = (cleanUrl.includes('examples_view/') || cleanUrl.includes('tutorial_view/')) ? '1.2' : activeVersionId;
+    const ver = (cleanUrl.includes('examples_view/') || cleanUrl.includes('tutorial_view/')) ? 'uvm-1.2' : activeVersionId;
     const bookmarks = readWorkspaceList(UVM_BOOKMARKS_KEY);
-    const isPinned = bookmarks.some(b => b && b.url === cleanUrl && (b.versionId || '1.2') === ver);
+    const isPinned = bookmarks.some(b => b && b.url === cleanUrl && (b.versionId || 'uvm-1.2') === ver);
     docBookmarkBtn.classList.toggle('is-bookmarked', isPinned);
     docBookmarkBtn.setAttribute('aria-pressed', isPinned ? 'true' : 'false');
     docBookmarkBtn.title = isPinned ? 'Unpin this page from Home' : 'Pin this page to Home';
@@ -1291,9 +1291,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const type = cleanUrl.includes('examples_view/')
         ? 'example'
         : (cleanUrl.includes('tutorial_view/') ? 'tutorial' : 'doc');
-      const ver = (type === 'example' || type === 'tutorial') ? '1.2' : activeVersionId;
+      const ver = (type === 'example' || type === 'tutorial') ? 'uvm-1.2' : activeVersionId;
       const bookmarks = readWorkspaceList(UVM_BOOKMARKS_KEY);
-      const existingIdx = bookmarks.findIndex(b => b && b.url === cleanUrl && (b.versionId || '1.2') === ver);
+      const existingIdx = bookmarks.findIndex(b => b && b.url === cleanUrl && (b.versionId || 'uvm-1.2') === ver);
       if (existingIdx >= 0) {
         bookmarks.splice(existingIdx, 1);
       } else {
@@ -1422,7 +1422,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (e.data.type === 'setTutorialPanelFullscreen') {
       document.body.classList.toggle('tut-panel-fullscreen-overlay', !!e.data.active);
     } else if (e.data.type === 'openCompareView') {
-      openComparePage(e.data.from || '1.2', e.data.to || (activeVersionId === '1.2' ? '2020-3.2' : activeVersionId), e.data.query || '');
+      openComparePage(e.data.from || 'uvm-1.2', e.data.to || (activeVersionId === 'uvm-1.2' ? '2020-3.2' : activeVersionId), e.data.query || '');
     } else if (e.data.type === 'openMigrationGuide') {
       openMigrationPage(e.data.anchor || '');
     } else if (e.data.type === 'openReleaseNotes') {
@@ -1494,12 +1494,12 @@ document.addEventListener('DOMContentLoaded', () => {
         await switchVersion(targetVer, { preservePage: false, updateUrl: false });
       }
       hash = '#' + rest;
-    } else if (activeVersionId !== '1.2' && !hash.startsWith('#/compare') && !hash.startsWith('#/migration') && !hash.startsWith('#/release-notes')) {
-      await switchVersion('1.2', { preservePage: false, updateUrl: false });
+    } else if (activeVersionId !== 'uvm-1.2' && !hash.startsWith('#/compare') && !hash.startsWith('#/migration') && !hash.startsWith('#/release-notes')) {
+      await switchVersion('uvm-1.2', { preservePage: false, updateUrl: false });
     }
 
     if (hash.startsWith('#/release-notes')) {
-      const anc = hash.split('#')[2] || ((activeVersionId && activeVersionId !== '1.2') ? ('ver-' + activeVersionId.replace(/[^a-zA-Z0-9_-]/g, '-')) : '');
+      const anc = hash.split('#')[2] || ((activeVersionId && activeVersionId !== 'uvm-1.2') ? ('ver-' + activeVersionId.replace(/[^a-zA-Z0-9_-]/g, '-')) : '');
       const targetUrl = 'release_notes.html' + (anc ? '#' + anc : '');
       currentDocUrl = targetUrl;
       setViewMode('docs', false);
@@ -1750,7 +1750,7 @@ document.addEventListener('DOMContentLoaded', () => {
       docPaneTitle.textContent = `Tutorial: ${clean}`;
     } else {
       const clean = url.replace('docs_view/', '').replace('.html', '').split('#')[0];
-      docPaneTitle.textContent = activeVersionId === '1.2' ? clean : `[${verLabel}] ${clean}`;
+      docPaneTitle.textContent = activeVersionId === 'uvm-1.2' ? clean : `[${verLabel}] ${clean}`;
     }
     updateBookmarkButtonState();
     updateTutorialBackBtn();
@@ -2252,7 +2252,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderTutorialTree(rawQuery) {
     const activeData = getActiveData();
-    const tutTree = (activeData && activeData.tutorialTree) || (versionDataCache['1.2'] && versionDataCache['1.2'].tutorialTree) || [];
+    const tutTree = (activeData && activeData.tutorialTree) || (versionDataCache['uvm-1.2'] && versionDataCache['uvm-1.2'].tutorialTree) || [];
     const matcher = getQueryMatcher(rawQuery, sidebarRegexEnabled, false, sidebarFilter);
     const completedMap = readTutorialCompletedMap();
 
@@ -2331,7 +2331,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderExamplesTree(rawQuery) {
     const activeData = getActiveData();
-    const examplesTree = (activeData && activeData.examplesTree) || (versionDataCache['1.2'] && versionDataCache['1.2'].examplesTree) || [];
+    const examplesTree = (activeData && activeData.examplesTree) || (versionDataCache['uvm-1.2'] && versionDataCache['uvm-1.2'].examplesTree) || [];
     const matcher = getQueryMatcher(rawQuery, sidebarRegexEnabled, false, sidebarFilter);
     let html = '';
 
@@ -2391,7 +2391,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const inActiveVer = isItemInActiveVersion(item);
     let badgeHtml = '';
     if (!inActiveVer) {
-      if (item.removedIn && (getVersionBit(item.removedIn) <= activeVersionBit || activeVersionId !== '1.2')) {
+      if (item.removedIn && (getVersionBit(item.removedIn) <= activeVersionBit || activeVersionId !== 'uvm-1.2')) {
         badgeHtml = `<span class="nav-ver-badge is-absent" title="Not in UVM ${escapeHtml(activeVersionId)}: removed in UVM ${escapeHtml(item.removedIn)}">Removed in ${escapeHtml(item.removedIn)}</span>`;
       } else if (item.since) {
         badgeHtml = `<span class="nav-ver-badge is-absent" title="Not in UVM ${escapeHtml(activeVersionId)}: added in UVM ${escapeHtml(item.since)}">Added in ${escapeHtml(item.since)}</span>`;
@@ -2400,7 +2400,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     } else if (item.removedIn && getVersionBit(item.removedIn) > activeVersionBit) {
       badgeHtml = `<span class="nav-ver-badge is-deprecated" title="Removed in UVM ${escapeHtml(item.removedIn)}">Removed in ${escapeHtml(item.removedIn)}</span>`;
-    } else if (activeVersionId !== '1.2' && item.since) {
+    } else if (activeVersionId !== 'uvm-1.2' && item.since) {
       badgeHtml = `<span class="nav-ver-badge">${escapeHtml(item.since === activeVersionId ? 'New' : item.since)}</span>`;
     }
     const ghostCls = inActiveVer ? '' : ' uvm-nav-absent-ghost';
@@ -3659,7 +3659,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const badge = document.getElementById('rag-version-badge');
     if (!badge || !window.UVMRagEngine || typeof window.UVMRagEngine.getActiveRagContext !== 'function') return;
     const ctx = window.UVMRagEngine.getActiveRagContext();
-    if (!ctx || ctx.versionId === '1.2') {
+    if (!ctx || ctx.versionId === 'uvm-1.2') {
       badge.style.display = 'none';
       return;
     }

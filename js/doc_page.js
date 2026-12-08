@@ -101,7 +101,7 @@
   const DOC_TOPIC_WAITERS = Object.create(null);
 
   const FALLBACK_VERSION_BITS = {
-    '1.2': 1,
+    'uvm-1.2': 1,
     '2017-0.9': 2,
     '2017-1.0': 4,
     '2017-1.1': 8,
@@ -113,20 +113,20 @@
     '2020-3.2': 512
   };
 
-  let activeOverlayVer = '1.2';
+  let activeOverlayVer = 'uvm-1.2';
   let activeShowOtherVersions = false;
 
   function resolveInitialOverlayState() {
-    let ver = '1.2';
+    let ver = 'uvm-1.2';
     try {
       if (window.parent && window.parent !== window && window.parent.__UVM_ACTIVE_VERSION__ && window.parent.__UVM_ACTIVE_VERSION__.id) {
         ver = window.parent.__UVM_ACTIVE_VERSION__.id;
       } else {
         const qv = new URLSearchParams(window.location.search || '').get('v');
-        ver = qv || localStorage.getItem('uvm_active_version') || '1.2';
+        ver = qv || localStorage.getItem('uvm_active_version') || 'uvm-1.2';
       }
     } catch (e) {
-      try { ver = localStorage.getItem('uvm_active_version') || '1.2'; } catch (e2) { }
+      try { ver = localStorage.getItem('uvm_active_version') || 'uvm-1.2'; } catch (e2) { }
     }
     let showOther = false;
     try {
@@ -204,7 +204,8 @@
       }
       return;
     }
-    const prefix = (verId === '1.2') ? 'src_view/' : ('versions/' + verId + '/src_view/');
+    const verFolder = verId || 'uvm-1.2';
+    const prefix = 'versions/' + verFolder + '/src_view/';
     const finalHref = rootRel + prefix + targetRel;
     aEl.setAttribute('href', finalHref);
     if (aEl.hasAttribute('data-src-url') || aEl._uvmSavedDataSrcUrl || aEl.classList.contains('banner-file-link')) {
@@ -243,7 +244,7 @@
     if (!isPresent) {
       const rem = topicEl.getAttribute('data-uvm-removed');
       const since = topicEl.getAttribute('data-uvm-since');
-      if (rem && (getVersionBit(rem) <= activeBit || verId !== '1.2')) {
+      if (rem && (getVersionBit(rem) <= activeBit || verId !== 'uvm-1.2')) {
         badges.push('<span class="uvm-ver-ghost-pill" title="Not present in UVM ' + escapeHtml(verId) + ': removed in UVM ' + escapeHtml(rem) + '">' + DEPRECATED_ICON_SVG + 'Removed in ' + escapeHtml(rem) + '</span>');
       } else if (since) {
         badges.push('<span class="uvm-ver-ghost-pill" title="Not present in UVM ' + escapeHtml(verId) + ': introduced in UVM ' + escapeHtml(since) + '">Added in ' + escapeHtml(since) + '</span>');
@@ -255,7 +256,7 @@
       if (rem && getVersionBit(rem) > activeBit) {
         badges.push('<span class="uvm-ver-badge-inline is-deprecated" title="Deprecated: removed in UVM ' + escapeHtml(rem) + '">' + DEPRECATED_ICON_SVG + 'Removed in ' + escapeHtml(rem) + '</span>');
       }
-      if (verId !== '1.2') {
+      if (verId !== 'uvm-1.2') {
         const since = topicEl.getAttribute('data-uvm-since');
         if (since === verId) {
           badges.push('<span class="uvm-ver-badge-inline is-added" title="Newly introduced in UVM ' + escapeHtml(verId) + '">Added in ' + escapeHtml(verId) + '</span>');
@@ -383,7 +384,7 @@
     if (verId) activeOverlayVer = verId;
     if (typeof showOther === 'boolean') activeShowOtherVersions = showOther;
 
-    const ver = activeOverlayVer || '1.2';
+    const ver = activeOverlayVer || 'uvm-1.2';
     const showAll = !!activeShowOtherVersions;
     const activeBit = getVersionBit(ver);
     const rootRel = getDocRootRel();
@@ -746,9 +747,9 @@
         const listEl = document.createElement('div');
         listEl.className = 'inherited-unified-list';
         const renderedNames = new Set();
-        const curVer = activeOverlayVer || '1.2';
+        const curVer = activeOverlayVer || 'uvm-1.2';
         const curBit = getVersionBit(curVer);
-        const curPrefix = (curVer === '1.2') ? 'src_view/' : ('versions/' + curVer + '/src_view/');
+        const curPrefix = 'versions/' + curVer + '/src_view/';
 
         curAncestorsOldest.forEach(function (anc) {
           const retained = curRetainedByAnc.get(anc);
@@ -968,7 +969,7 @@
     if (e.source !== window && e.source !== window.parent) return;
     if (!e.data || typeof e.data !== 'object') return;
     if (e.data.type === 'versionChanged') {
-      const nextVer = e.data.versionId || '1.2';
+      const nextVer = e.data.versionId || 'uvm-1.2';
       const nextShow = typeof e.data.showOtherVersions === 'boolean' ? e.data.showOtherVersions : activeShowOtherVersions;
       applyActiveVersion(nextVer, nextShow);
     }

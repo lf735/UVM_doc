@@ -40,13 +40,13 @@ SRC_DIR = BASE_DIR / "uvm-versions" / "uvm-1.2" / "src"
 DOCS_DIR = BASE_DIR / "uvm-versions" / "uvm-1.2" / "docs" / "html"
 DOCS_FILES_DIR = DOCS_DIR / "files"
 DOCS_IMAGES_DIR = DOCS_DIR / "images"
-OUTPUT_SRC_VIEW = BASE_DIR / "src_view"
+OUTPUT_SRC_VIEW = BASE_DIR / "versions" / "uvm-1.2" / "src_view"
 OUTPUT_DOCS_VIEW = BASE_DIR / "docs_view"
 OUTPUT_JS_DIR = BASE_DIR / "js"
 OUTPUT_IMAGES_DIR = BASE_DIR / "images"
 
 # AST Database Path & Cache
-DB_JSON_PATH = BASE_DIR / "data" / "uvm_source_database.json"
+DB_JSON_PATH = BASE_DIR / "versions" / "uvm-1.2" / "data" / "uvm_source_database.json"
 UVM_DB = {}
 if DB_JSON_PATH.exists():
     try:
@@ -369,9 +369,9 @@ def _is_comment_only_line(s):
         return True
     return False
 
-def build_doc_source_banner(src_rel, line_num, root_rel, src_map=None, default_ver="1.2"):
+def build_doc_source_banner(src_rel, line_num, root_rel, src_map=None, default_ver="uvm-1.2"):
     """Render a compact single-link source banner for documentation pages."""
-    ver_prefix = "" if default_ver == "1.2" else f"versions/{default_ver}/"
+    ver_prefix = f"versions/{default_ver}/"
     src_view_url = f"{root_rel}{ver_prefix}src_view/{src_rel}.html#L{line_num}"
     sm_attr = ""
     if src_map:
@@ -704,6 +704,7 @@ def generate_source_views():
 
             depth = len(rel_path.split('/'))
             root_rel = get_rel_root(depth)
+            site_root_rel = "../" * (depth + 2)
 
             rows = highlight_code_lines(code, f)
             doc_rel = SRC_TO_DOC_MAP.get(rel_path)
@@ -715,7 +716,8 @@ def generate_source_views():
                 rows=rows,
                 syms=syms,
                 doc_rel=doc_rel,
-                root_rel=root_rel
+                root_rel=root_rel,
+                site_root_rel=site_root_rel,
             )
 
             with open(out_file, 'w', encoding='utf-8', newline='\n') as of:
@@ -3333,19 +3335,19 @@ def generate_search_and_nav_data(extra_ver_data=None):
 
     extra = extra_ver_data or {}
     source_trees_by_ver = dict(extra.get("sourceTreesByVer") or {})
-    source_trees_by_ver["1.2"] = source_tree
+    source_trees_by_ver["uvm-1.2"] = source_tree
     doc_to_src_by_ver = dict(extra.get("docToSrcByVer") or {})
-    doc_to_src_by_ver["1.2"] = doc_to_src
+    doc_to_src_by_ver["uvm-1.2"] = doc_to_src
     src_to_doc_by_ver = dict(extra.get("srcToDocByVer") or {})
-    src_to_doc_by_ver["1.2"] = src_to_doc
+    src_to_doc_by_ver["uvm-1.2"] = src_to_doc
 
     OUTPUT_JS_DIR.mkdir(parents=True, exist_ok=True)
     out_file = OUTPUT_JS_DIR / "search_data.js"
 
     # Strict JSON formatting for the payload (no trailing JS after semicolon!)
     payload = {
-        "versionId": "1.2",
-        "versionBits": OVERLAY_IDX.version_bits if OVERLAY_IDX else {"1.2": 1},
+        "versionId": "uvm-1.2",
+        "versionBits": OVERLAY_IDX.version_bits if OVERLAY_IDX else {"uvm-1.2": 1},
         "categories": categories,
         "sourceTree": source_tree,
         "sourceTreesByVer": source_trees_by_ver,
@@ -3385,7 +3387,7 @@ def _load_registry() -> dict:
     if REGISTRY_PATH.is_file():
         with open(REGISTRY_PATH, 'r', encoding='utf-8') as f:
             return json.load(f)
-    return {"defaultVersion": "1.2", "families": [], "versions": []}
+    return {"defaultVersion": "uvm-1.2", "families": [], "versions": []}
 
 
 def _load_diffs_data() -> dict:
@@ -3460,14 +3462,14 @@ def generate_versions_manifest(stats_by_ver: dict):
             "isDefault": bool(v.get("isDefault")),
             "isLatestInFamily": bool(v.get("isLatestInFamily")),
             "outputRoot": out_root,
-            "ragOwner": "1.2",
-            "hasOwnRag": (vid == "1.2"),
+            "ragOwner": "uvm-1.2",
+            "hasOwnRag": (vid == "uvm-1.2"),
             "isUnifiedDoc": True,
             "stats": st,
         })
 
     manifest = {
-        "defaultVersion": reg.get("defaultVersion", "1.2"),
+        "defaultVersion": reg.get("defaultVersion", "uvm-1.2"),
         "families": reg.get("families", []),
         "versions": manifest_versions,
     }
@@ -3553,7 +3555,7 @@ def _build_1800_2_worker(task):
 def main():
     global OVERLAY_IDX
     parser = argparse.ArgumentParser(description="UVM Unified Multi-Version Documentation & Web Source Viewer Generator")
-    parser.add_argument("--version", help="Build source views for a specific version ID from config/uvm_versions.json (default: 1.2)")
+    parser.add_argument("--version", help="Build source views for a specific version ID from config/uvm_versions.json (default: uvm-1.2)")
     parser.add_argument("--all", action="store_true", help="Build unified documentation and all 10 source view trees")
     parser.add_argument("--search-only", action="store_true", help="Only regenerate search_data.js & uvm_symbol_quick.js without re-rendering HTML views")
     parser.add_argument("--skip-shared", action="store_true", help="Accepted for CLI compatibility")
@@ -3570,12 +3572,12 @@ def main():
             raise SystemExit(f"Unknown version '{args.version}' in {REGISTRY_PATH}")
         target_ids = [args.version]
     else:
-        target_ids = [reg.get("defaultVersion", "1.2")]
+        target_ids = [reg.get("defaultVersion", "uvm-1.2")]
 
     # Always ensure unified OVERLAY_IDX and maps exist so unified JS indexes stay complete
-    build_unified = ("1.2" in target_ids) or args.all or args.search_only
+    build_unified = ("uvm-1.2" in target_ids) or args.all or args.search_only
     if build_unified:
-        stats_by_ver["1.2"] = build_uvm_unified_views(search_only=args.search_only)
+        stats_by_ver["uvm-1.2"] = build_uvm_unified_views(search_only=args.search_only)
     else:
         OVERLAY_IDX = uvm_version_overlay.load_overlay_index()
         sh.configure_symbol_catalog(DB_JSON_PATH)

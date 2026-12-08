@@ -92,7 +92,7 @@ window.PageCommon = (function () {
       const stored = localStorage.getItem('uvm_active_version');
       if (stored) return stored;
     } catch (e) { }
-    return document.documentElement.getAttribute('data-uvm-version') || '1.2';
+    return document.documentElement.getAttribute('data-uvm-version') || 'uvm-1.2';
   }
 
   function getDocRootRel() {
@@ -2052,9 +2052,8 @@ window.PageCommon = (function () {
             window.parent.postMessage({ type: 'exampleNavigated', url: exRel + hash }, '*');
           } else {
             const docClean = docRel.replace(/^docs_view\//, '');
-            const ver = getPageVersionId();
-            const verSlug = ver === '1.2' ? 'uvm-1.2' : encodeURIComponent(ver);
-            const verSeg = `/v/${verSlug}`;
+            const ver = getPageVersionId() || 'uvm-1.2';
+            const verSeg = `/v/${encodeURIComponent(ver)}`;
             fullUrl = `${parentBase}#${verSeg}/doc/${docClean}${hash}`;
             window.parent.postMessage({ type: 'docNavigated', url: docRel + hash }, '*');
           }
@@ -2651,7 +2650,7 @@ window.PageCommon = (function () {
       const compareBtn = e.target.closest('[data-compare-from]');
       if (compareBtn) {
         e.preventDefault();
-        const fromV = compareBtn.getAttribute('data-compare-from') || '1.2';
+        const fromV = compareBtn.getAttribute('data-compare-from') || 'uvm-1.2';
         const toV = compareBtn.getAttribute('data-compare-to') || '2020-3.2';
         const q = compareBtn.getAttribute('data-compare-query') || '';
         if (window.parent && window.parent !== window) {
@@ -2702,9 +2701,8 @@ window.PageCommon = (function () {
         if (match) {
           const relPath = match[1];
           const siteRoot = getSiteRootRel();
-          const ver = getPageVersionId();
-          const verSlug = ver === '1.2' ? 'uvm-1.2' : encodeURIComponent(ver);
-          const verSeg = (!isExample && !isTutorial) ? `v/${verSlug}/` : '';
+          const ver = getPageVersionId() || 'uvm-1.2';
+          const verSeg = (!isExample && !isTutorial) ? `v/${encodeURIComponent(ver)}/` : '';
           const routePrefix = isExample ? '#/example/' : (isTutorial ? '#/tutorial/' : (isSrc ? `#/${verSeg}src/` : `#/${verSeg}doc/`));
           window.location.replace(siteRoot + 'index.html' + routePrefix + relPath + window.location.hash);
         }
@@ -3221,7 +3219,7 @@ window.PageCommon = (function () {
     if (!isShared) return;
 
     let banner = document.getElementById('version-context-banner');
-    if (!versionId || versionId === '1.2') {
+    if (!versionId || versionId === 'uvm-1.2') {
       if (banner) banner.style.display = 'none';
       return;
     }
@@ -3399,9 +3397,8 @@ window.PageCommon = (function () {
           const inSpa = (window.parent && window.parent !== window);
           const isHttp = (window.location.protocol === 'http:' || window.location.protocol === 'https:');
           const spaBase = isHttp ? siteRoot : (siteRoot + 'index.html');
-          const rnVerSlug = rnVer === '1.2' ? 'uvm-1.2' : encodeURIComponent(rnVer);
           const rnHref = (inSpa && rnVer)
-            ? (spaBase + '#/v/' + rnVerSlug + '/release-notes#' + rnAnchor)
+            ? (spaBase + '#/v/' + encodeURIComponent(rnVer) + '/release-notes#' + rnAnchor)
             : (inSpa ? (spaBase + '#/v/uvm-1.2/release-notes#' + rnAnchor) : (siteRoot + 'release_notes.html#' + rnAnchor));
           actionsHtml += '<a href="' + escapeHtml(rnHref) + '" class="uvm-badge-rn-link" data-rn-anchor="' + escapeHtml(rnAnchor) + '">View in Release Notes &rarr;</a>';
         }

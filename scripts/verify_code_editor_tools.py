@@ -17,6 +17,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 SRC_DIR = BASE_DIR / "src_view"
+UVM12_SRC_DIR = BASE_DIR / "versions" / "uvm-1.2" / "src_view"
 EX_DIR = BASE_DIR / "examples_view"
 JS_DIR = BASE_DIR / "js"
 CSS_PATH = BASE_DIR / "css" / "style.css"
@@ -70,14 +71,11 @@ def test_js_controllers():
 
 def test_source_views():
     print("[4/7] Testing src_view/*.html pages...")
+    uvm_src_files = list(UVM12_SRC_DIR.glob("**/*.html")) if UVM12_SRC_DIR.is_dir() else []
     src_files = list(SRC_DIR.glob("**/*.html"))
-    uvm_src_files = [
-        f for f in src_files
-        if "examples" not in f.relative_to(SRC_DIR).parts
-        and "tutorial" not in f.relative_to(SRC_DIR).parts
-    ]
     ex_src_files = [f for f in src_files if "examples" in f.relative_to(SRC_DIR).parts]
     tut_src_files = [f for f in src_files if "tutorial" in f.relative_to(SRC_DIR).parts]
+    src_files = uvm_src_files + ex_src_files + tut_src_files
     assert len(uvm_src_files) == 155, f"Expected 155 UVM library source views, found {len(uvm_src_files)}"
     assert len(ex_src_files) >= 200, f"Expected example source views under src_view/examples/, found {len(ex_src_files)}"
     assert len(tut_src_files) >= 1, f"Expected tutorial source views under src_view/tutorial/, found {len(tut_src_files)}"
