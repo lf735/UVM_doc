@@ -32,7 +32,7 @@ Run steps in dependency order (or use `scripts/run_deploy_pipeline.py`):
 4. **Examples, Tutorial & RAG**:
    - `scripts/build_examples.py` -> `examples_view/` & `src_view/examples/`
    - `scripts/build_tutorial.py` -> `tutorial_view/` & `src_view/tutorial/`
-   - `scripts/build_rag_embeddings.py` -> `data/rag_chunks.json`, `data/rag_graph.json`, `data/rag_embeddings*.bin`
+   - `scripts/build_rag_embeddings.py` -> `data/rag_chunks.json`, `data/rag_graph.json`, `data/rag_embeddings*.bin` (**skip** during routine builds/tests; only run when RAG indexing/embeddings are explicitly modified or for full pipeline/deploy verification).
 
 ## Validation
 
