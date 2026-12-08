@@ -3091,9 +3091,9 @@
     align-items: center;
     font-size: 0.7rem;
     font-weight: 600;
-    color: var(--accent-amber);
-    background: var(--accent-amber-bg);
-    border: 1px solid var(--accent-amber-border);
+    color: var(--text-muted);
+    background: var(--surface-active);
+    border: 1px solid var(--border-color);
     border-radius: 10px;
     padding: 1px 7px;
   }
@@ -3101,8 +3101,8 @@
   /* Collapsible Internal Implementation Details (m_* / M_*) */
   .internal-details-section {
     margin: 1.5rem 0 2rem 0;
-    border: 1px solid var(--accent-amber-border);
-    border-left: 3px solid var(--accent-amber);
+    border: 1px solid var(--border-color);
+    border-left: 3px solid var(--text-muted);
     border-radius: var(--radius-md);
     background: var(--surface-alt);
     overflow: hidden;
@@ -3120,7 +3120,7 @@
     font-weight: 600;
     font-size: 0.875rem;
     color: var(--text-main);
-    background: color-mix(in srgb, var(--accent-amber-bg) 55%, var(--surface-alt));
+    background: var(--surface-alt);
     transition: background-color 0.15s ease;
   }
 
@@ -3129,7 +3129,7 @@
   }
 
   .internal-section-header:hover {
-    background: var(--accent-amber-bg);
+    background: var(--surface-active);
   }
 
   .internal-header-title {
@@ -3140,7 +3140,7 @@
 
   .internal-chevron {
     transition: transform 0.18s ease;
-    color: var(--accent-amber);
+    color: var(--text-muted);
     flex-shrink: 0;
   }
 
@@ -3174,17 +3174,17 @@
 
   [data-theme="dark"] .internal-details-section {
     background: var(--surface-color);
-    border-color: rgba(253, 214, 99, 0.25);
-    border-left-color: var(--accent-amber);
+    border-color: var(--border-color);
+    border-left-color: var(--text-muted);
   }
 
   [data-theme="dark"] .internal-section-header {
-    background: rgba(253, 214, 99, 0.08);
+    background: var(--surface-alt);
     color: var(--text-main);
   }
 
   [data-theme="dark"] .internal-section-header:hover {
-    background: rgba(253, 214, 99, 0.14);
+    background: var(--surface-active);
   }
 
   [data-theme="dark"] .internal-section-note {
