@@ -45,16 +45,16 @@
   <h1 class="CTitle"><a name="uvm_random_sequence" id="uvm_random_sequence" href="../../src_view/seq/uvm_sequence_builtin.svh.html#L49" class="src-code-link" data-src-file="seq/uvm_sequence_builtin.svh" data-src-line="49">uvm_random_sequence</a></h1>
   
   <div class="CBody">
-    <p>This section defines several sequences that ship with the UVM library.</p>
+    <p>This sequence randomly selects and executes a sequence from the sequencer&#x27;s sequence library, excluding uvm_random_sequence itself, and uvm_exhaustive_sequence.</p>
     <p><b>Base Class:</b> <code>uvm_sequence</code></p>
     
   </div>
-<div class="Summary ContentsSummary" id="doc-nav-contents" data-anchor="Contents" data-uvm-min-classes="2"><div class="STitle">Contents</div><div class="SBorder"><table border="0" cellspacing="0" cellpadding="0" class="STable"><tr class="SMain"><td class="SEntry"><a href="#uvm_random_sequence" data-target-id="uvm_random_sequence">Builtin Sequences</a></td><td class="SDescription">This section defines several sequences that ship with the UVM library.</td></tr>
-<tr class="SSMethod SMarked" data-uvm-vm="1" data-uvm-removed="2017-0.9"><td class="SEntry"><a href="#doc-nav-main" data-target-id="doc-nav-main">uvm_random_sequence</a></td><td class="SDescription">This section defines several sequences that ship with the UVM library.</td></tr>
-<tr class="SSMethod" data-uvm-vm="1" data-uvm-removed="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-ast-11" data-target-id="doc-nav-item-ast-11">uvm_exhaustive_sequence</a></td><td class="SDescription">This sequence randomly selects and executes each sequence from the sequencer&#x27;s sequence library once, excluding itself and uvm_random_sequence.</td></tr>
-<tr class="SSMethod SMarked" data-uvm-vm="1" data-uvm-removed="2017-0.9"><td class="SEntry"><a href="#doc-nav-item-ast-20" data-target-id="doc-nav-item-ast-20">uvm_simple_sequence</a></td><td class="SDescription">This sequence simply executes a single sequence item.</td></tr></table></div></div>
+<div class="Summary ContentsSummary" id="doc-nav-contents" data-anchor="Contents" data-uvm-min-classes="2"><div class="STitle">Contents</div><div class="SBorder"><table border="0" cellspacing="0" cellpadding="0" class="STable"><tr class="SMain"><td class="SEntry"><a href="#uvm_random_sequence" data-target-id="uvm_random_sequence">Builtin Sequences</a></td><td class="SDescription">This sequence randomly selects and executes a sequence from the sequencer&#x27;s sequence library, excluding uvm_random_sequence itself, and uvm_exhaustive_sequence.</td></tr>
+<tr class="SSMethod SMarked" data-uvm-vm="1" data-uvm-removed="2017-0.9"><td class="SEntry"><a href="#uvm_random_sequence" data-target-id="uvm_random_sequence">uvm_random_sequence</a></td><td class="SDescription">This sequence randomly selects and executes a sequence from the sequencer&#x27;s sequence library, excluding uvm_random_sequence itself, and uvm_exhaustive_sequence.</td></tr>
+<tr class="SSMethod" data-uvm-vm="1" data-uvm-removed="2017-0.9"><td class="SEntry"><a href="#uvm_exhaustive_sequence" data-target-id="uvm_exhaustive_sequence">uvm_exhaustive_sequence</a></td><td class="SDescription">This sequence randomly selects and executes each sequence from the sequencer&#x27;s sequence library once, excluding itself and uvm_random_sequence.</td></tr>
+<tr class="SSMethod SMarked" data-uvm-vm="1" data-uvm-removed="2017-0.9"><td class="SEntry"><a href="#uvm_simple_sequence" data-target-id="uvm_simple_sequence">uvm_simple_sequence</a></td><td class="SDescription">This sequence simply executes a single sequence item.</td></tr></table></div></div>
 <div class="Summary ClassSummary" id="doc-nav-summary-uvm_random_sequence" data-anchor="uvm_random_sequence.Summary"><div class="STitle">Summary</div><div class="SBorder"><table border="0" cellspacing="0" cellpadding="0" class="STable"><tr class="SClass"><td colspan="2" class="SEntry"><a href="#uvm_random_sequence" data-target-id="uvm_random_sequence">uvm_random_sequence</a></td></tr>
-<tr class="SMain"><td colspan="2" class="SWideDescription">This section defines several sequences that ship with the UVM library.</td></tr>
+<tr class="SMain"><td colspan="2" class="SWideDescription">This sequence randomly selects and executes a sequence from the sequencer&#x27;s sequence library, excluding uvm_random_sequence itself, and uvm_exhaustive_sequence.</td></tr>
 <tr class="SHierarchy SIndent1"><td colspan="2" class="SEntry SIndent1">Class Hierarchy</td></tr><tr class="SPrototype SIndent1"><td colspan="2" class="SDescription"><div class="class-hierarchy-widget" data-cname="uvm_random_sequence">
   <div class="hierarchy-widget-header">
     <div class="hierarchy-widget-title">
@@ -73,15 +73,15 @@
   
 </div></td></tr>
 <tr class="SPrototype SIndent1"><td colspan="2" class="SEntry SIndent1">Class Declaration</td></tr><tr class="SPrototype SIndent1"><td colspan="2" class="SDescription"><blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword-decl">class</span> <span class="sv-uvm-type">uvm_random_sequence</span> <span class="sv-keyword-decl">extends</span> <span class="sv-uvm-type">uvm_sequence</span><span class="sv-proto-name">#</span><span class="sv-op">(</span><span class="sv-uvm-type">uvm_sequence_item</span><span class="sv-op">)</span></td></tr></table></blockquote></td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent1"><td class="SEntry"><a href="#doc-nav-item-ast-2" data-target-id="doc-nav-item-ast-2">get_count</a></td><td class="SDescription">Returns the count of the number of sub-sequences which are randomly generated.</td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent1 SMarked"><td class="SEntry"><a href="#doc-nav-item-ast-3" data-target-id="doc-nav-item-ast-3">new</a></td><td class="SDescription">new</td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent1"><td class="SEntry"><a href="#doc-nav-item-ast-4" data-target-id="doc-nav-item-ast-4">body</a></td><td class="SDescription">body</td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent1 SMarked"><td class="SEntry"><a href="#doc-nav-item-ast-5" data-target-id="doc-nav-item-ast-5">do_copy</a></td><td class="SDescription">Implement data functions</td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent1"><td class="SEntry"><a href="#doc-nav-item-ast-6" data-target-id="doc-nav-item-ast-6">do_compare</a></td><td class="SDescription"></td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent1 SMarked"><td class="SEntry"><a href="#doc-nav-item-ast-7" data-target-id="doc-nav-item-ast-7">do_print</a></td><td class="SDescription"></td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent1"><td class="SEntry"><a href="#doc-nav-item-ast-8" data-target-id="doc-nav-item-ast-8">do_record</a></td><td class="SDescription"></td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent1 SMarked"><td class="SEntry"><a href="#doc-nav-item-ast-9" data-target-id="doc-nav-item-ast-9">create</a></td><td class="SDescription"></td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent1"><td class="SEntry"><a href="#doc-nav-item-ast-10" data-target-id="doc-nav-item-ast-10">get_type_name</a></td><td class="SDescription"></td></tr>
+<tr class="SMethod SIndent1"><td class="SEntry"><a href="#uvm_random_sequence.get_count" data-target-id="uvm_random_sequence.get_count">get_count</a></td><td class="SDescription">Returns the count of the number of sub-sequences which are randomly generated.</td></tr>
+<tr class="SMethod SIndent1 SMarked"><td class="SEntry"><a href="#uvm_random_sequence.new" data-target-id="uvm_random_sequence.new">new</a></td><td class="SDescription">new</td></tr>
+<tr class="SMethod SIndent1"><td class="SEntry"><a href="#uvm_random_sequence.body" data-target-id="uvm_random_sequence.body">body</a></td><td class="SDescription">body</td></tr>
+<tr class="SMethod SIndent1 SMarked"><td class="SEntry"><a href="#uvm_random_sequence.do_copy" data-target-id="uvm_random_sequence.do_copy">do_copy</a></td><td class="SDescription">Implement data functions</td></tr>
+<tr class="SMethod SIndent1"><td class="SEntry"><a href="#uvm_random_sequence.do_compare" data-target-id="uvm_random_sequence.do_compare">do_compare</a></td><td class="SDescription"></td></tr>
+<tr class="SMethod SIndent1 SMarked"><td class="SEntry"><a href="#uvm_random_sequence.do_print" data-target-id="uvm_random_sequence.do_print">do_print</a></td><td class="SDescription"></td></tr>
+<tr class="SMethod SIndent1"><td class="SEntry"><a href="#uvm_random_sequence.do_record" data-target-id="uvm_random_sequence.do_record">do_record</a></td><td class="SDescription"></td></tr>
+<tr class="SMethod SIndent1 SMarked"><td class="SEntry"><a href="#uvm_random_sequence.create" data-target-id="uvm_random_sequence.create">create</a></td><td class="SDescription"></td></tr>
+<tr class="SMethod SIndent1"><td class="SEntry"><a href="#uvm_random_sequence.get_type_name" data-target-id="uvm_random_sequence.get_type_name">get_type_name</a></td><td class="SDescription"></td></tr>
 </table></div></div>
 </div>
 </div>
@@ -187,14 +187,14 @@
   
 </div></td></tr>
 <tr class="SPrototype SIndent1"><td colspan="2" class="SEntry SIndent1">Class Declaration</td></tr><tr class="SPrototype SIndent1"><td colspan="2" class="SDescription"><blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword-decl">class</span> <span class="sv-uvm-type">uvm_exhaustive_sequence</span> <span class="sv-keyword-decl">extends</span> <span class="sv-uvm-type">uvm_sequence</span><span class="sv-proto-name">#</span><span class="sv-op">(</span><span class="sv-uvm-type">uvm_sequence_item</span><span class="sv-op">)</span></td></tr></table></blockquote></td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent1"><td class="SEntry"><a href="#doc-nav-item-ast-12" data-target-id="doc-nav-item-ast-12">new</a></td><td class="SDescription">new</td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent1 SMarked"><td class="SEntry"><a href="#doc-nav-item-ast-13" data-target-id="doc-nav-item-ast-13">body</a></td><td class="SDescription">body</td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent1"><td class="SEntry"><a href="#doc-nav-item-ast-14" data-target-id="doc-nav-item-ast-14">do_copy</a></td><td class="SDescription">Implement data functions</td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent1 SMarked"><td class="SEntry"><a href="#doc-nav-item-ast-15" data-target-id="doc-nav-item-ast-15">do_compare</a></td><td class="SDescription"></td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent1"><td class="SEntry"><a href="#doc-nav-item-ast-16" data-target-id="doc-nav-item-ast-16">do_print</a></td><td class="SDescription"></td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent1 SMarked"><td class="SEntry"><a href="#doc-nav-item-ast-17" data-target-id="doc-nav-item-ast-17">do_record</a></td><td class="SDescription"></td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent1"><td class="SEntry"><a href="#doc-nav-item-ast-18" data-target-id="doc-nav-item-ast-18">create</a></td><td class="SDescription"></td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent1 SMarked"><td class="SEntry"><a href="#doc-nav-item-ast-19" data-target-id="doc-nav-item-ast-19">get_type_name</a></td><td class="SDescription"></td></tr>
+<tr class="SMethod SIndent1"><td class="SEntry"><a href="#uvm_exhaustive_sequence.new" data-target-id="uvm_exhaustive_sequence.new">new</a></td><td class="SDescription">new</td></tr>
+<tr class="SMethod SIndent1 SMarked"><td class="SEntry"><a href="#uvm_exhaustive_sequence.body" data-target-id="uvm_exhaustive_sequence.body">body</a></td><td class="SDescription">body</td></tr>
+<tr class="SMethod SIndent1"><td class="SEntry"><a href="#uvm_exhaustive_sequence.do_copy" data-target-id="uvm_exhaustive_sequence.do_copy">do_copy</a></td><td class="SDescription">Implement data functions</td></tr>
+<tr class="SMethod SIndent1 SMarked"><td class="SEntry"><a href="#uvm_exhaustive_sequence.do_compare" data-target-id="uvm_exhaustive_sequence.do_compare">do_compare</a></td><td class="SDescription"></td></tr>
+<tr class="SMethod SIndent1"><td class="SEntry"><a href="#uvm_exhaustive_sequence.do_print" data-target-id="uvm_exhaustive_sequence.do_print">do_print</a></td><td class="SDescription"></td></tr>
+<tr class="SMethod SIndent1 SMarked"><td class="SEntry"><a href="#uvm_exhaustive_sequence.do_record" data-target-id="uvm_exhaustive_sequence.do_record">do_record</a></td><td class="SDescription"></td></tr>
+<tr class="SMethod SIndent1"><td class="SEntry"><a href="#uvm_exhaustive_sequence.create" data-target-id="uvm_exhaustive_sequence.create">create</a></td><td class="SDescription"></td></tr>
+<tr class="SMethod SIndent1 SMarked"><td class="SEntry"><a href="#uvm_exhaustive_sequence.get_type_name" data-target-id="uvm_exhaustive_sequence.get_type_name">get_type_name</a></td><td class="SDescription"></td></tr>
 </table></div></div>
 </div>
 </div>
@@ -292,10 +292,10 @@
   
 </div></td></tr>
 <tr class="SPrototype SIndent1"><td colspan="2" class="SEntry SIndent1">Class Declaration</td></tr><tr class="SPrototype SIndent1"><td colspan="2" class="SDescription"><blockquote><table border="0" cellspacing="0" cellpadding="0" class="Prototype"><tr><td><span class="sv-keyword-decl">class</span> <span class="sv-uvm-type">uvm_simple_sequence</span> <span class="sv-keyword-decl">extends</span> <span class="sv-uvm-type">uvm_sequence</span><span class="sv-proto-name">#</span><span class="sv-op">(</span><span class="sv-uvm-type">uvm_sequence_item</span><span class="sv-op">)</span></td></tr></table></blockquote></td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent1"><td class="SEntry"><a href="#doc-nav-item-ast-21" data-target-id="doc-nav-item-ast-21">new</a></td><td class="SDescription">new</td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent1 SMarked"><td class="SEntry"><a href="#doc-nav-item-ast-22" data-target-id="doc-nav-item-ast-22">body</a></td><td class="SDescription">body</td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent1"><td class="SEntry"><a href="#doc-nav-item-ast-23" data-target-id="doc-nav-item-ast-23">create</a></td><td class="SDescription"></td></tr>
-<tr data-uvm-vm="1" data-uvm-removed="2017-0.9" class="SMethod SIndent1 SMarked"><td class="SEntry"><a href="#doc-nav-item-ast-24" data-target-id="doc-nav-item-ast-24">get_type_name</a></td><td class="SDescription"></td></tr>
+<tr class="SMethod SIndent1"><td class="SEntry"><a href="#uvm_simple_sequence.new" data-target-id="uvm_simple_sequence.new">new</a></td><td class="SDescription">new</td></tr>
+<tr class="SMethod SIndent1 SMarked"><td class="SEntry"><a href="#uvm_simple_sequence.body" data-target-id="uvm_simple_sequence.body">body</a></td><td class="SDescription">body</td></tr>
+<tr class="SMethod SIndent1"><td class="SEntry"><a href="#uvm_simple_sequence.create" data-target-id="uvm_simple_sequence.create">create</a></td><td class="SDescription"></td></tr>
+<tr class="SMethod SIndent1 SMarked"><td class="SEntry"><a href="#uvm_simple_sequence.get_type_name" data-target-id="uvm_simple_sequence.get_type_name">get_type_name</a></td><td class="SDescription"></td></tr>
 </table></div></div>
 </div>
 </div>

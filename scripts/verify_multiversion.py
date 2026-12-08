@@ -193,6 +193,31 @@ def verify() -> int:
         m_wrap = re.search(r'<div class="sidebar-input-wrapper">([\s\S]*?)</div>', idx_txt)
         assert_cond(bool(m_wrap) and "sidebar-other-versions" not in m_wrap.group(1), "#sidebar-other-versions must be outside .sidebar-input-wrapper to avoid overlap", failures)
 
+    # 8. NaturalDocs NODOCS header stripping in uvm_prose_bridge
+    sys.path.insert(0, str(BASE_DIR / "scripts"))
+    import uvm_prose_bridge
+    for raw_txt, expected in (
+        ("Function -- NODOCS -- get()\nReturns the root.", "Returns the root."),
+        ("CLASS -- NODOCS -- uvm_visitor_adapter #(STRUCTURE,uvm_visitor#(STRUCTURE))\nAdapter class.", "Adapter class."),
+        ("Parameter --NODOCS-- `uvm_field_* macro flags\nFlags used.", "Flags used."),
+    ):
+        actual = uvm_prose_bridge._strip_nd_headers(raw_txt)
+        assert_cond(actual == expected, f"_strip_nd_headers failed: got {actual!r}, expected {expected!r}", failures)
+
+    rn_path = BASE_DIR / "release_notes.html"
+    if rn_path.is_file():
+        rn_txt = rn_path.read_text(encoding="utf-8", errors="replace")
+        assert_cond("#doc-nav-item-" not in rn_txt and "#doc-nav-group-" not in rn_txt, "release_notes.html must use canonical class.element anchors instead of #doc-nav-item/group-*", failures)
+
+    cb_path = BASE_DIR / "docs_view" / "base" / "uvm_callback-svh.html"
+    if cb_path.is_file():
+        cb_txt = cb_path.read_text(encoding="utf-8", errors="replace")
+        assert_cond("#doc-nav-item-" not in cb_txt and "#doc-nav-group-" not in cb_txt, "docs_view/base/uvm_callback-svh.html must use canonical anchors instead of #doc-nav-item/group-*", failures)
+
+    if search_js.is_file():
+        sd_txt = search_js.read_text(encoding="utf-8", errors="replace")
+        assert_cond("#doc-nav-item-" not in sd_txt and "#doc-nav-group-" not in sd_txt, "js/search_data.js must use canonical anchors instead of #doc-nav-item/group-*", failures)
+
     if failures:
         print(f"  [FAIL] {len(failures)} multi-version verification failure(s):", file=sys.stderr)
         for item in failures[:30]:

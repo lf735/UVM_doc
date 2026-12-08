@@ -31,9 +31,12 @@ def _symbol_link_pills(symbols: List[str], class_to_doc: Dict[str, str], anchor_
         if doc_rel:
             amap = anchor_maps.get(doc_rel, {})
             if meth_name:
-                target_id = amap.get(f"{cls_name}.{meth_name}") or amap.get(meth_name) or amap.get(cls_name) or f"{cls_name}.{meth_name}"
+                cand = f"{cls_name}.{meth_name}"
+                resolved = amap.get(cand) or amap.get(meth_name) or amap.get(cls_name) or cand
+                target_id = cand if (not resolved or resolved.startswith("doc-nav-item-")) else resolved
             else:
-                target_id = amap.get(cls_name) or cls_name
+                resolved = amap.get(cls_name) or cls_name
+                target_id = cls_name if (not resolved or resolved.startswith("doc-nav-item-")) else resolved
             href = f"docs_view/{doc_rel}#{html.escape(target_id, quote=True)}"
             pills.append(
                 f'<a href="{href}" class="rn-sym-pill" data-doc-href="docs_view/{html.escape(doc_rel, quote=True)}#{html.escape(target_id, quote=True)}">'

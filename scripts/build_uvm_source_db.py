@@ -109,11 +109,16 @@ def clean_doc_comment(raw_lines):
         if "copyright" in header_sample or "licensed under the apache license" in header_sample or "all rights reserved" in header_sample:
             is_legal_header = True
 
+    _nd_tag_pat = (
+        r'^(?:CLASS|Function|Task|Method|MACRO|Group|Variable|Var|Property|Properties|'
+        r'Topic|TITLE|Interface|Package|Typedef|Type|Enum|Enumeration|Port|Constant|Constants|'
+        r'Parameter|Parameters|Section|File)\s*(?::|--?)\s*(?:NODOCS\s*(?::|--?)\s*)?(.*)'
+    )
     if is_legal_header:
         # Search if there is a real doc tag afterwards (e.g. CLASS-, Class -, Function -- NODOCS --, etc.)
         doc_tag_idx = -1
         for idx, l in enumerate(meaningful):
-            if re.match(r'^(?:CLASS|Function|Task|MACRO|Group|Variable|Topic|TITLE|Interface|Package|Typedef|Type|Enum|Port|Constant)\s*(?::|--?)\s*', l, re.IGNORECASE):
+            if re.match(_nd_tag_pat, l, re.IGNORECASE):
                 doc_tag_idx = idx
                 break
         if doc_tag_idx != -1:
@@ -124,10 +129,12 @@ def clean_doc_comment(raw_lines):
     title = ""
     start_idx = 0
     for idx, l in enumerate(meaningful):
-        m = re.match(r'^(?:CLASS|Function|Task|MACRO|Group|Variable|Topic|TITLE|Interface|Package|Typedef|Type|Enum|Port|Constant)\s*(?::|--?)\s*(?:NODOCS\s*(?::|--?)\s*)?(.*)', l, re.IGNORECASE)
+        m = re.match(_nd_tag_pat, l, re.IGNORECASE)
         if m:
-            title = m.group(1).strip()
+            if not title:
+                title = m.group(1).strip()
             start_idx = idx + 1
+        elif start_idx > 0 and l.strip():
             break
 
     body_lines = meaningful[start_idx:]
@@ -320,6 +327,119 @@ def parse_doc_above(lines, line_idx):
     return doc
 
 
+_ND_MAP_TAG_RE = re.compile(
+    r'^(?:CLASS|Function|Task|Method|MACRO|Group|Variable|Var|Property|Properties|'
+    r'Topic|TITLE|Interface|Package|Typedef|Type|Enum|Enumeration|Port|Constant|Constants|'
+    r'Parameter|Parameters|Section|File)\s*(?::|--?)\s*(?:NODOCS\s*(?::|--?)\s*)?(.*)',
+    re.IGNORECASE,
+)
+
+
+def _normalize_nd_symbol_name(raw_name):
+    if not raw_name:
+        return ""
+    s = re.sub(r'\s*#\s*\(.*', '', str(raw_name)).strip()
+    s = re.sub(r'\(\s*\)$', '', s).strip()
+    return s.lstrip('`').strip().lower()
+
+
+def build_file_nd_comment_map(lines):
+    """Scan all NaturalDocs comment blocks in a file and map each named tag to only its own following prose."""
+    nd_map = {}
+    n = len(lines)
+    i = 0
+    while i < n:
+        st = lines[i].strip()
+        if not (_is_comment_only_line(st) or st.startswith('/*')):
+            i += 1
+            continue
+        block = []
+        in_blk = False
+        while i < n:
+            cur = lines[i]
+            cs = cur.strip()
+            if in_blk:
+                block.append(cur)
+                if '*/' in cs:
+                    in_blk = False
+                i += 1
+                continue
+            if cs.startswith('/*'):
+                block.append(cur)
+                if '*/' not in cs[2:]:
+                    in_blk = True
+                i += 1
+            elif _is_comment_only_line(cs):
+                block.append(cur)
+                i += 1
+            elif not cs and block and i + 1 < n and (_is_comment_only_line(lines[i + 1].strip()) or lines[i + 1].strip().startswith('/*')):
+                block.append(cur)
+                i += 1
+            else:
+                break
+
+        status, clause = extract_uvm_standard_tags(block)
+
+        # Split block into segments per NaturalDocs header tag so each tag only owns prose before the next tag
+        segments = []
+        cur_tag = None
+        cur_lines = []
+        in_b = False
+        for raw_l in block:
+            s = raw_l.strip()
+            if s.startswith('/*'):
+                s = s[2:].strip()
+                in_b = True
+            if in_b:
+                if '*/' in s:
+                    s = s.split('*/', 1)[0].strip()
+                    in_b = False
+                s = re.sub(r'^\*\s?', '', s)
+            elif s.startswith('//'):
+                s = s[2:].strip()
+            m_tag = _ND_MAP_TAG_RE.match(s)
+            if m_tag:
+                if cur_tag is not None:
+                    segments.append((cur_tag, cur_lines))
+                cur_tag = m_tag.group(1).strip()
+                cur_lines = [raw_l]
+            else:
+                if cur_tag is not None:
+                    cur_lines.append(raw_l)
+        if cur_tag is not None:
+            segments.append((cur_tag, cur_lines))
+
+        for t_raw, seg_lines in segments:
+            if not t_raw:
+                continue
+            seg_doc = clean_doc_comment(seg_lines)
+            # Only keep doc if there is actual body prose (summary/full_text), otherwise None
+            if seg_doc and not (seg_doc.get("summary") or seg_doc.get("full_text")):
+                seg_doc = None
+            norm = _normalize_nd_symbol_name(t_raw)
+            if norm and norm not in nd_map:
+                nd_map[norm] = (seg_doc, status, clause)
+            if '::' in norm:
+                short_n = norm.split('::')[-1].strip()
+                if short_n and short_n not in nd_map:
+                    nd_map[short_n] = (seg_doc, status, clause)
+
+    return nd_map
+
+
+def resolve_doc_for_symbol(lines, line_idx, symbol_name, nd_map=None):
+    """Resolve doc for symbol, preferring per-tag split NaturalDocs comments when present."""
+    norm_sym = _normalize_nd_symbol_name(symbol_name)
+    if nd_map and norm_sym and norm_sym in nd_map:
+        return nd_map[norm_sym]
+    doc, status, clause = parse_doc_and_tags_above(lines, line_idx)
+    if doc and nd_map:
+        norm_title = _normalize_nd_symbol_name(doc.get("title", ""))
+        if norm_title and norm_title != norm_sym and norm_title in nd_map:
+            return (None, None, None)
+    return doc, status, clause
+
+
 def build_database(version_cfg=None, build_sqlite=None):
     if version_cfg is None:
         version_cfg = {
@@ -456,6 +576,7 @@ def build_database(version_cfg=None, build_sqlite=None):
             continue
 
         # SystemVerilog scanning (.sv, .svh)
+        nd_comment_map = build_file_nd_comment_map(lines)
         i = 0
         while i < len(lines):
             line = lines[i]
@@ -512,7 +633,7 @@ def build_database(version_cfg=None, build_sqlite=None):
                     i = max(i, cur_i) + 1
                     continue
 
-                doc, m_std_status, m_ieee_clause = parse_doc_and_tags_above(lines, i)
+                doc, m_std_status, m_ieee_clause = resolve_doc_for_symbol(lines, i, macro_name, nd_comment_map)
                 category = categorize_macro(macro_name, rel_path)
                 
                 # Clean body snippet
@@ -583,7 +704,7 @@ def build_database(version_cfg=None, build_sqlite=None):
                         break
                     j += 1
 
-                impl_doc = parse_doc_above(lines, i)
+                impl_doc, _, _ = resolve_doc_for_symbol(lines, i, meth_name, nd_comment_map)
 
                 out_of_body_impls.append({
                     "class_name": c_name,
@@ -624,7 +745,7 @@ def build_database(version_cfg=None, build_sqlite=None):
                 m_params = re.search(r'class\s+[a-zA-Z0-9_]+\s*#\s*\(([\s\S]*?)\)\s*(?:extends|;)', full_header)
                 class_params_raw = m_params.group(1).strip() if m_params else None
 
-                class_doc, cls_std_status, cls_ieee_clause = parse_doc_and_tags_above(lines, i)
+                class_doc, cls_std_status, cls_ieee_clause = resolve_doc_for_symbol(lines, i, class_name, nd_comment_map)
 
                 # Find matching endclass
                 endclass_line = class_start_line
@@ -756,7 +877,7 @@ def build_database(version_cfg=None, build_sqlite=None):
                         else:
                             k = max(decl_k, look_idx)
 
-                        m_doc, m_std_status, m_ieee_clause = parse_doc_and_tags_above(lines, decl_start - 1)
+                        m_doc, m_std_status, m_ieee_clause = resolve_doc_for_symbol(lines, decl_start - 1, m_name, nd_comment_map)
 
                         methods_in_class[m_name] = {
                             "name": m_name,
