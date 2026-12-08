@@ -252,9 +252,9 @@ def build_diffs() -> Dict[str, Any]:
 
     # Precomputed key pair summaries
     key_pairs = [
-        ("1.2", "2017-1.1"),
+        ("uvm-1.2", "2017-1.1"),
         ("2017-1.1", "2020-3.2"),
-        ("1.2", "2020-3.2"),
+        ("uvm-1.2", "2020-3.2"),
         ("2020-3.1", "2020-3.2"),
     ]
     highlights = {}

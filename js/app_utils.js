@@ -18,9 +18,8 @@
 
   function resolveVersionUrl(canonicalUrl, versionId) {
     if (!canonicalUrl) return canonicalUrl;
-    const ver = versionId || '1.2';
+    const ver = versionId || 'uvm-1.2';
     const stripped = stripVersionPrefix(canonicalUrl);
-    if (ver === '1.2') return stripped;
     if (/^src_view\/(?!examples\/|tutorial\/)/.test(stripped)) {
       return `versions/${ver}/${stripped}`;
     }

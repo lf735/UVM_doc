@@ -850,7 +850,7 @@ def render_html_shell(
     is_full_page: bool = False,
     site_root_rel: Optional[str] = None,
     version_root_rel: Optional[str] = None,
-    version_id: str = "1.2",
+    version_id: str = "uvm-1.2",
 ) -> str:
     """
     Renders a complete, unified HTML page shell complying with UVM modern design tokens.
@@ -941,7 +941,7 @@ def render_source_viewer(
     root_rel: str = "../../",
     raw_href: Optional[str] = None,
     site_root_rel: Optional[str] = None,
-    version_id: str = "1.2",
+    version_id: str = "uvm-1.2",
     version_label: str = "UVM 1.2",
     source_tree_rel: str = "uvm-versions/uvm-1.2/src",
 ) -> str:

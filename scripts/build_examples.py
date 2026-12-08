@@ -1508,6 +1508,25 @@ EXAMPLE_TO_SRC_MAP = {
     "integrated/apb.html": "src_view/reg/uvm_reg_adapter.svh.html#L38"
 }
 
+def _write_text_safe(path: Path, text: str) -> None:
+    """Write UTF-8 LF text with transient Windows file-lock retry."""
+    import time
+    for attempt in range(5):
+        try:
+            with open(path, 'w', encoding='utf-8', newline='\n') as f:
+                f.write(text)
+            return
+        except OSError:
+            if attempt == 4:
+                raise
+            try:
+                if path.exists():
+                    path.unlink()
+            except OSError:
+                pass
+            time.sleep(0.2)
+
+
 def build_suite_page(suite_key, meta, files):
     """Generate interactive HTML page for an example suite."""
     slug = suite_key.replace('/', '_')
@@ -1563,8 +1582,7 @@ def build_suite_page(suite_key, meta, files):
             root_rel=src_root_rel,
             raw_href=raw_href
         )
-        with open(out_src_file, 'w', encoding='utf-8', newline='\n') as sf:
-            sf.write(src_html)
+        _write_text_safe(out_src_file, src_html)
 
     # Prepare JSON files bundle for client-side zero-dependency ZIP download
     zip_payload = [{"name": fd["name"], "content": fd["raw_content"]} for fd in files_data]
@@ -1655,8 +1673,7 @@ def build_suite_page(suite_key, meta, files):
         include_toc=True
     )
 
-    with open(out_file, 'w', encoding='utf-8', newline='\n') as f:
-        f.write(page_html)
+    _write_text_safe(out_file, page_html)
 
     return {
         "slug": slug,

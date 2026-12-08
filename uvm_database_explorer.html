@@ -670,7 +670,7 @@
       <div class="header-title">
         <span id="db-explorer-title">⚡ UVM Database Explorer</span>
         <select id="db-version-select" class="db-version-select" aria-label="Select UVM Version">
-          <option value="1.2">UVM 1.2 (Default)</option>
+          <option value="uvm-1.2">UVM 1.2 (Default)</option>
         </select>
         <span class="badge-uvm" id="db-standard-badge">Multi-Version AST</span>
       </div>
@@ -786,14 +786,14 @@
 
   <!-- Load version manifest & default database script (works directly under file://) -->
   <script src="js/uvm_versions_manifest.js"></script>
-  <script src="data/uvm_source_database.js"></script>
+  <script src="versions/uvm-1.2/data/uvm_source_database.js"></script>
 
   <script>
     // State
-    let activeVersionId = '1.2';
+    let activeVersionId = 'uvm-1.2';
     let db = window.UVM_SOURCE_DATABASE || null;
     const dbCache = {};
-    if (db) dbCache['1.2'] = db;
+    if (db) dbCache['uvm-1.2'] = db;
     let selectedClassName = "uvm_component";
     let currentMethodFilter = "all";
     let selectedMacroCategory = "all";
@@ -801,7 +801,7 @@
 
     function srcViewHref(relPath) {
       const clean = String(relPath || '').replace(/^\/+/, '');
-      return activeVersionId === '1.2' ? `src_view/${clean}` : `versions/${activeVersionId}/src_view/${clean}`;
+      return `versions/${activeVersionId}/src_view/${clean}`;
     }
 
     function populateVersionSelector() {
@@ -811,7 +811,7 @@
       sel.innerHTML = manifest.versions.map(v =>
         `<option value="${v.id}">${v.label || v.shortLabel || v.id}</option>`
       ).join('');
-      let initial = '1.2';
+      let initial = 'uvm-1.2';
       try {
         const params = new URLSearchParams(window.location.search || '');
         const qv = params.get('v');
@@ -834,7 +834,7 @@
     }
 
     async function loadVersionDatabase(verId) {
-      activeVersionId = verId || '1.2';
+      activeVersionId = verId || 'uvm-1.2';
       const titleEl = document.getElementById('db-explorer-title');
       const badgeEl = document.getElementById('db-standard-badge');
       const manifest = window.UVM_VERSIONS_MANIFEST;
@@ -852,11 +852,11 @@
         db = window.UVM_SOURCE_DATABASES[activeVersionId];
         dbCache[activeVersionId] = db;
       } else {
-        const jsPath = activeVersionId === '1.2' ? 'data/uvm_source_database.js' : `versions/${activeVersionId}/data/uvm_source_database.js`;
-        const jsonPath = activeVersionId === '1.2' ? 'data/uvm_source_database.json' : `versions/${activeVersionId}/data/uvm_source_database.json`;
+        const jsPath = `versions/${activeVersionId}/data/uvm_source_database.js`;
+        const jsonPath = `versions/${activeVersionId}/data/uvm_source_database.json`;
         try {
           await loadScriptFile(jsPath);
-          db = (window.UVM_SOURCE_DATABASES && window.UVM_SOURCE_DATABASES[activeVersionId]) || (activeVersionId === '1.2' ? window.UVM_SOURCE_DATABASE : null);
+          db = (window.UVM_SOURCE_DATABASES && window.UVM_SOURCE_DATABASES[activeVersionId]) || (activeVersionId === 'uvm-1.2' ? window.UVM_SOURCE_DATABASE : null);
         } catch (e) {
           db = null;
         }
@@ -903,7 +903,7 @@
         document.body.innerHTML = `
           <div style="padding: 40px; text-align: center; color: red;">
             <h2>Failed to load database</h2>
-            <p>Please make sure <code>data/uvm_source_database.json</code> exists or run <code>python scripts/build_uvm_source_db.py --all</code>.</p>
+            <p>Please make sure <code>versions/uvm-1.2/data/uvm_source_database.json</code> exists or run <code>python scripts/build_uvm_source_db.py --all</code>.</p>
           </div>
         `;
       }

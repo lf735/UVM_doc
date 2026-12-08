@@ -8,7 +8,7 @@
   const RECENT_KEY = 'uvm_recent_history';
   const TUTORIAL_PROGRESS_KEY = 'uvm_tutorial_progress';
   const VERSION_STORAGE_KEY = 'uvm_active_version';
-  let activeVersionId = '1.2';
+  let activeVersionId = 'uvm-1.2';
 
   function getManifest() {
     if (typeof window !== 'undefined' && window.UVM_VERSIONS_MANIFEST) {
@@ -24,7 +24,7 @@
   }
 
   function applyVersionContext(versionId) {
-    const verId = versionId || '1.2';
+    const verId = versionId || 'uvm-1.2';
     activeVersionId = verId;
     const meta = getVersionMeta(verId);
     const badgeEl = document.getElementById('home-hero-badge-text');
@@ -44,7 +44,7 @@
         const fileCount = Number(meta.stats.files || 155).toLocaleString('en-US');
         subEl.innerHTML = `Explore <strong>${clsCount}</strong> classes, <strong>${symCount}</strong> symbols, <strong>${fileCount}</strong> SystemVerilog/C source files, and <strong>39</strong> interactive simulation studios.`;
       }
-    } else if (verId === '1.2') {
+    } else if (verId === 'uvm-1.2') {
       if (badgeEl) badgeEl.textContent = 'Accellera UVM 1.2 · Interactive Reference';
       if (titleEl) titleEl.textContent = 'UVM 1.2 Interactive Reference & Source Explorer';
     }
@@ -142,7 +142,7 @@
         const type = item.type || 'doc';
         const title = escapeHtml(item.title || item.url);
         const subtitle = escapeHtml((item.url || '').split('#')[0]);
-        const verPill = (item.versionId && item.versionId !== '1.2')
+        const verPill = (item.versionId && item.versionId !== 'uvm-1.2')
           ? `<span class="badge-ieee" style="font-size:0.65rem; padding:0.08rem 0.32rem;">${escapeHtml(item.versionId)}</span>`
           : '';
         return `
@@ -197,7 +197,7 @@
         const type = item.type || 'doc';
         const title = escapeHtml(item.title || item.url);
         const subtitle = escapeHtml((item.url || '').split('#')[0]);
-        const verPill = (item.versionId && item.versionId !== '1.2')
+        const verPill = (item.versionId && item.versionId !== 'uvm-1.2')
           ? `<span class="badge-ieee" style="font-size:0.65rem; padding:0.08rem 0.32rem;">${escapeHtml(item.versionId)}</span>`
           : '';
         return `
@@ -332,8 +332,8 @@
         btn.addEventListener('click', () => {
           postToParent({
             type: 'openCompareView',
-            from: '1.2',
-            to: activeVersionId === '1.2' ? '2020-3.2' : activeVersionId
+            from: 'uvm-1.2',
+            to: activeVersionId === 'uvm-1.2' ? '2020-3.2' : activeVersionId
           });
         });
       });
@@ -344,7 +344,7 @@
         });
       });
 
-      let initialVer = '1.2';
+      let initialVer = 'uvm-1.2';
       try {
         if (window.parent && window.parent !== window) {
           const pv = window.parent.__UVM_ACTIVE_VERSION__;
@@ -353,13 +353,13 @@
           } else if (window.parent.UVM_ACTIVE_VERSION) {
             initialVer = window.parent.UVM_ACTIVE_VERSION;
           } else {
-            initialVer = localStorage.getItem(VERSION_STORAGE_KEY) || '1.2';
+            initialVer = localStorage.getItem(VERSION_STORAGE_KEY) || 'uvm-1.2';
           }
         } else {
-          initialVer = localStorage.getItem(VERSION_STORAGE_KEY) || '1.2';
+          initialVer = localStorage.getItem(VERSION_STORAGE_KEY) || 'uvm-1.2';
         }
       } catch (e) {
-        try { initialVer = localStorage.getItem(VERSION_STORAGE_KEY) || '1.2'; } catch (e2) { }
+        try { initialVer = localStorage.getItem(VERSION_STORAGE_KEY) || 'uvm-1.2'; } catch (e2) { }
       }
       applyVersionContext(initialVer);
 

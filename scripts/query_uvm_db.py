@@ -26,7 +26,7 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() != 'utf-8':
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DB_JSON_PATH = BASE_DIR / "data" / "uvm_source_database.json"
+DB_JSON_PATH = BASE_DIR / "versions" / "uvm-1.2" / "data" / "uvm_source_database.json"
 
 def load_db():
     if not DB_JSON_PATH.exists():

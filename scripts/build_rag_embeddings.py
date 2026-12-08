@@ -35,8 +35,8 @@ OUTPUT_ROOT = BASE_DIR
 DOCS_VIEW_DIR = BASE_DIR / "docs_view"
 DATA_DIR = BASE_DIR / "data"
 CONFIG_DIR = BASE_DIR / "config"
-SOURCE_DB_FILE = DATA_DIR / "uvm_source_database.json"
-VERSION_ID = "1.2"
+SOURCE_DB_FILE = BASE_DIR / "versions" / "uvm-1.2" / "data" / "uvm_source_database.json"
+VERSION_ID = "uvm-1.2"
 VERSION_LABEL = "UVM 1.2"
 
 
@@ -45,10 +45,11 @@ def configure_rag_version(ver_cfg: dict):
     VERSION_ID = ver_cfg["id"]
     VERSION_LABEL = ver_cfg.get("label", f"UVM {VERSION_ID}")
     out_root = ver_cfg.get("outputRoot", ".")
-    OUTPUT_ROOT = BASE_DIR if out_root in (".", "") else (BASE_DIR / out_root)
-    DOCS_VIEW_DIR = OUTPUT_ROOT / "docs_view"
-    DATA_DIR = OUTPUT_ROOT / "data"
-    SOURCE_DB_FILE = DATA_DIR / "uvm_source_database.json"
+    ver_out_root = BASE_DIR if out_root in (".", "") else (BASE_DIR / out_root)
+    OUTPUT_ROOT = BASE_DIR
+    DOCS_VIEW_DIR = BASE_DIR / "docs_view"
+    DATA_DIR = BASE_DIR / "data"
+    SOURCE_DB_FILE = ver_out_root / "data" / "uvm_source_database.json"
 
 UVM_IDENT_RE = re.compile(r'\b(uvm_[a-z0-9_]+)\b')
 UVM_MACRO_RE = re.compile(r'`(uvm_[a-z0-9_]+)\b')
@@ -1010,7 +1011,7 @@ def extract_chunks_and_graph():
 
     rag_graph = {
         "version": "2.1-unified",
-        "versionBits": overlay_idx.version_bits if overlay_idx else {"1.2": 1},
+        "versionBits": overlay_idx.version_bits if overlay_idx else {"uvm-1.2": 1},
         "stats": {
             "classes": len(graph_classes),
             "methodsIndexed": len(methods_index),
@@ -1201,10 +1202,10 @@ def main():
         reg = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
         versions = reg.get("versions", [])
     else:
-        versions = [{"id": "1.2", "label": "UVM 1.2", "outputRoot": ".", "hasOwnRag": True}]
+        versions = [{"id": "uvm-1.2", "label": "UVM 1.2", "outputRoot": "versions/uvm-1.2", "hasOwnRag": True}]
 
     # Unified single-store architecture: build once at root `data/` covering all 10 releases via `vm` bitmasks
-    targets = [v for v in versions if v["id"] == "1.2"] or versions[:1]
+    targets = [v for v in versions if v["id"] == "uvm-1.2"] or versions[:1]
 
     # Clean up obsolete per-version RAG stores under versions/*/data/rag_*
     versions_root = BASE_DIR / "versions"

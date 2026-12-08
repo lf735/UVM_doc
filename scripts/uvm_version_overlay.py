@@ -280,8 +280,6 @@ class OverlayIndex:
 
     def get_src_href(self, vid: str, rel_file: str, line_num: int, root_rel: str = "") -> str:
         clean_f = (rel_file or "").lstrip("/")
-        if vid == "1.2":
-            return f"{root_rel}src_view/{clean_f}.html#L{line_num}"
         return f"{root_rel}versions/{vid}/src_view/{clean_f}.html#L{line_num}"
 
     def find_symbol_src_by_ver(self, rel_file: str, sym_name: str) -> Dict[str, Tuple[str, int]]:
@@ -325,7 +323,7 @@ class OverlayIndex:
             lines = self._file_lines_cache.get(cache_k)
             if lines is None:
                 vcfg = self.ver_cfg_map.get(vid)
-                src_base = (BASE_DIR / "uvm-versions" / "uvm-1.2" / "src") if vid == "1.2" else (BASE_DIR / vcfg["sourceDir"] / "src" if vcfg else None)
+                src_base = (BASE_DIR / "uvm-versions" / "uvm-1.2" / "src") if vid == "uvm-1.2" else (BASE_DIR / vcfg["sourceDir"] / "src" if vcfg else None)
                 fp = (src_base / rel_file) if src_base else None
                 if fp and fp.is_file():
                     lines = fp.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -359,7 +357,7 @@ class OverlayIndex:
         for vid in self.version_order:
             vbit = self.version_bits[vid]
             vcfg = self.ver_cfg_map.get(vid)
-            src_base = (BASE_DIR / "uvm-versions" / "uvm-1.2" / "src") if vid == "1.2" else (BASE_DIR / vcfg["sourceDir"] / "src" if vcfg else None)
+            src_base = (BASE_DIR / "uvm-versions" / "uvm-1.2" / "src") if vid == "uvm-1.2" else (BASE_DIR / vcfg["sourceDir"] / "src" if vcfg else None)
             fp = (src_base / rel_file) if src_base else None
             if not fp or not fp.is_file():
                 continue
@@ -479,7 +477,7 @@ class OverlayIndex:
             sig_keys = set(fmeta["sigKeyByVer"].values())
             if len(sig_keys) > 1:
                 compact_sig = {}
-                base_k = fmeta["sigKeyByVer"].get("1.2")
+                base_k = fmeta["sigKeyByVer"].get("uvm-1.2")
                 for vid in self.version_order:
                     if vid in fmeta["sigKeyByVer"] and fmeta["sigKeyByVer"][vid] != base_k:
                         compact_sig[vid] = fmeta["sigHtmlByVer"][vid]
@@ -679,7 +677,7 @@ def load_overlay_index() -> OverlayIndex:
     idx.uvm12_nd = prose_bridge.get_uvm12_prose_index()
     # Combine native Accellera NaturalDocs prose chronologically across all 1800.2 releases
     for vcfg in versions:
-        if vcfg.get("id") == "1.2":
+        if vcfg.get("id") == "uvm-1.2":
             continue
         src_dir = BASE_DIR / vcfg["sourceDir"]
         if src_dir.is_dir():
@@ -734,11 +732,11 @@ def load_overlay_index() -> OverlayIndex:
             cmeta["latestVer"] = vid
             cmeta["latestInfo"] = cinfo
             cdoc = cinfo.get("doc")
-            if vid != "1.2" and isinstance(cdoc, dict) and (cdoc.get("summary") or cdoc.get("full_text") or "").strip():
+            if vid != "uvm-1.2" and isinstance(cdoc, dict) and (cdoc.get("summary") or cdoc.get("full_text") or "").strip():
                 cmeta["bestDoc"] = cdoc
             parent = _normalize_class_name(cinfo.get("parent") or "")
             cmeta["parentByVer"][vid] = parent
-            if vid == "1.2" or not cmeta["defaultParent"]:
+            if vid == "uvm-1.2" or not cmeta["defaultParent"]:
                 cmeta["defaultParent"] = parent
             if cinfo.get("ieee_clause"):
                 cmeta["ieeeByVer"][vid] = cinfo["ieee_clause"]
@@ -771,7 +769,7 @@ def load_overlay_index() -> OverlayIndex:
                 mmeta["latestVer"] = vid
                 mmeta["latestInfo"] = minfo
                 mdoc = minfo.get("doc")
-                if vid != "1.2" and isinstance(mdoc, dict) and (mdoc.get("summary") or mdoc.get("full_text") or "").strip():
+                if vid != "uvm-1.2" and isinstance(mdoc, dict) and (mdoc.get("summary") or mdoc.get("full_text") or "").strip():
                     mmeta["bestDoc"] = mdoc
                 mmeta["sigKeyByVer"][vid] = _norm_sig_key(minfo)
                 mmeta["sigHtmlByVer"][vid] = format_method_prototype_html(mname, minfo)
@@ -803,7 +801,7 @@ def load_overlay_index() -> OverlayIndex:
             mac_meta["latestVer"] = vid
             mac_meta["latestInfo"] = minfo
             mac_doc = minfo.get("doc")
-            if vid != "1.2" and isinstance(mac_doc, dict) and (mac_doc.get("summary") or mac_doc.get("full_text") or "").strip():
+            if vid != "uvm-1.2" and isinstance(mac_doc, dict) and (mac_doc.get("summary") or mac_doc.get("full_text") or "").strip():
                 mac_meta["bestDoc"] = mac_doc
             pr = re.sub(r'\s+', ' ', (minfo.get("params_raw") or "")).strip()
             mac_meta["paramsKeyByVer"][vid] = pr
@@ -836,7 +834,7 @@ def load_overlay_index() -> OverlayIndex:
         distinct_sigs = set(mmeta["sigKeyByVer"].values())
         if len(distinct_sigs) > 1:
             # Build compact run-length / full per-version signature HTML map for JS swapping
-            base_key = mmeta["sigKeyByVer"].get("1.2")
+            base_key = mmeta["sigKeyByVer"].get("uvm-1.2")
             sig_map = {}
             for vid in idx.version_order:
                 if vid in mmeta["sigKeyByVer"]:
@@ -858,7 +856,7 @@ def load_overlay_index() -> OverlayIndex:
         mac_meta["removedIn"] = removed_in
         distinct_params = set(mac_meta["paramsKeyByVer"].values())
         if len(distinct_params) > 1:
-            base_pr = mac_meta["paramsKeyByVer"].get("1.2")
+            base_pr = mac_meta["paramsKeyByVer"].get("uvm-1.2")
             pmap = {}
             for vid in idx.version_order:
                 if vid in mac_meta["paramsKeyByVer"]:
@@ -895,7 +893,7 @@ def _compact_src_map(src_by_ver: Dict[str, Tuple[str, int]], version_order: List
     if not src_by_ver:
         return None
     pairs = set(src_by_ver.values())
-    if len(pairs) <= 1 and ("1.2" in src_by_ver or len(src_by_ver) == 1):
+    if len(pairs) <= 1 and ("uvm-1.2" in src_by_ver or len(src_by_ver) == 1):
         # Even if line is unchanged across 1800.2 versions, non-1.2 versions live under versions/<id>/src_view/
         # which doc_page.js builds automatically from data-src-file + data-src-line when no per-ver override differs!
         # Wait: if line differs between 1.2 and 2020-3.2, we MUST emit src_by_ver!
@@ -913,7 +911,7 @@ def _compact_ieee_map(ieee_by_ver: Dict[str, str], status_by_ver: Dict[str, str]
         return None
     out = {}
     for vid in version_order:
-        if vid == "1.2":
+        if vid == "uvm-1.2":
             continue
         st = status_by_ver.get(vid, "")
         cl = ieee_by_ver.get(vid, "")
@@ -1108,7 +1106,7 @@ def _render_added_method_block(
         xref_resolver=overlay_idx.resolve_doc_xref,
         root_rel=root_rel,
     )
-    ver_prefix = "" if latest_ver == "1.2" else f"versions/{latest_ver}/"
+    ver_prefix = f"versions/{latest_ver}/"
     if not desc_html:
         desc_html = f"<p>{_render_undocumented_notice(root_rel, mf, ml, ver_prefix=ver_prefix)}</p>"
 
@@ -1174,7 +1172,7 @@ def _render_added_macro_block(
         xref_resolver=overlay_idx.resolve_doc_xref,
         root_rel=root_rel,
     )
-    ver_prefix = "" if latest_ver == "1.2" else f"versions/{latest_ver}/"
+    ver_prefix = f"versions/{latest_ver}/"
     if not desc_html:
         desc_html = f"<p>{_render_undocumented_notice(root_rel, mf, ml, ver_prefix=ver_prefix)}</p>"
 
@@ -1269,7 +1267,7 @@ def _render_class_block_unified(
         xref_resolver=overlay_idx.resolve_doc_xref,
         root_rel=root_rel,
     )
-    ver_prefix = "" if latest_ver == "1.2" else f"versions/{latest_ver}/"
+    ver_prefix = f"versions/{latest_ver}/"
     if not desc_html:
         desc_html = f"<p>{_render_undocumented_notice(root_rel, c_file, c_line, ver_prefix=ver_prefix)}</p>"
 
@@ -2130,7 +2128,7 @@ def generate_new_1800_2_doc_pages(
                     )
                 )
         elif macros_in_file:
-            ver_prefix = "" if latest_ver == "1.2" else f"versions/{latest_ver}/"
+            ver_prefix = f"versions/{latest_ver}/"
             src_href = f"{root_rel}{ver_prefix}src_view/{src_rel}.html#L{first_line}"
             src_map = _compact_src_map(file_src_by_ver, overlay_idx.version_order)
             main_attrs = _build_attr_str({
@@ -2174,7 +2172,7 @@ def generate_new_1800_2_doc_pages(
                     vm=int_vm or file_vm,
                 ))
         else:
-            ver_prefix = "" if latest_ver == "1.2" else f"versions/{latest_ver}/"
+            ver_prefix = f"versions/{latest_ver}/"
             src_href = f"{root_rel}{ver_prefix}src_view/{src_rel}.html#L1"
             main_attrs = _build_attr_str({
                 "data-uvm-vm": str(file_vm),

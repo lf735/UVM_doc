@@ -34,7 +34,7 @@ def verify() -> int:
     versions = registry.get("versions", [])
     version_ids = [v["id"] for v in versions]
     assert_cond(len(versions) == 10, f"Expected 10 versions in registry, got {len(versions)}", failures)
-    assert_cond(registry.get("defaultVersion") == "1.2", "Expected defaultVersion == '1.2'", failures)
+    assert_cond(registry.get("defaultVersion") == "uvm-1.2", "Expected defaultVersion == 'uvm-1.2'", failures)
 
     # 1. Manifest JS
     assert_cond(MANIFEST_JS.is_file() and MANIFEST_JS.stat().st_size > 200, "Missing js/uvm_versions_manifest.js", failures)
@@ -45,8 +45,6 @@ def verify() -> int:
 
     # 2. Root unified assets & search/symbol/RAG stores
     for rel_file in (
-        "data/uvm_source_database.json",
-        "data/uvm_source_database.js",
         "js/search_data.js",
         "js/uvm_symbol_quick.js",
         "data/rag_chunks.json",
@@ -95,24 +93,23 @@ def verify() -> int:
         src_count = len(list(src_dir.rglob("*.html"))) if src_dir.is_dir() else 0
         assert_cond(src_count >= 140, f"[{vid}] Expected >= 140 src_view HTML files, got {src_count}", failures)
 
-        if vid != "1.2":
-            assert_cond(not (out_root / "docs_view").exists(), f"[{vid}] Obsolete {rel_root}/docs_view still exists", failures)
-            assert_cond(not (out_root / "js").exists(), f"[{vid}] Obsolete {rel_root}/js still exists", failures)
-            assert_cond(not (out_root / "data" / "rag_embeddings.bin").exists(), f"[{vid}] Obsolete {rel_root}/data/rag_embeddings.bin still exists", failures)
+        assert_cond(not (out_root / "docs_view").exists(), f"[{vid}] Obsolete {rel_root}/docs_view still exists", failures)
+        assert_cond(not (out_root / "js").exists(), f"[{vid}] Obsolete {rel_root}/js still exists", failures)
+        assert_cond(not (out_root / "data" / "rag_embeddings.bin").exists(), f"[{vid}] Obsolete {rel_root}/data/rag_embeddings.bin still exists", failures)
 
-            base_src = src_dir / "base" / "uvm_object.svh.html"
-            if base_src.is_file():
-                btxt = base_src.read_text(encoding="utf-8", errors="replace")
-                assert_cond('../../../../js/page_common.js' in btxt, f"[{vid}] src_view/base/uvm_object.svh.html missing site-root ../../../../js/page_common.js", failures)
-                assert_cond('data-site-root="../../../../"' in btxt, f"[{vid}] src_view/base/uvm_object.svh.html missing data-site-root=../../../../", failures)
-                assert_cond('"../../js/uvm_symbol_quick.js"' not in btxt, f"[{vid}] src_view/base/uvm_object.svh.html still references broken version-local ../../js/uvm_symbol_quick.js", failures)
+        base_src = src_dir / "base" / "uvm_object.svh.html"
+        if base_src.is_file():
+            btxt = base_src.read_text(encoding="utf-8", errors="replace")
+            assert_cond('../../../../js/page_common.js' in btxt, f"[{vid}] src_view/base/uvm_object.svh.html missing site-root ../../../../js/page_common.js", failures)
+            assert_cond('data-site-root="../../../../"' in btxt, f"[{vid}] src_view/base/uvm_object.svh.html missing data-site-root=../../../../", failures)
+            assert_cond('"../../js/uvm_symbol_quick.js"' not in btxt, f"[{vid}] src_view/base/uvm_object.svh.html still references broken version-local ../../js/uvm_symbol_quick.js", failures)
 
-            pkg_src = src_dir / "uvm_pkg.sv.html"
-            if pkg_src.is_file():
-                ptxt = pkg_src.read_text(encoding="utf-8", errors="replace")
-                assert_cond('../../../js/page_common.js' in ptxt, f"[{vid}] src_view/uvm_pkg.sv.html missing site-root ../../../js/page_common.js", failures)
-                assert_cond('data-site-root="../../../"' in ptxt, f"[{vid}] src_view/uvm_pkg.sv.html missing data-site-root=../../../", failures)
-                assert_cond('"../js/uvm_symbol_quick.js"' not in ptxt, f"[{vid}] src_view/uvm_pkg.sv.html still references broken version-local ../js/uvm_symbol_quick.js", failures)
+        pkg_src = src_dir / "uvm_pkg.sv.html"
+        if pkg_src.is_file():
+            ptxt = pkg_src.read_text(encoding="utf-8", errors="replace")
+            assert_cond('../../../js/page_common.js' in ptxt, f"[{vid}] src_view/uvm_pkg.sv.html missing site-root ../../../js/page_common.js", failures)
+            assert_cond('data-site-root="../../../"' in ptxt, f"[{vid}] src_view/uvm_pkg.sv.html missing data-site-root=../../../", failures)
+            assert_cond('"../js/uvm_symbol_quick.js"' not in ptxt, f"[{vid}] src_view/uvm_pkg.sv.html still references broken version-local ../js/uvm_symbol_quick.js", failures)
 
     # 4. Unified Single-Doc Overlay checks on docs_view/
     comp_doc = BASE_DIR / "docs_view" / "base" / "uvm_component-svh.html"
@@ -139,8 +136,8 @@ def verify() -> int:
         snaps = diffs_data.get("snapshots", {})
         for vid in version_ids:
             assert_cond(vid in snaps, f"Version '{vid}' missing from data/version_diffs.json snapshots", failures)
-        assert_cond("1.2->2017-1.1" in diffs_data.get("highlights", {}), "Missing 1.2->2017-1.1 highlight in version_diffs.json", failures)
-        assert_cond("1.2->2020-3.2" in diffs_data.get("highlights", {}), "Missing 1.2->2020-3.2 highlight in version_diffs.json", failures)
+        assert_cond("uvm-1.2->2017-1.1" in diffs_data.get("highlights", {}), "Missing uvm-1.2->2017-1.1 highlight in version_diffs.json", failures)
+        assert_cond("uvm-1.2->2020-3.2" in diffs_data.get("highlights", {}), "Missing uvm-1.2->2020-3.2 highlight in version_diffs.json", failures)
 
     # 6. Portal UI & Standalone Pages
     ui_checks = [

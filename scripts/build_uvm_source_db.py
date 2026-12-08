@@ -46,13 +46,13 @@ def load_version_registry():
         with open(REGISTRY_PATH, 'r', encoding='utf-8') as f:
             return json.load(f)
     return {
-        "defaultVersion": "1.2",
+        "defaultVersion": "uvm-1.2",
         "versions": [{
-            "id": "1.2",
+            "id": "uvm-1.2",
             "label": "UVM 1.2",
             "standard": "Accellera UVM 1.2",
             "sourceDir": "uvm-versions/uvm-1.2",
-            "outputRoot": ".",
+            "outputRoot": "versions/uvm-1.2",
             "hasLegacyNaturalDocs": True,
         }]
     }
@@ -323,11 +323,11 @@ def parse_doc_above(lines, line_idx):
 def build_database(version_cfg=None, build_sqlite=None):
     if version_cfg is None:
         version_cfg = {
-            "id": "1.2",
+            "id": "uvm-1.2",
             "label": "UVM 1.2",
             "standard": "Accellera UVM 1.2",
             "sourceDir": "uvm-versions/uvm-1.2",
-            "outputRoot": ".",
+            "outputRoot": "versions/uvm-1.2",
             "hasLegacyNaturalDocs": True,
         }
     ver_id = version_cfg["id"]
@@ -339,7 +339,7 @@ def build_database(version_cfg=None, build_sqlite=None):
     out_root = BASE_DIR if version_cfg.get("outputRoot", ".") in (".", "") else (BASE_DIR / version_cfg["outputRoot"])
     data_dir = out_root / "data"
     if build_sqlite is None:
-        build_sqlite = (ver_id == "1.2")
+        build_sqlite = (ver_id == "uvm-1.2")
 
     print(f"\nAnalyzing {ver_label} ({ver_id}) source files from: {src_dir}")
     assert src_dir.exists(), f"Source directory {src_dir} does not exist"
@@ -1374,7 +1374,7 @@ def build_database(version_cfg=None, build_sqlite=None):
 
     print(f"Writing main JSON database to {json_path}...")
     with open(json_path, 'w', encoding='utf-8') as jf:
-        if ver_id == "1.2":
+        if ver_id == "uvm-1.2":
             json.dump(main_database, jf, indent=2, ensure_ascii=False)
         else:
             json.dump(main_database, jf, separators=(',', ':'), ensure_ascii=False)
@@ -1383,13 +1383,13 @@ def build_database(version_cfg=None, build_sqlite=None):
     with open(js_path, 'w', encoding='utf-8') as jsf:
         jsf.write("window.UVM_SOURCE_DATABASES = window.UVM_SOURCE_DATABASES || {};\n")
         jsf.write(f"window.UVM_SOURCE_DATABASES[{json.dumps(ver_id)}] = ")
-        if ver_id == "1.2":
+        if ver_id == "uvm-1.2":
             json.dump(main_database, jsf, indent=2, ensure_ascii=False)
         else:
             json.dump(main_database, jsf, separators=(',', ':'), ensure_ascii=False)
         jsf.write(";\n")
-        if ver_id == "1.2":
-            jsf.write('window.UVM_SOURCE_DATABASE = window.UVM_SOURCE_DATABASES["1.2"];\n')
+        if ver_id == "uvm-1.2":
+            jsf.write('window.UVM_SOURCE_DATABASE = window.UVM_SOURCE_DATABASES["uvm-1.2"];\n')
 
     print(f"Writing DPI JSON database to {dpi_json_path}...")
     with open(dpi_json_path, 'w', encoding='utf-8') as djf:
@@ -1701,11 +1701,11 @@ def main():
         if not targets:
             raise SystemExit(f"Unknown version '{args.version}' in {REGISTRY_PATH}")
     else:
-        default_id = reg.get("defaultVersion", "1.2")
+        default_id = reg.get("defaultVersion", "uvm-1.2")
         targets = [v for v in versions if v["id"] == default_id] or versions[:1]
 
     for ver_cfg in targets:
-        use_sqlite = True if args.sqlite else (ver_cfg["id"] == "1.2")
+        use_sqlite = True if args.sqlite else (ver_cfg["id"] == "uvm-1.2")
         build_database(ver_cfg, build_sqlite=use_sqlite)
 
 

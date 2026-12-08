@@ -16,6 +16,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 SRC_VIEW_DIR = BASE_DIR / "src_view"
+UVM12_SRC_VIEW_DIR = BASE_DIR / "versions" / "uvm-1.2" / "src_view"
 EXAMPLES_VIEW_DIR = BASE_DIR / "examples_view"
 
 TOTAL_TESTS = 0
@@ -37,14 +38,11 @@ def main():
     print("  Unified Code Containers Verification Suite")
     print("=" * 60)
 
+    uvm_src_files = list(UVM12_SRC_VIEW_DIR.rglob("*.html")) if UVM12_SRC_VIEW_DIR.is_dir() else []
     src_files = list(SRC_VIEW_DIR.rglob("*.html"))
-    uvm_src_files = [
-        f for f in src_files
-        if "examples" not in f.relative_to(SRC_VIEW_DIR).parts
-        and "tutorial" not in f.relative_to(SRC_VIEW_DIR).parts
-    ]
     ex_src_files = [f for f in src_files if "examples" in f.relative_to(SRC_VIEW_DIR).parts]
     tut_src_files = [f for f in src_files if "tutorial" in f.relative_to(SRC_VIEW_DIR).parts]
+    src_files = uvm_src_files + ex_src_files + tut_src_files
     assert_test(len(uvm_src_files) == 155, f"All 155 UVM library source views generated ({len(uvm_src_files)} found)")
     assert_test(len(ex_src_files) >= 200, f"All example source views generated under src_view/examples/ ({len(ex_src_files)} found)")
     assert_test(len(tut_src_files) >= 1, f"Tutorial source views generated under src_view/tutorial/ ({len(tut_src_files)} found)")

@@ -284,7 +284,7 @@ def generate_release_notes(
         root_rel="./",
         site_root_rel="./",
         version_root_rel="./",
-        version_id="1.2",
+        version_id="uvm-1.2",
         breadcrumbs_html=breadcrumbs,
         banner_html=banner,
         include_toc=True,

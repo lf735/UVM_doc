@@ -110,7 +110,7 @@ def test_bundles_and_quick_index():
     assert "rsp_port" in drv_names and drv_names["rsp_port"]["k"] == "port"
 
     # Zero fallback links pointing only to #L1 or parent class header line
-    with open(BASE_DIR / "data" / "uvm_source_database.json", encoding="utf-8") as df:
+    with open(BASE_DIR / "versions" / "uvm-1.2" / "data" / "uvm_source_database.json", encoding="utf-8") as df:
         classes_db = json.load(df).get("classes", {})
     fallback_src = []
     missing_doc = []
@@ -346,7 +346,7 @@ function runCase(file, hash, postAnchor, expectedSecId, expectedMember) {
     parseHtmlInto(body, fs.readFileSync(file, 'utf8').match(/<body[^>]*>([\s\S]*?)<\/body>/i)[1]);
     const head = makeEl('head');
     const doc = {
-      documentElement: makeEl('html', { 'data-uvm-version': '1.2' }), body, head, readyState: 'complete',
+      documentElement: makeEl('html', { 'data-uvm-version': 'uvm-1.2' }), body, head, readyState: 'complete',
       createElement: t => makeEl(t), createTextNode: t => ({ nodeType: 3, textContent: t }),
       getElementById: id => body.querySelectorAll('*').find(e => e.id === id) || null,
       querySelectorAll: s => body.querySelectorAll(s), querySelector: s => body.querySelector(s),
