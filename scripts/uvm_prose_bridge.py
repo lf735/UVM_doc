@@ -32,11 +32,13 @@ _SV_MACRO_RE = re.compile(r'(?<!`)`(uvm_[A-Za-z0-9_*]+)(?!`)')
 _ND_TILDE_APOS_RE = re.compile(r'~([A-Za-z0-9_$.:#()*,/-]+)(&#x27;s|\'s)~')
 _ND_TILDE_RE = re.compile(r'~([^\s~][^~]{0,120}?[^\s~]|[^\s~])~')
 _ND_HEADER_PREFIX_RE = re.compile(
-    r'^(?:Class|Function|Task|Method|Macro|Variable|Var|Property|Properties|Port|Type|Typedef|'
+    r'^(?:Class|Function|Task|Method|Macro|Variable|Var|Property|Properties|Port|Type|Typedef|Parameter|Parameters|'
     r'Enum|Enumeration|Constant|Constants|Group|Topic|Section|Title|Interface|Package|File)\s*(?::|--?)\s*'
-    r'(?:NODOCS\s*(?::|--?)\s*)?'
-    r'(?:[A-Za-z_][A-Za-z0-9_:]*\s*(?:#\s*\([^)]*\))?|[A-Za-z0-9_ ./-]+(?=\n|$))',
+    r'(?:NODOCS\s*(?::|--?)\s*)?',
     re.IGNORECASE,
+)
+_ND_HEADER_NAME_RE = re.compile(
+    r'^(?:`?[A-Za-z_][A-Za-z0-9_:*]*(?:\(\s*\))?|[A-Za-z0-9_ ./-]+(?=\n|$))'
 )
 
 
@@ -347,7 +349,32 @@ def _strip_nd_headers(txt: str) -> str:
             continue
         m = _ND_HEADER_PREFIX_RE.match(s)
         if m:
+            # If the header explicitly carries NODOCS, the entire line is a NaturalDocs title/declaration
+            if re.search(r'\bNODOCS\b', m.group(0), re.IGNORECASE):
+                continue
             rest = s[m.end():].strip()
+            # Strip balanced #(...) type parameters and optional () if present
+            if rest.startswith('#'):
+                pass
+            nm = _ND_HEADER_NAME_RE.match(rest)
+            if nm:
+                rest = rest[nm.end():].strip()
+                if rest.startswith('#'):
+                    # Consume balanced #(...)
+                    paren_idx = rest.find('(')
+                    if paren_idx != -1:
+                        depth = 0
+                        end_idx = -1
+                        for idx, ch in enumerate(rest[paren_idx:], start=paren_idx):
+                            if ch == '(':
+                                depth += 1
+                            elif ch == ')':
+                                depth -= 1
+                                if depth == 0:
+                                    end_idx = idx + 1
+                                    break
+                        if end_idx != -1:
+                            rest = rest[end_idx:].strip()
             if rest:
                 cleaned_lines.append(rest)
             continue

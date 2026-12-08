@@ -1151,7 +1151,7 @@ def _render_ast_class_block(cname, src_rel, root_rel, seq_counter, a_map, is_mai
         a_map[mname] = m_item_id
         m_raw_doc = _clean_ast_doc(minfo.get('doc'), '')
         m_sum_desc = uvm_prose_bridge.extract_first_sentence_html(f'<p>{m_raw_doc}</p>') if m_raw_doc else ''
-        summary_rows.append((m_item_id, mname, m_sum_desc, None))
+        summary_rows.append((f"{cname}.{mname}", mname, m_sum_desc, None))
 
     parts.append(uvm_version_overlay.render_class_summary_box(cname, c_sum_desc, hierarchy_widget, c_proto_html, summary_rows))
     parts.append('</div>\n</div>')
@@ -1383,7 +1383,7 @@ def inject_missing_ast_content(body_content, rel_path, associated_src, root_rel,
             grp_id = f"doc-nav-group-ast-{seq_counter[0]}"
             grp_anchor = f"{cname}.Additional_APIs"
             local_map[grp_anchor] = grp_id
-            sum_rows.append(f'<tr class="SGroup SIndent1"><td class=SEntry><a href="#{grp_id}" data-target-id="{grp_id}">Additional APIs</a></td><td class=SDescription></td></tr>')
+            sum_rows.append(f'<tr class="SGroup SIndent1"><td class=SEntry><a href="#{html.escape(grp_anchor)}" data-target-id="{html.escape(grp_anchor)}">Additional APIs</a></td><td class=SDescription></td></tr>')
             pub_detail_blocks.append(
                 f'<div class="CGroup" id="{grp_id}" data-doc-topic="{grp_id}" data-anchor="{html.escape(grp_anchor)}">'
                 f'<div class="CTopic"><h3 class="CTitle"><a name="{html.escape(grp_anchor)}" id="{html.escape(grp_anchor)}">Additional APIs</a></h3></div></div>'
@@ -1395,7 +1395,8 @@ def inject_missing_ast_content(body_content, rel_path, associated_src, root_rel,
                 existing_anchors.add(f"{cname}.{mname}")
                 m_raw_doc = _clean_ast_doc(minfo.get('doc'), '')
                 m_sum_desc = uvm_prose_bridge.extract_first_sentence_html(f'<p>{m_raw_doc}</p>') if m_raw_doc else ''
-                sum_rows.append(f'<tr class="SMethod SIndent2"><td class=SEntry><a href="#{m_id}" data-target-id="{m_id}">{html.escape(mname)}</a></td><td class=SDescription>{m_sum_desc}</td></tr>')
+                m_canon = f"{cname}.{mname}"
+                sum_rows.append(f'<tr class="SMethod SIndent2"><td class=SEntry><a href="#{html.escape(m_canon)}" data-target-id="{html.escape(m_canon)}">{html.escape(mname)}</a></td><td class=SDescription>{m_sum_desc}</td></tr>')
                 pub_detail_blocks.append(_render_ast_method_entry(cname, mname, minfo, c_file, root_rel, m_id, is_internal=False))
 
             for sname, sym in pub_missing_syms:
@@ -1406,7 +1407,8 @@ def inject_missing_ast_content(body_content, rel_path, associated_src, root_rel,
                 stype = sym.get('type', 'variable')
                 sfile = sym.get('file') or c_file
                 sline = sym.get('line') or 1
-                sum_rows.append(f'<tr class="SMethod SIndent2"><td class=SEntry><a href="#{s_id}" data-target-id="{s_id}">{html.escape(sname)}</a></td><td class=SDescription>{html.escape(stype)} in <code>{html.escape(cname)}</code></td></tr>')
+                s_canon = f"{cname}.{sname}"
+                sum_rows.append(f'<tr class="SMethod SIndent2"><td class=SEntry><a href="#{html.escape(s_canon)}" data-target-id="{html.escape(s_canon)}">{html.escape(sname)}</a></td><td class=SDescription>{html.escape(stype)} in <code>{html.escape(cname)}</code></td></tr>')
                 pub_detail_blocks.append(_render_ast_symbol_entry(sname, stype, sfile, sline, root_rel, s_id, owner_cls=cname, is_internal=False))
 
         # Inject Summary rows into the class's .Summary.ClassSummary STable
@@ -1830,6 +1832,8 @@ def modernize_index_pages():
                 f_part, _, a_part = doc_part.partition('#')
                 if a_part:
                     target_id = GLOBAL_DOC_ANCHOR_MAPS.get(f_part, {}).get(a_part, a_part)
+                    if target_id.startswith('doc-nav-item-'):
+                        target_id = a_part
                     return f'href="../{f_part}#{target_id}"'
                 return f'href="../{f_part}"'
             return f'href="{url}"'
@@ -1899,7 +1903,7 @@ def generate_orphan_doc_pages():
                     a_map[bname] = bid
                     b_raw_doc = _clean_ast_doc(sv.get('doc'), '')
                     b_sum_desc = uvm_prose_bridge.extract_first_sentence_html(f'<p>{b_raw_doc}</p>') if b_raw_doc else ''
-                    body_parts.append(f'<tr class="SMethod SIndent1"><td class="SEntry"><a href="#{bid}" data-target-id="{bid}">{html.escape(bname)}</a></td><td class="SDescription">{b_sum_desc}</td></tr>')
+                    body_parts.append(f'<tr class="SMethod SIndent1"><td class="SEntry"><a href="#{html.escape(bname)}" data-target-id="{html.escape(bname)}">{html.escape(bname)}</a></td><td class="SDescription">{b_sum_desc}</td></tr>')
                 body_parts.append('</table></div></div>')
                 body_parts.append('<div class="CGroup"><div class="CTopic"><h2 class="CTitle">DPI-C Bindings (SystemVerilog &harr; C)</h2></div></div>')
                 for b in bindings:
@@ -1981,7 +1985,7 @@ def generate_orphan_doc_pages():
                 if is_int:
                     int_items.append(entry)
                 else:
-                    sum_rows.append(f'<tr class="SMethod SIndent1"><td class="SEntry"><a href="#{mid}" data-target-id="{mid}">`{html.escape(mname)}</a></td><td class="SDescription">Macro (line {mline})</td></tr>')
+                    sum_rows.append(f'<tr class="SMethod SIndent1"><td class="SEntry"><a href="#{html.escape(mname)}" data-target-id="{html.escape(mname)}">`{html.escape(mname)}</a></td><td class="SDescription">Macro (line {mline})</td></tr>')
                     pub_items.append(entry)
             for s in f_syms:
                 sname = s.get('short_name') or s.get('name', '')
@@ -1995,7 +1999,7 @@ def generate_orphan_doc_pages():
                 if is_int:
                     int_items.append(entry)
                 else:
-                    sum_rows.append(f'<tr class="SMethod SIndent1"><td class="SEntry"><a href="#{sid}" data-target-id="{sid}">{html.escape(sname)}</a></td><td class="SDescription">{html.escape(s.get("type", "symbol"))} (line {s.get("line", 1)})</td></tr>')
+                    sum_rows.append(f'<tr class="SMethod SIndent1"><td class="SEntry"><a href="#{html.escape(sname)}" data-target-id="{html.escape(sname)}">{html.escape(sname)}</a></td><td class="SDescription">{html.escape(s.get("type", "symbol"))} (line {s.get("line", 1)})</td></tr>')
                     pub_items.append(entry)
             if sum_rows:
                 body_parts.append(f'<div class="Summary ClassSummary" id="doc-nav-summary" data-anchor="{html.escape(main_cname)}.Summary"><div class="STitle">Summary</div><div class="SBorder"><table border="0" cellspacing="0" cellpadding="0" class="STable">{"".join(sum_rows)}</table></div></div>')
@@ -2388,6 +2392,8 @@ def build_search_index(categories):
             src_file = info['file']
             doc_file = SRC_TO_DOC_MAP.get(src_file)
             doc_anchor = GLOBAL_DOC_ANCHOR_MAPS.get(doc_file, {}).get(cname) if doc_file else None
+            if doc_anchor and doc_anchor.startswith("doc-nav-item-"):
+                doc_anchor = cname
             doc_url = f"docs_view/{doc_file}#{doc_anchor}" if (doc_file and doc_anchor) else (f"docs_view/{doc_file}" if doc_file else None)
             search_items.append({
                 'name': cname,
@@ -2404,6 +2410,8 @@ def build_search_index(categories):
             src_file = cinfo.get('file', '')
             doc_file = SRC_TO_DOC_MAP.get(src_file)
             doc_anchor = GLOBAL_DOC_ANCHOR_MAPS.get(doc_file, {}).get(cname) if doc_file else None
+            if doc_anchor and doc_anchor.startswith("doc-nav-item-"):
+                doc_anchor = cname
             doc_url = f"docs_view/{doc_file}#{doc_anchor}" if (doc_file and doc_anchor) else (f"docs_view/{doc_file}" if doc_file else None)
             search_items.append({
                 'name': cname,
@@ -2422,6 +2430,8 @@ def build_search_index(categories):
             doc_map = GLOBAL_DOC_ANCHOR_MAPS.get(doc_file, {}) if doc_file else {}
             # Look up macro anchor in GLOBAL_DOC_ANCHOR_MAPS (matches exact doc-nav-item id or name)
             doc_anchor = doc_map.get(mname) or doc_map.get(mname.lstrip('`')) or doc_map.get('`' + mname)
+            if doc_anchor and doc_anchor.startswith("doc-nav-item-"):
+                doc_anchor = mname
             doc_url = f"docs_view/{doc_file}#{doc_anchor}" if (doc_file and doc_anchor) else (f"docs_view/{doc_file}" if doc_file else None)
             search_items.append({
                 'name': mname,
@@ -2574,6 +2584,8 @@ def build_search_index(categories):
                         if found_id:
                             target_id = found_id
 
+                if target_id and target_id.startswith("doc-nav-item-"):
+                    target_id = raw_anchor
                 doc_link = f"docs_view/{file_part}#{target_id}" if target_id else f"docs_view/{file_part}"
 
                 src_link = None
@@ -2764,6 +2776,8 @@ def build_search_index(categories):
             doc_map = GLOBAL_DOC_ANCHOR_MAPS.get(file_part, {})
             if a_part in doc_map:
                 target_id = doc_map[a_part]
+            if target_id and target_id.startswith("doc-nav-item-"):
+                target_id = a_part
             doc_link = f"docs_view/{file_part}#{target_id}" if target_id else f"docs_view/{file_part}"
 
             # Source link resolution
@@ -2818,6 +2832,8 @@ def build_search_index(categories):
                 doc_map = GLOBAL_DOC_ANCHOR_MAPS.get(file_part, {})
                 if a_part in doc_map:
                     target_id = doc_map[a_part]
+                if target_id and target_id.startswith("doc-nav-item-"):
+                    target_id = a_part
                 doc_link = f"docs_view/{file_part}#{target_id}" if target_id else f"docs_view/{file_part}"
 
                 src_link = None
@@ -2992,6 +3008,8 @@ def build_search_index(categories):
                 continue
             doc_rel = CLASS_TO_DOC_MAP.get(cname) or overlay_doc_for_class(cname, cmeta)
             doc_anchor = GLOBAL_DOC_ANCHOR_MAPS.get(doc_rel, {}).get(cname, cname) if doc_rel else cname
+            if doc_anchor.startswith("doc-nav-item-"):
+                doc_anchor = cname
             latest_ver = cmeta['latestVer']
             c_file, c_line = cmeta['srcByVer'].get(latest_ver, ('', 1))
             entry = {
@@ -3023,6 +3041,8 @@ def build_search_index(categories):
                     cfile_p = cmeta_p['srcByVer'].get(cmeta_p['latestVer'], ('', 1))[0]
                     doc_rel = SRC_TO_DOC_MAP.get(cfile_p) or (uvm_version_overlay._src_rel_to_doc_rel(cfile_p) if cfile_p else None)
             doc_anchor = GLOBAL_DOC_ANCHOR_MAPS.get(doc_rel, {}).get(f"{cname}.{mname}", f"{cname}.{mname}") if doc_rel else ""
+            if doc_anchor.startswith("doc-nav-item-"):
+                doc_anchor = f"{cname}.{mname}"
             latest_ver = mmeta['latestVer']
             mf, ml = mmeta['srcByVer'].get(latest_ver, ('', 1))
             entry = {
@@ -3046,6 +3066,8 @@ def build_search_index(categories):
             mf, ml = mac_meta['srcByVer'].get(latest_ver, ('', 1))
             doc_rel = SRC_TO_DOC_MAP.get(mf) or (uvm_version_overlay._src_rel_to_doc_rel(mf) if mf else None)
             doc_anchor = GLOBAL_DOC_ANCHOR_MAPS.get(doc_rel, {}).get(mname, mname) if doc_rel else mname
+            if doc_anchor.startswith("doc-nav-item-"):
+                doc_anchor = mname
             entry = {
                 'name': f"`{mname}",
                 'type': 'macro',
@@ -3089,6 +3111,8 @@ def build_search_index(categories):
             doc_rel = (CLASS_TO_DOC_MAP.get(cname) if cname else None) or (SRC_TO_DOC_MAP.get(src_file) if src_file else None) or (uvm_version_overlay._src_rel_to_doc_rel(src_file) if src_file else None)
             anchor_key = f"{cname}.{sname}" if cname else sname
             doc_anchor = GLOBAL_DOC_ANCHOR_MAPS.get(doc_rel, {}).get(anchor_key, sname) if doc_rel else ""
+            if doc_anchor.startswith("doc-nav-item-"):
+                doc_anchor = anchor_key
             cat_label = cname or (src_file.split('/')[0].capitalize() if src_file else 'Reference')
             entry = {
                 'name': sname,
@@ -3207,6 +3231,8 @@ def build_class_hierarchy_data():
         target_id = cname
         if doc_path and doc_path in GLOBAL_DOC_ANCHOR_MAPS:
             target_id = GLOBAL_DOC_ANCHOR_MAPS[doc_path].get(cname, cname)
+            if target_id and target_id.startswith("doc-nav-item-"):
+                target_id = cname
 
         src_f = cinfo.get('file', '')
         start_l = cinfo.get('start_line', 1)
@@ -3254,6 +3280,8 @@ def build_class_hierarchy_data():
                 parent = None
             doc_path = CLASS_TO_DOC_MAP.get(cname) or overlay_doc_for_class(cname, cmeta)
             target_id = GLOBAL_DOC_ANCHOR_MAPS.get(doc_path, {}).get(cname, cname) if doc_path else cname
+            if target_id and target_id.startswith("doc-nav-item-"):
+                target_id = cname
             c_file, c_line = cmeta["srcByVer"].get(cmeta["latestVer"], ("", 1))
             src_url = f"src_view/{c_file}.html#L{c_line}" if c_file else None
             # Compute role heuristically from parent or name

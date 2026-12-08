@@ -657,7 +657,9 @@ def render_class_hierarchy_card(
         target_id = 'doc-nav-main'
         if clean_p in class_to_doc_map:
             ch_doc = class_to_doc_map[clean_p]
-            target_id = global_anchor_maps.get(ch_doc, {}).get(clean_p, 'doc-nav-main')
+            target_id = global_anchor_maps.get(ch_doc, {}).get(clean_p, clean_p)
+            if not target_id or target_id.startswith('doc-nav-item-'):
+                target_id = clean_p
             link_href = f"{root_rel}docs_view/{ch_doc}#{target_id}"
         elif clean_p in classes and classes[clean_p].get('file'):
             cf = classes[clean_p]['file']
@@ -686,7 +688,9 @@ def render_class_hierarchy_card(
         for child in sorted(children):
             if child in class_to_doc_map:
                 ch_doc = class_to_doc_map[child]
-                target_id = global_anchor_maps.get(ch_doc, {}).get(child, 'doc-nav-main')
+                target_id = global_anchor_maps.get(ch_doc, {}).get(child, child)
+                if not target_id or target_id.startswith('doc-nav-item-'):
+                    target_id = child
                 pills.append(f'<a href="{root_rel}docs_view/{ch_doc}#{target_id}" class="derived-class-pill" data-target-id="{target_id}" title="Subclass: {child}">{child}</a>')
             elif child in classes and classes[child].get('file'):
                 ch_f = classes[child]['file']

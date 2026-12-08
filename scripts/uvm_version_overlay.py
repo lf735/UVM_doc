@@ -1320,7 +1320,7 @@ def _render_class_block_unified(
         )
         m_sum_desc = prose_bridge.extract_first_sentence_html(m_desc_html)
         summary_rows.append((
-            mid,
+            f"{cname}.{mname}",
             mname,
             m_sum_desc,
             {
@@ -1675,7 +1675,7 @@ def stamp_existing_page_versions(
             local_map[grp_anchor] = grp_id
             sum_rows.append(
                 f'<tr class="SGroup SIndent1" data-uvm-vm="{union_vm}">'
-                f'<td class="SEntry"><a href="#{grp_id}" data-target-id="{grp_id}">IEEE 1800.2 Additions</a></td>'
+                f'<td class="SEntry"><a href="#{html.escape(grp_anchor)}" data-target-id="{html.escape(grp_anchor)}">IEEE 1800.2 Additions</a></td>'
                 f'<td class="SDescription"></td></tr>'
             )
             detail_blocks.append(
@@ -1708,9 +1708,10 @@ def stamp_existing_page_versions(
                     "data-uvm-since": mmeta["since"],
                     "data-uvm-removed": mmeta["removedIn"],
                 })
+                m_canon = f"{cname}.{mname}"
                 sum_rows.append(
                     f'<tr class="SMethod SIndent2"{row_attrs}>'
-                    f'<td class="SEntry"><a href="#{mid}" data-target-id="{mid}">{html.escape(mname)}</a></td>'
+                    f'<td class="SEntry"><a href="#{html.escape(m_canon)}" data-target-id="{html.escape(m_canon)}">{html.escape(mname)}</a></td>'
                     f'<td class="SDescription">{m_sum_desc}</td>'
                     f'</tr>'
                 )
@@ -1983,7 +1984,7 @@ def ensure_multi_class_contents_summary(body_html: str, page_title: str = "") ->
             row_count += 1
             added_rows.append(
                 f'<tr class="SSMethod{marked}"{row_attrs}>'
-                f'<td class="SEntry"><a href="#{html.escape(ci["id"])}" data-target-id="{html.escape(ci["id"])}">{html.escape(ci["name"])}</a></td>'
+                f'<td class="SEntry"><a href="#{html.escape(ci["name"])}" data-target-id="{html.escape(ci["name"])}">{html.escape(ci["name"])}</a></td>'
                 f'<td class="SDescription">{ci["desc"]}</td></tr>'
             )
         if added_rows:
@@ -2017,7 +2018,7 @@ def ensure_multi_class_contents_summary(body_html: str, page_title: str = "") ->
         marked = " SMarked" if (eff_idx % 2 == 1) else ""
         rows.append(
             f'<tr class="SSMethod{marked}"{row_attrs}>'
-            f'<td class="SEntry"><a href="#{html.escape(ci["id"])}" data-target-id="{html.escape(ci["id"])}">{html.escape(ci["name"])}</a></td>'
+            f'<td class="SEntry"><a href="#{html.escape(ci["name"])}" data-target-id="{html.escape(ci["name"])}">{html.escape(ci["name"])}</a></td>'
             f'<td class="SDescription">{ci["desc"]}</td></tr>'
         )
     contents_box = (
