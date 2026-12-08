@@ -109,6 +109,10 @@
             <div class="version-menu-footer">
               <label class="version-menu-toggle-row" for="toggle-show-other-versions">
                 <input type="checkbox" id="toggle-show-other-versions">
+                <svg id="version-menu-other-versions-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                  <line x1="1" y1="1" x2="23" y2="23" />
+                </svg>
                 <span>Show removed / other versions</span>
               </label>
               <button type="button" class="version-menu-action" id="btn-open-compare" data-action="compare">
@@ -266,6 +270,13 @@
               <span>.*</span>
             </button>
           </div>
+          <button type="button" id="sidebar-other-versions" class="search-option-btn sidebar-other-versions-btn"
+            title="Show removed / other versions" aria-label="Show removed or other versions" aria-pressed="false">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+              <line x1="1" y1="1" x2="23" y2="23" />
+            </svg>
+          </button>
           <button type="button" id="sidebar-toggle-all" class="sidebar-toggle-all-btn" title="Collapse all sections">
             <svg class="sidebar-toggle-icon" width="12" height="12" viewBox="0 0 24 24" fill="none"
               stroke="currentColor" stroke-width="2">
@@ -395,6 +406,13 @@
         <button type="button" id="modal-search-regex" class="search-option-btn" title="Use Regular Expression (Alt+R)"
           aria-label="Use Regular Expression">
           <span>.*</span>
+        </button>
+        <button type="button" id="modal-search-other-versions" class="search-option-btn"
+          title="Show removed / other versions" aria-label="Show removed or other versions" aria-pressed="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+            <line x1="1" y1="1" x2="23" y2="23" />
+          </svg>
         </button>
         <button type="button" id="modal-search-settings" class="search-option-btn" title="Search & AI Settings"
           aria-label="Search & AI Settings">
