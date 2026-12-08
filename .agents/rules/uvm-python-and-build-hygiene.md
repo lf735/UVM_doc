@@ -16,6 +16,7 @@ description: Python build pipeline, AST/NaturalDocs parsing, Windows PowerShell,
    - Strip Apache 2.0 license headers from AST docstrings and example Source Notes.
 4. **Verification & CI Packaging**:
    - After any code or generator change, run `scripts/run_tests.py` (14 suites, including `verify_example_logs.py` and `verify_multiversion.py`).
+   - Do not regenerate RAG embeddings (`scripts/build_rag_embeddings.py`) for routine tests; only run it for explicit RAG changes or full pipeline/deploy runs.
    - Keep `serve.py` with `allow_reuse_address = False`.
    - Exclude build-only files (`*.sqlite`, `data/version_diffs.json`, `data/uvm_source_database.json`, `versions/*/data/*.json`, duplicate `rag_embeddings_all-minilm-l6-v2.bin`, `scripts/`, `docs/`, `uvm-versions/logs`) from `.github/workflows/deploy.yml` `_site` staging to stay well under the 600 MB Pages limit.
 5. **Git Moves & Renames**:
