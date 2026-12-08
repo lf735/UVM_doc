@@ -215,6 +215,17 @@ document.addEventListener('DOMContentLoaded', () => {
     return showOtherVersions || isItemInActiveVersion(item);
   }
 
+  function getAbsentVersionBadgeHtml(item) {
+    if (!item || isItemInActiveVersion(item)) return '';
+    if (item.removedIn && (getVersionBit(item.removedIn) <= activeVersionBit || activeVersionId !== 'uvm-1.2')) {
+      return `<span class="nav-ver-badge is-absent" title="Not in UVM ${escapeHtml(activeVersionId)}: removed in UVM ${escapeHtml(item.removedIn)}">Removed in ${escapeHtml(item.removedIn)}</span>`;
+    }
+    if (item.since) {
+      return `<span class="nav-ver-badge is-absent" title="Not in UVM ${escapeHtml(activeVersionId)}: added in UVM ${escapeHtml(item.since)}">Added in ${escapeHtml(item.since)}</span>`;
+    }
+    return `<span class="nav-ver-badge is-absent" title="Not present in UVM ${escapeHtml(activeVersionId)}">Not in ${escapeHtml(activeVersionId)}</span>`;
+  }
+
   function getActiveDocToSrc(data) {
     if (!data) return {};
     return (data.docToSrcByVer && data.docToSrcByVer[activeVersionId]) || data.docToSrc || {};
@@ -230,13 +241,35 @@ document.addEventListener('DOMContentLoaded', () => {
     return (data.sourceTreesByVer && data.sourceTreesByVer[activeVersionId]) || data.sourceTree || {};
   }
 
+  function updateOtherVersionsButtons() {
+    const eyeOpenPaths = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />';
+    const eyeOffPaths = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" /><line x1="1" y1="1" x2="23" y2="23" />';
+    ['sidebar-other-versions', 'modal-search-other-versions'].forEach(btnId => {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.classList.toggle('active', showOtherVersions);
+      btn.setAttribute('aria-pressed', showOtherVersions ? 'true' : 'false');
+      const svg = btn.querySelector('svg');
+      if (svg) svg.innerHTML = showOtherVersions ? eyeOpenPaths : eyeOffPaths;
+    });
+    const menuIcon = document.getElementById('version-menu-other-versions-icon');
+    if (menuIcon) menuIcon.innerHTML = showOtherVersions ? eyeOpenPaths : eyeOffPaths;
+  }
+
   function setShowOtherVersions(val) {
     showOtherVersions = !!val;
     try { localStorage.setItem('uvm_show_other_versions', showOtherVersions ? 'true' : 'false'); } catch (e) { }
     const cb = document.getElementById('toggle-show-other-versions');
     if (cb) cb.checked = showOtherVersions;
+    updateOtherVersionsButtons();
+    cachedAugmentedSearchIndex = null;
+    cachedAllowedBaseSymbols = null;
+    cachedAllowedAugmentedSymbols = null;
     broadcastVersionToFrames();
     renderSidebar();
+    if (searchModal && searchModal.classList.contains('active') && !modalAiEnabled) {
+      performSearch(searchModalInput ? searchModalInput.value : '');
+    }
   }
 
   window.__UVM_ACTIVE_VERSION__ = getVersionMeta('uvm-1.2');
@@ -423,6 +456,15 @@ document.addEventListener('DOMContentLoaded', () => {
         setShowOtherVersions(toggleShowOther.checked);
       });
     }
+    updateOtherVersionsButtons();
+    ['sidebar-other-versions', 'modal-search-other-versions'].forEach(btnId => {
+      const btn = document.getElementById(btnId);
+      if (btn) {
+        btn.addEventListener('click', () => {
+          setShowOtherVersions(!showOtherVersions);
+        });
+      }
+    });
   }
 
   function broadcastVersionToFrames() {
@@ -1784,7 +1826,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const activeData = getActiveData();
     if (!activeData || !Array.isArray(activeData.searchIndex)) return [];
 
-    const baseItems = activeData.searchIndex.filter(isItemInActiveVersion);
+    const baseItems = activeData.searchIndex.filter(isSidebarItemVisible);
     const classNodes = (activeData.classHierarchy && activeData.classHierarchy.nodes) ? activeData.classHierarchy.nodes : null;
     if (!classNodes) {
       cachedAugmentedSearchIndex = baseItems;
@@ -1800,7 +1842,7 @@ document.addEventListener('DOMContentLoaded', () => {
     baseItems.forEach(item => {
       if (!item || !item.name || !item.category || !inheritableTypes.has(item.type)) return;
       const normClass = normalizeClassNameForSearch(item.category);
-      if (!normClass || !classNodes[normClass] || !isItemInActiveVersion(classNodes[normClass])) return;
+      if (!normClass || !classNodes[normClass] || !isSidebarItemVisible(classNodes[normClass])) return;
       if (!ownMembersByClass.has(normClass)) {
         ownMembersByClass.set(normClass, new Map());
       }
@@ -1813,7 +1855,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function resolveParentForSearch(clsName) {
       const node = classNodes[clsName];
-      if (!node || !isItemInActiveVersion(node)) return '';
+      if (!node || !isSidebarItemVisible(node)) return '';
       const rawParent = (node.parentByVer && Object.prototype.hasOwnProperty.call(node.parentByVer, activeVersionId))
         ? node.parentByVer[activeVersionId]
         : (node.parent || '');
@@ -1826,7 +1868,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const inheritedItems = [];
     Object.keys(classNodes).forEach(cname => {
       const cNode = classNodes[cname];
-      if (!cNode || !isItemInActiveVersion(cNode)) return;
+      if (!cNode || !isSidebarItemVisible(cNode)) return;
       const resolvedDirect = resolveParentForSearch(cname);
       if (!resolvedDirect) return;
 
@@ -1857,12 +1899,16 @@ document.addEventListener('DOMContentLoaded', () => {
           seenNames.add(memberName);
           const safeMember = memberName.replace(/[^A-Za-z0-9_]/g, '_');
           const inhDoc = baseDoc ? `${baseDoc}#${cname}.${memberName}` : ancItem.doc;
+          const cVm = typeof cNode.vm === 'number' ? cNode.vm : null;
+          const aVm = typeof ancItem.vm === 'number' ? ancItem.vm : null;
+          const combinedVm = (cVm !== null && aVm !== null) ? (cVm & aVm) : (cVm !== null ? cVm : aVm);
           inheritedItems.push({
             name: memberName,
             type: ancItem.type,
             category: cname,
             inheritedFrom: anc,
             isInherited: true,
+            ...(combinedVm !== null ? { vm: combinedVm } : {}),
             src: ancItem.src,
             doc: inhDoc,
             desc: `Inherited from ${anc}${ancItem.desc ? ' — ' + ancItem.desc : ''}`
@@ -2391,13 +2437,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const inActiveVer = isItemInActiveVersion(item);
     let badgeHtml = '';
     if (!inActiveVer) {
-      if (item.removedIn && (getVersionBit(item.removedIn) <= activeVersionBit || activeVersionId !== 'uvm-1.2')) {
-        badgeHtml = `<span class="nav-ver-badge is-absent" title="Not in UVM ${escapeHtml(activeVersionId)}: removed in UVM ${escapeHtml(item.removedIn)}">Removed in ${escapeHtml(item.removedIn)}</span>`;
-      } else if (item.since) {
-        badgeHtml = `<span class="nav-ver-badge is-absent" title="Not in UVM ${escapeHtml(activeVersionId)}: added in UVM ${escapeHtml(item.since)}">Added in ${escapeHtml(item.since)}</span>`;
-      } else {
-        badgeHtml = `<span class="nav-ver-badge is-absent" title="Not present in UVM ${escapeHtml(activeVersionId)}">Not in ${escapeHtml(activeVersionId)}</span>`;
-      }
+      badgeHtml = getAbsentVersionBadgeHtml(item);
     } else if (item.removedIn && getVersionBit(item.removedIn) > activeVersionBit) {
       badgeHtml = `<span class="nav-ver-badge is-deprecated" title="Removed in UVM ${escapeHtml(item.removedIn)}">Removed in ${escapeHtml(item.removedIn)}</span>`;
     } else if (activeVersionId !== 'uvm-1.2' && item.since) {
@@ -2528,16 +2568,62 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderSourceTree(rawQuery) {
     const activeData = getActiveData();
-    const root = getActiveSourceTree(activeData);
+    const activeRoot = getActiveSourceTree(activeData);
+    const activeFileUrls = new Set();
+    (function collectUrls(n) {
+      if (!n) return;
+      if (n.type === 'file' && n.url) activeFileUrls.add(n.url);
+      if (Array.isArray(n.children)) n.children.forEach(collectUrls);
+    })(activeRoot);
+
+    let root = activeRoot;
+    if (showOtherVersions && activeData && activeData.sourceTreesByVer) {
+      const mergedRoot = { type: 'dir', name: 'root', children: [] };
+      const mergeInto = (targetDir, srcNode) => {
+        if (!srcNode || !Array.isArray(srcNode.children)) return;
+        srcNode.children.forEach(ch => {
+          if (ch.type === 'file') {
+            if (!targetDir.children.some(x => x.type === 'file' && x.url === ch.url)) {
+              targetDir.children.push(ch);
+            }
+          } else if (ch.type === 'dir') {
+            let sub = targetDir.children.find(x => x.type === 'dir' && x.name === ch.name);
+            if (!sub) {
+              sub = { type: 'dir', name: ch.name, children: [] };
+              targetDir.children.push(sub);
+            }
+            mergeInto(sub, ch);
+          }
+        });
+      };
+      mergeInto(mergedRoot, activeRoot);
+      Object.keys(activeData.sourceTreesByVer).forEach(vid => {
+        if (vid !== activeVersionId) mergeInto(mergedRoot, activeData.sourceTreesByVer[vid]);
+      });
+      const sortDir = (d) => {
+        if (!d || !Array.isArray(d.children)) return;
+        d.children.sort((a, b) => {
+          if (a.type !== b.type) return a.type === 'dir' ? -1 : 1;
+          return (a.name || '').localeCompare(b.name || '');
+        });
+        d.children.forEach(c => { if (c.type === 'dir') sortDir(c); });
+      };
+      sortDir(mergedRoot);
+      root = mergedRoot;
+    }
+
     const matcher = getQueryMatcher(rawQuery, sidebarRegexEnabled, false, sidebarFilter);
 
     function renderNode(node, depth) {
       if (node.type === 'file') {
         if (sourceNodeMatches(node, matcher)) {
           const isActive = urlsMatch(node.url, currentSrcUrl);
-          return `<div class="file-tree-item ${isActive ? 'active' : ''}" data-src-href="${node.url}" style="padding-left: ${depth * 12 + 10}px">
+          const inActiveVer = activeFileUrls.has(node.url);
+          const ghostCls = inActiveVer ? '' : ' uvm-nav-absent-ghost';
+          const badgeHtml = inActiveVer ? '' : `<span class="nav-ver-badge is-absent" title="Not present in UVM ${escapeHtml(activeVersionId)}">Other ver</span>`;
+          return `<div class="file-tree-item ${isActive ? 'active' : ''}${ghostCls}" data-src-href="${node.url}" style="padding-left: ${depth * 12 + 10}px">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            <span>${highlightMatch(node.name, matcher)}</span>
+            <span>${highlightMatch(node.name, matcher)}</span>${badgeHtml}
           </div>`;
         }
         return '';
@@ -2598,13 +2684,13 @@ document.addEventListener('DOMContentLoaded', () => {
     let sourcePool;
     if (hasQuery) {
       if (!cachedAllowedAugmentedSymbols) {
-        cachedAllowedAugmentedSymbols = getAugmentedSearchIndex().filter(x => x && isItemInActiveVersion(x) && INDEX_ALLOWED_TYPES.has(x.type));
+        cachedAllowedAugmentedSymbols = getAugmentedSearchIndex().filter(x => x && isSidebarItemVisible(x) && INDEX_ALLOWED_TYPES.has(x.type));
       }
       sourcePool = cachedAllowedAugmentedSymbols;
     } else {
       if (!cachedAllowedBaseSymbols) {
         const activeData = getActiveData();
-        cachedAllowedBaseSymbols = ((activeData && activeData.searchIndex) || []).filter(x => x && isItemInActiveVersion(x) && INDEX_ALLOWED_TYPES.has(x.type));
+        cachedAllowedBaseSymbols = ((activeData && activeData.searchIndex) || []).filter(x => x && isSidebarItemVisible(x) && INDEX_ALLOWED_TYPES.has(x.type));
       }
       sourcePool = cachedAllowedBaseSymbols;
     }
@@ -2663,9 +2749,13 @@ document.addEventListener('DOMContentLoaded', () => {
             isActive = true;
           }
         }
+        const inActiveVer = isItemInActiveVersion(item);
+        const ghostCls = inActiveVer ? '' : ' uvm-nav-absent-ghost';
+        const verBadgeHtml = inActiveVer ? '' : getAbsentVersionBadgeHtml(item);
         chunkHtml += `<div class="nav-single-item">
-            <a href="#" data-doc-href="${escapeHtml(resolveIndexItemDocHref(item))}" data-src-href="${escapeHtml(item.src || '')}" data-index-key="${escapeHtml(itemKey)}" class="nav-item-link az-index-link ${isActive ? 'active' : ''}" title="${escapeHtml(item.desc || item.name)}">
+            <a href="#" data-doc-href="${escapeHtml(resolveIndexItemDocHref(item))}" data-src-href="${escapeHtml(item.src || '')}" data-index-key="${escapeHtml(itemKey)}" class="nav-item-link az-index-link ${isActive ? 'active' : ''}${ghostCls}" title="${escapeHtml(item.desc || item.name)}">
               <span class="az-symbol-name">${highlightMatch(item.name, matcher)}</span>
+              ${verBadgeHtml}
               ${ownerInfo}
               <span class="res-badge ${badgeClass}">${item.type}</span>
             </a>
@@ -2728,10 +2818,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const dynamicRoots = [];
     Object.keys(nodes).forEach(cname => {
       const node = nodes[cname];
-      if (!node || !isItemInActiveVersion(node)) return;
+      if (!node || !isSidebarItemVisible(node)) return;
       if (!activeChildrenMap.has(cname)) activeChildrenMap.set(cname, []);
       const parentName = getNodeParentInActiveVer(node);
-      if (parentName && nodes[parentName] && isItemInActiveVersion(nodes[parentName])) {
+      if (parentName && nodes[parentName] && isSidebarItemVisible(nodes[parentName])) {
         if (!activeChildrenMap.has(parentName)) activeChildrenMap.set(parentName, []);
         activeChildrenMap.get(parentName).push(cname);
       } else {
@@ -2745,7 +2835,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function nodeOrDescendantMatches(cname) {
       if (matchCache.has(cname)) return matchCache.get(cname);
       const node = nodes[cname];
-      if (!node || !isItemInActiveVersion(node)) {
+      if (!node || !isSidebarItemVisible(node)) {
         const fallback = { selfMatches: false, anyChildMatches: false, keep: false };
         matchCache.set(cname, fallback);
         return fallback;
@@ -2786,7 +2876,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderNodeHtml(cname, depth = 0) {
       const node = nodes[cname];
-      if (!node || !isItemInActiveVersion(node)) return '';
+      if (!node || !isSidebarItemVisible(node)) return '';
 
       const matchInfo = isSearching ? nodeOrDescendantMatches(cname) : { selfMatches: true, anyChildMatches: false, keep: true };
       if (isSearching && !matchInfo.keep) return '';
@@ -2835,6 +2925,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const displayName = highlightMatch(node.name, matcher);
+      const inActiveVer = isItemInActiveVersion(node);
+      const ghostCls = inActiveVer ? '' : ' uvm-nav-absent-ghost';
+      const absentBadge = inActiveVer ? '' : getAbsentVersionBadgeHtml(node);
 
       return `
         <div class="hierarchy-tree-node ${shouldExpand ? '' : 'collapsed'}" data-cname="${cname}">
@@ -2843,9 +2936,10 @@ document.addEventListener('DOMContentLoaded', () => {
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
             </span>
             ${badgeHtml}
-            <a href="${docHref || srcHref}" class="hierarchy-link" data-doc-href="${docHref}" data-src-href="${srcHref}" data-cname="${cname}" title="${node.summary || cname}">
+            <a href="${docHref || srcHref}" class="hierarchy-link${ghostCls}" data-doc-href="${docHref}" data-src-href="${srcHref}" data-cname="${cname}" title="${node.summary || cname}">
               ${displayName}
             </a>
+            ${absentBadge}
             <div class="hierarchy-meta">
               ${metaBadges}
               ${srcBtn}
@@ -4459,7 +4553,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     items.forEach(item => {
-      if (!isItemInActiveVersion(item)) {
+      if (!isSidebarItemVisible(item)) {
         return;
       }
       if (!isItemTypeAllowed(item.type, searchFilterTypes)) {
@@ -4527,10 +4621,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const isViewed = activeSearchSession.viewedIndices.has(idx);
       const isSelected = (searchSelectedIndex >= 0 && searchSelectedIndex === idx);
 
+      const inActiveVer = isItemInActiveVersion(item);
       const itemClasses = ['search-result-item'];
       if (isCurrent) itemClasses.push('current-result');
       if (isSelected) itemClasses.push('selected');
       if (isViewed) itemClasses.push('viewed');
+      if (!inActiveVer) itemClasses.push('uvm-nav-absent-ghost');
+      const verBadge = inActiveVer ? '' : getAbsentVersionBadgeHtml(item);
 
       const viewedBadge = isViewed ? `<span class="res-viewed-icon" title="Viewed in this session" aria-label="Viewed">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -4543,6 +4640,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <div class="res-title-row" style="display:flex; align-items:center; flex-wrap:wrap; gap:0.25rem;">
                 ${categoryTag}
                 <span class="res-name">${highlightMatch(item.name, matcher)}</span>
+                ${verBadge}
                 ${inheritedTag}
                 ${viewedBadge}
               </div>

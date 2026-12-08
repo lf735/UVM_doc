@@ -579,6 +579,15 @@
     padding: 0 4px;
   }
 
+  .sidebar-other-versions-btn {
+    flex-shrink: 0;
+    height: 28px;
+    width: 28px;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    background: var(--surface-color);
+  }
+
   .sidebar-filter-pills {
     display: flex;
     align-items: center;
@@ -12446,11 +12455,18 @@ html[data-show-other-versions="true"] tr.uvm-ver-absent-ghost .SEntry a {
   color: var(--text-muted);
 }
 
-.nav-item-link.uvm-nav-absent-ghost {
+.nav-item-link.uvm-nav-absent-ghost,
+.file-tree-item.uvm-nav-absent-ghost,
+.hierarchy-link.uvm-nav-absent-ghost,
+.search-result-item.uvm-nav-absent-ghost {
   opacity: 0.62;
 }
 
-.nav-item-link.uvm-nav-absent-ghost .nav-item-title-text {
+.nav-item-link.uvm-nav-absent-ghost .nav-item-title-text,
+.nav-item-link.uvm-nav-absent-ghost .az-symbol-name,
+.file-tree-item.uvm-nav-absent-ghost span,
+.hierarchy-link.uvm-nav-absent-ghost,
+.search-result-item.uvm-nav-absent-ghost .res-name {
   text-decoration: line-through;
   color: var(--text-muted);
 }
