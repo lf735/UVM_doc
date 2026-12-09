@@ -903,9 +903,19 @@
       const cNode = classParents[cname];
       if (!cNode) return;
 
-      const summaryEl = hierarchyWidget.closest('.Summary, .ClassSummary')
-        || document.getElementById('doc-nav-summary-' + cname)
-        || hierarchyWidget.closest('.CClass');
+      const clsOwner = hierarchyWidget.closest('.CClass');
+      let summaryEl = hierarchyWidget.closest('.Summary, .ClassSummary');
+      if (!summaryEl && clsOwner) {
+        summaryEl = clsOwner.querySelector(':scope > .Summary, :scope > .ClassSummary');
+      }
+      if (!summaryEl) {
+        try {
+          summaryEl = document.querySelector('[data-anchor="' + CSS.escape(cname + '.Summary') + '"]');
+        } catch (e) { }
+      }
+      if (!summaryEl) {
+        summaryEl = document.getElementById('doc-nav-summary-' + cname) || clsOwner;
+      }
       if (!summaryEl || !summaryEl.parentNode) return;
 
       let inheritedSection = null;
@@ -957,15 +967,18 @@
           const members = classDocMembers[anc] || [];
           const keep = [];
           const keepSet = new Set();
+          const keepGhostSet = new Set();
           members.forEach(function (m) {
             if (!m || !m.n || seenNames.has(m.n)) return;
-            if (typeof m.vm === 'number' && (m.vm & activeBit) === 0 && !showOther) return;
+            const mPresent = (typeof m.vm !== 'number') || ((m.vm & activeBit) !== 0);
+            if (!mPresent && !showOther) return;
             seenNames.add(m.n);
             keep.push(m.n);
             keepSet.add(m.n);
+            if (!mPresent) keepGhostSet.add(m.n);
           });
           if (keep.length > 0) {
-            retainedByAncestor.set(anc, { names: keep, nameSet: keepSet });
+            retainedByAncestor.set(anc, { names: keep, nameSet: keepSet, ghostSet: keepGhostSet });
           }
         });
 
@@ -993,12 +1006,15 @@
       function syncInheritedHeaderAndToc() {
         let totalCount = 0;
         const tocItems = [];
+        const clsHidden = !!(clsOwner && clsOwner.classList.contains('uvm-ver-hidden'));
+        const clsGhost = !!(clsOwner && clsOwner.classList.contains('uvm-ver-absent-ghost'));
         curAncestorsOldest.forEach(function (anc) {
           const retained = curRetainedByAnc.get(anc);
           if (!retained) return;
           totalCount += retained.names.length;
           retained.names.forEach(function (name) {
             const safeName = name.replace(/[^A-Za-z0-9_]/g, '_');
+            const isItemGhost = !!(clsGhost || (retained.ghostSet && retained.ghostSet.has(name)));
             tocItems.push({
               id: inheritedPrefix + safeName,
               anchor: cname + '.' + name,
@@ -1008,6 +1024,7 @@
               originClass: anc,
               isGroupHeader: false,
               type: 'subitem',
+              isGhost: isItemGhost,
               inheritedSectionId: inheritedSection.id
             });
           });
@@ -1017,7 +1034,8 @@
         inheritedSection._inheritedTocTitle = 'Inherited Methods & Elements';
         inheritedSection._ancestorList = curAncestorsOldest;
         inheritedSection.setAttribute('data-ancestors', curAncestorsOldest.join(' '));
-        inheritedSection.classList.toggle('uvm-ver-hidden', totalCount === 0);
+        inheritedSection.classList.toggle('uvm-ver-hidden', totalCount === 0 || clsHidden);
+        inheritedSection.classList.toggle('uvm-ver-absent-ghost', !clsHidden && clsGhost);
 
         const ancestorAnchorsHtml = curAncestorsOldest.map(function (anc) {
           return `<a name="${escapeHtml(anc)}" id="${escapeHtml(anc)}" class="inherited-ancestor-anchor" style="display:block;position:relative;top:-24px;visibility:hidden;"></a>`;
@@ -1181,6 +1199,9 @@
             return loadUvmDocTopics(anc, rootRel);
           })).then(function () {
             renderUnifiedInheritedList();
+            if (typeof global._uvmTocUpdateScrollSpy === 'function') {
+              global._uvmTocUpdateScrollSpy();
+            }
           });
         }
       };
@@ -1212,6 +1233,9 @@
             hasRendered = true;
             isLoading = false;
             renderUnifiedInheritedList();
+            if (typeof global._uvmTocUpdateScrollSpy === 'function') {
+              global._uvmTocUpdateScrollSpy();
+            }
             while (pendingReadyCallbacks.length > 0) {
               const cb = pendingReadyCallbacks.shift();
               try { cb(); } catch (err) { }

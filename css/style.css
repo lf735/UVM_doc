@@ -1047,16 +1047,32 @@
   }
 
   .doc-layout-wrapper {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 2.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 2.5rem;
+    row-gap: 0;
+    align-items: stretch;
     width: 100%;
   }
 
+  .doc-layout-wrapper > .doc-breadcrumbs {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin: -1.65rem -3rem 0.75rem -3rem;
+    padding: 0.45rem 5.5rem 0.45rem 3rem;
+    max-width: none;
+  }
+
+  .doc-layout-wrapper > .doc-source-banner {
+    grid-column: 1;
+    grid-row: 2;
+    max-width: 960px;
+  }
+
   .doc-main-content {
-    flex: 1 1 0;
+    grid-column: 1;
+    grid-row: 3;
     min-width: 0;
     max-width: 960px;
     padding-bottom: 60vh;
@@ -1064,30 +1080,38 @@
 
   /* Documentation Right Navigation TOC (On this page) */
   .doc-toc-sidebar {
+    grid-column: 2;
+    grid-row: 2 / 4;
     width: 250px;
     flex-shrink: 0;
-    position: sticky;
-    top: calc(var(--doc-breadcrumbs-height, 2.625rem) + 0.85rem);
-    max-height: calc(100vh - var(--doc-breadcrumbs-height, 2.625rem) - 2.25rem);
-    overflow-y: auto;
-    overflow-x: hidden;
+    align-self: stretch;
+    position: relative;
+    height: auto;
+    max-height: none;
+    overflow: visible;
     overscroll-behavior: contain;
-    padding-left: 0.85rem;
+    margin-top: -0.75rem;
+    margin-bottom: -2.25rem;
+    padding: 0 0 0 0.85rem;
+    box-sizing: border-box;
     border-left: 1px solid var(--border-subtle);
     background: transparent !important;
     font-size: 0.8rem;
     user-select: none;
   }
 
-  .doc-toc-sidebar::-webkit-scrollbar {
+  .doc-toc-sidebar::-webkit-scrollbar,
+  .doc-toc-inner::-webkit-scrollbar {
     width: 4px;
   }
 
-  .doc-toc-sidebar::-webkit-scrollbar-track {
+  .doc-toc-sidebar::-webkit-scrollbar-track,
+  .doc-toc-inner::-webkit-scrollbar-track {
     background: transparent;
   }
 
-  .doc-toc-sidebar::-webkit-scrollbar-thumb {
+  .doc-toc-sidebar::-webkit-scrollbar-thumb,
+  .doc-toc-inner::-webkit-scrollbar-thumb {
     background: var(--border-color);
     border-radius: 4px;
   }
@@ -1097,6 +1121,14 @@
   }
 
   .doc-toc-inner {
+    position: sticky;
+    top: var(--doc-breadcrumbs-height, 2.625rem);
+    max-height: calc(100vh - var(--doc-breadcrumbs-height, 2.625rem));
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding: 0.9rem 0 1.25rem 0;
+    box-sizing: border-box;
     background: transparent !important;
   }
 
@@ -1454,26 +1486,40 @@
     }
 
     .doc-layout-wrapper {
+      display: flex;
       flex-direction: column;
       gap: 0;
     }
 
+    .doc-layout-wrapper > .doc-breadcrumbs {
+      order: 1;
+      max-width: none;
+    }
+
+    .doc-layout-wrapper > .doc-source-banner {
+      order: 3;
+      max-width: none;
+    }
+
     .doc-main-content {
+      order: 4;
       max-width: 100%;
       width: 100%;
     }
 
     .doc-toc-sidebar {
-      order: -1;
+      order: 2;
+      align-self: auto;
       width: 100%;
       position: sticky;
       top: calc(var(--doc-breadcrumbs-height, 2.625rem) + 0.45rem);
       z-index: 45;
+      height: auto;
       max-height: none;
       overflow: visible;
-      padding-left: 0;
+      margin: 0 0 1rem 0;
+      padding: 0;
       border-left: none;
-      margin-bottom: 1rem;
     }
 
     .doc-toc-mobile-trigger {
@@ -12487,7 +12533,8 @@ html[data-show-other-versions="true"] tr.uvm-ver-absent-ghost .SEntry a {
 .nav-item-link.uvm-nav-absent-ghost,
 .file-tree-item.uvm-nav-absent-ghost,
 .hierarchy-link.uvm-nav-absent-ghost,
-.search-result-item.uvm-nav-absent-ghost {
+.search-result-item.uvm-nav-absent-ghost,
+.doc-toc-link.uvm-nav-absent-ghost {
   opacity: 0.62;
 }
 
@@ -12495,7 +12542,8 @@ html[data-show-other-versions="true"] tr.uvm-ver-absent-ghost .SEntry a {
 .nav-item-link.uvm-nav-absent-ghost .az-symbol-name,
 .file-tree-item.uvm-nav-absent-ghost span,
 .hierarchy-link.uvm-nav-absent-ghost,
-.search-result-item.uvm-nav-absent-ghost .res-name {
+.search-result-item.uvm-nav-absent-ghost .res-name,
+.doc-toc-link.uvm-nav-absent-ghost {
   text-decoration: line-through;
   color: var(--text-muted);
 }
