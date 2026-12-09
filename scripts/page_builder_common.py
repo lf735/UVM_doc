@@ -915,9 +915,9 @@ def render_html_shell(
         inner_body = f"{body_content}{payloads_markup}"
     else:
         inner_body = f'''  <div class="doc-page-container">
-    {breadcrumbs_html}
-    {banner_html}
     <div class="doc-layout-wrapper">
+      {breadcrumbs_html}
+      {banner_html}
       <div class="doc-main-content">
 {main_content_html}
       </div>{toc_markup}

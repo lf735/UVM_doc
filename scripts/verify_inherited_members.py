@@ -192,7 +192,7 @@ def test_client_controller():
 def test_css():
     print("[4/4] Testing css/style.css styles...")
     css = CSS_PATH.read_text(encoding="utf-8")
-    for sel in (".inherited-unified-list", ".inherited-topic-entry", ".inherited-origin-badge"):
+    for sel in (".inherited-unified-list", ".inherited-topic-entry", ".inherited-origin-badge", ".doc-toc-link.uvm-nav-absent-ghost"):
         assert sel in css, f"Missing CSS rule {sel}"
     print("  OK: CSS rules verified.")
 
@@ -217,6 +217,10 @@ def test_search_inherited_and_param_routing():
     assert "isTocLinkEl" in js_pc, "findDocTargetElement must exclude #doc-toc-sidebar/.doc-toc-link"
     assert "stripTypeParams" in js_pc, "page_common.js must strip nested #(...) parameters"
     assert "return '../'.repeat(parts.length + extra);" in js_pc, "getSiteRootRel off-by-one regression"
+    assert "processedSummaries" in js_pc, "initTOC must deduplicate Summary entries across multi-class pages"
+    assert "_uvmTocHashHandlersBound" in js_pc, "initTOC must guard hashchange/load listeners across rebuilds"
+    assert "lastVisibleItem" in js_pc, "updateScrollSpy must handle bottom-of-page activation"
+    assert "syncUrlAndParentDocNav" in js_pc, "TOC clicks (including inherited items) must sync URL and parent"
 
     node_bin = find_node_binary()
     if not node_bin:

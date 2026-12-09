@@ -582,6 +582,7 @@ window.PageCommon = (function () {
 
     // Helper to process any inherited section and attach its items
     const processedInheritedSections = new Set();
+    const processedSummaries = new Set();
     function createInheritedGroupEntry(sec) {
       if (!sec || !sec.id || processedInheritedSections.has(sec.id)) return null;
       if (sec.classList && sec.classList.contains('uvm-ver-hidden')) return null;
@@ -593,12 +594,14 @@ window.PageCommon = (function () {
         title: sec._inheritedTocTitle || 'Inherited Methods & Elements',
         el: sec,
         items: sec._inheritedTocItems,
-        isInheritedGroup: true
+        isInheritedGroup: true,
+        isGhost: !!(sec.classList && sec.classList.contains('uvm-ver-absent-ghost'))
       };
     }
 
     // 1. Process Main Topic & top-level summary/inherited section
     const mainTopicEl = contentEl.querySelector('#MainTopic');
+    const mainWrap = (mainTopicEl && (mainTopicEl.closest('#doc-nav-main') || mainTopicEl.parentElement)) || null;
     if (mainTopicEl) {
       const mainTitleEl = mainTopicEl.querySelector('.CTitle, h1, h2');
       if (mainTitleEl) {
@@ -614,14 +617,26 @@ window.PageCommon = (function () {
             anchor: mainAnchor,
             title: extractHeadingTitle(mainTitleEl, 'Overview'),
             type: 'main',
-            el: mainTitleEl
+            el: mainTitleEl,
+            isGhost: !!(mainWrap && mainWrap.classList && mainWrap.classList.contains('uvm-ver-absent-ghost'))
           }
         });
       }
 
-      // Check for Summary inside MainTopic
-      const topSummaryEl = mainTopicEl.querySelector('.Summary, .ContentsSummary') || contentEl.querySelector('.Summary, .ContentsSummary');
+      // Check for Summary strictly scoped to MainTopic / #doc-nav-main (or direct ContentsSummary)
+      let topSummaryEl = mainTopicEl.querySelector('.Summary, .ContentsSummary') ||
+        (mainWrap && mainWrap !== contentEl ? mainWrap.querySelector(':scope > .Summary, :scope > .ContentsSummary') : null);
+      if (!topSummaryEl && mainWrap) {
+        const directSummary = contentEl.querySelector(':scope > .Summary, :scope > .ContentsSummary');
+        if (directSummary) {
+          const firstClass = contentEl.querySelector(':scope > .CClass');
+          if (!firstClass || (directSummary.compareDocumentPosition(firstClass) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+            topSummaryEl = directSummary;
+          }
+        }
+      }
       if (topSummaryEl) {
+        processedSummaries.add(topSummaryEl);
         const sTitleEl = topSummaryEl.querySelector('.STitle');
         const sTitleText = extractHeadingTitle(sTitleEl, '');
         const isContents = sTitleText.toLowerCase() === 'contents';
@@ -644,8 +659,10 @@ window.PageCommon = (function () {
         });
       }
 
-      // Check for Inherited Methods section inside MainTopic (or directly attached after summary)
-      const inhSecInMain = mainTopicEl.querySelector('.inherited-methods-section') || (topSummaryEl && topSummaryEl.parentNode && topSummaryEl.parentNode.querySelector('.inherited-methods-section'));
+      // Check for Inherited Methods section strictly inside MainTopic / #doc-nav-main (or directly after topSummaryEl)
+      const inhSecInMain = mainTopicEl.querySelector('.inherited-methods-section') ||
+        (mainWrap && mainWrap !== contentEl ? mainWrap.querySelector(':scope > .inherited-methods-section') : null) ||
+        (topSummaryEl && topSummaryEl.nextElementSibling && topSummaryEl.nextElementSibling.classList && topSummaryEl.nextElementSibling.classList.contains('inherited-methods-section') ? topSummaryEl.nextElementSibling : null);
       if (inhSecInMain) {
         const inhGroup = createInheritedGroupEntry(inhSecInMain);
         if (inhGroup) {
@@ -660,6 +677,11 @@ window.PageCommon = (function () {
 
     topicWrappers.forEach(function (wrap) {
       if (wrap.id === 'doc-nav-main' || wrap.querySelector('#MainTopic')) return;
+      const cls = wrap.className || '';
+      const isCClass = cls.indexOf('CClass') !== -1 || cls.indexOf('CSection') !== -1;
+      if (isCClass) {
+        currentGroup = null;
+      }
       if (wrap.classList && wrap.classList.contains('uvm-ver-hidden')) return;
 
       if (wrap.matches && wrap.matches('details.internal-details-section')) {
@@ -690,7 +712,8 @@ window.PageCommon = (function () {
             title: subTitle,
             el: subEl,
             isGroupHeader: false,
-            type: 'subitem'
+            type: 'subitem',
+            isGhost: !!(subEl.classList && subEl.classList.contains('uvm-ver-absent-ghost'))
           });
         });
         if (intGroup.items.length > 0) {
@@ -700,8 +723,6 @@ window.PageCommon = (function () {
         return;
       }
 
-      const cls = wrap.className || '';
-      const isCClass = cls.indexOf('CClass') !== -1 || cls.indexOf('CSection') !== -1;
       const isCGroup = cls.indexOf('CGroup') !== -1;
 
       const topic = wrap.querySelector('.CTopic');
@@ -733,13 +754,15 @@ window.PageCommon = (function () {
             anchor: aName || safeId,
             title: rawTitle,
             type: 'class-header',
-            el: wrap
+            el: wrap,
+            isGhost: !!(wrap.classList && wrap.classList.contains('uvm-ver-absent-ghost'))
           }
         });
 
-        // Check if this class has its own Summary table
+        // Check if this class has its own Summary table (deduplicated)
         const classSummary = wrap.querySelector('.Summary, .ClassSummary');
-        if (classSummary) {
+        if (classSummary && !processedSummaries.has(classSummary)) {
+          processedSummaries.add(classSummary);
           classSummary.id = classSummary.id || ('doc-nav-summary-' + safeId);
           classSummary.setAttribute('data-anchor', classSummary.getAttribute('data-anchor') || (aName ? (aName + '.Summary') : 'Summary'));
           tocEntries.push({
@@ -787,7 +810,8 @@ window.PageCommon = (function () {
         title: rawTitle,
         el: wrap,
         isGroupHeader: false,
-        type: 'subitem'
+        type: 'subitem',
+        isGhost: !!(wrap.classList && wrap.classList.contains('uvm-ver-absent-ghost'))
       };
 
       if (currentGroup) {
@@ -854,10 +878,11 @@ window.PageCommon = (function () {
         const cleanTitle = item.title.replace(/"/g, '&quot;');
         const typeCls = item.type ? (' doc-toc-type-' + item.type) : '';
         const isMono = item.type === 'subitem' ? ' doc-toc-subitem' : '';
+        const ghostCls = item.isGhost ? ' uvm-nav-absent-ghost' : '';
         const itemAnchorAttr = item.anchor ? ' data-anchor="' + escapeHtml(item.anchor) + '"' : '';
         const itemHref = escapeHtml(item.anchor || item.id);
         tocHtml += '<li class="doc-toc-item' + typeCls + isMono + '">';
-        tocHtml += '<a href="#' + itemHref + '" data-target-id="' + item.id + '"' + itemAnchorAttr + ' class="doc-toc-link" title="' + cleanTitle + '">';
+        tocHtml += '<a href="#' + itemHref + '" data-target-id="' + item.id + '"' + itemAnchorAttr + ' class="doc-toc-link' + ghostCls + '" title="' + cleanTitle + '">';
         tocHtml += cleanTitle;
         tocHtml += '</a></li>';
         return;
@@ -867,6 +892,7 @@ window.PageCommon = (function () {
       const cleanGroupTitle = group.title.replace(/"/g, '&quot;');
       const hasSubItems = group.items.length > 0;
       const defaultCollapsedCls = (hasSubItems && (group.isInheritedGroup || group.isCollapsedByDefault)) ? ' collapsed' : '';
+      const groupGhostCls = group.isGhost ? ' uvm-nav-absent-ghost' : '';
       const groupAnchorAttr = group.anchor ? ' data-anchor="' + escapeHtml(group.anchor) + '"' : '';
       const groupHref = escapeHtml(group.anchor || group.id);
       tocHtml += '<li class="doc-toc-item doc-toc-group-item doc-toc-group-block' + (hasSubItems ? '' : ' no-children') + defaultCollapsedCls + '" id="block-' + group.id + '">';
@@ -878,7 +904,7 @@ window.PageCommon = (function () {
       } else {
         tocHtml += '<span class="doc-toc-dot-indicator"></span>';
       }
-      tocHtml += '<a href="#' + groupHref + '" data-target-id="' + group.id + '"' + groupAnchorAttr + ' class="doc-toc-link doc-toc-group-title" title="' + cleanGroupTitle + '">';
+      tocHtml += '<a href="#' + groupHref + '" data-target-id="' + group.id + '"' + groupAnchorAttr + ' class="doc-toc-link doc-toc-group-title' + groupGhostCls + '" title="' + cleanGroupTitle + '">';
       tocHtml += cleanGroupTitle;
       tocHtml += '</a>';
       if (hasSubItems) {
@@ -891,11 +917,12 @@ window.PageCommon = (function () {
         group.items.forEach(function (sub) {
           const cleanSubTitle = sub.title.replace(/"/g, '&quot;');
           const extraCls = sub.isGroupHeader ? ' doc-toc-subgroup-header' : '';
+          const subGhostCls = sub.isGhost ? ' uvm-nav-absent-ghost' : '';
           const inhAttr = sub.inheritedSectionId ? ' data-inherited-section-id="' + sub.inheritedSectionId + '"' : '';
           const anchorAttr = sub.anchor ? ' data-anchor="' + escapeHtml(sub.anchor) + '"' : '';
           const subHref = escapeHtml(sub.anchor || sub.id);
           tocHtml += '<li class="doc-toc-item doc-toc-subitem' + extraCls + '">';
-          tocHtml += '<a href="#' + subHref + '" data-target-id="' + sub.id + '"' + inhAttr + anchorAttr + ' class="doc-toc-link' + (sub.isGroupHeader ? ' doc-toc-subgroup-link' : '') + '" title="' + cleanSubTitle + '">';
+          tocHtml += '<a href="#' + subHref + '" data-target-id="' + sub.id + '"' + inhAttr + anchorAttr + ' class="doc-toc-link' + (sub.isGroupHeader ? ' doc-toc-subgroup-link' : '') + subGhostCls + '" title="' + cleanSubTitle + '">';
           tocHtml += cleanSubTitle;
           tocHtml += '</a></li>';
         });
@@ -1103,6 +1130,13 @@ window.PageCommon = (function () {
       const currentScroll = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
       const distance = Math.abs(currentScroll - targetY);
 
+      if (distance <= 6) {
+        clearTimeout(manualScrollTimer);
+        onManualScrollDone();
+        triggerTargetHighlight(targetEl);
+        return;
+      }
+
       pendingTargetEl = targetEl;
       startManualScroll(Math.min(2400, Math.max(600, distance * 0.15 + 400)));
       performScroll(targetY);
@@ -1121,7 +1155,7 @@ window.PageCommon = (function () {
         if (e.ctrlKey) return;
         const compact = isCompactTocMode();
         if (compact && (!tocInner || !tocInner.contains(e.target))) return;
-        const scrollBox = compact ? tocInner : tocSidebar;
+        const scrollBox = tocInner || tocSidebar;
         if (!scrollBox) return;
 
         const maxScroll = scrollBox.scrollHeight - scrollBox.clientHeight;
@@ -1143,7 +1177,7 @@ window.PageCommon = (function () {
         lastTocUserInteract = Date.now();
         const compact = isCompactTocMode();
         if (compact && (!tocInner || !tocInner.contains(e.target))) return;
-        const scrollBox = compact ? tocInner : tocSidebar;
+        const scrollBox = tocInner || tocSidebar;
         if (scrollBox && scrollBox.scrollHeight <= scrollBox.clientHeight + 1) {
           e.preventDefault();
         }
@@ -1154,7 +1188,7 @@ window.PageCommon = (function () {
     function scrollTocToItem(linkEl, opts) {
       if (!linkEl || !tocSidebar) return;
       if (linkEl.offsetParent === null) return;
-      const scrollBox = (window.innerWidth <= 1000 && tocInner) ? tocInner : tocSidebar;
+      const scrollBox = tocInner || tocSidebar;
       const options = opts || {};
       if (!options.force && (Date.now() - lastTocUserInteract < 1500 || scrollBox.matches(':hover'))) {
         return;
@@ -1253,6 +1287,27 @@ window.PageCommon = (function () {
       return el.closest('#Content > div') || el.closest('.CTopic') || el;
     }
 
+    function syncUrlAndParentDocNav(link, target, targetId) {
+      if (!target) return;
+      const semanticAnchor = (link && link.getAttribute('data-anchor')) ||
+        target.getAttribute('data-anchor') ||
+        (targetId && !targetId.startsWith('doc-nav-item-') && targetId !== 'doc-nav-main' ? targetId : '');
+      const realId = semanticAnchor || target.id || targetId;
+      if (!realId) return;
+      try {
+        history.replaceState(null, null, '#' + realId);
+      } catch (err) { }
+      if (window.parent && window.parent !== window) {
+        try {
+          const docMatch = window.location.pathname.match(/(docs_view\/.*)$/);
+          if (docMatch) {
+            const docRel = docMatch[1];
+            window.parent.postMessage({ type: 'docNavigated', url: docRel + '#' + realId }, '*');
+          }
+        } catch (err) { }
+      }
+    }
+
     // Click on TOC link
     const tocLinks = tocNav.querySelectorAll('.doc-toc-link');
     tocLinks.forEach(function (link) {
@@ -1283,6 +1338,7 @@ window.PageCommon = (function () {
                 const resolvedTarget = document.getElementById(targetId);
                 if (resolvedTarget) {
                   scrollToElement(resolvedTarget);
+                  syncUrlAndParentDocNav(link, resolvedTarget, targetId);
                 }
               });
             });
@@ -1292,21 +1348,7 @@ window.PageCommon = (function () {
 
         if (target) {
           scrollToElement(target);
-          const semanticAnchor = link.getAttribute('data-anchor') || target.getAttribute('data-anchor') ||
-            (targetId && !targetId.startsWith('doc-nav-item-') && targetId !== 'doc-nav-main' ? targetId : '');
-          const realId = semanticAnchor || target.id || targetId;
-          try {
-            history.replaceState(null, null, '#' + realId);
-          } catch (err) { }
-          if (window.parent && window.parent !== window) {
-            try {
-              const docMatch = window.location.pathname.match(/(docs_view\/.*)$/);
-              if (docMatch && realId) {
-                const docRel = docMatch[1];
-                window.parent.postMessage({ type: 'docNavigated', url: docRel + '#' + realId }, '*');
-              }
-            } catch (err) { }
-          }
+          syncUrlAndParentDocNav(link, target, targetId);
         }
       });
     });
@@ -1462,29 +1504,35 @@ window.PageCommon = (function () {
       if (isManualScrolling) return;
 
       const spyThreshold = getBreadcrumbsHeight() + (isCompactTocMode() ? 100 : 76);
+      const scrollTop = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      const atBottom = (window.innerHeight + scrollTop) >= (document.documentElement.scrollHeight - 4);
       let activeItem = null;
+      let lastVisibleItem = null;
       for (let i = 0; i < allNavItems.length; i++) {
         const item = allNavItems[i];
         const el = item.el || document.getElementById(item.id);
         if (!el || el.offsetParent === null) continue;
+        lastVisibleItem = item;
         const rect = el.getBoundingClientRect();
         if (rect.top <= spyThreshold) {
           activeItem = item;
         }
       }
 
-      if (!activeItem && allNavItems.length > 0) {
+      if (atBottom && lastVisibleItem) {
+        activeItem = lastVisibleItem;
+      } else if (!activeItem && allNavItems.length > 0) {
         activeItem = allNavItems[0];
       }
 
       if (activeItem && activeItem.link) {
-        updateMobileCurrentLabel((activeItem.link.textContent || activeItem.title || '').trim());
         let visualLink = activeItem.link;
         const parentBlock = activeItem.link.closest('.doc-toc-group-block');
         if (parentBlock && parentBlock.classList.contains('collapsed') && !activeItem.link.classList.contains('doc-toc-group-title')) {
           const groupTitleLink = parentBlock.querySelector('.doc-toc-group-title');
           if (groupTitleLink) visualLink = groupTitleLink;
         }
+        updateMobileCurrentLabel((visualLink.textContent || activeItem.title || '').trim());
 
         const linkChanged = visualLink !== lastActiveTocLink;
         lastActiveTocLink = visualLink;
@@ -1781,6 +1829,8 @@ window.PageCommon = (function () {
       });
     }
 
+    window._uvmTocUpdateScrollSpy = updateScrollSpy;
+
     function handleHashNav(hashVal) {
       if (!hashVal) return;
       const raw = decodeURIComponent(hashVal.replace(/^#/, ''));
@@ -1790,9 +1840,12 @@ window.PageCommon = (function () {
       }, 160);
     }
 
-    if (window.location.hash) handleHashNav(window.location.hash);
-    window.addEventListener('hashchange', function () { handleHashNav(window.location.hash); });
-    window.addEventListener('load', function () { if (window.location.hash) handleHashNav(window.location.hash); });
+    if (!window._uvmTocHashHandlersBound) {
+      window._uvmTocHashHandlersBound = true;
+      if (window.location.hash) handleHashNav(window.location.hash);
+      window.addEventListener('hashchange', function () { handleHashNav(window.location.hash); });
+      window.addEventListener('load', function () { if (window.location.hash) handleHashNav(window.location.hash); });
+    }
     setTimeout(function () {
       updateScrollSpy();
       updatePinnedState();
