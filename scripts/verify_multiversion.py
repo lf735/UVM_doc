@@ -157,6 +157,8 @@ def verify() -> int:
         ("js/app.js", [
             "updateOtherVersionsButtons", "getDocFileVmMap", "resolveIndexItemDocHref",
             "getAbsentVersionBadgeHtml", "isSidebarItemVisible",
+            "renderAbsentVersionCardInFrame", "getAvailableVersionsForDoc",
+            "getAvailableVersionsForSrc", "openHome",
         ]),
         ("js/doc_page.js", [
             "pageVmMask", "data-uvm-cls-inherited-hide", "data-uvm-details-hidden",
