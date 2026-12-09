@@ -308,6 +308,17 @@ document.addEventListener('DOMContentLoaded', () => {
     cachedAllowedAugmentedSymbols = null;
     broadcastVersionToFrames();
     renderSidebar();
+    const activeData = getActiveData();
+    if (currentDocUrl && currentDocUrl.startsWith('docs_view/') && activeData) {
+      const existsHere = docExistsInVersion(currentDocUrl, activeData, activeVersionId, activeVersionBit);
+      if (!existsHere) {
+        if (showOtherVersions && docFrame && docFrame.hasAttribute('srcdoc')) {
+          setFrameSrc(docFrame, currentDocUrl);
+        } else if (!showOtherVersions) {
+          renderAbsentVersionCardInFrame(docFrame, 'doc', currentDocUrl, activeData);
+        }
+      }
+    }
     if (searchModal && searchModal.classList.contains('active') && !modalAiEnabled) {
       performSearch(searchModalInput ? searchModalInput.value : '');
     }
@@ -617,12 +628,237 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function sourceExistsInTree(tree, srcClean) {
-    if (!tree) return false;
-    if (tree.type === 'file' && tree.path === srcClean) return true;
+    if (!tree || !srcClean) return false;
+    if (tree.type === 'file') {
+      const nodeRel = (tree.path || tree.url || '').replace(/^src_view\//, '').replace(/\.html$/, '');
+      return nodeRel === srcClean;
+    }
     if (Array.isArray(tree.children)) {
       return tree.children.some(ch => sourceExistsInTree(ch, srcClean));
     }
     return false;
+  }
+
+  function getAvailableVersionsForDoc(canonicalDocUrl, data) {
+    const manifest = getVersionsManifest();
+    const list = (manifest && Array.isArray(manifest.versions)) ? manifest.versions : [];
+    return list.filter(v => docExistsInVersion(canonicalDocUrl, data, v.id, v.bit));
+  }
+
+  function getAvailableVersionsForSrc(canonicalSrcUrl, data) {
+    const manifest = getVersionsManifest();
+    const list = (manifest && Array.isArray(manifest.versions)) ? manifest.versions : [];
+    const srcClean = String(canonicalSrcUrl || '').split('#')[0].replace(/^src_view\//, '').replace(/\.html$/, '');
+    if (!srcClean || !data || !data.sourceTreesByVer) return [];
+    return list.filter(v => sourceExistsInTree(data.sourceTreesByVer[v.id], srcClean));
+  }
+
+  function getAbsentMetaInfo(kind, canonicalUrl, data) {
+    let since = '';
+    let removedIn = '';
+    if (!data || !canonicalUrl) return { since, removedIn };
+    const cleanTarget = String(canonicalUrl).split('#')[0].replace(/^[./]+/, '');
+    if (kind === 'doc') {
+      const walk = (items) => {
+        if (!Array.isArray(items)) return;
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          if (!it) continue;
+          const h = (it.href || it.overviewHref || '').split('#')[0].replace(/^[./]+/, '');
+          if (h === cleanTarget) {
+            if (it.since) since = it.since;
+            if (it.removedIn) removedIn = it.removedIn;
+            return;
+          }
+          if (Array.isArray(it.children)) walk(it.children);
+        }
+      };
+      walk(data.categories);
+    }
+    if ((!since && !removedIn) && Array.isArray(data.searchIndex)) {
+      const hit = data.searchIndex.find(it => {
+        if (!it) return false;
+        const candidate = (kind === 'doc' ? it.doc : it.src) || '';
+        return candidate.split('#')[0].replace(/^[./]+/, '') === cleanTarget;
+      });
+      if (hit) {
+        if (hit.since) since = hit.since;
+        if (hit.removedIn) removedIn = hit.removedIn;
+      }
+    }
+    return { since, removedIn };
+  }
+
+  function renderAbsentVersionCardInFrame(frame, kind, canonicalUrl, data) {
+    if (!frame || !canonicalUrl) return;
+    cancelPendingFrameNav(frame);
+    const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+    const verMeta = getVersionMeta(activeVersionId);
+    const verLabel = verMeta.label || activeVersionId;
+    const cleanPath = String(canonicalUrl).split('#')[0].replace(/^(?:docs_view|src_view)\//, '').replace(/\.html$/, '');
+    const displayName = (cleanPath.split('/').pop() || cleanPath).replace(/-svh$|-sv$|-txt$/, '');
+    const availVers = kind === 'doc'
+      ? getAvailableVersionsForDoc(canonicalUrl, data)
+      : getAvailableVersionsForSrc(canonicalUrl, data);
+    const metaInfo = getAbsentMetaInfo(kind, canonicalUrl, data);
+
+    let reasonText = kind === 'doc'
+      ? `This documentation page is not available in ${verLabel}.`
+      : `This source file is not available in ${verLabel}.`;
+    let badgeHtml = '';
+    if (metaInfo.removedIn && (getVersionBit(metaInfo.removedIn) <= activeVersionBit || activeVersionId !== 'uvm-1.2')) {
+      reasonText = `Removed in UVM ${metaInfo.removedIn} — not present in ${verLabel}.`;
+      badgeHtml = `<span class="pill pill-removed">Removed in ${escapeHtml(metaInfo.removedIn)}</span>`;
+    } else if (metaInfo.since) {
+      reasonText = `Added in UVM ${metaInfo.since} — not yet present in ${verLabel}.`;
+      badgeHtml = `<span class="pill pill-added">Added in ${escapeHtml(metaInfo.since)}</span>`;
+    }
+
+    const manifestVersions = (getVersionsManifest() && Array.isArray(getVersionsManifest().versions))
+      ? getVersionsManifest().versions
+      : [];
+    const totalVersCount = manifestVersions.length || availVers.length;
+
+    let verButtonsHtml = '<span class="muted">No compatible versions found in manifest.</span>';
+    if (availVers.length) {
+      const grouped = [];
+      const groupMap = new Map();
+      availVers.forEach(v => {
+        const gLabel = v.standard || v.familyLabel || 'Other';
+        if (!groupMap.has(gLabel)) {
+          const entry = { label: gLabel, items: [] };
+          groupMap.set(gLabel, entry);
+          grouped.push(entry);
+        }
+        groupMap.get(gLabel).items.push(v);
+      });
+      verButtonsHtml = grouped.map(g => {
+        const pills = g.items.map(v => {
+          const tip = v.releaseDate ? `${v.label || v.id} (${v.releaseDate})` : (v.label || v.id);
+          return `<button type="button" class="ver-btn" data-switch-ver="${escapeHtml(v.id)}" title="${escapeHtml(tip)}">${escapeHtml(v.shortLabel || v.label || v.id)}</button>`;
+        }).join('');
+        return `<div class="ver-group">
+          <div class="ver-group-label">${escapeHtml(g.label)}</div>
+          <div class="ver-group-pills">${pills}</div>
+        </div>`;
+      }).join('');
+    }
+
+    const showOtherBtnHtml = kind === 'doc'
+      ? `<button type="button" class="action-btn action-primary" id="btn-show-other-ver">
+           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+           <span>Show other versions</span>
+         </button>`
+      : '';
+
+    const docHtml = `<!DOCTYPE html>
+<html lang="en" data-theme="${escapeHtml(currentTheme)}">
+<head>
+<meta charset="UTF-8">
+<style>
+  :root {
+    --bg: #ffffff; --surface: #f8f9fa; --border: #dadce0; --text: #202124; --muted: #5f6368;
+    --primary: #1a73e8; --primary-bg: #e8f0fe; --amber: #b06000; --amber-bg: #fef7e0; --amber-border: #feefc3;
+    --red: #c5221f; --red-bg: #fce8e6; --red-border: #fad2cf;
+  }
+  [data-theme="dark"] {
+    --bg: #18191b; --surface: #1f2023; --border: #36393f; --text: #e8eaed; --muted: #9aa0a6;
+    --primary: #8ab4f8; --primary-bg: rgba(138, 180, 248, 0.14); --amber: #fdd663; --amber-bg: rgba(253, 214, 99, 0.14); --amber-border: rgba(253, 214, 99, 0.3);
+    --red: #f28b82; --red-bg: rgba(242, 139, 130, 0.14); --red-border: rgba(242, 139, 130, 0.3);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 2rem 1.25rem; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg); color: var(--text);
+    font-family: "Google Sans", Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  }
+  .card {
+    max-width: 560px; width: 100%; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 14px; padding: 1.75rem;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+  .icon-wrap {
+    width: 44px; height: 44px; border-radius: 12px; display: inline-flex;
+    align-items: center; justify-content: center; margin-bottom: 1rem;
+    background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border);
+  }
+  h1 { margin: 0 0 0.4rem 0; font-size: 1.2rem; font-weight: 600; display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+  .path { font-family: Consolas, monospace; font-size: 0.78rem; color: var(--muted); margin: 0 0 0.9rem 0; word-break: break-all; }
+  .reason { margin: 0 0 1.25rem 0; font-size: 0.92rem; line-height: 1.5; color: var(--text); }
+  .pill { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  .pill-removed { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+  .pill-added { background: var(--primary-bg); color: var(--primary); border: 1px solid var(--border); }
+  .section-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.65rem; display: flex; align-items: center; justify-content: space-between; }
+  .section-count { font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 0.76rem; }
+  .ver-groups { display: flex; flex-direction: column; gap: 0.55rem; margin-bottom: 1.35rem; }
+  .ver-group { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.55rem 0.75rem; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); flex-wrap: wrap; }
+  .ver-group-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); min-width: 130px; }
+  .ver-group-pills { display: flex; flex-wrap: wrap; gap: 0.35rem; flex: 1; justify-content: flex-end; }
+  .ver-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 0.28rem 0.6rem; border-radius: 7px; font-size: 0.78rem; font-weight: 500;
+    cursor: pointer; transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+  .ver-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-bg); }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+  .action-btn {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.5rem 0.9rem; border-radius: 8px; font-size: 0.84rem; font-weight: 500;
+    cursor: pointer; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  }
+  .action-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .action-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  [data-theme="dark"] .action-primary { color: #18191b; }
+  .action-primary:hover { opacity: 0.92; color: #fff; }
+  [data-theme="dark"] .action-primary:hover { color: #18191b; }
+  .muted { font-size: 0.82rem; color: var(--muted); }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon-wrap">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+        <line x1="1" y1="1" x2="23" y2="23"/>
+      </svg>
+    </div>
+    <h1><span>${escapeHtml(displayName)}</span>${badgeHtml}</h1>
+    <p class="path">${escapeHtml(cleanPath)}</p>
+    <p class="reason">${escapeHtml(reasonText)}</p>
+    <div class="section-label"><span>Available in these versions</span><span class="section-count">${availVers.length} / ${totalVersCount}</span></div>
+    <div class="ver-groups">${verButtonsHtml}</div>
+    <div class="actions">
+      ${showOtherBtnHtml}
+      <button type="button" class="action-btn" id="btn-go-home">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Back to Home</span>
+      </button>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll('[data-switch-ver]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        window.parent.postMessage({ type: 'switchVersion', versionId: btn.getAttribute('data-switch-ver') }, '*');
+      });
+    });
+    var showBtn = document.getElementById('btn-show-other-ver');
+    if (showBtn) {
+      showBtn.addEventListener('click', function () {
+        window.parent.postMessage({ type: 'toggleShowOtherVersions', showOtherVersions: true }, '*');
+      });
+    }
+    var homeBtn = document.getElementById('btn-go-home');
+    if (homeBtn) {
+      homeBtn.addEventListener('click', function () {
+        window.parent.postMessage({ type: 'openHome' }, '*');
+      });
+    }
+  </script>
+</body>
+</html>`;
+    frame.removeAttribute('src');
+    frame.srcdoc = docHtml;
   }
 
   async function switchVersion(targetId, options = { preservePage: true, updateUrl: true }) {
@@ -660,13 +896,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (options && options.preservePage) {
       if (currentDocUrl && currentDocUrl.startsWith('docs_view/')) {
         if (showOtherVersions || docExistsInVersion(currentDocUrl, data, resolvedId, activeVersionBit)) {
-          // Unified single-doc overlay: update live in place without reloading docFrame
+          // Unified single-doc overlay: update live in place without reloading docFrame (unless recovering from absent card)
+          if (docFrame && docFrame.hasAttribute('srcdoc')) {
+            setFrameSrc(docFrame, currentDocUrl);
+          }
           updateDocTitle(currentDocUrl);
         } else {
-          const nextDoc = resolveEquivalentDocInData(currentDocUrl, data, meta.label, resolvedId, activeVersionBit);
-          currentDocUrl = nextDoc;
-          setFrameSrc(docFrame, nextDoc);
-          updateDocTitle(nextDoc);
+          renderAbsentVersionCardInFrame(docFrame, 'doc', currentDocUrl, data);
+          updateDocTitle(currentDocUrl);
         }
       } else if (isHomeUrl(currentDocUrl)) {
         updateDocTitle('home.html');
@@ -695,10 +932,8 @@ document.addEventListener('DOMContentLoaded', () => {
             setFrameSrc(srcFrame, currentSrcUrl);
             updateSrcTitle(currentSrcUrl);
           } else {
-            const fallbackSrc = pairedSrc || 'src_view/uvm_pkg.sv.html#L1';
-            currentSrcUrl = fallbackSrc;
-            setFrameSrc(srcFrame, fallbackSrc);
-            updateSrcTitle(fallbackSrc);
+            renderAbsentVersionCardInFrame(srcFrame, 'src', currentSrcUrl, data);
+            updateSrcTitle(currentSrcUrl);
           }
         }
       }
@@ -1510,6 +1745,8 @@ document.addEventListener('DOMContentLoaded', () => {
       openMigrationPage(e.data.anchor || '');
     } else if (e.data.type === 'openReleaseNotes') {
       openReleaseNotesPage(e.data.anchor || '');
+    } else if (e.data.type === 'openHome') {
+      loadDoc('home.html');
     } else if (e.data.type === 'toggleShowOtherVersions') {
       setShowOtherVersions(typeof e.data.showOtherVersions === 'boolean' ? e.data.showOtherVersions : !showOtherVersions);
     } else if (e.data.type === 'switchVersion' && e.data.versionId) {
@@ -1635,10 +1872,20 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (docChanged) {
-        setFrameSrc(docFrame, fullDoc);
+        if (fullDoc.startsWith('docs_view/') && !showOtherVersions && activeData && !docExistsInVersion(fullDoc, activeData, activeVersionId, activeVersionBit)) {
+          renderAbsentVersionCardInFrame(docFrame, 'doc', fullDoc, activeData);
+        } else {
+          setFrameSrc(docFrame, fullDoc);
+        }
       }
       if (srcChanged) {
-        setFrameSrc(srcFrame, fullSrc);
+        const sClean = fullSrc.replace(/^src_view\//, '').split('#')[0].replace(/\.html$/, '');
+        const isVerS = fullSrc.startsWith('src_view/') && !fullSrc.startsWith('src_view/examples/') && !fullSrc.startsWith('src_view/tutorial/');
+        if (isVerS && activeData && !sourceExistsInTree(getActiveSourceTree(activeData), sClean)) {
+          renderAbsentVersionCardInFrame(srcFrame, 'src', fullSrc, activeData);
+        } else {
+          setFrameSrc(srcFrame, fullSrc);
+        }
       }
 
       updateDocTitle(fullDoc);
@@ -1653,7 +1900,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const srcPath = normalizeSrcUrl(hash.substring(6));
       currentSrcUrl = srcPath;
       setViewMode('source', false);
-      setFrameSrc(srcFrame, srcPath);
+      const sClean = srcPath.replace(/^src_view\//, '').split('#')[0].replace(/\.html$/, '');
+      const isVerS = srcPath.startsWith('src_view/') && !srcPath.startsWith('src_view/examples/') && !srcPath.startsWith('src_view/tutorial/');
+      if (isVerS && activeData && !sourceExistsInTree(getActiveSourceTree(activeData), sClean)) {
+        renderAbsentVersionCardInFrame(srcFrame, 'src', srcPath, activeData);
+      } else {
+        setFrameSrc(srcFrame, srcPath);
+      }
       updateSrcTitle(srcPath);
       highlightActiveSidebar(srcPath);
     } else if (hash.startsWith('#/tutorial/')) {
@@ -1696,7 +1949,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const docPath = normalizeDocUrl(hash.substring(6));
       currentDocUrl = docPath;
       setViewMode('docs', false);
-      setFrameSrc(docFrame, docPath);
+      if (docPath.startsWith('docs_view/') && !showOtherVersions && activeData && !docExistsInVersion(docPath, activeData, activeVersionId, activeVersionBit)) {
+        renderAbsentVersionCardInFrame(docFrame, 'doc', docPath, activeData);
+      } else {
+        setFrameSrc(docFrame, docPath);
+      }
       updateDocTitle(docPath);
       highlightActiveSidebar(docPath);
     } else {
@@ -1762,12 +2019,22 @@ document.addEventListener('DOMContentLoaded', () => {
   function loadDoc(url, pushState = true, autoPair = true) {
     const fullDoc = isHomeUrl(url) ? 'home.html' : normalizeDocUrl(url);
     currentDocUrl = fullDoc;
-    setFrameSrc(docFrame, fullDoc);
+    const activeData = getActiveData();
+    const isAbsentDoc = (
+      fullDoc.startsWith('docs_view/') &&
+      !showOtherVersions &&
+      activeData &&
+      !docExistsInVersion(fullDoc, activeData, activeVersionId, activeVersionBit)
+    );
+    if (isAbsentDoc) {
+      renderAbsentVersionCardInFrame(docFrame, 'doc', fullDoc, activeData);
+    } else {
+      setFrameSrc(docFrame, fullDoc);
+    }
     updateDocTitle(fullDoc);
     recordRecentVisit('doc', fullDoc);
     updateTutorialBackBtn();
 
-    const activeData = getActiveData();
     if (autoPair && currentMode === 'split') {
       // In split mode, check if we should pair with its source file
       const docClean = fullDoc.replace(/^docs_view\//, '').split('#')[0];
@@ -1777,6 +2044,11 @@ document.addEventListener('DOMContentLoaded', () => {
         currentSrcUrl = pairedSrc;
         setFrameSrc(srcFrame, pairedSrc);
         updateSrcTitle(pairedSrc);
+      } else if (isAbsentDoc && currentSrcUrl && currentSrcUrl.startsWith('src_view/')) {
+        const srcClean = currentSrcUrl.split('#')[0].replace(/^src_view\//, '').replace(/\.html$/, '');
+        if (!sourceExistsInTree(getActiveSourceTree(activeData), srcClean)) {
+          renderAbsentVersionCardInFrame(srcFrame, 'src', currentSrcUrl, activeData);
+        }
       }
       if (pushState) updateHash();
     } else if (currentMode === 'source') {
@@ -1790,14 +2062,20 @@ document.addEventListener('DOMContentLoaded', () => {
   function loadSource(url, pushState = true, autoPair = true) {
     const fullSrc = normalizeSrcUrl(url);
     currentSrcUrl = fullSrc;
-    setFrameSrc(srcFrame, fullSrc);
+    const activeData = getActiveData();
+    const srcClean = fullSrc.replace(/^src_view\//, '').split('#')[0].replace(/\.html$/, '');
+    const isVerSrc = fullSrc.startsWith('src_view/') && !fullSrc.startsWith('src_view/examples/') && !fullSrc.startsWith('src_view/tutorial/');
+    const isAbsentSrc = isVerSrc && activeData && !sourceExistsInTree(getActiveSourceTree(activeData), srcClean);
+    if (isAbsentSrc) {
+      renderAbsentVersionCardInFrame(srcFrame, 'src', fullSrc, activeData);
+    } else {
+      setFrameSrc(srcFrame, fullSrc);
+    }
     updateSrcTitle(fullSrc);
     recordRecentVisit('source', fullSrc);
 
-    const activeData = getActiveData();
     if (autoPair && currentMode === 'split') {
       // In split mode, check if we should pair with its doc file
-      const srcClean = fullSrc.replace(/^src_view\//, '').split('#')[0];
       const verSrcToDoc = getActiveSrcToDoc(activeData);
       if (verSrcToDoc[srcClean]) {
         const pairedDoc = verSrcToDoc[srcClean];
