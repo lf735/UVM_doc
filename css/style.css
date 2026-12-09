@@ -12443,6 +12443,12 @@ html[data-show-other-versions="true"] .uvm-ver-absent-ghost {
   padding-left: 0.65rem;
 }
 
+html[data-show-other-versions="true"] .uvm-ver-absent-ghost .uvm-ver-absent-ghost {
+  opacity: 1;
+  border-left: none;
+  padding-left: 0;
+}
+
 html[data-show-other-versions="true"] tr.uvm-ver-absent-ghost {
   border-left: none;
   padding-left: 0;
@@ -12482,20 +12488,22 @@ html[data-show-other-versions="true"] tr.uvm-ver-absent-ghost .SEntry a {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+  font-family: var(--font-sans);
   font-size: 0.71rem;
   font-weight: 600;
+  font-style: normal;
+  line-height: 1.25;
+  letter-spacing: normal;
+  text-transform: none;
+  text-decoration: none;
+  white-space: nowrap;
+  box-sizing: border-box;
   padding: 0.12rem 0.48rem;
   border-radius: 999px;
   border: 1px solid var(--border-color);
   background: var(--surface-alt);
   color: var(--text-muted);
   vertical-align: middle;
-}
-
-.uvm-ver-badge-inline.is-added {
-  color: #047857;
-  border-color: rgba(4, 120, 87, 0.3);
-  background: rgba(16, 185, 129, 0.12);
 }
 
 .uvm-ver-badge-inline.is-changed {
@@ -12510,22 +12518,31 @@ html[data-show-other-versions="true"] tr.uvm-ver-absent-ghost .SEntry a {
   background: rgba(249, 115, 22, 0.12);
 }
 
-.uvm-ver-badge-inline.is-summary-pill {
-  font-size: 0.65rem;
-  padding: 0.05rem 0.38rem;
-  margin-left: 0.25rem;
-}
-
 .uvm-ver-ghost-pill {
   color: #b91c1c;
   border-color: rgba(220, 38, 38, 0.3);
   background: rgba(239, 68, 68, 0.1);
 }
 
-html[data-theme="dark"] .uvm-ver-badge-inline.is-added { color: #6ee7b7; }
+.uvm-ver-badge-inline.is-added,
+.uvm-ver-ghost-pill.is-added {
+  color: #047857;
+  border-color: rgba(4, 120, 87, 0.3);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.uvm-ver-badge-inline.is-summary-pill,
+.uvm-ver-ghost-pill.is-summary-pill {
+  font-size: 0.65rem;
+  padding: 0.05rem 0.38rem;
+  margin-left: 0.25rem;
+}
+
 html[data-theme="dark"] .uvm-ver-badge-inline.is-changed { color: #fcd34d; }
 html[data-theme="dark"] .uvm-ver-badge-inline.is-deprecated { color: #fdba74; }
 html[data-theme="dark"] .uvm-ver-ghost-pill { color: #fca5a5; }
+html[data-theme="dark"] .uvm-ver-badge-inline.is-added,
+html[data-theme="dark"] .uvm-ver-ghost-pill.is-added { color: #6ee7b7; }
 
 .nav-ver-badge.is-deprecated {
   color: #c2410c;

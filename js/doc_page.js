@@ -242,13 +242,15 @@
 
     const badges = [];
     if (!isPresent) {
-      const rem = topicEl.getAttribute('data-uvm-removed');
-      const since = topicEl.getAttribute('data-uvm-since');
+      const rem = topicEl.getAttribute('data-uvm-removed') || (topicEl.getAttribute('data-uvm-cls-removed') || '');
+      const since = topicEl.getAttribute('data-uvm-since') || (topicEl.getAttribute('data-uvm-cls-since') || '');
+      if (since) {
+        badges.push('<span class="uvm-ver-ghost-pill is-added" title="Not present in UVM ' + escapeHtml(verId) + ': introduced in UVM ' + escapeHtml(since) + '">Added in ' + escapeHtml(since) + '</span>');
+      }
       if (rem && (getVersionBit(rem) <= activeBit || verId !== 'uvm-1.2')) {
         badges.push('<span class="uvm-ver-ghost-pill" title="Not present in UVM ' + escapeHtml(verId) + ': removed in UVM ' + escapeHtml(rem) + '">' + DEPRECATED_ICON_SVG + 'Removed in ' + escapeHtml(rem) + '</span>');
-      } else if (since) {
-        badges.push('<span class="uvm-ver-ghost-pill" title="Not present in UVM ' + escapeHtml(verId) + ': introduced in UVM ' + escapeHtml(since) + '">Added in ' + escapeHtml(since) + '</span>');
-      } else {
+      }
+      if (!badges.length) {
         badges.push('<span class="uvm-ver-ghost-pill" title="Not present in UVM ' + escapeHtml(verId) + '">Not in ' + escapeHtml(verId) + '</span>');
       }
     } else {
@@ -424,7 +426,7 @@
         el.classList.remove('uvm-ver-hidden');
         el.classList.remove('uvm-ver-absent-ghost');
       }
-      if (el.classList.contains('CClass') || el.classList.contains('CMethod') || el.classList.contains('CFunction') || el.classList.contains('CMacro') || el.classList.contains('CVariable')) {
+      if (el.querySelector(':scope > .CTopic') || el.classList.contains('CTopic')) {
         formatInlineBadgesForTopic(el, ver, present, activeBit);
       }
     });
@@ -449,38 +451,121 @@
             sib.classList.remove('uvm-ver-hidden');
             sib.classList.add('uvm-ver-absent-ghost');
             sib.setAttribute('data-uvm-cls-inherited-hide', '1');
+            const cRem = clsEl.getAttribute('data-uvm-removed') || '';
+            const cSince = clsEl.getAttribute('data-uvm-since') || '';
+            if (cRem) sib.setAttribute('data-uvm-cls-removed', cRem);
+            else sib.removeAttribute('data-uvm-cls-removed');
+            if (cSince) sib.setAttribute('data-uvm-cls-since', cSince);
+            else sib.removeAttribute('data-uvm-cls-since');
+            if (sib.querySelector(':scope > .CTopic')) {
+              formatInlineBadgesForTopic(sib, ver, false, activeBit);
+            }
           } else if (sib.getAttribute('data-uvm-cls-inherited-hide') === '1') {
             sib.classList.remove('uvm-ver-hidden');
             sib.classList.remove('uvm-ver-absent-ghost');
             sib.removeAttribute('data-uvm-cls-inherited-hide');
+            sib.removeAttribute('data-uvm-cls-removed');
+            sib.removeAttribute('data-uvm-cls-since');
+            if (sib.querySelector(':scope > .CTopic')) {
+              formatInlineBadgesForTopic(sib, ver, true, activeBit);
+            }
           }
         }
         sib = sib.nextElementSibling;
       }
     });
 
-    // 1a. Mark all Summary rows whose element (or target topic) is removed in a later version
+    // 1a. Mark all Summary rows whose element (or target topic) is absent (ghost) or removed in a later version
+    const pageAbsent = !!(pageVmMask && ((pageVmMask & activeBit) === 0));
     document.querySelectorAll('.Summary .STable tr').forEach(function (tr) {
       const entryTd = tr.querySelector(':scope > .SEntry');
       if (!entryTd) return;
-      const oldPill = entryTd.querySelector('.uvm-summary-deprecated-pill');
-      if (oldPill) oldPill.remove();
-      if (tr.classList.contains('uvm-ver-hidden') || tr.classList.contains('uvm-ver-absent-ghost')) return;
-      let rem = tr.getAttribute('data-uvm-removed');
-      if (!rem) {
-        const link = entryTd.querySelector('a[data-target-id], a[href^="#"]');
-        if (link) {
-          const tid = (link.getAttribute('data-target-id') || (link.getAttribute('href') || '').replace(/^#/, '')).trim();
-          if (tid) {
-            let targetEl = null;
-            try {
-              targetEl = document.getElementById(tid) || document.querySelector('[data-anchor="' + CSS.escape(tid) + '"]');
-            } catch (e) { }
-            const host = targetEl ? targetEl.closest('[data-uvm-removed]') : null;
-            if (host) rem = host.getAttribute('data-uvm-removed');
-          }
+      entryTd.querySelectorAll('.uvm-summary-deprecated-pill, .uvm-summary-ghost-pill, .uvm-summary-added-pill').forEach(function (p) { p.remove(); });
+
+      let targetEl = null;
+      const link = entryTd.querySelector('a[data-target-id], a[href^="#"]');
+      if (link) {
+        const tid = (link.getAttribute('data-target-id') || (link.getAttribute('href') || '').replace(/^#/, '')).trim();
+        if (tid) {
+          try {
+            targetEl = document.getElementById(tid) || document.querySelector('[data-anchor="' + CSS.escape(tid) + '"]');
+          } catch (e) { }
         }
       }
+
+      if (!tr.hasAttribute('data-uvm-vm')) {
+        const targetHidden = !!(targetEl && (targetEl.classList.contains('uvm-ver-hidden') || targetEl.closest('.uvm-ver-hidden')));
+        const targetGhost = !!(targetEl && (targetEl.classList.contains('uvm-ver-absent-ghost') || targetEl.closest('.uvm-ver-absent-ghost')));
+        if (targetHidden || (pageAbsent && !showAll)) {
+          tr.classList.add('uvm-ver-hidden');
+          tr.classList.remove('uvm-ver-absent-ghost');
+          tr.setAttribute('data-uvm-tr-inherited-hide', '1');
+        } else if (targetGhost || (pageAbsent && showAll)) {
+          tr.classList.remove('uvm-ver-hidden');
+          tr.classList.add('uvm-ver-absent-ghost');
+          tr.setAttribute('data-uvm-tr-inherited-hide', '1');
+        } else if (tr.getAttribute('data-uvm-tr-inherited-hide') === '1') {
+          tr.classList.remove('uvm-ver-hidden');
+          tr.classList.remove('uvm-ver-absent-ghost');
+          tr.removeAttribute('data-uvm-tr-inherited-hide');
+        }
+      }
+
+      if (tr.classList.contains('uvm-ver-hidden')) return;
+
+      let rem = tr.getAttribute('data-uvm-removed') || '';
+      let since = tr.getAttribute('data-uvm-since') || '';
+      if ((!rem || !since) && targetEl) {
+        const hostRem = targetEl.closest('[data-uvm-removed], [data-uvm-cls-removed]');
+        if (!rem && hostRem) {
+          rem = hostRem.getAttribute('data-uvm-removed') || hostRem.getAttribute('data-uvm-cls-removed') || '';
+        }
+        const hostSince = targetEl.closest('[data-uvm-since], [data-uvm-cls-since]');
+        if (!since && hostSince) {
+          since = hostSince.getAttribute('data-uvm-since') || hostSince.getAttribute('data-uvm-cls-since') || '';
+        }
+      }
+      if (!rem && !since && pageAbsent && mainTopicEl) {
+        rem = mainTopicEl.getAttribute('data-uvm-removed') || '';
+        since = mainTopicEl.getAttribute('data-uvm-since') || '';
+      }
+
+      if (tr.classList.contains('uvm-ver-absent-ghost')) {
+        const ghostBadges = [];
+        if (since) {
+          ghostBadges.push('<span class="uvm-ver-ghost-pill is-added is-summary-pill uvm-summary-ghost-pill" title="Not present in UVM ' + escapeHtml(ver) + ': introduced in UVM ' + escapeHtml(since) + '">Added in ' + escapeHtml(since) + '</span>');
+        }
+        if (rem && (getVersionBit(rem) <= activeBit || ver !== 'uvm-1.2')) {
+          ghostBadges.push('<span class="uvm-ver-ghost-pill is-summary-pill uvm-summary-ghost-pill" title="Not present in UVM ' + escapeHtml(ver) + ': removed in UVM ' + escapeHtml(rem) + '">' + DEPRECATED_ICON_SVG + 'Removed in ' + escapeHtml(rem) + '</span>');
+        }
+        if (!ghostBadges.length) {
+          ghostBadges.push('<span class="uvm-ver-ghost-pill is-summary-pill uvm-summary-ghost-pill" title="Not present in UVM ' + escapeHtml(ver) + '">Not in ' + escapeHtml(ver) + '</span>');
+        }
+        ghostBadges.forEach(function (htmlStr) {
+          const tmp = document.createElement('span');
+          tmp.innerHTML = htmlStr;
+          if (tmp.firstChild) {
+            entryTd.appendChild(document.createTextNode(' '));
+            entryTd.appendChild(tmp.firstChild);
+          }
+        });
+        return;
+      }
+
+      if (ver !== 'uvm-1.2' && since) {
+        const addedPill = document.createElement('span');
+        addedPill.className = 'uvm-ver-badge-inline is-added is-summary-pill uvm-summary-added-pill';
+        if (since === ver) {
+          addedPill.title = 'Newly introduced in UVM ' + ver;
+          addedPill.textContent = 'Added in ' + ver;
+        } else {
+          addedPill.title = 'Available since UVM ' + since;
+          addedPill.textContent = 'Since ' + since;
+        }
+        entryTd.appendChild(document.createTextNode(' '));
+        entryTd.appendChild(addedPill);
+      }
+
       if (rem && getVersionBit(rem) > activeBit) {
         const pill = document.createElement('span');
         pill.className = 'uvm-ver-badge-inline is-deprecated is-summary-pill uvm-summary-deprecated-pill';

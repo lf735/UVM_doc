@@ -162,7 +162,7 @@ def verify() -> int:
         ]),
         ("js/doc_page.js", [
             "pageVmMask", "data-uvm-cls-inherited-hide", "data-uvm-details-hidden",
-            "data-uvm-row-synced", "data-uvm-sgroup-hidden",
+            "data-uvm-row-synced", "data-uvm-sgroup-hidden", "uvm-summary-ghost-pill",
         ]),
         ("scripts/build_docs.py", ["GLOBAL_DOC_ANCHOR_MAPS[rel_path]", "file_vm_map"]),
         ("css/style.css", [
