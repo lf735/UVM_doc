@@ -722,11 +722,13 @@ document.addEventListener('DOMContentLoaded', () => {
       : [];
     const totalVersCount = manifestVersions.length || availVers.length;
 
-    let verButtonsHtml = '<span class="muted">No compatible versions found in manifest.</span>';
-    if (availVers.length) {
+    const availSet = new Set(availVers.map(v => v.id));
+
+    let verButtonsHtml = '<span class="muted">No versions found in manifest.</span>';
+    if (manifestVersions.length) {
       const grouped = [];
       const groupMap = new Map();
-      availVers.forEach(v => {
+      manifestVersions.forEach(v => {
         const gLabel = v.standard || v.familyLabel || 'Other';
         if (!groupMap.has(gLabel)) {
           const entry = { label: gLabel, items: [] };
@@ -737,8 +739,15 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       verButtonsHtml = grouped.map(g => {
         const pills = g.items.map(v => {
-          const tip = v.releaseDate ? `${v.label || v.id} (${v.releaseDate})` : (v.label || v.id);
-          return `<button type="button" class="ver-btn" data-switch-ver="${escapeHtml(v.id)}" title="${escapeHtml(tip)}">${escapeHtml(v.shortLabel || v.label || v.id)}</button>`;
+          const isAvail = availSet.has(v.id);
+          const isCurrent = v.id === activeVersionId;
+          const dateSuffix = v.releaseDate ? ` (${v.releaseDate})` : '';
+          const tip = isAvail
+            ? `Switch to ${v.label || v.id}${dateSuffix}`
+            : `Not available in ${v.label || v.id}${dateSuffix}`;
+          const cls = ['ver-btn', isAvail ? 'is-available' : 'is-unavailable', isCurrent ? 'is-current' : ''].filter(Boolean).join(' ');
+          const attrs = isAvail ? `data-switch-ver="${escapeHtml(v.id)}"` : 'disabled aria-disabled="true"';
+          return `<button type="button" class="${cls}" ${attrs} title="${escapeHtml(tip)}">${escapeHtml(v.shortLabel || v.label || v.id)}</button>`;
         }).join('');
         return `<div class="ver-group">
           <div class="ver-group-label">${escapeHtml(g.label)}</div>
@@ -803,7 +812,12 @@ document.addEventListener('DOMContentLoaded', () => {
     padding: 0.28rem 0.6rem; border-radius: 7px; font-size: 0.78rem; font-weight: 500;
     cursor: pointer; transition: border-color 0.15s, background 0.15s, color 0.15s;
   }
-  .ver-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-bg); }
+  .ver-btn.is-available:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-bg); }
+  .ver-btn.is-unavailable {
+    opacity: 0.42; color: var(--muted); background: transparent;
+    border-style: dashed; text-decoration: line-through; cursor: not-allowed;
+  }
+  .ver-btn.is-current { border-color: var(--amber-border); }
   .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; padding-top: 1rem; border-top: 1px solid var(--border); }
   .action-btn {
     display: inline-flex; align-items: center; gap: 0.45rem;
