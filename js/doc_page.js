@@ -252,10 +252,6 @@
         badges.push('<span class="uvm-ver-ghost-pill" title="Not present in UVM ' + escapeHtml(verId) + '">Not in ' + escapeHtml(verId) + '</span>');
       }
     } else {
-      const rem = topicEl.getAttribute('data-uvm-removed');
-      if (rem && getVersionBit(rem) > activeBit) {
-        badges.push('<span class="uvm-ver-badge-inline is-deprecated" title="Deprecated: removed in UVM ' + escapeHtml(rem) + '">' + DEPRECATED_ICON_SVG + 'Removed in ' + escapeHtml(rem) + '</span>');
-      }
       if (verId !== 'uvm-1.2') {
         const since = topicEl.getAttribute('data-uvm-since');
         if (since === verId) {
@@ -263,6 +259,12 @@
         } else if (since) {
           badges.push('<span class="uvm-ver-badge-inline is-added" title="Available since UVM ' + escapeHtml(since) + '">Since ' + escapeHtml(since) + '</span>');
         }
+      }
+      const rem = topicEl.getAttribute('data-uvm-removed');
+      if (rem && getVersionBit(rem) > activeBit) {
+        badges.push('<span class="uvm-ver-badge-inline is-deprecated" title="Deprecated: removed in UVM ' + escapeHtml(rem) + '">' + DEPRECATED_ICON_SVG + 'Removed in ' + escapeHtml(rem) + '</span>');
+      }
+      if (verId !== 'uvm-1.2') {
 
         const rawIeee = topicEl.getAttribute('data-uvm-ieee-map');
         if (rawIeee) {

@@ -705,14 +705,17 @@ document.addEventListener('DOMContentLoaded', () => {
     let reasonText = kind === 'doc'
       ? `This documentation page is not available in ${verLabel}.`
       : `This source file is not available in ${verLabel}.`;
-    let badgeHtml = '';
+    const pillParts = [];
+    if (metaInfo.since) {
+      pillParts.push(`<span class="pill pill-added">Added in ${escapeHtml(metaInfo.since)}</span>`);
+    }
     if (metaInfo.removedIn && (getVersionBit(metaInfo.removedIn) <= activeVersionBit || activeVersionId !== 'uvm-1.2')) {
       reasonText = `Removed in UVM ${metaInfo.removedIn} — not present in ${verLabel}.`;
-      badgeHtml = `<span class="pill pill-removed">Removed in ${escapeHtml(metaInfo.removedIn)}</span>`;
+      pillParts.push(`<span class="pill pill-removed">Removed in ${escapeHtml(metaInfo.removedIn)}</span>`);
     } else if (metaInfo.since) {
       reasonText = `Added in UVM ${metaInfo.since} — not yet present in ${verLabel}.`;
-      badgeHtml = `<span class="pill pill-added">Added in ${escapeHtml(metaInfo.since)}</span>`;
     }
+    const badgeHtml = pillParts.join('');
 
     const manifestVersions = (getVersionsManifest() && Array.isArray(getVersionsManifest().versions))
       ? getVersionsManifest().versions
