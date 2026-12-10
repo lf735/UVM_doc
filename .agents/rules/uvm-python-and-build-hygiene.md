@@ -21,3 +21,6 @@ description: Python build pipeline, AST/NaturalDocs parsing, Windows PowerShell,
    - Exclude build-only files (`*.sqlite`, `data/version_diffs.json`, `data/uvm_source_database.json`, `versions/*/data/*.json`, duplicate `rag_embeddings_all-minilm-l6-v2.bin`, `scripts/`, `docs/`, `uvm-versions/logs`) from `.github/workflows/deploy.yml` `_site` staging to stay well under the 600 MB Pages limit.
 5. **Git Moves & Renames**:
    - Always use `git mv` when moving or renaming tracked files or directories (if `.git/index.lock` is blocked by the sandbox, retry `git mv` with `BypassSandbox: true` rather than falling back to `Move-Item` / `mv`).
+6. **No Local Paths or Personal Data**:
+   - Never write absolute local filesystem paths (`C:\Users\...`, `file:///c:/...`, `/home/<user>/...`), local usernames, emails, hostnames, or personal data in any project file, documentation, skill, spec, or script (always use repository-relative paths or `Path(__file__).resolve()`).
+   - Never stage or commit `scratch/`, `__pycache__/`, `*.pyc`, or temporary debug files into Git.
