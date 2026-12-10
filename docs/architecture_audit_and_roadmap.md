@@ -1,7 +1,9 @@
 # Audit Architectural & Plan de Mise en Œuvre — UVM 1.2 Interactive Documentation
 
 > **Date de l'audit** : 12 novembre 2026  
-> **Périmètre analysé** : Shell SPA (`index.html`, `js/`), feuilles de styles (`css/`), générateurs et suites de tests (`scripts/`), pipeline CI/CD (`.github/workflows/deploy.yml`), et spécifications (`PRODUCT_SPEC_AND_METHODOLOGY.md`).
+> **Périmètre analysé** : Shell SPA (`index.html`, `js/`), feuilles de styles (`css/`), générateurs et suites de tests (`scripts/`), pipeline CI/CD (`.github/workflows/deploy.yml`), et spécifications (`spec/PRODUCT_SPEC_AND_METHODOLOGY.md`).
+>
+> **Statut d'avancement (Décembre 2026)** : Les **Phases 1 à 4** sont **terminées** (`requirements-ci.txt`, contrôles CI et `scripts/run_tests.py` avec 14 suites, `_pendingNav` + `scrollAck`, routeur `postMessage` unifié, chargement paresseux de `js/uvm_symbol_quick.js`, synchronisation de `spec/PRODUCT_SPEC_AND_METHODOLOGY.md`). La **Phase 5** est largement réalisée (`js/app_utils.js`, `js/app_modals.js`, `js/code_studio.js`, `js/doc_page.js`, `js/example_page.js`, `@layer` dans `css/style.css`, gabarits `scripts/templates/`). Le contenu ci-dessous conserve l'état initial de l'audit de novembre 2026 à titre de référence historique.
 
 ---
 
@@ -41,7 +43,7 @@
    - `deploy.yml` exécute `pip install fastembed` sans fichier `requirements-ci.txt` épinglé.
 2. **Désynchronisation `docs_view/`** :
    - 174 fichiers dans `docs_view/` sont modifiés localement (migration des ancres `#doc-nav-item-X` vers `#uvm_barrier.new`, etc. suite à la mise à jour de `build_docs.py`) et doivent être commités pour refléter l'état du générateur.
-3. **Références fantômes dans `PRODUCT_SPEC_AND_METHODOLOGY.md`** :
+3. **Références fantômes dans `spec/PRODUCT_SPEC_AND_METHODOLOGY.md`** :
    - La check-list et le diagramme (§4 / §4.1) citent `verify_architecture.py` et `verify_image_features.py` alors que ces scripts n'existent pas dans `scripts/`.
 
 #### B. Bugs et risques Runtime Frontend (`js/`)
@@ -75,7 +77,7 @@
 **Objectif** : Rendre le dépôt propre et fiabiliser immédiatement la pipeline GitHub Pages.
 
 1. **Synchroniser les artefacts versionnés** :
-   - Vérifier et committer `.gitignore`, les mises à jour documentaires (`README.md`, `PRODUCT_SPEC_AND_METHODOLOGY.md`, `LESSONS_LEARNED.md`), le retrait de `js/doc_topics/` et `js/uvm_symbol_quick.js` de l'index Git, ainsi que les 174 fichiers `docs_view/` régénérés.
+   - Vérifier et committer `.gitignore`, les mises à jour documentaires (`README.md`, `spec/PRODUCT_SPEC_AND_METHODOLOGY.md`), le retrait de `js/doc_topics/` et `js/uvm_symbol_quick.js` de l'index Git, ainsi que les 174 fichiers `docs_view/` régénérés.
 2. **Mettre à jour `.github/workflows/deploy.yml` et `scripts/run_deploy_pipeline.py`** :
    - Ajouter le contrôle d'existence et de non-vacuité de `js/uvm_symbol_quick.js` et `js/doc_topics/*.js` après `build_docs.py`.
    - Créer `requirements-ci.txt` (ex. `fastembed`, `numpy`) et l'utiliser dans `deploy.yml`.
@@ -127,7 +129,7 @@
      8. `verify_stepper_calibration.py`
    - Affiche un récapitulatif `[PASS/FAIL]` et retourne un code de sortie non nul en cas d'échec.
 2. **Brancher `scripts/run_tests.py` dans `.github/workflows/deploy.yml`** (après `build_docs.py`).
-3. **Mettre à jour `PRODUCT_SPEC_AND_METHODOLOGY.md`** :
+3. **Mettre à jour `spec/PRODUCT_SPEC_AND_METHODOLOGY.md`** :
    - Retirer les références fantômes `verify_architecture.py` et `verify_image_features.py` ou pointer vers `scripts/run_tests.py`.
 4. **Critère de validation** : `python scripts/run_tests.py` retourne `0` localement et sur GitHub Actions.
 

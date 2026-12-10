@@ -2,7 +2,7 @@
 
 Bienvenue dans le guide d'utilisation de la **Recherche en Langage Naturel & IA Locale** du portail documentaire UVM 1.2.
 
-Cette fonctionnalité vous permet de formuler vos questions comme vous les poseriez à un expert UVM, de rechercher par concepts ou par cas d'usage réels, plutôt que de devoir connaître par cœur le nom exact d'une classe ou d'une méthode.
+Cette fonctionnalité vous permet de formuler vos questions comme vous les poseriez à un expert UVM, de rechercher par concepts ou par cas d'usage réels, plutôt que de devoir connaître par cœur le nom exact d'une classe ou d'une méthode. Les résultats sont automatiquement filtrés selon la version UVM active (UVM 1.2 ou IEEE 1800.2-2017 / 2020).
 
 ---
 

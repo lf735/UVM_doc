@@ -12,23 +12,23 @@ Ready for local browsing (including `file:///`) and automated continuous deploym
   - **Unified Single-Doc Overlay (`docs_view/`)** across all **10 official Accellera UVM releases** (`1.2` default, `2017-0.9/1.0/1.1`, `2020-1.0/1.1/2.0/3.0/3.1/3.2`) using a 10-bit version bitmask (`vm`) for instant live in-place switching, dynamic signature/parent swapping, optional **"Show other versions"** ghost mode, and **10 dedicated `src_view/` trees** (`src_view/` + `versions/<id>/src_view/`).
   - Hybrid IEEE 1800.2 documentation combining SystemVerilog/C AST extraction (including package-level functions & added macros), NaturalDocs/Markdown prose formatting (`uvm_prose_bridge.py`), Accellera annotations (`@uvm-ieee`, `@uvm-accellera`, `@uvm-contrib`, `@uvm-compat`), and clearly badged UVM 1.2 inherited prose (Apache 2.0).
   - Interactive **Compare Versions (API Diff)** explorer (`compare_versions.html` / `#/compare`) with signature diffs, regex/subsystem/tag filters, and direct source deep links.
-  - Enriched **UVM 1.2 → IEEE 1800.2 Migration Guide** (`migration_guide.html` / `#/migration`) featuring a 4-step migration roadmap, `localStorage`-persisted interactive checklist, before/after SystemVerilog patterns (`uvm_policy`, `uvm_init()`, `uvm_config_db`, `uvm_compat_pkg` from `compat/README.md`), known IEEE deviations summary, and live-searchable AST diff tables (classes, 19 inheritance changes, 71 signature diffs, removed/added methods & macros).
+  - Enriched **UVM 1.2 → IEEE 1800.2 Migration Guide** (`migration_guide.html` / `#/migration`) featuring a 4-step migration roadmap, `localStorage`-persisted interactive checklist, before/after SystemVerilog patterns (`uvm_policy`, `uvm_init()`, `uvm_config_db`, `uvm_compat_pkg` from `compat/README.md`), known IEEE deviations summary, and live-searchable AST diff tables (48 added / 15 removed classes, 19 inheritance changes, 139 signature diffs, removed/added methods & macros).
   - Dedicated **Release Notes & IEEE 1800.2 Deviations** explorer (`release_notes.html` / `#/release-notes`) extracting all 9 Accellera `README.md` Mantis errata tables, `DEVIATIONS.md` entries, and upstream reporting guidelines, plus clickable **`IEEE Deviation`** badges (and ephemeral explanatory popovers on all `@uvm-*` / lifecycle badges) directly on affected APIs.
-  - Unified **Search / Index A-Z (`6,116` items)**, **Quick Symbols (`uvm_symbol_quick.js`)**, and **RAG V2 (`data/rag_*`, `4,753` chunks)** strictly filtered client-side to the active version (`vm` bitmask, including top-level functions and inherited RAG resolutions), plus shared **Interactive Tutorial** & **39 Example Studios**.
+  - Unified **Search / Index A-Z (`6,113` items)**, **Quick Symbols (`uvm_symbol_quick.js`: 377 classes, 1,234 macros, 1,394 methods)**, and **RAG V2 (`data/rag_*`)** strictly filtered client-side to the active version (`vm` bitmask, including top-level functions and inherited RAG resolutions), plus shared **Interactive Tutorial** & **39 Example Studios**.
 - **Dynamic Interactive Web Portal**: Fast, responsive layout with single-page navigation and deep-linking.
 - **Interactive UVM 1.2 Step-by-Step Tutorial Course (13 Chapters)**:
   - Guided progression from verification fundamentals (V-Cycle, Architect / Designer / Verifier role split, Stimuli / Checks / Metrics separation) through minimal stimuli to production techniques (Factory, Scoreboard, SVA, Coverage, Layered & Virtual Sequences, Callbacks, Report Catcher, Phasing/Heartbeat, RAL, TLM-2.0 Sockets, DPI-C, and Vertical Reuse).
   - Interactive Cytoscape.js architecture diagrams, Mermaid sequence/flow diagrams, `diff2html` incremental diffs, self-check quizzes with `localStorage` progress tracking, and a **4-in-1 Dynamic Capstone Explorer** with layer build-up replay and click-back navigation.
   - Contextual `← Back to Tutorial` return navigation whenever jumping into reference docs or example studios.
 - **Interactive UVM 1.2 Examples Studio**:
-  - Full interactive integration of all **38 official Accellera UVM 1.2 example suites** (309 source files across `uvm-1.2/examples/`).
+  - Full interactive integration of **39 Accellera UVM 1.2 example suites** across `uvm-1.2/examples/`.
   - **Multi-File Code Studio**: Tabbed viewer across all project files with syntax highlighting, line anchors (`#Lxx`), and clickable UVM class references.
   - **Clickable UVM Symbols & Disambiguation Popover**: Enriched tokenization across all studios for UVM macros, types, methods, and constants with static context inference (owner/base class detection). When clicking ambiguous methods implemented across multiple classes, an interactive popover enables instant direct navigation to the exact class documentation.
   - **Visual Flow Stepper**: Interactive step-by-step execution timeline on the 5 pillar examples (*Phases, Objections, TLM-1 FIFO, TLM-2 Non-Blocking, RAL Primer*) with topology highlighting, synchronous code focusing, and terminal log inspection.
   - **Simulation Console**: Tabbed execution commands for Questa, VCS, and Xcelium with authentic Accellera UVM report simulation logs and severity filters.
   - **Dual File & Archive Downloads**: 1-click download of individual raw files or client-side ZIP archive creation for complete project suites.
   - **Bidirectional Linking**: Reference documentation pages feature contextual *"💡 Practical Example"* callouts linking directly into the interactive studios.
-- **Interactive Inherited Class Members View**: Complete ancestor hierarchy display on class documentation pages (`docs_view`) showing all inherited tasks and functions, dynamic instant search filtering, method signatures, argument lists, and direct links to parent documentation.
+- **Interactive Inherited Class Members View**: Complete ancestor hierarchy display on class documentation pages (`docs_view`) showing all inherited tasks and functions in a unified oldest-to-newest list, with method signatures, version-aware ghost status, and direct links to exact parent definitions (`anc::member`).
 - **AST-Augmented API & DPI Coverage**: Automatic completion of missing public APIs (`Additional APIs`), macros, orphan classes, and `uvm_dpi` SV↔C bindings from the SystemVerilog/C AST, collapsible `Internal / Implementation Details` sections for `m_*` symbols integrated into the TOC, and direct source links for undocumented members.
 - **Interactive Wildcard Variant Resolver (`uvm_*_port / export / imp`)**: Integrated variant selector inside the floating breadcrumb pill to resolve wildcard TLM1 documentation pages into any of the 63 concrete implementations (updating headings, cross-references, asterisk-list blocks, TOC, copy-link anchors, and direct source links), plus an interactive disambiguation popover when clicking wildcard source links in `_*_` mode.
 - **Deep Anchor Navigation & Auto-Expansion**: Intelligent auto-expansion of collapsed containers (inherited methods sections, `<details>`, derived classes cards) when navigating via anchor hashes, symbol clicks, or cross-frame `postMessage` requests.
@@ -62,11 +62,17 @@ UVM_doc/
 │   └── style.css             # Unified stylesheet (theme variables, syntax colors, layout)
 ├── js/
 │   ├── app.js                # Core SPA application (router, search, theme, split view)
+│   ├── app_modals.js         # Search modal, Search Pilot & image zoom modal controllers
+│   ├── app_utils.js          # URL normalization & shared SPA helpers
+│   ├── code_studio.js        # On-demand Monaco Editor, find widget & quick-info hover
+│   ├── compare_versions.js   # Cross-version API diff explorer controller
 │   ├── doc_page.js           # Shared controller for docs_view reference pages
 │   ├── example_page.js       # Controller for interactive example studios & ZIP downloads
+│   ├── home.js               # Landing page workspace & recent items controller
+│   ├── page_common.js        # Shared iframe controller (TOC, ScrollSpy, anchors, badges)
+│   ├── rag_engine.js         # Client-side RAG & vector similarity search engine
 │   ├── tutorial_page.js      # Controller for modular tutorial, Cytoscape, Mermaid, diff2html & quizzes
 │   ├── tutorial_meta.js      # Generated tutorial manifest for home.html progress & featured cards
-│   ├── rag_engine.js         # Client-side RAG & vector similarity search engine
 │   └── search_data.js        # Generated index (untracked, built at deployment & locally)
 ├── scripts/
 │   ├── build_docs.py         # Python build script generating unified docs_view, 10 src_view trees, and nav data
@@ -84,7 +90,7 @@ UVM_doc/
 │   ├── build_uvm_source_db.py # Python parser extracting classes, methods, overrides, and macros
 │   ├── generate_quick_symbols.py # Unified symbol extractor with vm masks, methods, constants & parentByVer
 │   ├── query_uvm_db.py       # Interactive CLI explorer tool for terminal navigation
-│   ├── run_tests.py          # Unified test runner executing all 13 verification suites
+│   ├── run_tests.py          # Unified test runner executing all 14 verification suites
 │   ├── syntax_highlighter.py # Unified high-fidelity tokenizer for SystemVerilog, UVM, C/DPI & Makefiles
 │   ├── test_syntax_highlighter.py # Automated unit test suite for syntax tokenization & clickable symbols
 │   ├── verify_code_editor_tools.py # Verification suite for code editor tools & clickable UVM symbols
@@ -221,7 +227,7 @@ For comprehensive technical specifications, user guides, reverse-engineered arch
 - **[RAG Technical Specification & Architecture](spec/RAG_SPECIFICATION.md)**: Comprehensive specification of the client-side 2-level hierarchical RAG, intent catalog embedding enrichment, vector cosine similarity pipeline, and hybrid ranking.
 - **[RAG V2 Architecture Specification](spec/RAG_V2_ARCHITECTURE_SPEC.md)**: Graph-enhanced client-side RAG V2 architecture leveraging the UVM source database.
 - **[RAG User Guide (Recherche en Langage Naturel)](docs/RAG_USER_GUIDE.md)**: End-user handbook on using the AI natural language search, query examples by verification domain, interpreting deep-link results, and settings customization.
-- **[Product Specification & Engineering Methodology](spec/PRODUCT_SPEC_AND_METHODOLOGY.md)**: Reverse-engineered specification, `postMessage` protocol catalog, 15 engineering rules, and 3-level verification strategy.
+- **[Product Specification & Engineering Methodology](spec/PRODUCT_SPEC_AND_METHODOLOGY.md)**: Reverse-engineered specification, `postMessage` protocol catalog, 17 engineering rules, and 3-level verification strategy.
 - **[Workspace Rules & Skills](.agents/)**: Engineering invariants ([`.agents/rules/`](.agents/rules/)) and domain runbooks/post-mortems ([`.agents/skills/`](.agents/skills/)) covering CSS `@layer`/scroll isolation, SPA/`file://` `postMessage`, SV highlighting/Monaco, multi-version build/overlay, and client-side RAG.
 
 ---
