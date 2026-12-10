@@ -3558,24 +3558,28 @@ window.PageCommon = (function () {
   function initAll() {
     initTheme();
     initLinks();
-    initCodeBlocks();
-    initDiagramZoom();
-    initDiagramModeToggle();
     initBreadcrumbs();
-    initScrollAnchor();
     initVersionContextBanner();
-    initBadgeTooltips();
 
     if (document.getElementById('doc-toc-sidebar')) {
       initTOC();
     }
     initWildcardVariantController();
-    if (document.querySelector('.CTitle, .STitle, .IHeading')) {
-      initHeadingAnchors();
-    }
 
     const studio = initCodeStudio();
     currentStudioController = studio;
+
+    // Yield to browser paint/input before initializing secondary interactive enhancements (reduces TBT/INP)
+    setTimeout(function () {
+      initCodeBlocks();
+      initDiagramZoom();
+      initDiagramModeToggle();
+      initScrollAnchor();
+      initBadgeTooltips();
+      if (document.querySelector('.CTitle, .STitle, .IHeading')) {
+        initHeadingAnchors();
+      }
+    }, 0);
 
     // Source Notes File Badge click -> switch file in Code Studio
     const notesBadge = document.querySelector('.notes-file-badge');

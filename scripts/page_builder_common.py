@@ -5,12 +5,8 @@ Universal, reusable component library and HTML page shell generator.
 Shared by scripts/build_docs.py, scripts/build_examples.py, and any future page generators.
 """
 
-import os
 import re
 import html
-import json
-import posixpath
-import markdown as md_lib
 from pathlib import Path
 from collections import OrderedDict
 from functools import lru_cache
@@ -813,7 +809,7 @@ def render_diagram_card(src: str, title: str, svg_html: Optional[str] = None) ->
         body = (
             f'<div class="doc-diagram-svg-wrap" title="Click to zoom">{svg_html}</div>\n'
             f'    <img src="{src}" class="doc-diagram-img doc-diagram-legacy-img" '
-            f'alt="{escaped_title} (Classic)" title="Click to zoom" loading="lazy" hidden>'
+            f'alt="{escaped_title} (Classic)" title="Click to zoom" loading="lazy" decoding="async" hidden>'
         )
         switch_html = (
             '<div class="doc-diagram-mode-switch" role="group" aria-label="Diagram view mode">\n'
@@ -833,7 +829,7 @@ def render_diagram_card(src: str, title: str, svg_html: Optional[str] = None) ->
 
     return f'''<figure class="doc-diagram-card">
   <div class="doc-diagram-body">
-    <img src="{src}" class="doc-diagram-img" alt="{escaped_title}" title="Click to zoom" loading="lazy">
+    <img src="{src}" class="doc-diagram-img" alt="{escaped_title}" title="Click to zoom" loading="lazy" decoding="async">
   </div>
   <figcaption class="doc-diagram-caption">{escaped_title}</figcaption>
 </figure>'''
@@ -891,7 +887,7 @@ def render_html_shell(
     if extra_scripts:
         scripts_list.extend(extra_scripts)
 
-    scripts_markup = "\n  ".join([f'<script src="{s}"></script>' for s in scripts_list])
+    scripts_markup = "\n  ".join([f'<script src="{s}" defer></script>' for s in scripts_list])
 
     # Payloads markup
     payloads_markup = ""

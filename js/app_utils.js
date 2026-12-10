@@ -415,7 +415,29 @@
     } catch (e) { }
   }
 
+  function syncModalBackgroundInert() {
+    const searchModal = document.getElementById('search-modal');
+    const imageModal = document.getElementById('image-zoom-modal');
+    const aiConsentModal = document.getElementById('ai-consent-modal');
+    const settingsModal = document.getElementById('search-settings-modal');
+    const anyOpen = Boolean(
+      (searchModal && searchModal.classList.contains('open')) ||
+      (imageModal && imageModal.classList.contains('open')) ||
+      (aiConsentModal && aiConsentModal.style.display === 'flex') ||
+      (settingsModal && settingsModal.style.display === 'flex')
+    );
+    const targets = [
+      document.querySelector('.app-header'),
+      document.querySelector('.app-layout'),
+      document.getElementById('search-nav-bar')
+    ];
+    targets.forEach(el => {
+      if (el) el.inert = anyOpen;
+    });
+  }
+
   global.UvmAppUtils = {
+    syncModalBackgroundInert,
     stripVersionPrefix,
     extractVersionFromUrl,
     resolveVersionUrl,

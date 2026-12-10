@@ -6,6 +6,7 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   // Elements
+  let cachedViewportWidth = window.innerWidth;
   const appContainer = document.getElementById('app-container');
   const docFrame = document.getElementById('doc-frame');
   const srcFrame = document.getElementById('src-frame');
@@ -609,22 +610,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     walkCats(targetData.categories);
     return foundInCat;
-  }
-
-  function resolveEquivalentDocInData(canonicalDocUrl, targetData, targetLabel, targetVerId, targetVerBit) {
-    if (!canonicalDocUrl || !targetData) return 'docs_view/overviews/intro-txt.html';
-    const [pathOnly] = canonicalDocUrl.split('#');
-    const docClean = pathOnly.replace(/^docs_view\//, '');
-    if (docExistsInVersion(canonicalDocUrl, targetData, targetVerId, targetVerBit)) {
-      return canonicalDocUrl;
-    }
-    const stem = (docClean.split('/').pop() || '').replace(/-svh\.html$|-sv\.html$|\.html$/, '');
-    const nodes = (targetData.classHierarchy && targetData.classHierarchy.nodes) || {};
-    if (stem && nodes[stem] && nodes[stem].doc && isItemInVersion(nodes[stem], targetVerBit)) {
-      return nodes[stem].doc;
-    }
-    showVersionToast(`${stem || docClean} is not present in ${targetLabel} — showing overview.`);
-    return 'docs_view/overviews/intro-txt.html';
   }
 
   function sourceExistsInTree(tree, srcClean) {
@@ -1246,7 +1231,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function setViewMode(mode, updateHistory = true) {
-    if (window.innerWidth <= 860 && mode === 'split') {
+    if (cachedViewportWidth <= 860 && mode === 'split') {
       mode = 'docs';
     }
     if (currentMode === mode && !updateHistory) return;
@@ -3884,11 +3869,19 @@ document.addEventListener('DOMContentLoaded', () => {
         // Switch to corresponding mode
         if (mode === 'ai') {
           if (!modalAiEnabled) {
-            if (window.UVMRagEngine && !window.UVMRagEngine.hasConsent()) {
-              openAiConsentModal();
-              return;
-            }
-            toggleAiSearchMode(true, { skipSearch: true });
+            handleAiToggle(true, { skipSearch: true }).then((activated) => {
+              if (!activated) return;
+              if (searchInput) {
+                searchInput.value = query;
+                adjustSearchInputHeight();
+              }
+              if (modalSearchClear) modalSearchClear.style.display = query ? 'inline-flex' : 'none';
+              if (modalRecentSearches) modalRecentSearches.style.display = 'none';
+              if (searchResults) searchResults.style.display = 'block';
+              executeSearch(query);
+              focusSearchInput(false);
+            });
+            return;
           }
         } else {
           if (modalAiEnabled) {
@@ -4008,9 +4001,39 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(applyFocus, 50);
   }
 
+  let lastFocusedBeforeSearch = null;
+  let ragEngineLoadPromise = null;
+
+  function ensureRagEngineLoaded() {
+    if (window.UVMRagEngine) return Promise.resolve(window.UVMRagEngine);
+    if (ragEngineLoadPromise) return ragEngineLoadPromise;
+    ragEngineLoadPromise = new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = 'js/rag_engine.js?v=2.4';
+      s.async = true;
+      s.onload = () => {
+        if (window.UVMRagEngine && typeof window.UVMRagEngine.setVersion === 'function') {
+          window.UVMRagEngine.setVersion(activeVersionId, activeVersionBit);
+        }
+        updateRagVersionBadge();
+        resolve(window.UVMRagEngine || null);
+      };
+      s.onerror = () => resolve(null);
+      document.head.appendChild(s);
+    });
+    return ragEngineLoadPromise;
+  }
+
   function openSearchModal(options = {}) {
     if (!searchModal) return;
+    ensureRagEngineLoaded();
+    if (!searchModal.classList.contains('open')) {
+      lastFocusedBeforeSearch = document.activeElement;
+    }
     searchModal.classList.add('open');
+    if (window.UvmAppUtils && window.UvmAppUtils.syncModalBackgroundInert) {
+      window.UvmAppUtils.syncModalBackgroundInert();
+    }
 
     const shouldPreserve = options.preserveSession || (activeSearchSession.isActive && activeSearchSession.query);
     if (shouldPreserve && activeSearchSession.query) {
@@ -4062,12 +4085,19 @@ document.addEventListener('DOMContentLoaded', () => {
   function closeSearchModal() {
     if (!searchModal) return;
     searchModal.classList.remove('open');
+    if (window.UvmAppUtils && window.UvmAppUtils.syncModalBackgroundInert) {
+      window.UvmAppUtils.syncModalBackgroundInert();
+    }
     if (modalAiLoading) modalAiLoading.style.display = 'none';
     if (modalSearchPrompts) modalSearchPrompts.style.display = 'none';
     if (searchResults) searchResults.style.display = 'block';
     if (modalRecentSearches) modalRecentSearches.style.display = 'none';
     if (window.UVMRagEngine) {
       window.UVMRagEngine.unloadPipeline();
+    }
+    if (lastFocusedBeforeSearch && typeof lastFocusedBeforeSearch.focus === 'function' && document.contains(lastFocusedBeforeSearch)) {
+      lastFocusedBeforeSearch.focus();
+      lastFocusedBeforeSearch = null;
     }
   }
 
@@ -4193,18 +4223,30 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  async function handleAiToggle(forceEnable, toggleOpts) {
+    const wantEnable = typeof forceEnable === 'boolean' ? forceEnable : !modalAiEnabled;
+    if (wantEnable) {
+      await ensureRagEngineLoaded();
+      if (window.UVMRagEngine && !window.UVMRagEngine.hasConsent()) {
+        openAiConsentModal();
+        return false;
+      }
+    }
+    toggleAiSearchMode(forceEnable, toggleOpts);
+    return true;
+  }
+
   if (modalSearchAi) {
     modalSearchAi.addEventListener('click', () => {
-      if (!modalAiEnabled && window.UVMRagEngine && !window.UVMRagEngine.hasConsent()) {
-        openAiConsentModal();
-      } else {
-        toggleAiSearchMode();
-      }
+      handleAiToggle();
     });
   }
 
   if (modalSearchSettings) {
-    modalSearchSettings.addEventListener('click', openSearchSettingsModal);
+    modalSearchSettings.addEventListener('click', async () => {
+      await ensureRagEngineLoaded();
+      openSearchSettingsModal();
+    });
   }
 
   if (aiConsentClose) aiConsentClose.addEventListener('click', closeAiConsentModal);
@@ -4499,11 +4541,7 @@ document.addEventListener('DOMContentLoaded', () => {
         executeSearch(searchInput.value);
       } else if (e.key === 'n' && e.altKey) {
         e.preventDefault();
-        if (!modalAiEnabled && window.UVMRagEngine && !window.UVMRagEngine.hasConsent()) {
-          openAiConsentModal();
-        } else {
-          toggleAiSearchMode();
-        }
+        handleAiToggle();
       } else if (e.key === 'Escape') {
         if (searchInput.value.length > 0) {
           e.preventDefault();
@@ -5247,7 +5285,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function updatePaneExpandButtons(mode) {
-    const isMobileView = window.innerWidth <= 860;
+    const isMobileView = cachedViewportWidth <= 860;
     const expandSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9" /><polyline points="9 21 3 21 3 15" /><line x1="21" y1="3" x2="14" y2="10" /><line x1="3" y1="21" x2="10" y2="14" /></svg>';
     const splitSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><line x1="12" y1="3" x2="12" y2="21" /></svg>';
     const codeSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></svg>';
@@ -5283,10 +5321,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Ensure mobile viewports never stay in split mode on resize and keep pane toggle icons in sync
   window.addEventListener('resize', () => {
-    if (window.innerWidth > 860 && sidebar && sidebar.classList.contains('open')) {
+    cachedViewportWidth = window.innerWidth;
+    if (cachedViewportWidth > 860 && sidebar && sidebar.classList.contains('open')) {
       setMobileSidebarOpen(false);
     }
-    if (window.innerWidth <= 860 && currentMode === 'split') {
+    if (cachedViewportWidth <= 860 && currentMode === 'split') {
       setViewMode('docs', false);
     } else {
       updatePaneExpandButtons(currentMode);
@@ -5294,21 +5333,27 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Prevent the outer app shell from ever scrolling (e.g. via iframe anchor/fragment navigation or scrollIntoView)
+  let shellScrollRafPending = false;
   function resetShellScroll(ev) {
-    if (window.scrollY !== 0 || window.scrollX !== 0) {
-      window.scrollTo(0, 0);
-    }
-    if (document.documentElement.scrollTop !== 0) {
-      document.documentElement.scrollTop = 0;
-    }
-    if (document.body && document.body.scrollTop !== 0) {
-      document.body.scrollTop = 0;
-    }
     const targetEl = ev && ev.target ? ev.target : null;
-    if (targetEl && targetEl.matches && targetEl.matches('.app-layout, .app-viewport, .pane')) {
-      if (targetEl.scrollTop !== 0) targetEl.scrollTop = 0;
-      if (targetEl.scrollLeft !== 0) targetEl.scrollLeft = 0;
-    }
+    if (shellScrollRafPending) return;
+    shellScrollRafPending = true;
+    requestAnimationFrame(() => {
+      shellScrollRafPending = false;
+      if (window.scrollY !== 0 || window.scrollX !== 0) {
+        window.scrollTo(0, 0);
+      }
+      if (document.documentElement.scrollTop !== 0) {
+        document.documentElement.scrollTop = 0;
+      }
+      if (document.body && document.body.scrollTop !== 0) {
+        document.body.scrollTop = 0;
+      }
+      if (targetEl && targetEl.matches && targetEl.matches('.app-layout, .app-viewport, .pane')) {
+        if (targetEl.scrollTop !== 0) targetEl.scrollTop = 0;
+        if (targetEl.scrollLeft !== 0) targetEl.scrollLeft = 0;
+      }
+    });
   }
 
   window.addEventListener('scroll', resetShellScroll, { passive: true });

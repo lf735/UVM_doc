@@ -4,7 +4,6 @@ Verification script for Global Search Enhancement and Docked Search Pilot Bar.
 Asserts index.html markup, css/style.css selectors, and js/app.js integration.
 """
 
-import sys
 import re
 from pathlib import Path
 

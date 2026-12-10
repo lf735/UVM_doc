@@ -152,6 +152,9 @@
       void imageZoomModal.offsetWidth;
       imageZoomModal.classList.add('open');
       imageZoomModal.setAttribute('aria-hidden', 'false');
+      if (global.UvmAppUtils && global.UvmAppUtils.syncModalBackgroundInert) {
+        global.UvmAppUtils.syncModalBackgroundInert();
+      }
 
       imageModalImg.onload = () => {
         fitImageToViewport(false);
@@ -168,6 +171,9 @@
       imageZoomModal.setAttribute('aria-hidden', 'true');
       imageZoomModal.style.pointerEvents = 'none';
       imageZoomModal.style.display = 'none';
+      if (global.UvmAppUtils && global.UvmAppUtils.syncModalBackgroundInert) {
+        global.UvmAppUtils.syncModalBackgroundInert();
+      }
       isPanning = false;
       activePointers.clear();
       setStageAnimated(false);
@@ -485,12 +491,18 @@
       if (!aiConsentModal) return;
       renderAiModelList(aiConsentModelList, true);
       aiConsentModal.style.display = 'flex';
+      if (global.UvmAppUtils && global.UvmAppUtils.syncModalBackgroundInert) {
+        global.UvmAppUtils.syncModalBackgroundInert();
+      }
       if (aiConsentConfirm) aiConsentConfirm.focus();
     }
 
     function closeAiConsentModal() {
       if (!aiConsentModal) return;
       aiConsentModal.style.display = 'none';
+      if (global.UvmAppUtils && global.UvmAppUtils.syncModalBackgroundInert) {
+        global.UvmAppUtils.syncModalBackgroundInert();
+      }
       if (searchInput) searchInput.focus();
     }
 
@@ -510,12 +522,18 @@
       }
       updateCacheStatusUI();
       searchSettingsModal.style.display = 'flex';
+      if (global.UvmAppUtils && global.UvmAppUtils.syncModalBackgroundInert) {
+        global.UvmAppUtils.syncModalBackgroundInert();
+      }
       if (searchSettingsDone) searchSettingsDone.focus();
     }
 
     function closeSearchSettingsModal() {
       if (!searchSettingsModal) return;
       searchSettingsModal.style.display = 'none';
+      if (global.UvmAppUtils && global.UvmAppUtils.syncModalBackgroundInert) {
+        global.UvmAppUtils.syncModalBackgroundInert();
+      }
       if (searchInput) searchInput.focus();
     }
 

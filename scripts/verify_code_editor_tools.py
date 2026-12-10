@@ -10,8 +10,6 @@ Checks:
 - Symbol dictionary integrity
 """
 
-import os
-import re
 import json
 from pathlib import Path
 

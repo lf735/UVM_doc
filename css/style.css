@@ -343,7 +343,9 @@
     padding: 0.45rem 0.85rem;
     color: var(--text-muted);
     cursor: pointer;
+    font-family: inherit;
     font-size: 0.875rem;
+    text-align: left;
     white-space: nowrap;
     transition: all 0.15s ease;
   }
@@ -671,6 +673,7 @@
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior: contain;
+    scrollbar-gutter: stable;
     scroll-behavior: smooth;
     padding: 0.35rem 0;
   }
@@ -1075,6 +1078,7 @@
     grid-row: 3;
     min-width: 0;
     max-width: 960px;
+    scrollbar-gutter: stable;
     padding-bottom: 60vh;
   }
 
@@ -4787,6 +4791,10 @@
     cursor: pointer;
     padding: 0.2rem 0.5rem;
     border-radius: 100px;
+    background: transparent;
+    border: none;
+    font-family: inherit;
+    text-align: left;
     transition: background 0.15s ease;
     user-select: none;
   }
@@ -11613,13 +11621,17 @@
   border-radius: 999px;
   border: 1px solid var(--border-color);
   background: var(--primary-light);
-  color: var(--primary);
+  color: #174ea6;
   font-size: 0.76rem;
   font-weight: 600;
   font-family: var(--font-sans);
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   white-space: nowrap;
+}
+
+html[data-theme="dark"] .version-switcher-btn {
+  color: #8ab4f8;
 }
 
 .version-switcher-btn:hover,
@@ -12701,4 +12713,50 @@ a.uvm-src-link-disabled {
   text-decoration: none;
   color: inherit;
 }
+}
+
+/* ==========================================================================
+   Web Standards & Accessibility (WCAG 2.2 / Core Web Vitals / Baseline)
+   ========================================================================== */
+.skip-link {
+  position: fixed;
+  top: -120px;
+  left: 12px;
+  z-index: 10000;
+  padding: 0.55rem 0.9rem;
+  background: var(--primary, #1a73e8);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 6px;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.noscript-banner {
+  padding: 0.75rem 1rem;
+  background: #fef3c7;
+  color: #78350f;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-bottom: 1px solid #f59e0b;
+}
+
+.doc-main-content .inherited-methods-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
+}
+
+.icon-btn,
+.search-nav-btn {
+  min-width: 24px;
+  min-height: 24px;
 }
