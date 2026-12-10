@@ -27,7 +27,7 @@ description: >-
 
 ## Validation
 
-```powershell
+```bash
 python scripts/verify_examples.py
 python scripts/verify_example_logs.py
 python scripts/verify_source_notes.py
@@ -35,5 +35,5 @@ python scripts/verify_stepper_calibration.py
 python scripts/verify_tutorial.py
 ```
 
-## Reference Post-Mortems
-For detailed case studies (RAG embeddings/TypedArrays/graph, Visual Flow Steppers, symbolic UVM simulator `uvm_sim_trace.py`), see [references/lessons.md](./references/lessons.md).
+## Reference Guides
+- [rag-and-examples.md](./references/rag-and-examples.md) — Client-side RAG (`TypedArrays`, `rag_graph.json`, OOP heuristics), Visual Flow Steppers, symbolic UVM simulator ([uvm_sim_trace.py](../../../scripts/uvm_sim_trace.py)), and `src_view/examples/`.

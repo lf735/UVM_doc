@@ -37,10 +37,12 @@ Run steps in dependency order (or use `scripts/run_deploy_pipeline.py`):
 ## Validation
 
 Run the full 14-suite test runner:
-```powershell
+```bash
 python scripts/run_tests.py
 ```
-Verify `14/14 suites passed` (including `verify_multiversion.py` and `verify_example_logs.py`) and ensure `.github/workflows/deploy.yml` keeps `_site` well below 600 MB.
+Verify `14/14 suites passed` (including [verify_multiversion.py](../../../scripts/verify_multiversion.py) and [verify_example_logs.py](../../../scripts/verify_example_logs.py)) and ensure [deploy.yml](../../../.github/workflows/deploy.yml) keeps `_site` well below 600 MB.
 
-## Reference Post-Mortems
-For detailed case studies and historical root-cause analyses (NaturalDocs anchors, Windows/PowerShell traps, CI/LF, multi-version overlay, release notes), see [references/lessons.md](./references/lessons.md).
+## Reference Guides
+- [ast-and-naturaldocs.md](./references/ast-and-naturaldocs.md) — NaturalDocs 2014 modernization, `CSection` vs `CClass`, `typedef class`, comment extraction, inherited member aggregation.
+- [overlay-and-release-docs.md](./references/overlay-and-release-docs.md) — 10-release overlay architecture, `bestDoc` fallback, 1.2/1800.2 renderers, release notes.
+- [build-and-ci.md](./references/build-and-ci.md) — Windows/PowerShell traps, CI `bs4` hygiene, `serve.py`, `_site` GitHub Pages packaging.

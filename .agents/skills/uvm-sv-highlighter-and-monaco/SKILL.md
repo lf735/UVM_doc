@@ -28,11 +28,12 @@ description: >-
 
 ## Validation
 
-```powershell
+```bash
 python scripts/test_syntax_highlighter.py
 python scripts/verify_code_editor_tools.py
 python scripts/verify_code_containers.py
 ```
 
-## Reference Post-Mortems
-For detailed case studies (tokenizers, ligatures, sticky gutters, Monaco height collapse, ambiguous SV methods), see [references/lessons.md](./references/lessons.md).
+## Reference Guides
+- [sv-highlighter.md](./references/sv-highlighter.md) — SystemVerilog/C/Makefile tokenizers, clickable `<span>` tokens, static disambiguation.
+- [code-studio-and-monaco.md](./references/code-studio-and-monaco.md) — Unified code containers, sticky toolbars & gutters, ligatures, dual-mode Monaco IDE.

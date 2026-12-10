@@ -1,33 +1,33 @@
-# Detailed Post-Mortems & Technical Traps (uvm-rag-and-examples-studio)
+# Client-Side RAG, Example Studios & Symbolic UVM Simulator
 
-## 9. Architecture RAG Client-Side (Embeddings Vectoriels & Transformers.js)
 
-### 9.1 Découpage Sémantique Enrichi (*Contextual Retrieval*)
+
+## Architecture RAG Client-Side (Embeddings Vectoriels & Transformers.js)
+
+### Découpage Sémantique Enrichi (*Contextual Retrieval*)
 - Pour un corpus technique structuré (comme la documentation de l'IEEE 1800 UVM), un découpage naïf en blocs de caractères détruit le sens (signatures tronquées, méthodes isolées de leur classe).
 - **Règle** : Chaque segment doit être injecté d'un en-tête contextuel :
   `[UVM 1.2 Method] [{class_name}::{method_name}] Class: {class_name}. Category: {category}.`
   Cela permet aux modèles d'embedding de comprendre immédiatement le contexte parent sans devoir augmenter artificiellement la taille du chunk.
 
-### 9.2 Calcul Vectoriel Instantané en TypedArrays
+### Calcul Vectoriel Instantané en TypedArrays
 - Pour 2 500 segments et un vecteur de dimension 384 :
   - Stocker les données sous forme de fichier binaire brut `Float32Array` contigu (`rag_embeddings.bin`) ne pèse que 3,8 Mo (contre > 15 Mo en JSON textuel).
   - Le chargement en mémoire se fait via `new Float32Array(arrayBuffer)` en 0 ms.
   - Le produit scalaire (similarité cosinus) sur 2 500 vecteurs en JavaScript s'exécute en **moins de 3 millisecondes** grâce aux optimisations SIMD des moteurs V8 modernes.
 
-### 9.3 Gestion du Cycle de Vie Mémoire (RAM vs Disque)
+### Gestion du Cycle de Vie Mémoire (RAM vs Disque)
 - Les modèles WASM/ONNX peuvent rapidement consommer 60 à 150 Mo de RAM dans le processus du navigateur.
 - **Règle** : Dissocier strictement le stockage persistant sur disque (géré par la `Cache API`) de l'instance en mémoire vive (RAM).
   - La RAM du modèle est libérée dès la fermeture de la modale de recherche ou après 3 minutes d'inactivité via `session.release()`.
   - Au rechargement, le modèle se réinstancie depuis le cache disque local sans aucun appel réseau.
 
-### 9.4 Extraits Intelligents (*Smart Snippets*) sans Surcharge
+### Extraits Intelligents (*Smart Snippets*) sans Surcharge
 - Plutôt que d'exécuter un modèle NLP lourd pour générer des résumés, le système découpe le segment en phrases via regex et calcule la densité de pertinence textuelle uniquement sur le **Top 10** des résultats au moment de l'affichage (< 2 ms).
 
 ---
 
----
-
-## 29. Recalibrage du Visual Flow Stepper, Synchronisation des Logs et Animations Visuelles
+## Recalibrage du Visual Flow Stepper, Synchronisation des Logs et Animations Visuelles
 
 ### Le Symptôme Observé
 > *"Le Visual Flow Stepper est générique et déconnecté du but réel du test ; de plus, la ligne de log concernée n'est pas mise en évidence dans le terminal."*
@@ -44,9 +44,7 @@
 
 ---
 
----
-
-## 36. Le Piège du `scrollIntoView()` sur les Onglets du Code Studio & Stabilité du Walkthrough
+## Le Piège du `scrollIntoView()` sur les Onglets du Code Studio & Stabilité du Walkthrough
 
 ### Le Symptôme Observé
 > *"Lors de certaines transitions d'étapes dans le Test Scenario Walkthrough, la page saute brutalement vers le Code Studio ; de plus, les schémas se redimensionnent selon leur contenu et les animations sont trop rapides ou bouclent à l'infini."*
@@ -65,9 +63,7 @@
 
 ---
 
----
-
-## 38. Le Piège des Sources d'Exemple Synthétiques (`srcdoc` / `exfile`) vs Pages `src_view/examples/` Réelles
+## Le Piège des Sources d'Exemple Synthétiques (`srcdoc` / `exfile`) vs Pages `src_view/examples/` Réelles
 
 ### Le Symptôme Observé
 > *"Ouvrir un fichier depuis un exemple doit l'afficher dans une vue source standard (avec Split View sur grand écran, switch de vue sur mobile, et mise à jour d'URL identique aux `src_view/` classiques)."*
@@ -83,9 +79,7 @@
 
 ---
 
----
-
-## 43. Le Piège du RAG Plat & des Heuristiques Non Calibrées sur Documentation POO (`build_rag_embeddings.py`, `rag_engine.js`)
+## Le Piège du RAG Plat & des Heuristiques Non Calibrées sur Documentation POO (`build_rag_embeddings.py`, `rag_engine.js`)
 
 ### Le Symptôme Observé
 > *"Un RAG plat sur HTML NaturalDocs rate l'héritage POO ; inversement, des priors additifs trop agressifs, des `context_header` surchargés ou l'indexation de `docs_view/index/` dégradent fortement la pertinence des résultats."*
@@ -104,9 +98,7 @@
 
 ---
 
----
-
-## 47. Le Piège du Pas à Pas Ligne par Ligne, du Simulateur Symbolique UVM et du Rendu Markdown (`uvm_sim_trace.py`, `example_page.js`, `build_examples.py`)
+## Le Piège du Pas à Pas Ligne par Ligne, du Simulateur Symbolique UVM et du Rendu Markdown (`uvm_sim_trace.py`, `example_page.js`, `build_examples.py`)
 
 ### Les Symptômes Observés
 1. **Logs génériques et faux `UVM_FATAL [NOVIF]`** : 34 des 39 exemples affichaient un log générique ; un simple extracteur regex émettait les gardes d'erreur (`if (!uvm_config_db::get(...)) uvm_fatal("NOVIF")`), cassait `$sformatf(...)` multi-lignes, mélangeait `raise_objection` avant `run_phase()` et polluait la console avec `[PH_TRACE]`/`[OBJTN]`.
@@ -118,7 +110,5 @@
 - **Séparation Console vs Walkthrough ([build_examples.py](../../../../scripts/build_examples.py), [example_page.js](../../../../js/example_page.js))** : seuls les vrais messages (`RNTST`, `` `uvm_info ``, `$display`) vont dans `#terminal-body`, tandis que les jalons `phase`/`objection` sont tissés dans `executionTrace` sans vol de focus sur les logs.
 - **Barre flottante & UI ([page_builder_common.py](../../../../scripts/page_builder_common.py), [app.js](../../../../js/app.js), [css/style.css](../../../../css/style.css))** : barre flottante iconique (`#stepper-sticky-bar`) avec décalage dynamique `.has-search-pilot` via `postMessage`, gouttière élargie à `58px` avec `.code-step-marker` en `position: absolute`, et réinitialisation (`resetStepperMode`) ramenant à la première ligne exécutable.
 - **Rendu Markdown natif** : adoption directe de `markdown-it-py` (`MarkdownIt("commonmark", {"breaks": True, "html": True}).enable(["table", "strikethrough"])`) dans `build_examples.py`, avec styles CSS natifs pour `h1`–`h4`, `ul`, `ol`, `blockquote`, `pre` et `table` sous `.source-notes-body`.
-
----
 
 ---

@@ -228,7 +228,7 @@ For comprehensive technical specifications, user guides, reverse-engineered arch
 - **[RAG V2 Architecture Specification](spec/RAG_V2_ARCHITECTURE_SPEC.md)**: Graph-enhanced client-side RAG V2 architecture leveraging the UVM source database.
 - **[RAG User Guide (Recherche en Langage Naturel)](docs/RAG_USER_GUIDE.md)**: End-user handbook on using the AI natural language search, query examples by verification domain, interpreting deep-link results, and settings customization.
 - **[Product Specification & Engineering Methodology](spec/PRODUCT_SPEC_AND_METHODOLOGY.md)**: Reverse-engineered specification, `postMessage` protocol catalog, 17 engineering rules, and 3-level verification strategy.
-- **[Workspace Rules & Skills](.agents/)**: Engineering invariants ([`.agents/rules/`](.agents/rules/)) and domain runbooks/post-mortems ([`.agents/skills/`](.agents/skills/)) covering CSS `@layer`/scroll isolation, SPA/`file://` `postMessage`, SV highlighting/Monaco, multi-version build/overlay, and client-side RAG.
+- **[Agent Rules & Skills](AGENTS.md)**: Universal cross-harness engineering invariants ([`AGENTS.md`](AGENTS.md)) and domain runbooks/guides ([`.agents/skills/`](.agents/skills/)) covering CSS `@layer`/scroll isolation, SPA/`file://` `postMessage`, SV highlighting/Monaco, multi-version build/overlay, and client-side RAG.
 
 ---
 

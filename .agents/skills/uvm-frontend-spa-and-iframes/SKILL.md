@@ -29,10 +29,19 @@ description: >-
    - `uvm_symbol_quick.js` is NOT eagerly included in iframes; `PageCommon.ensureUvmSymbolsLoaded()` reuses `window.parent.UVM_SYMBOLS` or injects the script lazily.
    - Root breadcrumb links inside iframes must use `target="_top"` or `postMessage` (`openDocView`) to prevent iframe-in-iframe recursion.
    - `window.__UVM_ACTIVE_VERSION__` in `js/app.js` holds the active version metadata object; child frames (`js/home.js`, `js/doc_page.js`) read `__UVM_ACTIVE_VERSION__.id`.
+4. **TOC, ScrollSpy & Inherited Integration (`js/page_common.js`, `js/doc_page.js`)**:
+   - Scope `topSummaryEl` and `inhSecInMain` strictly to `#MainTopic` / `#doc-nav-main` and track `processedSummaries` so multi-class pages never duplicate `Summary` in the TOC.
+   - Reset `currentGroup = null` upon encountering `.CClass` or `.CSection` *before* skipping `.uvm-ver-hidden` blocks.
+   - Guard `hashchange` / `load` binding and initial `handleHashNav()` with `window._uvmTocHashHandlersBound` so TOC rebuilds (`initInheritedMethodsExplorer`, `applyActiveVersion`) never re-scroll or leak listeners.
+   - In `scrollToElement()`, finish immediately when `distance <= 6` instead of locking ScrollSpy; in `updateScrollSpy()`, activate `lastVisibleItem` at bottom of page; sync URL/parent (`syncUrlAndParentDocNav`) on inherited TOC clicks and propagate `isGhost` to `.doc-toc-link.uvm-nav-absent-ghost`.
+5. **Content & Summary Badge Parity (`js/doc_page.js`)**:
+   - Run `formatInlineBadgesForTopic()` on any `[data-uvm-vm]` element containing `.CTopic` (not a hardcoded class subset that omits `CPort`/`CGroup`).
+   - Propagate `uvm-ver-hidden` / `uvm-ver-absent-ghost` to `.Summary .STable tr` rows without `data-uvm-vm` via their target `#Content` topic (including `data-uvm-cls-*` and `pageAbsent`).
+   - Render lifecycle (`Added in`, `Since`, `Changed in`, `Removed in`, `Not in`), `@uvm-*`, `IEEE Deviation`, and `Internal` badges in both Content and Summary (including `@uvm-compat` fallback on ghosted entries).
 
 ## Validation
 
-```powershell
+```bash
 python scripts/verify_js_syntax.py
 python scripts/verify_shell_layout.py
 python scripts/verify_search_pilot.py
@@ -40,5 +49,8 @@ python scripts/verify_home_page.py
 python scripts/verify_inherited_members.py
 ```
 
-## Reference Post-Mortems
-For detailed case studies (modal pointer-events, scrollend/checkAndCorrectScroll, Search Pilot, Split View, TOC/ScrollSpy, TLM1 wildcards, Lighthouse/WCAG), see [references/lessons.md](./references/lessons.md).
+## Reference Guides
+- [navigation-and-iframes.md](./references/navigation-and-iframes.md) — Cross-frame `postMessage`, Split View pairing, inherited members, TLM1 wildcards.
+- [toc-and-anchors.md](./references/toc-and-anchors.md) — Smooth scrolling, `scrollend`/`checkAndCorrectScroll`, TOC/ScrollSpy, `%60` macro & retracted anchors.
+- [search-and-modals.md](./references/search-and-modals.md) — Search Pilot, Regex safety, modal `pointer-events` triple-lock, Tutorial/SVG zoom panels.
+- [performance-and-wcag.md](./references/performance-and-wcag.md) — Lighthouse Desktop/Mobile audits, lazy-loading, CLS `content-visibility`, forced reflows, WCAG 2.2 AA & `inert`.

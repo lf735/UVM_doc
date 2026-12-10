@@ -19,7 +19,7 @@ Activate this skill whenever:
 
 1. **Collect Ground-Truth Metrics from the Repo**:
    - Count suites in `scripts/run_tests.py` (`TEST_SUITES`) and run it to observe exact pass counts (`14/14`) and per-suite assertion counts (`test_syntax_highlighter.py`, `verify_examples.py`, `verify_code_editor_tools.py`, `verify_code_containers.py`, `verify_example_logs.py`).
-   - List top-level `js/*.js` files, `.agents/rules/*.md`, `.agents/skills/*/SKILL.md`, and `scripts/*.py` generators.
+   - List top-level `js/*.js` files, `AGENTS.md`, `.agents/skills/*/SKILL.md`, and `scripts/*.py` generators.
    - Check `.github/workflows/deploy.yml` for current CI steps and `_site` tar exclusions.
 2. **Detect Drift in Documentation**:
    - Compare `spec/PRODUCT_SPEC_AND_METHODOLOGY.md` (architecture diagram, Rules 1–17, Section 4 check-list) and `README.md` against the ground truth.
@@ -30,7 +30,7 @@ Activate this skill whenever:
 
 ## Validation
 
-```powershell
+```bash
 python scripts/run_tests.py
 ```
-Confirm all assertions pass and every referenced file/script path in `spec/PRODUCT_SPEC_AND_METHODOLOGY.md` exists on disk.
+Confirm all assertions pass and every referenced file/script path in [PRODUCT_SPEC_AND_METHODOLOGY.md](../../../spec/PRODUCT_SPEC_AND_METHODOLOGY.md) exists on disk.
