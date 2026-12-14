@@ -579,6 +579,17 @@ document.addEventListener('DOMContentLoaded', () => {
     updateHash();
   }
 
+  function openAboutPage() {
+    const targetUrl = 'about.html';
+    currentDocUrl = targetUrl;
+    if (currentMode === 'source' || currentMode === 'split') {
+      setViewMode('docs', false);
+    }
+    setFrameSrc(docFrame, targetUrl);
+    updateDocTitle(targetUrl);
+    updateHash();
+  }
+
   function docExistsInVersion(canonicalDocUrl, targetData, targetVerId, targetVerBit) {
     if (!canonicalDocUrl || !targetData) return false;
     const [pathOnly] = canonicalDocUrl.split('#');
@@ -1747,7 +1758,17 @@ document.addEventListener('DOMContentLoaded', () => {
       openMigrationPage(e.data.anchor || '');
     } else if (e.data.type === 'openReleaseNotes') {
       openReleaseNotesPage(e.data.anchor || '');
-    } else if (e.data.type === 'openHome') {
+    } else if (e.data.type === 'openAboutView') {
+      openAboutPage();
+    } else if (e.data.type === 'openBugReportModal') {
+      if (bugReportModalController) bugReportModalController.open();
+    } else if (e.data.type === 'escapePressed') {
+      if (bugReportModalController && bugReportModalController.isCaptureMode()) {
+        bugReportModalController.cancelCaptureMode();
+      } else if (bugReportModalController && bugReportModalController.isOpen()) {
+        bugReportModalController.close();
+      }
+    } else if (e.data.type === 'openHome' || e.data.type === 'openHomeView') {
       loadDoc('home.html');
     } else if (e.data.type === 'toggleShowOtherVersions') {
       setShowOtherVersions(typeof e.data.showOtherVersions === 'boolean' ? e.data.showOtherVersions : !showOtherVersions);
@@ -1770,6 +1791,14 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && bugReportModalController && bugReportModalController.isCaptureMode()) {
+      bugReportModalController.cancelCaptureMode();
+      return;
+    }
+    if (e.key === 'Escape' && bugReportModalController && bugReportModalController.isOpen()) {
+      bugReportModalController.close();
+      return;
+    }
     if (e.key === 'Escape' && document.body.classList.contains('tut-panel-fullscreen-overlay')) {
       document.body.classList.remove('tut-panel-fullscreen-overlay');
       try {
@@ -1806,6 +1835,14 @@ document.addEventListener('DOMContentLoaded', () => {
       updateDocTitle(targetUrl);
       return;
     }
+    if (hash.startsWith('#/about')) {
+      const targetUrl = 'about.html';
+      currentDocUrl = targetUrl;
+      setViewMode('docs', false);
+      setFrameSrc(docFrame, targetUrl);
+      updateDocTitle(targetUrl);
+      return;
+    }
     // Handle versioned routes: #/v/<versionSlug>/...
     const verMatch = hash.match(/^#\/v\/([^/]+)(\/.*)?$/);
     if (verMatch) {
@@ -1816,7 +1853,7 @@ document.addEventListener('DOMContentLoaded', () => {
         await switchVersion(targetVer, { preservePage: false, updateUrl: false });
       }
       hash = '#' + rest;
-    } else if (activeVersionId !== 'uvm-1.2' && !hash.startsWith('#/compare') && !hash.startsWith('#/migration') && !hash.startsWith('#/release-notes')) {
+    } else if (activeVersionId !== 'uvm-1.2' && !hash.startsWith('#/compare') && !hash.startsWith('#/migration') && !hash.startsWith('#/release-notes') && !hash.startsWith('#/about')) {
       await switchVersion('uvm-1.2', { preservePage: false, updateUrl: false });
     }
 
@@ -1977,6 +2014,8 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (currentDocUrl && currentDocUrl.startsWith('release_notes.html')) {
       const anc = currentDocUrl.split('#')[1] || '';
       nextHash = `#${verPrefix}/release-notes` + (anc ? '#' + anc : '');
+    } else if (currentDocUrl === 'about.html') {
+      nextHash = '#/about';
     } else if (currentMode === 'split') {
       const isExample = currentDocUrl.includes('examples_view/');
       const isTutorial = currentDocUrl.includes('tutorial_view/');
@@ -2105,6 +2144,8 @@ document.addEventListener('DOMContentLoaded', () => {
       docPaneTitle.textContent = 'UVM 1.2 → IEEE 1800.2 Migration Guide';
     } else if (url && url.startsWith('release_notes.html')) {
       docPaneTitle.textContent = 'UVM Release Notes & IEEE 1800.2 Deviations';
+    } else if (url === 'about.html') {
+      docPaneTitle.textContent = 'About & Methodology — UVM Interactive Explorer';
     } else if (url.includes('examples_view/')) {
       const clean = url.replace('examples_view/', '').replace('.html', '').split('#')[0];
       docPaneTitle.textContent = `Example: ${clean}`;
@@ -4125,6 +4166,35 @@ document.addEventListener('DOMContentLoaded', () => {
   const closeAiConsentModal = searchModalsController ? searchModalsController.closeAiConsentModal : () => { };
   const openSearchSettingsModal = searchModalsController ? searchModalsController.openSearchSettingsModal : () => { };
   const closeSearchSettingsModal = searchModalsController ? searchModalsController.closeSearchSettingsModal : () => { };
+
+  const bugReportModalController = window.UvmBugReportModal
+    ? window.UvmBugReportModal.init({
+      getContext: () => ({
+        versionId: activeVersionId,
+        hash: window.location.hash || '#/home',
+        mode: currentMode,
+        docUrl: currentDocUrl,
+        srcUrl: currentSrcUrl,
+        theme: document.documentElement.getAttribute('data-theme') || 'light',
+        viewport: window.innerWidth + 'x' + window.innerHeight
+      }),
+      onSubmitted: (msg) => showVersionToast(msg)
+    })
+    : null;
+
+  const aboutBtn = document.getElementById('about-btn');
+  if (aboutBtn) {
+    aboutBtn.addEventListener('click', () => {
+      openAboutPage();
+    });
+  }
+
+  const bugReportBtn = document.getElementById('bug-report-btn');
+  if (bugReportBtn) {
+    bugReportBtn.addEventListener('click', () => {
+      if (bugReportModalController) bugReportModalController.open(bugReportBtn);
+    });
+  }
 
   function updateRagVersionBadge() {
     const badge = document.getElementById('rag-version-badge');

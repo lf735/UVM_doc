@@ -10,7 +10,7 @@ Ce guide vous accompagne pour naviguer, interroger et exploiter la base de donn�
 
 | Fichier | Format | Rôle & Usage |
 | :--- | :--- | :--- |
-| **[uvm_database_explorer.html](uvm_database_explorer.html)** | HTML / SPA | **Explorateur Web interactif autonome** : navigation dans l'arbre d'héritage, matrice des méthodes redéfinies, dictionnaire de macros et liaisons DPI. Double-cliquable sous `file://`. |
+| **[uvm_database_explorer.html](uvm_database_explorer.html)** | HTML / SPA | **Explorateur Web interactif autonome** : navigation dans l'arbre d'héritage, matrice des méthodes redéfinies, dictionnaire de macros et liaisons DPI. |
 | **[scripts/query_uvm_db.py](scripts/query_uvm_db.py)** | Script Python | **Outil CLI d'interrogation du terminal** : recherche instantanée de classes, méthodes, redéfinitions, macros, fichiers et liaisons DPI. |
 | **[scripts/build_uvm_source_db.py](scripts/build_uvm_source_db.py)** | Script Python | **Générateur / Parseur de la base** : analyse les 155 sources et reconstruit l'ensemble des bases de données JSON, SQLite et JS. |
 | **[data/uvm_source_database.json](data/uvm_source_database.json)** | JSON (5.55 Mo) | **Base de données principale** : hiérarchique, bidirectionnelle et indexée, idéale pour l'intégration dans des scripts Python/JS ou des pipelines RAG. |
@@ -168,10 +168,8 @@ py -3 scripts/query_uvm_db.py search objection
 L'application [uvm_database_explorer.html](uvm_database_explorer.html) est une interface Web Single Page Application (SPA) moderne et autonome conçue selon les directives Material Design / Google Developers.
 
 ### 3.1 Comment l'Ouvrir ?
-1. **Mode Local Direct (`file://`)** :
-   Double-cliquez simplement sur [uvm_database_explorer.html](uvm_database_explorer.html) dans l'explorateur Windows ou ouvrez-le dans Chrome, Edge ou Opera. Grâce au bundle synchrone `data/uvm_source_database.js`, aucune restriction CORS ne bloque le chargement.
-2. **Mode Serveur Web Local (`http://`)** :
-   Si vous disposez d'un serveur local :
+1. **Mode Serveur Web Local (`http://`)** :
+   Lancez un serveur HTTP local :
    ```powershell
    py -3 -m http.server 8000
    ```

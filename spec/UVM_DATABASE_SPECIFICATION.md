@@ -19,7 +19,7 @@ Le portail documentaire UVM 1.2 fournit historiquement une documentation HTML st
 2. **Double persistance structurée** :
    - Format **JSON** (`data/uvm_source_database.json`) : modèle hiérarchique et bidirectionnel avec index inversés de recherche rapide.
    - Format **SQLite** (`data/uvm_source_database.sqlite`) : schéma relationnel 3NF normalisé avec indexations pour requêtes SQL analytiques.
-   - Format **JavaScript Bundle** (`data/uvm_source_database.js`) : chargement synchrone (`window.UVM_SOURCE_DATABASE`) pour exécution locale sous protocole `file://` sans contrainte CORS.
+   - Format **JavaScript Bundle** (`data/uvm_source_database.js`) : chargement synchrone (`window.UVM_SOURCE_DATABASE`) pour exécution autonome côté navigateur sans serveur applicatif.
 3. **Hiérarchie bidirectionnelle stricte** :
    - Fichiers : inclusions sortantes (`includes`) et inclusions entrantes (`included_by`).
    - Classes : ascendance complète (`ancestors`), parent direct (`parent`), enfants directs (`children`), descendance totale (`descendants`), et profondeur (`depth`).
@@ -63,7 +63,7 @@ flowchart TD
     subgraph Storage["4. Persistance des Données (data/)"]
         JSONDB[("uvm_source_database.json\n(5.55 Mo - Hiérarchique & Indexé)")]
         SQLITEDB[("uvm_source_database.sqlite\n(2.11 Mo - Relational 3NF & Index SQL)")]
-        JSDB[("uvm_source_database.js\n(5.59 Mo - Standalone file:// Runtime)")]
+        JSDB[("uvm_source_database.js\n(5.59 Mo - Standalone Browser Runtime)")]
         DPIDB[("uvm_dpi_database.json\n(24 Ko - SV <-> C Bindings)")]
     end
 

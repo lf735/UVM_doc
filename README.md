@@ -2,7 +2,7 @@
 
 A modern, dynamic web documentation platform and SystemVerilog source code explorer covering **Accellera UVM 1.2** (default) as well as all **9 official IEEE 1800.2-2017 and IEEE 1800.2-2020 Accellera releases** (`2017-0.9`, `2017-1.0`, `2017-1.1`, `2020-1.0`, `2020-1.1`, `2020-2.0`, `2020-3.0`, `2020-3.1`, `2020-3.2`).
 
-Ready for local browsing (including `file:///`) and automated continuous deployment to **GitHub Pages**.
+Ready for local HTTP browsing and automated continuous deployment to **GitHub Pages**.
 
 ---
 
@@ -104,7 +104,7 @@ UVM_doc/
 ├── data/
 │   ├── uvm_source_database.json # Complete hierarchical, bidirectional & indexed database (5.55 MB)
 │   ├── uvm_source_database.sqlite # Relational 3NF SQLite database with indexes (2.11 MB)
-│   ├── uvm_source_database.js   # Browser JS bundle for local file:// execution (5.59 MB)
+│   ├── uvm_source_database.js   # Browser JS bundle for standalone client-side execution (5.59 MB)
 │   └── uvm_dpi_database.json    # Dedicated DPI SystemVerilog <-> C bindings database (24 KB)
 ├── docs_view/                # Modernized, responsive UVM 1.2 reference HTML pages
 ├── examples_view/            # 39 interactive UVM 1.2 multi-file example studios

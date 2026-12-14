@@ -28,6 +28,7 @@ TEST_SUITES = [
     ("Stepper Calibration & Log Sync", "verify_stepper_calibration.py"),
     ("Example Log Integrity (39 Suites)", "verify_example_logs.py"),
     ("Multi-Version Architecture & Diffs", "verify_multiversion.py"),
+    ("About Page & GitHub Bug Report", "verify_about_and_bug_report.py"),
 ]
 
 

@@ -82,7 +82,8 @@
 <body id="app-container" class="mode-docs">
   <a href="#app-viewport" class="skip-link">Skip to main content</a>
   <noscript>
-    <div class="noscript-banner">JavaScript is required for interactive navigation, search, and source exploration.</div>
+    <div class="noscript-banner">JavaScript is required for interactive navigation, search, and source exploration.
+    </div>
   </noscript>
 
   <!-- Application Header -->
@@ -93,63 +94,72 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
-        <a href="#/home" class="brand-link">
-          <img src="images/favicon_light.svg" alt="UVM Logo" class="brand-icon" id="brand-logo" width="24" height="24" decoding="async">
-          <script>
-            (function () {
-              try {
-                var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-                var logo = document.getElementById('brand-logo');
-                if (logo) logo.src = isDark ? 'images/favicon_dark.svg' : 'images/favicon_light.svg';
-              } catch (e) { }
-            })();
-          </script>
-          <span>UVM Docs</span>
-        </a>
-        <div class="version-switcher" id="version-switcher">
-          <button type="button" class="version-switcher-btn" id="version-switcher-btn"
-            aria-haspopup="listbox" aria-expanded="false" aria-controls="version-switcher-menu"
-            title="Switch UVM Standard / Version">
-            <span class="version-switcher-label" id="version-switcher-label">UVM-1.2</span>
-            <svg class="version-switcher-caret" width="12" height="12" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2.4" aria-hidden="true">
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-          </button>
-          <div class="version-menu" id="version-switcher-menu" role="listbox"
-            aria-label="Select UVM version" style="display: none;">
-            <div class="version-menu-list" id="version-switcher-list"></div>
-            <div class="version-menu-footer">
-              <label class="version-menu-toggle-row" for="toggle-show-other-versions">
-                <input type="checkbox" id="toggle-show-other-versions">
-                <svg id="version-menu-other-versions-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
-                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
-                  <line x1="1" y1="1" x2="23" y2="23" />
-                </svg>
-                <span>Show removed / other versions</span>
-              </label>
-              <button type="button" class="version-menu-action" id="btn-open-compare" data-action="compare">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/>
-                  <path d="m15 9 6-6"/>
-                </svg>
-                <span>Compare Versions (API Diff)</span>
-              </button>
-              <button type="button" class="version-menu-action" id="btn-open-migration" data-action="migration">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
-                </svg>
-                <span>Migration Guide (UVM-1.2 &rarr; 1800.2)</span>
-              </button>
-              <button type="button" class="version-menu-action" id="btn-open-release-notes" data-action="release-notes">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
-                </svg>
-                <span>Release Notes &amp; Deviations</span>
-              </button>
-            </div>
+      <a href="#/home" class="brand-link">
+        <img src="images/favicon_light.svg" alt="UVM Logo" class="brand-icon" id="brand-logo" width="24" height="24"
+          decoding="async">
+        <script>
+          (function () {
+            try {
+              var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+              var logo = document.getElementById('brand-logo');
+              if (logo) logo.src = isDark ? 'images/favicon_dark.svg' : 'images/favicon_light.svg';
+            } catch (e) { }
+          })();
+        </script>
+        <span>UVM Docs</span>
+      </a>
+      <div class="version-switcher" id="version-switcher">
+        <button type="button" class="version-switcher-btn" id="version-switcher-btn" aria-haspopup="listbox"
+          aria-expanded="false" aria-controls="version-switcher-menu" title="Switch UVM Standard / Version">
+          <span class="version-switcher-label" id="version-switcher-label">UVM-1.2</span>
+          <svg class="version-switcher-caret" width="12" height="12" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div class="version-menu" id="version-switcher-menu" role="listbox" aria-label="Select UVM version"
+          style="display: none;">
+          <div class="version-menu-list" id="version-switcher-list"></div>
+          <div class="version-menu-footer">
+            <label class="version-menu-toggle-row" for="toggle-show-other-versions">
+              <input type="checkbox" id="toggle-show-other-versions">
+              <svg id="version-menu-other-versions-icon" width="13" height="13" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                style="flex-shrink:0;">
+                <path
+                  d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+              <span>Show removed / other versions</span>
+            </label>
+            <button type="button" class="version-menu-action" id="btn-open-compare" data-action="compare">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 3h5v5" />
+                <path d="M8 3H3v5" />
+                <path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3" />
+                <path d="m15 9 6-6" />
+              </svg>
+              <span>Compare Versions (API Diff)</span>
+            </button>
+            <button type="button" class="version-menu-action" id="btn-open-migration" data-action="migration">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+              <span>Migration Guide (UVM-1.2 &rarr; 1800.2)</span>
+            </button>
+            <button type="button" class="version-menu-action" id="btn-open-release-notes" data-action="release-notes">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+              <span>Release Notes &amp; Deviations</span>
+            </button>
           </div>
         </div>
+      </div>
     </div>
 
     <!-- Global Search Input Trigger -->
@@ -164,7 +174,34 @@
 
     <!-- Header Actions -->
     <div class="header-actions">
-      <button class="icon-btn" id="theme-toggle" aria-label="Toggle dark/light theme" title="Toggle theme">
+      <button type="button" class="icon-btn" id="about-btn" aria-label="About this project"
+        title="About &amp; Methodology">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="16" x2="12" y2="12" />
+          <line x1="12" y1="8" x2="12.01" y2="8" />
+        </svg>
+      </button>
+      <button type="button" class="icon-btn" id="bug-report-btn" aria-label="Report a bug on GitHub"
+        title="Report a Bug / Feedback">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 2l1.88 1.88" />
+          <path d="M14.12 3.88L16 2" />
+          <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1" />
+          <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6" />
+          <path d="M12 20v-9" />
+          <path d="M6.53 9C4.6 8.8 3 7.1 3 5" />
+          <path d="M6 13H2" />
+          <path d="M3 21c0-2.1 1.7-3.9 3.8-4" />
+          <path d="M20.97 5c0 2.1-1.6 3.8-3.5 4" />
+          <path d="M22 13h-4" />
+          <path d="M17.2 17c2.1.1 3.8 1.9 3.8 4" />
+        </svg>
+      </button>
+      <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle dark/light theme"
+        title="Toggle theme">
         <!-- SVG injected by js -->
       </button>
     </div>
@@ -285,8 +322,10 @@
           </div>
           <button type="button" id="sidebar-other-versions" class="search-option-btn sidebar-other-versions-btn"
             title="Show removed / other versions" aria-label="Show removed or other versions" aria-pressed="false">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path
+                d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
               <line x1="1" y1="1" x2="23" y2="23" />
             </svg>
           </button>
@@ -332,36 +371,38 @@
             </svg>
             <span id="doc-pane-title">Reference Documentation</span>
           </div>
-            <div class="pane-header-actions">
-              <button class="btn btn-xs btn-outline doc-tutorial-back-btn" id="doc-tutorial-back-btn"
-                title="Return to Tutorial Chapter" style="display:none;">
-                &larr; Back to Tutorial
-              </button>
-              <button type="button" class="icon-btn" id="doc-other-versions-btn" title="Show removed / other versions"
-                aria-label="Show removed or other versions" aria-pressed="false">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
-                  <line x1="1" y1="1" x2="23" y2="23" />
-                </svg>
-              </button>
-              <button class="icon-btn" id="doc-bookmark-btn" title="Pin this page to Home" aria-pressed="false"
-                style="display:none;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polygon
-                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                </svg>
-              </button>
-              <button class="icon-btn" id="open-full-doc" title="Expand documentation full width">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="15 3 21 3 21 9" />
-                  <polyline points="9 21 3 21 3 15" />
-                  <line x1="21" y1="3" x2="14" y2="10" />
-                  <line x1="3" y1="21" x2="10" y2="14" />
-                </svg>
-              </button>
-            </div>
+          <div class="pane-header-actions">
+            <button class="btn btn-xs btn-outline doc-tutorial-back-btn" id="doc-tutorial-back-btn"
+              title="Return to Tutorial Chapter" style="display:none;">
+              &larr; Back to Tutorial
+            </button>
+            <button type="button" class="icon-btn" id="doc-other-versions-btn" title="Show removed / other versions"
+              aria-label="Show removed or other versions" aria-pressed="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path
+                  d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            </button>
+            <button class="icon-btn" id="doc-bookmark-btn" title="Pin this page to Home" aria-pressed="false"
+              style="display:none;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon
+                  points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+            </button>
+            <button class="icon-btn" id="open-full-doc" title="Expand documentation full width">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 3 21 3 21 9" />
+                <polyline points="9 21 3 21 3 15" />
+                <line x1="21" y1="3" x2="14" y2="10" />
+                <line x1="3" y1="21" x2="10" y2="14" />
+              </svg>
+            </button>
           </div>
-          <iframe id="doc-frame" class="pane-frame" src="home.html" title="UVM Reference Documentation"></iframe>
+        </div>
+        <iframe id="doc-frame" class="pane-frame" src="home.html" title="UVM Reference Documentation"></iframe>
       </section>
 
       <!-- Draggable Split Divider -->
@@ -388,8 +429,8 @@
             </button>
           </div>
         </div>
-        <iframe id="src-frame" class="pane-frame" src="about:blank" data-default-src="src_view/comps/uvm_driver.svh.html#L44"
-          title="SystemVerilog Source Code"></iframe>
+        <iframe id="src-frame" class="pane-frame" src="about:blank"
+          data-default-src="src_view/comps/uvm_driver.svh.html#L44" title="SystemVerilog Source Code"></iframe>
       </section>
     </main>
   </div>
@@ -429,8 +470,10 @@
         </button>
         <button type="button" id="modal-search-other-versions" class="search-option-btn"
           title="Show removed / other versions" aria-label="Show removed or other versions" aria-pressed="false">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path
+              d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
             <line x1="1" y1="1" x2="23" y2="23" />
           </svg>
         </button>
@@ -735,6 +778,327 @@
     </div>
   </div>
 
+  <!-- Bug Report / Feedback Modal -->
+  <div class="modal-backdrop-generic" id="bug-report-modal" role="dialog" aria-modal="true"
+    aria-labelledby="bug-report-title" style="display: none;">
+    <div class="modal-card-generic bug-report-card">
+      <div class="modal-header-generic">
+        <div class="modal-title-with-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 2l1.88 1.88" />
+            <path d="M14.12 3.88L16 2" />
+            <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1" />
+            <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6" />
+            <path d="M12 20v-9" />
+            <path d="M6.53 9C4.6 8.8 3 7.1 3 5" />
+            <path d="M6 13H2" />
+            <path d="M3 21c0-2.1 1.7-3.9 3.8-4" />
+            <path d="M20.97 5c0 2.1-1.6 3.8-3.5 4" />
+            <path d="M22 13h-4" />
+            <path d="M17.2 17c2.1.1 3.8 1.9 3.8 4" />
+          </svg>
+          <h2 id="bug-report-title" class="modal-title-h2">Report a Bug</h2>
+        </div>
+        <div class="bug-header-controls">
+          <button type="button" class="bug-context-icon-btn" id="bug-info-btn" aria-label="How bug reporting works"
+            title="About bug reporting">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+          </button>
+          <button type="button" class="modal-close-generic" id="bug-report-close"
+            aria-label="Close (Esc)">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body-generic">
+        <div class="bug-form-group">
+          <span id="bug-category-label" class="bug-form-label">Category</span>
+          <input type="hidden" id="bug-category" value="bug:docs">
+          <div class="bug-cat-dropdown" id="bug-category-dropdown">
+            <button type="button" class="bug-cat-select-btn" id="bug-category-btn" data-cat-value="bug:docs"
+              aria-haspopup="listbox" aria-expanded="false" aria-labelledby="bug-category-label bug-category-btn">
+              <span class="bug-cat-btn-content" id="bug-category-btn-content">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+                <span>Docs / API</span>
+              </span>
+              <svg class="bug-cat-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="bug-cat-menu" id="bug-category-menu" role="listbox" aria-labelledby="bug-category-label"
+              style="display: none;">
+              <button type="button" class="bug-cat-option active" data-cat-value="bug:docs" role="option"
+                aria-selected="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+                <span>Docs / API</span>
+              </button>
+              <button type="button" class="bug-cat-option" data-cat-value="bug:link" role="option"
+                aria-selected="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </svg>
+                <span>Broken Link</span>
+              </button>
+              <button type="button" class="bug-cat-option" data-cat-value="bug:source" role="option"
+                aria-selected="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="16 18 22 12 16 6" />
+                  <polyline points="8 6 2 12 8 18" />
+                </svg>
+                <span>Source / Monaco</span>
+              </button>
+              <button type="button" class="bug-cat-option" data-cat-value="bug:search" role="option"
+                aria-selected="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <span>Search / RAG</span>
+              </button>
+              <button type="button" class="bug-cat-option" data-cat-value="bug:ui" role="option" aria-selected="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="14" rx="2" />
+                  <line x1="8" y1="21" x2="16" y2="21" />
+                  <line x1="12" y1="17" x2="12" y2="21" />
+                </svg>
+                <span>UI / Theme</span>
+              </button>
+              <button type="button" class="bug-cat-option" data-cat-value="enhancement" role="option"
+                aria-selected="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 18h6" />
+                  <path d="M10 22h4" />
+                  <path
+                    d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
+                </svg>
+                <span>Feature Request</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bug-form-group">
+          <label for="bug-summary" class="bug-form-label">Title <span class="bug-required">*</span></label>
+          <input type="text" id="bug-summary" class="bug-form-control" maxlength="120" placeholder="Short summary...">
+        </div>
+
+        <div class="bug-form-group">
+          <label for="bug-description" class="bug-form-label">Description</label>
+          <textarea id="bug-description" class="bug-form-control bug-form-textarea" rows="3"
+            placeholder="Steps to reproduce or expected behavior..."></textarea>
+        </div>
+
+        <div class="bug-form-group">
+          <label for="bug-screenshot-input" class="bug-form-label">Screenshots</label>
+          <div id="bug-screenshot-dropzone" class="bug-screenshot-dropzone" tabindex="0"
+            aria-label="Paste, drop, or select screenshot images">
+            <input type="file" id="bug-screenshot-input" class="bug-screenshot-file-input" accept="image/*" multiple>
+            <div id="bug-screenshot-empty" class="bug-screenshot-empty">
+              <button type="button" id="bug-screenshot-capture" class="btn btn-xs btn-primary bug-capture-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  aria-hidden="true">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+                <span>Capture View</span>
+              </button>
+              <span>or <kbd>Ctrl+V</kbd>, drop,
+                <button type="button" id="bug-screenshot-browse" class="bug-screenshot-browse-btn">browse</button>
+              </span>
+            </div>
+            <div id="bug-screenshot-list" class="bug-screenshot-list" style="display: none;"></div>
+          </div>
+          <div id="bug-annotator-wrap" class="bug-annotator-wrap" style="display: none;">
+            <div class="bug-ann-toolbar" role="toolbar" aria-label="Screenshot annotation tools">
+              <div class="bug-ann-tools">
+                <button type="button" class="bug-ann-tool-btn" data-ann-tool="select" title="Select / Move / Resize (V)"
+                  aria-label="Select and edit tool">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z" />
+                    <path d="M13 13l6 6" />
+                  </svg>
+                </button>
+                <button type="button" class="bug-ann-tool-btn active" data-ann-tool="arrow" title="Arrow (A)"
+                  aria-label="Arrow tool">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="5" y1="19" x2="19" y2="5" />
+                    <polyline points="10 5 19 5 19 14" />
+                  </svg>
+                </button>
+                <button type="button" class="bug-ann-tool-btn" data-ann-tool="rect" title="Rectangle (R)"
+                  aria-label="Rectangle tool">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="4" y="5" width="16" height="14" rx="2" />
+                  </svg>
+                </button>
+                <button type="button" class="bug-ann-tool-btn" data-ann-tool="ellipse" title="Ellipse (E)"
+                  aria-label="Ellipse tool">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <ellipse cx="12" cy="12" rx="9" ry="6.5" />
+                  </svg>
+                </button>
+                <button type="button" class="bug-ann-tool-btn" data-ann-tool="pen" title="Freehand Pen (P)"
+                  aria-label="Freehand pen tool">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                  </svg>
+                </button>
+                <button type="button" class="bug-ann-tool-btn" data-ann-tool="text" title="Add Text (T)"
+                  aria-label="Add text tool">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="4 7 4 4 20 4 20 7" />
+                    <line x1="9" y1="20" x2="15" y2="20" />
+                    <line x1="12" y1="4" x2="12" y2="20" />
+                  </svg>
+                </button>
+              </div>
+              <div class="bug-ann-colors" role="group" aria-label="Annotation color">
+                <button type="button" class="bug-ann-color active" data-ann-color="#ea4335" style="background:#ea4335;"
+                  title="Red" aria-label="Red"></button>
+                <button type="button" class="bug-ann-color" data-ann-color="#fa7b17" style="background:#fa7b17;"
+                  title="Orange" aria-label="Orange"></button>
+                <button type="button" class="bug-ann-color" data-ann-color="#fbbc04" style="background:#fbbc04;"
+                  title="Yellow" aria-label="Yellow"></button>
+                <button type="button" class="bug-ann-color" data-ann-color="#34a853" style="background:#34a853;"
+                  title="Green" aria-label="Green"></button>
+                <button type="button" class="bug-ann-color" data-ann-color="#00acc1" style="background:#00acc1;"
+                  title="Cyan" aria-label="Cyan"></button>
+                <button type="button" class="bug-ann-color" data-ann-color="#1a73e8" style="background:#1a73e8;"
+                  title="Blue" aria-label="Blue"></button>
+                <button type="button" class="bug-ann-color" data-ann-color="#9334e6" style="background:#9334e6;"
+                  title="Purple" aria-label="Purple"></button>
+                <button type="button" class="bug-ann-color" data-ann-color="#202124" style="background:#202124;"
+                  title="Black" aria-label="Black"></button>
+                <button type="button" class="bug-ann-color" data-ann-color="#ffffff" style="background:#ffffff;"
+                  title="White" aria-label="White"></button>
+                <input type="color" id="bug-ann-color-picker" class="bug-ann-color-picker" value="#ea4335"
+                  title="Custom color" aria-label="Custom color">
+                <button type="button" class="bug-ann-tool-btn" id="bug-ann-fill-toggle"
+                  title="Toggle background: Transparent / Opaque (F)" aria-label="Toggle fill opacity"
+                  aria-pressed="false">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <path d="M3 21L21 3" />
+                    <path d="M12 21l9-9" />
+                  </svg>
+                </button>
+                <div class="bug-ann-fill-presets" role="group" aria-label="Background fill presets">
+                  <button type="button" class="bug-ann-fill-swatch" data-ann-fill-color="#ea4335"
+                    style="background:#ea4335;" title="Red background" aria-label="Red background"></button>
+                  <button type="button" class="bug-ann-fill-swatch" data-ann-fill-color="#fa7b17"
+                    style="background:#fa7b17;" title="Orange background" aria-label="Orange background"></button>
+                  <button type="button" class="bug-ann-fill-swatch" data-ann-fill-color="#fbbc04"
+                    style="background:#fbbc04;" title="Yellow background" aria-label="Yellow background"></button>
+                  <button type="button" class="bug-ann-fill-swatch" data-ann-fill-color="#34a853"
+                    style="background:#34a853;" title="Green background" aria-label="Green background"></button>
+                  <button type="button" class="bug-ann-fill-swatch" data-ann-fill-color="#00acc1"
+                    style="background:#00acc1;" title="Cyan background" aria-label="Cyan background"></button>
+                  <button type="button" class="bug-ann-fill-swatch" data-ann-fill-color="#1a73e8"
+                    style="background:#1a73e8;" title="Blue background" aria-label="Blue background"></button>
+                  <button type="button" class="bug-ann-fill-swatch" data-ann-fill-color="#9334e6"
+                    style="background:#9334e6;" title="Purple background" aria-label="Purple background"></button>
+                  <button type="button" class="bug-ann-fill-swatch active" data-ann-fill-color="#202124"
+                    style="background:#202124;" title="Black background" aria-label="Black background"></button>
+                  <button type="button" class="bug-ann-fill-swatch" data-ann-fill-color="#ffffff"
+                    style="background:#ffffff;" title="White background" aria-label="White background"></button>
+                  <input type="color" id="bug-ann-fill-color" class="bug-ann-color-picker bug-ann-fill-picker"
+                    value="#202124" title="Custom background fill color" aria-label="Custom background fill color">
+                </div>
+              </div>
+              <div class="bug-ann-history">
+                <button type="button" class="bug-ann-tool-btn" id="bug-ann-delete"
+                  title="Delete selected annotation (Del)" aria-label="Delete selected annotation" disabled>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
+                <button type="button" class="bug-ann-tool-btn" id="bug-ann-undo" title="Undo last annotation (Ctrl+Z)"
+                  aria-label="Undo">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 7v6h6" />
+                    <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+                  </svg>
+                </button>
+                <button type="button" class="bug-ann-tool-btn" id="bug-ann-clear" title="Clear all annotations"
+                  aria-label="Reset annotations">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6" />
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                    <path d="M10 11v6" />
+                    <path d="M14 11v6" />
+                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="bug-ann-stage">
+              <canvas id="bug-ann-canvas" class="bug-ann-canvas"></canvas>
+              <input type="text" id="bug-ann-text-input" class="bug-ann-text-input"
+                placeholder="Type label &amp; press Enter..." style="display: none;">
+            </div>
+            <div class="bug-ann-footer">
+              <button type="button" class="btn btn-xs btn-secondary" id="bug-ann-cancel">Cancel</button>
+              <button type="button" class="btn btn-xs btn-primary" id="bug-ann-apply">Apply Annotations</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bug-form-group bug-context-row">
+          <label class="bug-context-toggle">
+            <input type="checkbox" id="bug-include-context" checked>
+            <span>Include environment context</span>
+          </label>
+        </div>
+
+        <div id="bug-report-status" class="bug-report-status" role="status" aria-live="polite"></div>
+      </div>
+      <div class="modal-footer-generic bug-modal-footer">
+        <button type="button" class="btn btn-secondary" id="bug-copy-btn">Copy Markdown</button>
+        <button type="button" class="btn btn-primary" id="bug-submit-btn">Open on GitHub &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Pre-Capture Mode Bar -->
+  <aside id="bug-capture-bar" class="bug-capture-bar" aria-label="Screenshot capture mode" style="display: none;">
+    <span class="bug-capture-bar-text">Navigate, scroll, or adjust the page, then capture when ready.</span>
+    <div class="bug-capture-bar-actions">
+      <button type="button" class="btn btn-xs btn-secondary" id="bug-capture-cancel-btn">Cancel (Esc)</button>
+      <button type="button" class="btn btn-xs btn-primary" id="bug-capture-now-btn">Take Screenshot</button>
+    </div>
+  </aside>
+
   <!-- Floating Search Results Navigation Bar (Docked Search Pilot) -->
   <aside id="search-nav-bar" class="search-nav-bar" aria-label="Search results navigation" style="display:none;">
     <div class="search-nav-main">
@@ -777,7 +1141,8 @@
   </aside>
 
   <!-- Version Switch Toast -->
-  <div id="version-switch-toast" class="version-switch-toast" style="display:none;" role="status" aria-live="polite"></div>
+  <div id="version-switch-toast" class="version-switch-toast" style="display:none;" role="status" aria-live="polite">
+  </div>
 
   <!-- Search & App Scripts -->
   <script src="js/uvm_versions_manifest.js" defer></script>

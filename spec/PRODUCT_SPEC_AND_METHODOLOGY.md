@@ -6,7 +6,7 @@
 ## 1. Spécification Produit à Posteriori (Reverse-Engineered Spec)
 
 ### 1.1 Vision & Objectifs
-Le projet **UVM 1.2 Interactive Documentation & Source Explorer** vise à transformer le manuel de référence UVM 1.2 historique (généré à l'origine par *Natural Docs* en 2014 sous forme de pages HTML statiques non responsives et cloisonnées) en une **plateforme web moderne, fluide, réactive et unifiée**, tout en préservant une indépendance totale vis-à-vis d'un backend serveur (fonctionnement 100% autonome en mode local `file://` et déploiement statique automatisé sur GitHub Pages).
+Le projet **UVM 1.2 Interactive Documentation & Source Explorer** vise à transformer le manuel de référence UVM 1.2 historique (généré à l'origine par *Natural Docs* en 2014 sous forme de pages HTML statiques non responsives et cloisonnées) en une **plateforme web moderne, fluide, réactive et unifiée**, tout en préservant une indépendance totale vis-à-vis d'un backend serveur (déploiement statique automatisé sur GitHub Pages ou serveur HTTP local).
 
 ### 1.2 Acteurs & Utilisateurs Cibles
 - **Ingénieurs de Vérification ASIC / FPGA** : consultation rapide des APIs UVM, vérification des prototypes de méthodes (`function` vs `task`), exploration des macros et hiérarchies de classes.
@@ -127,7 +127,7 @@ Le projet **UVM 1.2 Interactive Documentation & Source Explorer** vise à transf
 
 ## 2. Protocole de Communication Inter-Cadres (postMessage)
 
-Toutes les interactions entre le conteneur principal (`index.html` / `js/app.js`) et les sous-pages intégrées dans les iframes reposent sur un protocole d'événements typés, garantissant la compatibilité aussi bien sous protocole `http://` / `https://` qu'en local sous `file://`.
+Toutes les interactions entre le conteneur principal (`index.html` / `js/app.js`) et les sous-pages intégrées dans les iframes reposent sur un protocole d'événements typés sous `http://` / `https://`.
 
 ### 2.1 Catalogue des Messages
 
@@ -150,7 +150,7 @@ Toutes les interactions entre le conteneur principal (`index.html` / `js/app.js`
 
 ### 2.2 Structure des URLs et Routage Hash (`#/`)
 
-L'application principale (`index.html` / `js/app.js`) fonctionne en mode Single Page Application (SPA) compatible `file://` grâce au routage par fragment (`window.location.hash`), géré par `parseHash()` et `updateHash()` dans `js/app.js` et normalisé par `js/app_utils.js`.
+L'application principale (`index.html` / `js/app.js`) fonctionne en mode Single Page Application (SPA) grâce au routage par fragment (`window.location.hash`), géré par `parseHash()` et `updateHash()` dans `js/app.js` et normalisé par `js/app_utils.js`.
 
 #### 1. Routes principales du conteneur SPA (`index.html`)
 
@@ -380,5 +380,5 @@ Avant de valider une version :
 - [ ] **Recherche multi-mots & Search Pilot** : Taper `component build` : sélectionner un résultat, vérifier l'apparition du Search Pilot en bas d'écran (`1 of N`), naviguer avec `Alt+]`, et vérifier la présence de la coche `✓` sur les résultats consultés.
 - [ ] **Cycle de sélection & Historique IA** : Aucun élément ne doit rester surligné après un clic (`searchSelectedIndex = -1`). En mode IA, la section d'historique doit toujours être visible sous les prompts (avec état vide ou requêtes enregistrées), et la touche `Entrée` doit mémoriser immédiatement la requête.
 - [ ] **Mode Regex** : Taper une regex partielle `uvm_[` : la bordure doit devenir ambre/rouge sans générer d'exception console.
-- [ ] **Fonctionnement autonome (`file:///`)** : Ouvrir `index.html` directement via le protocole `file:///` dans un navigateur.
+- [ ] **Fonctionnement autonome** : Servir le site via `python scripts/serve.py` et vérifier la navigation complète sans backend applicatif.
 

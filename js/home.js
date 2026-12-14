@@ -344,6 +344,20 @@
         });
       });
 
+      const homeAboutBtn = document.getElementById('home-about-btn');
+      if (homeAboutBtn) {
+        homeAboutBtn.addEventListener('click', () => {
+          postToParent({ type: 'openAboutView' });
+        });
+      }
+
+      const homeReportBugBtn = document.getElementById('home-report-bug-btn');
+      if (homeReportBugBtn) {
+        homeReportBugBtn.addEventListener('click', () => {
+          postToParent({ type: 'openBugReportModal' });
+        });
+      }
+
       let initialVer = 'uvm-1.2';
       try {
         if (window.parent && window.parent !== window) {

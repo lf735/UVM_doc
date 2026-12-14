@@ -1,0 +1,62 @@
+name: Bug Report
+description: Report a broken link, AST/documentation mismatch, source viewer bug, or UI glitch.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! You can also use the in-app **Report a Bug** button in the top-right header to pre-fill your active UVM version and page route automatically.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Area
+      options:
+        - Documentation / API Content
+        - Broken Link / Anchor
+        - Source Viewer / Monaco IDE
+        - Search / Semantic RAG
+        - UI / Theme / Mobile Layout
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: uvm_version
+    attributes:
+      label: UVM Version
+      options:
+        - uvm-1.2 (Default)
+        - 2017-0.9
+        - 2017-1.0
+        - 2017-1.1
+        - 2020-1.0
+        - 2020-1.1
+        - 2020-2.0
+        - 2020-3.0
+        - 2020-3.1
+        - 2020-3.2
+        - All / Not version-specific
+    validations:
+      required: true
+  - type: input
+    id: route
+    attributes:
+      label: Page / Hash Route
+      placeholder: "e.g., #/v/uvm-1.2/doc/base/uvm_sequence_base-svh.html"
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to see.
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots (optional)
+      description: Drag & drop or paste (Ctrl+V) any screenshots here.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser & OS (optional)
+      placeholder: "e.g., Chrome 131 on Windows 11, or local file:// mode"

@@ -420,11 +420,13 @@
     const imageModal = document.getElementById('image-zoom-modal');
     const aiConsentModal = document.getElementById('ai-consent-modal');
     const settingsModal = document.getElementById('search-settings-modal');
+    const bugReportModal = document.getElementById('bug-report-modal');
     const anyOpen = Boolean(
       (searchModal && searchModal.classList.contains('open')) ||
       (imageModal && imageModal.classList.contains('open')) ||
       (aiConsentModal && aiConsentModal.style.display === 'flex') ||
-      (settingsModal && settingsModal.style.display === 'flex')
+      (settingsModal && settingsModal.style.display === 'flex') ||
+      (bugReportModal && bugReportModal.style.display === 'flex')
     );
     const targets = [
       document.querySelector('.app-header'),

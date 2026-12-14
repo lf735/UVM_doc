@@ -29,8 +29,8 @@
 ## 2. Diagnostic Détaillé
 
 ### 2.1 Points forts existants
-- **Autonomie totale (`file://` et GitHub Pages)** : aucune dépendance serveur ou bundler runtime requis pour consulter le site.
-- **Protocole `postMessage` fonctionnel en local** : contournement propre des restrictions `file://` entre `index.html` et les iframes (`docs_view`, `src_view`, `examples_view`).
+- **Autonomie totale (GitHub Pages & serveur statique)** : aucune dépendance serveur ou bundler runtime requis pour consulter le site.
+- **Protocole `postMessage` structuré** : communication typée entre `index.html` et les iframes (`docs_view`, `src_view`, `examples_view`).
 - **Coloration syntaxique unifiée** : `syntax_highlighter.py` garantit une taxonomie homogène sur tout le portail avec inférence statique de contexte (`data-sym-owner`, `data-sym-base`) et garde-fous contre les faux-positifs matériels.
 - **Couverture de tests ciblée** : 8 scripts de vérification spécialisés existent dans `scripts/`.
 
@@ -136,7 +136,7 @@
 ---
 
 ### Phase 5 (P3) — Refactorisation Modulaire (JS, CSS & Templates Python)
-**Objectif** : Améliorer la maintenabilité long terme sans casser la compatibilité `file://`.
+**Objectif** : Améliorer la maintenabilité long terme sans casser le chargement statique sans bundler.
 
 1. **Découpage de `js/page_common.js` (4 271 L → modules spécialisés)** :
    - `js/core_frame.js` : thème, clipboard, `escapeHtml`, routeur `postMessage`, zoom diagrammes, lookup symboles & popover.
@@ -159,7 +159,7 @@
 
 | Risque | Mitigation |
 | :--- | :--- |
-| **Rupture du mode `file://` (CORS / ES Modules)** | Ne pas utiliser `<script type="module">` (bloqué par CORS sur `file://`). Conserver des IIFE classiques attachées à `window.*`. |
+| **Rupture du chargement statique sans bundler (CORS / ES Modules)** | Ne pas utiliser `<script type="module">`. Conserver des IIFE classiques attachées à `window.*`. |
 | **Désynchronisation entre `docs_view` / `examples_view` et les scripts JS** | Toute modification de nom ou de découpage de scripts JS doit être répercutée dans `build_docs.py`, `build_examples.py` et re-générée immédiatement. |
 | **Régressions sur la navigation d'ancres / zones rétractées** | Tester systématiquement les liens vers des méthodes héritées (`uvm_driver` → `build_phase`), des macros (`` `uvm_info ``) et des lignes de tableaux avant de valider chaque phase. |
 
