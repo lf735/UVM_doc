@@ -2143,8 +2143,10 @@ window.PageCommon = (function () {
 
   // Code Studio & Editor Tools moved to js/code_studio.js (loaded on code-bearing views)
   function initCodeStudio() {
+    if (currentStudioController) return currentStudioController;
     if (window.CodeStudio && typeof window.CodeStudio.init === 'function') {
-      return window.CodeStudio.init();
+      currentStudioController = window.CodeStudio.init();
+      return currentStudioController;
     }
     return null;
   }
@@ -3622,7 +3624,7 @@ window.PageCommon = (function () {
     } catch (e) { }
   }
 
-  if (document.readyState === 'loading') {
+  if (document.readyState === 'loading' || (document.currentScript && document.currentScript.defer)) {
     document.addEventListener('DOMContentLoaded', initAll);
   } else {
     initAll();
@@ -3648,7 +3650,12 @@ window.PageCommon = (function () {
     initTOC: initTOC,
     initHeadingAnchors: initHeadingAnchors,
     initCodeStudio: initCodeStudio,
-    getStudioController: function () { return currentStudioController; },
+    getStudioController: function () {
+      if (!currentStudioController) {
+        currentStudioController = initCodeStudio();
+      }
+      return currentStudioController;
+    },
     initLinks: initLinks,
     initScrollAnchor: initScrollAnchor,
     saveScrollAnchor: saveScrollAnchor,

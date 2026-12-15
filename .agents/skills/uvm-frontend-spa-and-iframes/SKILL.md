@@ -27,6 +27,7 @@ description: >-
    - Wrap `new RegExp()` in `try/catch` and toggle `.regex-error` on invalid patterns.
 3. **Lazy Loading & Breadcrumbs**:
    - `uvm_symbol_quick.js` is NOT eagerly included in iframes; `PageCommon.ensureUvmSymbolsLoaded()` reuses `window.parent.UVM_SYMBOLS` or injects the script lazily.
+   - All iframe controllers (`js/page_common.js`, `js/doc_page.js`, `js/example_page.js`, `js/tutorial_page.js`) load with `<script defer>` and must defer boot to `DOMContentLoaded` via `document.readyState === 'loading' || (document.currentScript && document.currentScript.defer)` so `PageCommon.initAll()` runs after `js/code_studio.js` registers `window.CodeStudio` (keep `initCodeStudio()` idempotent and lazy-initialized in `getStudioController()`).
    - Root breadcrumb links inside iframes must use `target="_top"` or `postMessage` (`openDocView`) to prevent iframe-in-iframe recursion.
    - `window.__UVM_ACTIVE_VERSION__` in `js/app.js` holds the active version metadata object; child frames (`js/home.js`, `js/doc_page.js`) read `__UVM_ACTIVE_VERSION__.id`.
 4. **TOC, ScrollSpy & Inherited Integration (`js/page_common.js`, `js/doc_page.js`)**:

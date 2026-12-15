@@ -28,6 +28,7 @@ This repository hosts the **UVM Interactive Documentation & Source Explorer** â€
 1. **Zero-Server `file://` Compatibility**:
    - Never use `<script type="module">` (blocked by CORS on `file://`). Author all JS modules as classic IIFEs attached to `window.*` (`UvmAppUtils`, `UvmImageModal`, `UvmSearchModals`, `PageCommon`, `CodeStudio`, `DocPage`, `ExamplePage`, `TutorialPage`).
    - Core datasets (`search_data.js`, `uvm_symbol_quick.js`, `version_diffs.js`, `uvm_versions_manifest.js`, `uvm_source_database.js`) must load via `<script>` globals.
+   - **`<script defer>` Init Guard**: Generated pages load scripts with `defer`, where `document.readyState` is already `'interactive'` before `DOMContentLoaded` fires. Always gate boot hooks with `if (document.readyState === 'loading' || (document.currentScript && document.currentScript.defer))` (never `readyState === 'loading'` alone) so `js/page_common.js` never runs `initAll()` before `js/code_studio.js` or page-specific controllers attach to `window.*`.
 2. **Cross-Frame `postMessage`**:
    - Under `file://`, `window.location.origin` is `"null"`. Send messages with `postMessage(data, '*')` and **always** validate `if (e.source !== window && e.source !== window.parent) return;` plus `e.data && typeof e.data === 'object'` on receivers.
    - Forward `Escape` keydown events from iframes to `window.parent`.

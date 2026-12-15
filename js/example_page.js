@@ -1639,7 +1639,7 @@
     }
   }
 
-  if (document.readyState === 'loading') {
+  if (document.readyState === 'loading' || (document.currentScript && document.currentScript.defer)) {
     document.addEventListener('DOMContentLoaded', initExampleFeatures);
   } else {
     initExampleFeatures();
